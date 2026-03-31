@@ -1,0 +1,79 @@
+.t3-programs-sec {
+  text-align: center;
+  padding: 80px 0;
+}
+
+.t3-programs-sec > div > h4 {
+  color: var(--primary-orange);
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.t3-programs-sec > div > h2 {
+  font-size: 45px;
+  margin-bottom: 60px;
+}
+
+.t3-prog-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 40px;
+  margin-bottom: 80px;
+}
+
+.t3-prog-card {
+  background: var(--light-bg);
+  border-radius: 20px;
+  overflow: hidden;
+  text-align: center;
+  padding-bottom: 40px;
+  box-shadow: 0 10px 30px var(--shadow);
+  cursor: pointer;
+  border: 1px solid rgba(6, 6, 32, 0.06);
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+    box-shadow 0.4s ease;
+}
+
+.t3-prog-card:hover {
+  transform: translateY(-12px);
+  box-shadow: 0 20px 40px var(--shadow);
+}
+
+.t3-prog-card img {
+  width: 100%;
+  height: 250px;
+  object-fit: cover;
+  transition: transform 0.5s;
+}
+
+.t3-prog-card:hover img {
+  transform: scale(1.05);
+}
+
+.t3-prog-card h3 {
+  margin: 25px 0 15px;
+  font-size: 24px;
+}
+
+.t3-prog-card p {
+  color: var(--text-gray);
+  font-size: 15px;
+  padding: 0 25px;
+  line-height: 1.6;
+}
+
+.t3-programs-banner {
+  width: 100%;
+  height: 350px;
+  object-fit: cover;
+  border-radius: 30px;
+  box-shadow: 0 20px 40px rgba(6, 6, 32, 0.1);
+}
+
+@media (max-width: 900px) {
+  .t3-prog-grid {
+    grid-template-columns: 1fr;
+  }
+}
+

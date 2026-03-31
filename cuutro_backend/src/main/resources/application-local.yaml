@@ -1,0 +1,56 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/cuutro
+    username: cuutro_user
+    password: 123456
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: none   # DB đã có schema => để none (khuyến nghị)
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+    open-in-view: false
+
+  # Nếu bạn dùng Flyway (khuyến nghị) thì bật
+  flyway:
+    enabled: false     # bật true khi bạn có migration
+    locations: classpath:db/migration
+
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: quachtinhit04@gmail.com
+    password: enyb qdru xnxe vcoy
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+server:
+  port: 8080
+
+logging:
+  level:
+    org.hibernate.SQL: debug
+
+security:
+  jwt:
+    secret: ${JWT_SECRET:change-this-to-a-very-long-random-secret-key-1234567890}
+    refresh-token-expiration-seconds: 31536000
+
+app:
+  mail:
+    from: ${APP_MAIL_FROM:${MAIL_USERNAME:}}
+  media:
+    # Đường dẫn lưu file ảnh/media dùng cho API /media/**
+    # Có thể để tương đối (so với thư mục chạy backend) hoặc tuyệt đối.
+    upload-root: ${APP_MEDIA_UPLOAD_ROOT:uploads}
+  bank-ledger:
+    # URL web app deploy của Google Apps Script (GET JSON). Có thể ghi đè bằng biến môi trường APP_BANK_LEDGER_APPS_SCRIPT_URL.
+    apps-script-url: ${APP_BANK_LEDGER_APPS_SCRIPT_URL:https://script.google.com/macros/s/AKfycbwOJV36J34bL-X4he7MFPx9U1nMobVGuQCUWqgOmNteBRw1uvLrB66qAdw4qV9j4wH4/exec}
+    receive-account-number: ${APP_BANK_RECEIVE_ACCOUNT:5909123688888}

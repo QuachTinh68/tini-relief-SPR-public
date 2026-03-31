@@ -1,0 +1,94 @@
+package com.example.cuutro_backend.apis.chiendich;
+
+import java.util.UUID;
+import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+
+import com.example.cuutro_backend.dtos.chiendich.CampaignDetailResponse;
+import com.example.cuutro_backend.dtos.chiendich.CampaignDonorLedgerRowResponse;
+import com.example.cuutro_backend.dtos.chiendich.CampaignListFilterRequest;
+import com.example.cuutro_backend.dtos.chiendich.CampaignListItemResponse;
+import com.example.cuutro_backend.dtos.common.PageResponse;
+import com.example.cuutro_backend.services.chiendich.ChienDichService;
+
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequestMapping("/api/campaigns")
+@CrossOrigin(origins = { "http://localhost:5173", "http://127.0.0.1:5173" })
+@RequiredArgsConstructor
+public class ChienDichController {
+    private final ChienDichService chienDichService;
+
+    @GetMapping
+    public PageResponse<CampaignListItemResponse> getCampaigns(@ModelAttribute CampaignListFilterRequest filter) {
+        return chienDichService.findCampaigns(filter);
+    }
+
+    @GetMapping("/{campaignId}")
+    public CampaignDetailResponse getCampaignDetail(@PathVariable UUID campaignId) {
+        return chienDichService.findCampaignDetail(campaignId);
+    }
+
+    @GetMapping("/{campaignId}/donations")
+    public java.util.List<CampaignDonorLedgerRowResponse> getDonationLedger(
+            @PathVariable UUID campaignId,
+            @RequestParam(value = "q", required = false) String q,
+            @RequestParam(value = "kind", required = false) String kind,
+            @RequestParam(value = "needId", required = false) UUID needId
+    ) {
+        return chienDichService.findCampaignDonationLedger(campaignId, q, kind, needId);
+    }
+
+    @GetMapping(value = "/{campaignId}/donations/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public SseEmitter streamDonationLedger(
+            @PathVariable UUID campaignId,
+            @RequestParam(value = "q", required = false) String q,
+            @RequestParam(value = "kind", required = false) String kind,
+            @RequestParam(value = "needId", required = false) UUID needId
+    ) {
+        SseEmitter emitter = new SseEmitter(0L);
+        AtomicBoolean active = new AtomicBoolean(true);
+        emitter.onCompletion(() -> active.set(false));
+        emitter.onTimeout(() -> active.set(false));
+        emitter.onError((err) -> active.set(false));
+
+        CompletableFuture.runAsync(() -> {
+            String lastFingerprint = null;
+            while (active.get()) {
+                try {
+                    List<CampaignDonorLedgerRowResponse> rows =
+                            chienDichService.findCampaignDonationLedger(campaignId, q, kind, needId);
+
+                    String nextFingerprint = Integer.toHexString(Objects.hash(rows));
+                    if (!Objects.equals(lastFingerprint, nextFingerprint)) {
+                        emitter.send(SseEmitter.event().name("ledger").data(rows));
+                        lastFingerprint = nextFingerprint;
+                    } else {
+                        emitter.send(SseEmitter.event().name("heartbeat").data("ok"));
+                    }
+
+                    Thread.sleep(4000);
+                } catch (Exception e) {
+                    active.set(false);
+                    emitter.completeWithError(e);
+                }
+            }
+            emitter.complete();
+        });
+
+        return emitter;
+    }
+}

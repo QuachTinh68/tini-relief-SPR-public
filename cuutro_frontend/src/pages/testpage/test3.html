@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gainlove - Mạng lưới thiện nguyện minh bạch</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+  <style>
+    /* ================= BẢNG MÀU & BIẾN CƠ BẢN (THEO PALETTE) ================= */
+    :root{
+      --primary-green: #20B970;   /* Green */
+      --primary-orange:#FF7B38;   /* Orange */
+      --dark-bg:       #060620;   /* Navy */
+      --light-bg:      #FFFFFF;   /* White */
+
+      --text-dark: #060620;
+      --text-light:#FFFFFF;
+      --text-gray: rgba(6,6,32,.62);
+
+      --border-light: rgba(6,6,32,.12);
+      --shadow: rgba(6,6,32,.12);
+
+      --font-heading: 'Playfair Display', serif;
+      --font-body: 'Inter', sans-serif;
+      --container-width: 1200px;
+    }
+
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{
+      font-family: var(--font-body);
+      background-color: var(--light-bg);
+      color: var(--text-dark);
+      line-height: 1.6;
+      overflow-x:hidden;
+    }
+    a{text-decoration:none;color:inherit;}
+    ul{list-style:none;}
+    img{max-width:100%;height:auto;display:block;}
+
+    .container{max-width: var(--container-width);margin:0 auto;padding:0 20px;}
+
+    /* ================= BUTTONS & HOVER EFFECTS ================= */
+    .btn{
+      display:inline-block;
+      padding:12px 28px;
+      border-radius:30px;
+      font-weight:600;
+      font-size:14px;
+      cursor:pointer;
+      transition:all .3s ease;
+      text-transform:uppercase;
+      border:none;
+    }
+    .btn:hover{transform:translateY(-3px);box-shadow:0 10px 20px var(--shadow);}
+    .btn-orange{background-color: var(--primary-orange);color:var(--text-light);}
+    .btn-green{background-color: var(--primary-green);color:var(--text-light);}
+    .btn-black{background-color: var(--dark-bg);color:var(--text-light);}
+
+    .heading-serif{font-family: var(--font-heading);font-weight:700;}
+
+    /* Hover Lift Effect cho các Card */
+    .feature-card, .prog-card, .campaign-box, .stat-box, .news-card, .news-list, .amount-btn{
+      transition: transform .4s cubic-bezier(.175,.885,.32,1.275), box-shadow .4s ease;
+    }
+    .feature-card:hover, .prog-card:hover, .stat-box:hover, .news-card:hover{
+      transform: translateY(-12px);
+      box-shadow: 0 20px 40px var(--shadow);
+    }
+
+    /* ================= HEADER ================= */
+    header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:20px 50px;
+      background-color: var(--light-bg);
+      position:sticky;
+      top:0;
+      z-index:1000;
+      box-shadow:0 2px 10px rgba(6,6,32,.06);
+      border-bottom: 1px solid rgba(6,6,32,.06);
+    }
+    .logo{
+      font-size:24px;
+      font-weight:700;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      cursor:pointer;
+    }
+    .logo i{color: var(--primary-green);font-size:30px;}
+
+    .nav-links{display:flex;gap:30px;font-weight:600;font-size:14px;}
+    .nav-links li{position:relative;cursor:pointer;transition:color .3s ease;}
+    .nav-links li:hover{color: var(--primary-green);}
+
+    .header-right{display:flex;align-items:center;gap:20px;font-size:14px;font-weight:600;}
+    .header-icons{display:flex;gap:15px;color: rgba(6,6,32,.65);cursor:pointer;}
+    .header-icons i:hover{color: var(--primary-green);transition:.3s;}
+
+    /* ================= HERO SECTION ================= */
+    .hero{
+      position:relative;
+      max-width:1400px;
+      margin:40px auto;
+      padding:0 20px;
+    }
+    .hero-green-box{
+      background-color: var(--primary-green);
+      border-radius:40px;
+      padding:80px 80px 80px 50%;
+      color: var(--text-light);
+      position:relative;
+      min-height:550px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      box-shadow:0 20px 50px rgba(32,185,112,.22);
+    }
+    .hero-green-box h1{
+      font-size:65px;
+      line-height:1.1;
+      margin-bottom:20px;
+    }
+    .hero-green-box p{
+      margin-bottom:30px;
+      font-size:16px;
+      max-width:420px;
+      opacity:.92;
+    }
+
+    .hero-image-wrap{
+      position:absolute;
+      left:5%;
+      top:50%;
+      transform:translateY(-50%);
+      width:42%;
+      z-index:2;
+      transition: transform .5s ease;
+    }
+    .hero-image-wrap:hover{transform:translateY(-52%);}
+    .hero-image-wrap img{
+      border-radius:30px;
+      box-shadow:0 30px 60px rgba(6,6,32,.35);
+      height:600px;
+      object-fit:cover;
+      width:100%;
+    }
+
+    /* ================= HOW WE HELP ================= */
+    .how-we-help{
+      display:flex;
+      margin-top:120px;
+      align-items:center;
+    }
+    .hwh-left{
+      background-color: var(--dark-bg);
+      color: var(--text-light);
+      width:50%;
+      padding:100px 50px 100px 10vw;
+      border-top-right-radius:40px;
+      border-bottom-right-radius:40px;
+      box-shadow:20px 0 50px rgba(6,6,32,.12);
+    }
+    .hwh-left h4{
+      color: var(--primary-orange);
+      margin-bottom:10px;
+      text-transform:uppercase;
+      font-size:12px;
+      letter-spacing:2px;
+    }
+    .hwh-left h2{font-size:45px;margin-bottom:30px;line-height:1.2;}
+    .hwh-left h3{color: var(--primary-orange);font-size:22px;margin-bottom:20px;}
+    .hwh-left p{
+      font-size:15px;
+      color: rgba(255,255,255,.78);
+      margin-bottom:40px;
+      line-height:1.8;
+    }
+
+    .hwh-right{
+      width:50%;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:30px;
+      padding:50px;
+      margin-left:-80px;
+      z-index:2;
+    }
+    .feature-card{
+      background: var(--light-bg);
+      padding:50px 30px;
+      border-radius:20px;
+      text-align:center;
+      box-shadow:0 10px 30px var(--shadow);
+      cursor:pointer;
+      border: 1px solid rgba(6,6,32,.06);
+    }
+    .feature-card i{
+      font-size:45px;
+      color: var(--primary-green);
+      margin-bottom:25px;
+      transition: transform .3s;
+    }
+    .feature-card:hover i{transform:scale(1.1);color: var(--primary-orange);}
+    .feature-card h4{margin-bottom:10px;font-family: var(--font-heading);font-size:22px;}
+    .feature-card p{font-size:14px;color: var(--text-gray);}
+
+    /* ================= OPPORTUNITY SECTION ================= */
+    .opportunity{
+      display:flex;
+      align-items:center;
+      padding:120px 0;
+      gap:60px;
+    }
+    .opp-images{width:50%;position:relative;min-height:450px;}
+    .img-1{
+      width:65%;
+      border-radius:20px;
+      position:absolute;
+      top:0;
+      left:0;
+      z-index:1;
+      box-shadow:0 20px 40px rgba(6,6,32,.15);
+    }
+    .img-2{
+      width:60%;
+      border-radius:20px;
+      position:absolute;
+      bottom:-30px;
+      right:0;
+      z-index:2;
+      border:12px solid var(--light-bg);
+      box-shadow:0 20px 40px rgba(6,6,32,.12);
+    }
+    .opp-text{width:50%;padding-left:20px;}
+    .opp-text h2{font-size:45px;margin-bottom:30px;line-height:1.2;}
+    .opp-text h5{font-size:20px;margin-bottom:15px;font-family: var(--font-heading);color: var(--primary-green);}
+    .opp-text p{color: var(--text-gray);font-size:16px;margin-bottom:30px;line-height:1.8;}
+
+    /* ================= OUR PROGRAMS ================= */
+    .programs-sec{text-align:center;padding:80px 0;}
+    .programs-sec > h4{color: var(--primary-orange);text-transform:uppercase;font-size:12px;letter-spacing:2px;}
+    .programs-sec > h2{font-size:45px;margin-bottom:60px;}
+
+    .prog-grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:40px;
+      margin-bottom:80px;
+    }
+    .prog-card{
+      background: var(--light-bg);
+      border-radius:20px;
+      overflow:hidden;
+      text-align:center;
+      padding-bottom:40px;
+      box-shadow:0 10px 30px var(--shadow);
+      cursor:pointer;
+      border: 1px solid rgba(6,6,32,.06);
+    }
+    .prog-card img{width:100%;height:250px;object-fit:cover;transition: transform .5s;}
+    .prog-card:hover img{transform:scale(1.05);}
+    .prog-card h3{font-family: var(--font-heading);margin:25px 0 15px;font-size:24px;}
+    .prog-card p{color: var(--text-gray);font-size:15px;padding:0 25px;line-height:1.6;}
+
+    /* ================= FEATURED CAMPAIGNS ================= */
+    .campaign-sec{padding:80px 0;}
+    .sec-title{text-align:center;margin-bottom:60px;}
+    .sec-title h4{color: var(--primary-orange);font-size:12px;text-transform:uppercase;letter-spacing:2px;}
+    .sec-title h2{font-size:45px;font-family: var(--font-heading);margin-bottom:15px;}
+
+    .campaign-box{
+      display:flex;
+      background: var(--light-bg);
+      border-radius:30px;
+      padding:25px;
+      box-shadow:0 15px 40px var(--shadow);
+      align-items:center;
+      cursor:pointer;
+      border: 1px solid rgba(6,6,32,.06);
+    }
+    .camp-img{width:50%;border-radius:20px;overflow:hidden;}
+    .camp-img img{width:100%;height:400px;object-fit:cover;transition: transform .5s;}
+    .campaign-box:hover .camp-img img{transform:scale(1.05);}
+    .camp-details{width:50%;padding:50px;}
+    .progress-circle{
+      font-size:55px;
+      font-weight:bold;
+      font-family: var(--font-heading);
+      margin-bottom:20px;
+      color: var(--primary-green);
+    }
+    .camp-details h3{font-family: var(--font-heading);font-size:32px;margin-bottom:20px;line-height:1.2;}
+    .camp-details p{color: var(--text-gray);font-size:16px;margin-bottom:40px;line-height:1.7;}
+
+    /* ================= VOLUNTEER MAP ================= */
+    .volunteer-map{
+      display:flex;
+      margin-top:120px;
+      gap:60px;
+      align-items:center;
+    }
+    .vol-stats{
+      width:55%;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:30px;
+    }
+    .stat-box{
+      background: var(--light-bg);
+      padding:40px 30px;
+      border-radius:20px;
+      box-shadow:0 10px 30px var(--shadow);
+      cursor:default;
+      border: 1px solid rgba(6,6,32,.06);
+    }
+    .stat-box h3{font-size:35px;font-family: var(--font-heading);margin-bottom:10px;color: var(--text-dark);}
+    .stat-box p{font-size:14px;color: var(--text-gray);line-height:1.5;}
+
+    .vol-map-img{width:45%;text-align:center;position:relative;}
+    .vol-map-img img{
+      max-width:350px;
+      margin:0 auto;
+      filter: drop-shadow(0 20px 30px rgba(32,185,112,.22));
+      animation: float 6s ease-in-out infinite;
+    }
+    @keyframes float{
+      0%{transform:translateY(0px);}
+      50%{transform:translateY(-15px);}
+      100%{transform:translateY(0px);}
+    }
+
+    /* ================= DONATION BANNER ================= */
+    .donate-banner{
+      background: linear-gradient(135deg, var(--primary-orange) 0%, var(--primary-green) 100%);
+      border-radius:40px;
+      display:flex;
+      margin:100px auto;
+      max-width: var(--container-width);
+      color: var(--text-light);
+      overflow:hidden;
+      box-shadow:0 30px 60px rgba(32,185,112,.28);
+    }
+    .db-img{width:45%;}
+    .db-img img{width:100%;height:100%;object-fit:cover;}
+    .db-text{width:55%;padding:80px;}
+    .db-text h4{font-size:13px;text-transform:uppercase;letter-spacing:2px;margin-bottom:15px;}
+    .db-text h2{font-size:45px;font-family: var(--font-heading);margin-bottom:25px;line-height:1.2;}
+    .db-text p{margin-bottom:40px;font-size:16px;opacity:.92;}
+    .donate-input{display:flex;gap:15px;flex-wrap:wrap;margin-bottom:40px;}
+
+    .amount-btn{
+      background: rgba(255,255,255,.18);
+      color: var(--text-light);
+      padding:10px 20px;
+      border-radius:30px;
+      font-size:15px;
+      font-weight:bold;
+      cursor:pointer;
+      border: 2px solid transparent;
+      user-select:none;
+    }
+    .amount-btn:hover{background: var(--dark-bg);transform:translateY(-3px);}
+
+    .amount-input{
+      width:100%;
+      padding:18px 25px;
+      border-radius:30px;
+      border:none;
+      font-size:20px;
+      margin-bottom:20px;
+      outline:none;
+      font-weight:bold;
+      color: var(--dark-bg);
+    }
+
+    /* ================= LATEST NEWS ================= */
+    .news-sec{padding:80px 0;}
+    .news-grid{
+      display:grid;
+      grid-template-columns:1fr 1.5fr 1fr;
+      gap:30px;
+      margin-top:50px;
+    }
+    .news-card{
+      background: var(--light-bg);
+      border-radius:20px;
+      overflow:hidden;
+      box-shadow:0 10px 30px var(--shadow);
+      cursor:pointer;
+      border: 1px solid rgba(6,6,32,.06);
+    }
+    .news-card img{width:100%;height:220px;object-fit:cover;transition: transform .5s;}
+    .news-card:hover img{transform:scale(1.05);}
+    .news-card-content{padding:25px;}
+    .news-date{font-size:13px;color: var(--primary-orange);font-weight:bold;margin-bottom:15px;}
+    .news-card h3{font-family: var(--font-heading);font-size:22px;margin-bottom:10px;line-height:1.4;}
+
+    .news-list{
+      background: var(--light-bg);
+      padding:40px 30px;
+      border-radius:20px;
+      box-shadow:0 10px 30px var(--shadow);
+      border: 1px solid rgba(6,6,32,.06);
+    }
+    .news-list-item{
+      border-bottom:1px solid var(--border-light);
+      padding:20px 0;
+      cursor:pointer;
+      transition: padding-left .3s;
+    }
+    .news-list-item:last-child{border:none;}
+    .news-list-item:hover{padding-left:10px;}
+    .news-list-item:hover h4{color: var(--primary-green);}
+    .news-list-item h4{
+      font-family: var(--font-heading);
+      font-size:19px;
+      margin-top:8px;
+      transition: color .3s;
+    }
+
+    /* ================= FOOTER & PRE-FOOTER ================= */
+    .cta-banner{
+      background-color: var(--dark-bg);
+      border-radius:40px;
+      display:flex;
+      margin:0 auto -100px;
+      max-width: var(--container-width);
+      color: var(--text-light);
+      align-items:center;
+      position:relative;
+      z-index:10;
+      box-shadow:0 20px 50px rgba(6,6,32,.22);
+    }
+    .cta-text{padding:80px;width:50%;}
+    .cta-text h4{color: var(--primary-orange);font-size:13px;margin-bottom:20px;letter-spacing:2px;}
+    .cta-text h2{font-size:45px;font-family: var(--font-heading);line-height:1.2;}
+    .cta-img{width:50%;position:relative;height:350px;}
+    .cta-img img{
+      border-top-right-radius:40px;
+      border-bottom-right-radius:40px;
+      object-fit:cover;
+      height:100%;
+      width:100%;
+    }
+    .cta-btn-wrap{position:absolute;right:60px;top:50%;transform:translateY(-50%);}
+
+    footer{
+      background-color: var(--dark-bg);
+      color: rgba(255,255,255,.78);
+      padding:180px 0 30px;
+      font-size:15px;
+    }
+    .footer-grid{
+      display:grid;
+      grid-template-columns:1.5fr 1fr 1fr 1.2fr;
+      gap:50px;
+      margin-bottom:60px;
+    }
+    .footer-grid h3{color: var(--text-light);font-family: var(--font-heading);font-size:22px;margin-bottom:25px;}
+    .footer-grid ul li{margin-bottom:15px;cursor:pointer;transition: color .3s;}
+    .footer-grid ul li:hover{color: var(--primary-orange);}
+
+    .footer-bottom{
+      text-align:center;
+      border-top:1px solid rgba(255,255,255,.12);
+      padding-top:30px;
+    }
+
+    .newsletter-input{display:flex;margin-top:20px;}
+    .newsletter-input input{
+      padding:15px;
+      border:none;
+      border-radius:30px 0 0 30px;
+      outline:none;
+      width:100%;
+      font-size:14px;
+    }
+    .newsletter-input button{
+      padding:15px 25px;
+      border:none;
+      background: var(--primary-orange);
+      color: var(--text-light);
+      border-radius:0 30px 30px 0;
+      cursor:pointer;
+      transition: background .3s;
+    }
+    .newsletter-input button:hover{background: #E96A2C;}
+
+    .social-icons{display:flex;gap:15px;font-size:20px;color: var(--text-light);margin-top:20px;}
+    .social-icons i{
+      width:40px;height:40px;
+      background: rgba(255,255,255,.10);
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+      transition: all .3s;
+    }
+    .social-icons i:hover{background: var(--primary-green);transform:translateY(-3px);}
+
+    /* Small responsive help */
+    @media (max-width: 1100px){
+      .hero-green-box{padding:70px 50px 70px 50%;}
+      .hero-green-box h1{font-size:54px;}
+      header{padding:18px 20px;}
+      .nav-links{display:none;} /* gọn cho demo */
+    }
+    @media (max-width: 900px){
+      .hero-image-wrap{position:relative;left:auto;top:auto;transform:none;width:100%;margin-bottom:20px;}
+      .hero-green-box{padding:45px;border-radius:28px;min-height:auto;}
+      .how-we-help{flex-direction:column;}
+      .hwh-left,.hwh-right{width:100%;}
+      .hwh-right{margin-left:0;}
+      .opportunity{flex-direction:column;}
+      .opp-images,.opp-text{width:100%;}
+      .prog-grid{grid-template-columns:1fr;}
+      .campaign-box{flex-direction:column;}
+      .camp-img,.camp-details{width:100%;}
+      .volunteer-map{flex-direction:column;}
+      .vol-stats,.vol-map-img{width:100%;}
+      .donate-banner{flex-direction:column;}
+      .db-img,.db-text{width:100%;}
+      .news-grid{grid-template-columns:1fr;gap:20px;}
+      .cta-banner{flex-direction:column;}
+      .cta-text,.cta-img{width:100%;}
+      .cta-img img{border-radius:0 0 40px 40px;}
+      .footer-grid{grid-template-columns:1fr;gap:30px;}
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="logo">
+      <i class="fa-solid fa-hands-holding-child"></i> Gainlove
+    </div>
+
+    <ul class="nav-links">
+      <li>TRANG CHỦ <i class="fa-solid fa-angle-down" style="font-size:10px;"></i></li>
+      <li>CHIẾN DỊCH <i class="fa-solid fa-angle-down" style="font-size:10px;"></i></li>
+      <li>MINH BẠCH <i class="fa-solid fa-angle-down" style="font-size:10px;"></i></li>
+      <li>VỀ CHÚNG TÔI <i class="fa-solid fa-angle-down" style="font-size:10px;"></i></li>
+      <li>BLOG <i class="fa-solid fa-angle-down" style="font-size:10px;"></i></li>
+      <li>LIÊN HỆ</li>
+    </ul>
+
+    <div class="header-right">
+      <span><i class="fa-solid fa-phone" style="color:var(--primary-orange)"></i> +(84) 1800 700 999</span>
+      <div class="header-icons">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <i class="fa-regular fa-user"></i>
+      </div>
+      <button class="btn btn-orange">Ủng hộ ngay</button>
+    </div>
+  </header>
+
+  <section class="hero" data-aos="fade-up">
+    <div class="hero-image-wrap" data-aos="fade-right" data-aos-delay="200">
+      <img src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="Nụ cười trẻ em">
+    </div>
+
+    <div class="hero-green-box">
+      <h1 class="heading-serif" data-aos="fade-up" data-aos-delay="400">
+        Không ai<br> bị bỏ lại<br> phía sau
+      </h1>
+      <p data-aos="fade-up" data-aos-delay="500">
+        Gainlove kết nối cộng đồng để hỗ trợ trẻ em và gia đình dễ tổn thương.
+        Mọi khoản đóng góp đều được theo dõi và công khai minh bạch theo từng chiến dịch.
+      </p>
+      <div data-aos="fade-up" data-aos-delay="600">
+        <button class="btn btn-orange">ỦNG HỘ NGAY</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="how-we-help">
+    <div class="hwh-left" data-aos="fade-right">
+      <h4>Chúng tôi hỗ trợ như thế nào</h4>
+      <h2 class="heading-serif">Trao một tương lai<br>nhiều lựa chọn</h2>
+
+      <hr style="border:0;border-top:1px solid rgba(255,255,255,.18);margin-bottom:40px;width:80%;">
+
+      <h3 class="heading-serif">Hành trình thay đổi bền vững bắt đầu từ trẻ em.</h3>
+      <p>
+        Trẻ em lớn lên trong khó khăn thường đối mặt với thiếu dinh dưỡng, gián đoạn học tập,
+        hạn chế tiếp cận y tế và nhiều rào cản xã hội. Với sự chung tay của bạn, chúng tôi hỗ trợ
+        nước sạch, chăm sóc sức khỏe, học bổng, kỹ năng sống và sinh kế để tạo ra tác động dài hạn.
+      </p>
+      <button class="btn btn-green"><i class="fa-regular fa-heart"></i> BẢO TRỢ MỘT EM NHỎ</button>
+    </div>
+
+    <div class="hwh-right">
+      <div class="feature-card" data-aos="zoom-in" data-aos-delay="100">
+        <i class="fa-solid fa-faucet-drip"></i>
+        <h4>Nước sạch & Vệ sinh</h4>
+        <p>Giải pháp nước sạch, nhà vệ sinh học đường, thay đổi thói quen vệ sinh.</p>
+      </div>
+      <div class="feature-card" data-aos="zoom-in" data-aos-delay="200">
+        <i class="fa-solid fa-stethoscope"></i>
+        <h4>Y tế cộng đồng</h4>
+        <p>Khám sàng lọc, hỗ trợ dinh dưỡng và phòng bệnh cho trẻ em.</p>
+      </div>
+      <div class="feature-card" data-aos="zoom-in" data-aos-delay="300">
+        <i class="fa-solid fa-hands-holding-circle"></i>
+        <h4>Bảo vệ trẻ em</h4>
+        <p>Ngăn ngừa bạo lực, hỗ trợ tâm lý và đảm bảo quyền được an toàn.</p>
+      </div>
+      <div class="feature-card" data-aos="zoom-in" data-aos-delay="400">
+        <i class="fa-solid fa-seedling"></i>
+        <h4>Sinh kế bền vững</h4>
+        <p>Hỗ trợ kỹ năng và sinh kế giúp gia đình tự đứng vững lâu dài.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="opportunity container">
+    <div class="opp-images">
+      <img src="https://images.unsplash.com/photo-1518398046578-8cca57782e17?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+           class="img-1" alt="Trẻ em vùng khó khăn" data-aos="fade-right">
+      <img src="https://images.unsplash.com/photo-1532367152011-8fc4d41bf63a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+           class="img-2" alt="Lớp học cộng đồng" data-aos="fade-up" data-aos-delay="200">
+    </div>
+
+    <div class="opp-text" data-aos="fade-left">
+      <h2 class="heading-serif">Mọi đứa trẻ đều xứng đáng<br>có cơ hội công bằng<br>để lớn lên và tỏa sáng</h2>
+      <br>
+      <h5>Cách khoản ủng hộ tạo ra tác động</h5>
+      <p>
+        Bạn có thể ủng hộ theo chiến dịch hoặc đóng góp định kỳ. Mỗi khoản đóng góp được ghi nhận theo mục tiêu
+        (nước sạch, y tế, giáo dục, sinh kế) và công khai tiến độ sử dụng nguồn lực để cộng đồng cùng giám sát.
+      </p>
+      <button class="btn btn-orange">TÌM HIỂU THÊM</button>
+    </div>
+  </section>
+
+  <section class="programs-sec container">
+    <div data-aos="fade-up">
+      <h4>Trọng tâm hoạt động</h4>
+      <h2 class="heading-serif">Các chương trình của chúng tôi</h2>
+    </div>
+
+    <div class="prog-grid">
+      <div class="prog-card" data-aos="fade-up" data-aos-delay="100">
+        <img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Giáo dục & học bổng">
+        <h3>Giáo dục & Học bổng</h3>
+        <p>Học bổng, dụng cụ học tập và lớp kỹ năng giúp trẻ duy trì việc học và tự tin phát triển.</p>
+      </div>
+
+      <div class="prog-card" data-aos="fade-up" data-aos-delay="200">
+        <img src="https://images.unsplash.com/photo-1577896851231-70ef18881754?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Y tế & dinh dưỡng">
+        <h3>Y tế & Dinh dưỡng</h3>
+        <p>Khám sàng lọc, hỗ trợ điều trị và dinh dưỡng học đường để trẻ khỏe mạnh mỗi ngày.</p>
+      </div>
+
+      <div class="prog-card" data-aos="fade-up" data-aos-delay="300">
+        <img src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Nước sạch & vệ sinh">
+        <h3>Nước sạch & Vệ sinh</h3>
+        <p>Hệ thống lọc nước, bồn rửa tay và truyền thông vệ sinh để giảm bệnh tật, tăng ngày đến lớp.</p>
+      </div>
+    </div>
+
+    <img src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1400&q=80"
+         alt="Cộng đồng cùng chung tay"
+         style="width:100%;height:350px;object-fit:cover;border-radius:30px;box-shadow:0 20px 40px rgba(6,6,32,.10);"
+         data-aos="zoom-in">
+  </section>
+
+  <section class="campaign-sec container">
+    <div class="sec-title" data-aos="fade-up">
+      <h4>Chúng tôi cần bạn đồng hành</h4>
+      <h2>Chiến dịch nổi bật</h2>
+      <p style="color:var(--text-gray);max-width:650px;margin:0 auto;">
+        Từng đóng góp đều tạo ra thay đổi thật. Gainlove cập nhật tiến độ, hạng mục chi và kết quả theo từng chiến dịch để cộng đồng cùng theo dõi.
+      </p>
+    </div>
+
+    <div class="campaign-box" data-aos="fade-up" data-aos-delay="200">
+      <div class="camp-img">
+        <img src="https://images.unsplash.com/photo-1593113589914-075992c82806?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Chiến dịch nước sạch">
+      </div>
+
+      <div class="camp-details">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border-light);padding-bottom:20px;margin-bottom:30px;">
+          <div>
+            <p style="margin:0;font-size:13px;color:var(--text-gray);">Đã gây quỹ</p>
+            <strong style="font-size:22px;">₫120,000,000</strong>
+          </div>
+          <div class="progress-circle">40%</div>
+          <div style="text-align:right;">
+            <p style="margin:0;font-size:13px;color:var(--text-gray);">Mục tiêu</p>
+            <strong style="font-size:22px;">₫300,000,000</strong>
+          </div>
+        </div>
+
+        <h3>Nước sạch cho 10 trường<br>vùng cao</h3>
+        <p>
+          Lắp đặt hệ thống lọc nước và bồn rửa tay tại trường học, kèm truyền thông vệ sinh.
+          Mục tiêu giảm bệnh đường ruột và tăng số ngày đến lớp của học sinh.
+        </p>
+        <button class="btn btn-black">ỦNG HỘ CHIẾN DỊCH</button>
+      </div>
+    </div>
+
+    <div class="volunteer-map">
+      <div class="vol-stats">
+        <h2 class="heading-serif" style="grid-column:span 2;font-size:40px;margin-bottom:20px;" data-aos="fade-right">
+          Cơ hội tình nguyện<br>đang mở đăng ký
+        </h2>
+
+        <div class="stat-box" data-aos="fade-up" data-aos-delay="100">
+          <h3><i class="fa-solid fa-gift" style="color:var(--primary-orange);font-size:24px;margin-right:10px;"></i> 120+</h3>
+          <p>Đối tác địa phương, trường học và nhóm cộng đồng cùng triển khai</p>
+        </div>
+
+        <div class="stat-box" data-aos="fade-up" data-aos-delay="200">
+          <h3><i class="fa-solid fa-users" style="color:var(--primary-orange);font-size:24px;margin-right:10px;"></i> 2,350</h3>
+          <p>Tình nguyện viên đã tham gia các hoạt động hỗ trợ tại địa phương</p>
+        </div>
+
+        <div class="stat-box" data-aos="fade-up" data-aos-delay="300">
+          <h3><i class="fa-solid fa-life-ring" style="color:var(--primary-orange);font-size:24px;margin-right:10px;"></i> 87%</h3>
+          <p>Tỷ lệ ngân sách ưu tiên trực tiếp cho chương trình và người hưởng lợi</p>
+        </div>
+
+        <div class="stat-box" data-aos="fade-up" data-aos-delay="400">
+          <h3><i class="fa-solid fa-wallet" style="color:var(--primary-orange);font-size:24px;margin-right:10px;"></i> 18</h3>
+          <p>Tỉnh/Thành có hoạt động hỗ trợ thường xuyên và chiến dịch theo mùa</p>
+        </div>
+      </div>
+
+      <div class="vol-map-img" data-aos="zoom-in" data-aos-delay="300">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Vietnam_location_map.svg/500px-Vietnam_location_map.svg.png" alt="Bản đồ hoạt động tại Việt Nam">
+      </div>
+    </div>
+  </section>
+
+  <section class="donate-banner" data-aos="fade-up">
+    <div class="db-img">
+      <img src="https://images.unsplash.com/photo-1542884748-2b87b36c6b90?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Khoảnh khắc sẻ chia">
+    </div>
+
+    <div class="db-text">
+      <h4>Ủng hộ một lần</h4>
+      <h2>Tạo tác động<br>ngay hôm nay</h2>
+      <p>Mỗi khoản đóng góp được cập nhật tiến độ sử dụng theo chiến dịch để đảm bảo minh bạch và hiệu quả.</p>
+
+      <input id="donationAmount" type="text" class="amount-input" value="₫500,000" readonly>
+
+      <div class="donate-input">
+        <span class="amount-btn" data-amount="₫50,000">₫50,000</span>
+        <span class="amount-btn" data-amount="₫100,000">₫100,000</span>
+        <span class="amount-btn" data-amount="₫200,000">₫200,000</span>
+        <span class="amount-btn" data-amount="₫500,000">₫500,000</span>
+        <span class="amount-btn" data-amount="₫1,000,000">₫1,000,000</span>
+        <span class="amount-btn" data-amount="custom">Tự nhập</span>
+      </div>
+
+      <button class="btn btn-black">ỦNG HỘ NGAY</button>
+    </div>
+  </section>
+
+  <section class="news-sec container">
+    <div class="sec-title" data-aos="fade-up">
+      <h4>Từ Blog của chúng tôi</h4>
+      <h2>Cập nhật mới nhất</h2>
+    </div>
+
+    <div class="news-grid">
+      <div style="display:flex;flex-direction:column;gap:30px;">
+        <div class="news-card" data-aos="fade-up" data-aos-delay="100">
+          <img src="https://images.unsplash.com/photo-1529390079861-591de354faf5?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="Báo cáo tác động">
+          <div class="news-card-content">
+            <div class="news-date">20 Tháng 03, 2024</div>
+            <h3>Báo cáo tác động: Quý I/2024 (minh bạch & kết quả)</h3>
+          </div>
+        </div>
+
+        <div class="news-card" data-aos="fade-up" data-aos-delay="200">
+          <img src="https://images.unsplash.com/photo-1529156069898-49953eb1b5e4?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="Câu chuyện từ hiện trường">
+          <div class="news-card-content">
+            <div class="news-date">18 Tháng 03, 2024</div>
+            <h3>Câu chuyện hiện trường: Một hệ thống lọc nước thay đổi cả lớp học</h3>
+          </div>
+        </div>
+      </div>
+
+      <div class="news-card" data-aos="fade-up" data-aos-delay="300">
+        <img src="https://images.unsplash.com/photo-1516627145497-ae6968895b74?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+             alt="Học bổng và giáo dục" style="height:350px;">
+        <div class="news-card-content">
+          <div class="news-date">15 Tháng 03, 2024</div>
+          <h3 style="font-size:28px;">Học bổng nhỏ, thay đổi lớn: hành trình trở lại trường của em N.</h3>
+          <p style="color:var(--text-gray);font-size:15px;margin-bottom:25px;line-height:1.6;">
+            Từ một khoản hỗ trợ học phí và dụng cụ học tập, em N. có thể tiếp tục đến lớp và nuôi dưỡng ước mơ của mình...
+          </p>
+          <div style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:bold;color:var(--text-dark);">
+            <i class="fa-solid fa-circle-user" style="font-size:28px;color:var(--primary-green);"></i> Đội ngũ Gainlove
+          </div>
+        </div>
+      </div>
+
+      <div class="news-list" data-aos="fade-left" data-aos-delay="400">
+        <div class="news-list-item">
+          <div class="news-date">12 Tháng 03, 2024</div>
+          <h4>Hướng dẫn: Theo dõi minh bạch chiến dịch (tiến độ, hạng mục chi)</h4>
+        </div>
+        <div class="news-list-item">
+          <div class="news-date">10 Tháng 03, 2024</div>
+          <h4>5 cách tham gia thiện nguyện phù hợp với lịch bận rộn</h4>
+        </div>
+        <div class="news-list-item">
+          <div class="news-date">08 Tháng 03, 2024</div>
+          <h4>Kết quả chiến dịch mùa đông: ấm áo, bữa ăn và sức khỏe</h4>
+        </div>
+        <div class="news-list-item">
+          <div class="news-date">05 Tháng 03, 2024</div>
+          <h4>Câu hỏi thường gặp: Ủng hộ như thế nào để đúng nhu cầu?</h4>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="cta-banner" data-aos="zoom-in" data-aos-offset="-100">
+    <div class="cta-text">
+      <h4>TRỞ THÀNH TÌNH NGUYỆN VIÊN</h4>
+      <h2 class="heading-serif">Chung tay cùng chúng tôi<br>để tạo ra một tương lai<br>tốt đẹp hơn.</h2>
+    </div>
+    <div class="cta-img">
+      <img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Tình nguyện viên">
+      <div class="cta-btn-wrap">
+        <button class="btn btn-orange" style="padding:15px 35px;font-size:16px;">ĐĂNG KÝ NGAY</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container footer-grid">
+      <div>
+        <div class="logo" style="color:var(--text-light);margin-bottom:25px;">
+          <i class="fa-solid fa-hands-holding-child"></i> Gainlove
+        </div>
+        <p>Bạn cần hỗ trợ?<br>Gọi hoặc liên hệ với chúng tôi.</p>
+        <p style="font-size:22px;color:var(--primary-orange);margin:15px 0;font-weight:bold;">+(84) 1800 700 999</p>
+        <p>TP. Hồ Chí Minh, Việt Nam</p>
+        <p style="text-decoration:underline;margin-top:5px;cursor:pointer;">contact@gainlove.vn</p>
+      </div>
+
+      <div>
+        <h3>Liên kết nhanh</h3>
+        <ul>
+          <li>Đồng hành cùng chúng tôi</li>
+          <li>Về Gainlove</li>
+          <li>Tài nguyên minh bạch</li>
+          <li>Câu chuyện tác động</li>
+          <li>Báo cáo & tài chính</li>
+        </ul>
+      </div>
+
+      <div>
+        <h3>Chương trình</h3>
+        <ul>
+          <li>Bảo trợ trẻ em</li>
+          <li>Nước sạch & vệ sinh</li>
+          <li>Y tế cộng đồng</li>
+          <li>Giáo dục</li>
+          <li>Sinh kế bền vững</li>
+        </ul>
+      </div>
+
+      <div>
+        <h3>Bản tin</h3>
+        <p>Nhận tin mới & cập nhật chiến dịch</p>
+        <div class="newsletter-input">
+          <input type="email" placeholder="Email của bạn">
+          <button><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+        <div class="social-icons">
+          <i class="fa-brands fa-facebook-f"></i>
+          <i class="fa-brands fa-twitter"></i>
+          <i class="fa-brands fa-instagram"></i>
+          <i class="fa-brands fa-youtube"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <p>© 2024 - Gainlove. Minh bạch – Hiệu quả – Bền vững.</p>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script>
+    AOS.init({
+      duration: 800,
+      easing: 'ease-out',
+      once: true,
+      offset: 100
+    });
+
+    // (Nhẹ) cập nhật input tiền ủng hộ khi bấm nhanh
+    const amountInput = document.getElementById('donationAmount');
+    document.querySelectorAll('.amount-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = btn.getAttribute('data-amount');
+        if (!amountInput) return;
+
+        if (val === 'custom') {
+          const custom = prompt('Nhập số tiền bạn muốn ủng hộ (ví dụ: 250000):');
+          if (!custom) return;
+          const num = custom.replace(/[^\d]/g, '');
+          if (!num) return;
+          amountInput.value = '₫' + Number(num).toLocaleString('vi-VN');
+          return;
+        }
+
+        amountInput.value = val;
+      });
+    });
+  </script>
+</body>
+</html>

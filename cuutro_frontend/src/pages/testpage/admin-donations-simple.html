@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TiNi Relief - Admin quản lý đóng góp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="admin-donations-simple.css" />
+  <style> 
+    :root{
+  --bg:#f5f7fa;
+  --panel:#fff;
+  --text:#152232;
+  --muted:#728092;
+  --line:#e7edf3;
+  --primary:#16a34a;
+  --primary-soft:#e9f7ef;
+  --blue:#2563eb;
+  --blue-soft:#edf4ff;
+  --amber:#d97706;
+  --amber-soft:#fff4e8;
+  --purple:#7c3aed;
+  --purple-soft:#f3edff;
+  --red:#dc2626;
+  --red-soft:#feeeee;
+  --shadow:0 10px 28px rgba(15,23,42,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);font-family:Inter,system-ui,sans-serif;color:var(--text)}
+button,input,select{font:inherit}
+.app-shell{display:grid;grid-template-columns:1fr;min-height:100vh}
+.main-content{padding:28px;background:#fff}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}
+.topbar h1{margin:0 0 6px;font-size:30px}
+.topbar p{margin:0;color:var(--muted);line-height:1.5}
+.topbar-actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer;transition:.2s ease}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-light{background:#fff;border:1px solid var(--line);color:#334155}
+.btn-danger{background:var(--red);color:#fff}
+.stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:18px}
+.stat-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.stat-card.accent-money{border-left:4px solid #0f766e;background:#ecfeff}
+.stat-card.accent-yellow{border-left:4px solid #f59e0b;background:#fffbeb}
+.stat-card.accent-blue{border-left:4px solid var(--blue);background:#eff6ff}
+.stat-card.accent-amber{border-left:4px solid var(--amber)}
+.stat-card.accent-green{border-left:4px solid var(--primary);background:#ecfdf3}
+.stat-card.accent-red{border-left:4px solid var(--red);background:#fef2f2}
+.stat-label{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700;color:#334155;margin-bottom:12px}
+.stat-icon{font-size:18px;line-height:1}
+.stat-icon .fa-solid{font-size:16px;line-height:1}
+.stat-value{font-size:22px;font-weight:800;line-height:1.1;margin-bottom:0}
+.stat-extra{margin-top:8px;font-size:13px;font-weight:600;color:#475569}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:18px}
+.toolbar{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}
+.process-toolbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:16px;
+  margin-bottom:14px;
+  padding-bottom:14px;
+  border-bottom:1px solid var(--line);
+}
+.tabs,.filters{display:flex;gap:10px;flex-wrap:wrap}
+.tabs{
+  padding: 8px;
+  border-radius: 999px;
+  background: #f1f3f5;
+}
+.tab{
+  border: 0;
+  background: transparent;
+  border-radius: 999px;
+  padding: 11px 22px;
+  font-weight: 700;
+  font-size: 1.03rem;
+  color: #5f6f82;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tab.active{
+  background: #f97316;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.32);
+}
+.filters select,.filters input{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 13px;min-width:170px}
+.search-box{position:relative;min-width:300px}
+.search-box input{width:100%;height:46px;padding:11px 42px 11px 14px}
+.search-icon{
+  position:absolute;
+  right:14px;
+  top:50%;
+  transform:translateY(-50%);
+  color:#64748b;
+  font-size:16px;
+  line-height:1;
+  pointer-events:none;
+}
+.layout-grid{display:grid;grid-template-columns:1fr;gap:18px}
+.left-col{display:flex;flex-direction:column;gap:18px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.section-head h2{margin:0;font-size:22px}
+.pill{display:inline-flex;align-items:center;padding:7px 11px;border-radius:999px;background:var(--amber-soft);color:var(--amber);font-size:12px;font-weight:700}
+.pill.soft{background:var(--primary-soft);color:var(--primary)}
+.list{display:grid;gap:12px}
+.list-item{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:15px;border:1px solid var(--line);border-radius:16px;background:#fcfdfd}
+.process-table{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.process-head,.process-row{
+  display:grid;
+  grid-template-columns: 1.25fr 1.2fr 0.75fr 0.9fr 1fr 0.9fr;
+  gap:12px;
+  align-items:start;
+  padding:12px 14px;
+}
+.process-head{
+  background:#f8fafc;
+  border-bottom:1px solid var(--line);
+  font-size:12px;
+  font-weight:800;
+  color:#475569;
+  text-transform:uppercase;
+  letter-spacing:.02em;
+}
+.process-row{border-top:1px solid #eef2f7}
+.process-row:first-of-type{border-top:0}
+.cell-main strong{display:block;font-size:14px;line-height:1.35}
+.cell-sub{margin-top:3px;font-size:12px;color:#64748b}
+.cell-list{display:grid;gap:4px}
+.cell-list div{font-size:12px;color:#334155}
+.cell-list span{color:#0f172a;font-weight:700}
+.cell-center{font-size:13px;font-weight:700;color:#1f2937;padding-top:2px}
+.cell-time{font-size:12px;color:#64748b;line-height:1.4}
+.cell-actions{display:flex;gap:6px;justify-content:flex-end}
+.cell-actions .mini-btn{padding:7px 10px}
+.item-top{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.item-main h3{margin:0 0 4px;font-size:17px}
+.item-meta{font-size:13px;color:var(--muted)}
+.item-actions{display:flex;gap:8px;flex-shrink:0}
+.bundle-list{display:grid;gap:6px;margin-top:8px}
+.bundle-row{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border:1px dashed #dce6ef;border-radius:10px;background:#fff}
+.bundle-row strong{font-size:13px}
+.bundle-row span{font-size:12px;color:#64748b}
+.type,.status{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.type-goods{background:var(--blue-soft);color:var(--blue)}
+.type-asset{background:var(--purple-soft);color:var(--purple)}
+.type-service{background:var(--amber-soft);color:var(--amber)}
+.status-blue{background:#fef3c7;color:#92400e}
+.status-purple{background:#f3e8ff;color:#6b21a8}
+.status-amber{background:#dbeafe;color:#1e40af}
+.status-green{background:#dcfce7;color:#166534}
+.status-red{background:#fee2e2;color:#b91c1c}
+.mini-btn{
+  border:1px solid var(--line);
+  background:#fff;
+  border-radius:10px;
+  padding:9px 12px;
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  text-decoration:none;
+  color:inherit;
+}
+.mini-btn.solid{background:var(--primary);border-color:var(--primary);color:#fff}
+.money-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:12px}
+.money-card{border:1px solid var(--line);border-radius:16px;padding:15px;background:#fbfcfe}
+.money-card.kpi-count{background:#f0f9ff;border-left:4px solid #0ea5e9}
+.money-card.kpi-total{background:#ecfdf3;border-left:4px solid #16a34a}
+.money-label{font-size:12px;color:var(--muted);margin-bottom:6px}
+.money-value{font-size:22px;font-weight:800;margin-bottom:4px}
+.money-sub{font-size:13px;color:#4b5563}
+.cash-table{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.cash-tools{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:12px;
+  flex-wrap:wrap;
+}
+.cash-tools-left,
+.cash-tools-right{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+.cash-tools select,
+.cash-tools input{
+  height:40px;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:8px 12px;
+  color:#334155;
+}
+.cash-tools .search-box{min-width:320px}
+.cash-tools .search-icon{font-size:20px}
+.cash-date{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:#64748b;
+  font-size:12px;
+  font-weight:700;
+}
+.cash-date input{width:148px}
+.cash-head,.cash-row{
+  display:grid;
+  grid-template-columns:1.2fr 1.3fr 0.9fr 0.8fr;
+  gap:12px;
+  align-items:start;
+  padding:12px 14px;
+}
+.cash-head{
+  background:#f8fafc;
+  border-bottom:1px solid var(--line);
+  font-size:12px;
+  font-weight:800;
+  color:#475569;
+  text-transform:uppercase;
+  letter-spacing:.02em;
+}
+.cash-row{border-top:1px solid #eef2f7}
+.cash-row:first-of-type{border-top:0}
+.cash-main strong{display:block;font-size:14px;line-height:1.35}
+.cash-main .muted{margin-top:2px}
+.cash-amount{font-weight:800;font-size:14px;color:#0f172a}
+.cash-time{font-size:12px;color:#64748b;line-height:1.4}
+.cash-status{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.cash-status.ok{background:#ecfdf3;color:#166534}
+.cash-status.pending{background:#fff7ed;color:#c2410c}
+.cash-actions{display:flex;justify-content:flex-end}
+.muted{font-size:13px;color:var(--muted);margin-top:3px}
+.sticky{position:sticky;top:22px}
+.detail-box{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;background:#fff}
+.detail-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #f0f4f7}
+.detail-row:first-child{border-top:0;padding-top:0}
+.detail-row span{color:var(--muted);font-size:13px}
+.item-lines{display:grid;gap:8px}
+.item-line{display:grid;grid-template-columns:1.15fr .55fr .7fr .9fr;gap:10px;padding:10px 0;border-top:1px solid #eef3f8;align-items:center}
+.item-line:first-child{border-top:0;padding-top:0}
+.item-line .title{font-weight:700;font-size:13px}
+.item-line .sub{font-size:12px;color:#64748b;margin-top:3px}
+.item-line .qty,.item-line .state{font-size:13px;font-weight:700;text-align:right}
+.item-line .state{color:#0f766e}
+.item-status-pill{display:inline-flex;align-items:center;justify-content:center;min-width:88px;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.item-status-pill.pending{background:#fff7ed;color:#c2410c}
+.item-status-pill.approved{background:#ecfdf3;color:#166534}
+.item-approval{display:flex;justify-content:flex-end;gap:6px}
+.item-approval button{
+  width:36px;
+  height:36px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:0;
+  display:grid;
+  place-items:center;
+  font-size:18px;
+  font-weight:800;
+  cursor:pointer;
+  background:#fff;
+  line-height:1;
+}
+.item-approval .approve{border-color:#16a34a;color:#fff;background:#16a34a}
+.item-approval .reject{border-color:#dc2626;color:#fff;background:#dc2626}
+.metric-box{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.metric{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fafdfb}
+.metric-label{font-size:12px;color:var(--muted);margin-bottom:6px}
+.metric-value{font-size:20px;font-weight:800}
+.stepper-card{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fff;margin-bottom:12px}
+.stepper-title{font-size:13px;font-weight:700;margin-bottom:12px;color:#4b5563}
+.stepper{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.step{text-align:center;position:relative}
+.step:not(:last-child)::after{content:"";position:absolute;top:9px;left:58%;width:85%;height:3px;background:#e5e7eb;border-radius:999px}
+.step.done:not(:last-child)::after,.step.active:not(:last-child)::after{background:#bde4cb}
+.dot{width:18px;height:18px;border-radius:50%;background:#cfd8e3;margin:0 auto 8px;position:relative;z-index:1;border:4px solid #fff;box-shadow:0 0 0 1px #dbe3ea}
+.step.done .dot{background:var(--primary)}
+.step.active .dot{background:var(--amber)}
+.step span{font-size:12px;color:#546274;font-weight:600}
+.action-group{display:flex;gap:10px;flex-wrap:wrap}
+.compact-list{display:grid;gap:10px}
+.compact-item{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fbfdff}
+.compact-item span{font-size:13px;color:var(--muted)}
+@media (max-width:1280px){
+  .app-shell{grid-template-columns:1fr}
+  .layout-grid{grid-template-columns:1fr}
+  .sticky{position:static}
+}
+@media (max-width:900px){
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .toolbar,.topbar{flex-direction:column}
+}
+@media (max-width:640px){
+  .main-content{padding:16px}
+  .stats-grid,.money-grid,.metric-box{grid-template-columns:1fr}
+  .stepper{grid-template-columns:repeat(2,1fr)}
+  .money-row{grid-template-columns:1fr;gap:6px}
+  .list-item{flex-direction:column;align-items:flex-start}
+  .item-actions{width:100%}
+}
+
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1>Quản lý đóng góp</h1>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-light">Xuất dữ liệu</button>
+          <button class="btn btn-primary">Tạo tiếp nhận</button>
+        </div>
+      </header>
+
+      <section class="stats-grid">
+        <article class="stat-card accent-money">
+          <div class="stat-label"><span class="stat-icon"><i class="fa-solid fa-sack-dollar" aria-hidden="true"></i></span>Tổng tiền hôm nay</div>
+          <div class="stat-value">68.000.000đ</div>
+        </article>
+        <article class="stat-card accent-yellow">
+          <div class="stat-label"><span class="stat-icon"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i></span>Chờ xác nhận</div>
+          <div class="stat-value">24</div>
+        </article>
+        <article class="stat-card accent-blue">
+          <div class="stat-label"><span class="stat-icon"><i class="fa-solid fa-truck-fast" aria-hidden="true"></i></span>Đang vận chuyển</div>
+          <div class="stat-value">6</div>
+        </article>
+        <article class="stat-card accent-green">
+          <div class="stat-label"><span class="stat-icon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></span>Đã nhận / Hoàn thành</div>
+          <div class="stat-value">18</div>
+        </article>
+        <article class="stat-card accent-red">
+          <div class="stat-label"><span class="stat-icon"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i></span>Từ chối / Đã hủy</div>
+          <div class="stat-value">4</div>
+        </article>
+      </section>
+
+      <section class="layout-grid">
+        <div class="left-col">
+          <article class="panel">
+            <div class="process-toolbar">
+              <div class="tabs">
+                <button class="tab active">Chờ xác nhận (24)</button>
+                <button class="tab">Đang vận chuyển</button>
+                <button class="tab">Đã nhận / Hoàn thành</button>
+                <button class="tab">Từ chối / Đã hủy</button>
+              </div>
+              <div class="filters">
+                <select>
+                  <option>Tất cả loại hỗ trợ</option>
+                  <option>Hiện vật</option>
+                  <option>Phương tiện</option>
+                  <option>Tài sản</option>
+                  <option>Tiền mặt</option>
+                </select>
+                <div class="search-box">
+                  <span class="search-icon">⌕</span>
+                  <input type="text" placeholder="Tìm chiến dịch / mã đóng góp / người đóng góp..." />
+                </div>
+              </div>
+            </div>
+
+            <div class="section-head">
+              <h2>Danh sách xử lý</h2>
+              <span class="pill">5 phiếu cần xử lý</span>
+            </div>
+
+            <div class="process-table">
+              <div class="process-head">
+                <div>Phiếu đóng góp</div>
+                <div>Hạng mục</div>
+                <div>Số mục</div>
+                <div>Trạng thái</div>
+                <div>Thông tin bổ sung</div>
+                <div style="text-align:right">Thao tác</div>
+              </div>
+
+              <div class="process-row">
+                <div class="cell-main">
+                  <strong>Nguyễn Hoàng Minh · DG-2026-0013</strong>
+                  <div class="cell-sub">Cứu trợ lũ Huế</div>
+                </div>
+                <div class="cell-list">
+                  <div>Gạo tẻ <span>300kg</span></div>
+                  <div>Nước sạch đóng bình <span>80 bình</span></div>
+                  <div>Chuyến xe tải 1.5 tấn <span>2 chuyến</span></div>
+                </div>
+                <div class="cell-center">3</div>
+                <div><span class="status status-blue">Chờ duyệt</span></div>
+                <div class="cell-time">
+                  ĐK: 30/03 17:45<br>Phụ trách: Minh T.<br>Điểm giao: Kho Hương Thủy
+                </div>
+                <div class="cell-actions">
+                  <a class="mini-btn" href="admin-donation-detail.html">Xem</a>
+                  <button class="mini-btn solid">Duyệt</button>
+                </div>
+              </div>
+
+              <div class="process-row">
+                <div class="cell-main">
+                  <strong>Công ty Sóng Xanh · DG-2026-0011</strong>
+                  <div class="cell-sub">Cứu trợ lũ Huế</div>
+                </div>
+                <div class="cell-list">
+                  <div>Thuyền composite <span>1 chiếc</span></div>
+                  <div>Ca nô hỗ trợ <span>1 chiếc</span></div>
+                </div>
+                <div class="cell-center">2</div>
+                <div><span class="status status-purple">Đã duyệt</span></div>
+                <div class="cell-time">
+                  Duyệt: 30/03 16:10<br>Phụ trách: Lan A.<br>Điều phối: Tổ thủy vận
+                </div>
+                <div class="cell-actions">
+                  <a class="mini-btn" href="admin-donation-detail.html">Xem</a>
+                  <button class="mini-btn solid">Duyệt</button>
+                </div>
+              </div>
+
+              <div class="process-row">
+                <div class="cell-main">
+                  <strong>An Phát Logistics · DG-2026-0010</strong>
+                  <div class="cell-sub">Phước Sơn</div>
+                </div>
+                <div class="cell-list">
+                  <div>Chuyến xe tải 1.5 tấn <span>2 chuyến</span></div>
+                </div>
+                <div class="cell-center">1</div>
+                <div><span class="status status-amber">Đang gửi</span></div>
+                <div class="cell-time">
+                  Rời kho: 30/03 09:30<br>Tài xế: Trần K.<br>ETA: 31/03 07:00
+                </div>
+                <div class="cell-actions">
+                  <a class="mini-btn" href="admin-donation-detail.html">Xem</a>
+                  <button class="mini-btn solid">Duyệt</button>
+                </div>
+              </div>
+
+              <div class="process-row">
+                <div class="cell-main">
+                  <strong>HTX Kim Long · DG-2026-0009</strong>
+                  <div class="cell-sub">Gio Hải</div>
+                </div>
+                <div class="cell-list">
+                  <div>Nước sạch đóng bình <span>80 bình</span></div>
+                </div>
+                <div class="cell-center">1</div>
+                <div><span class="status status-green">Đã nhận</span></div>
+                <div class="cell-time">
+                  Nhận kho: 29/03 14:20<br>Biên bản: BB-HT-009<br>Kho: Gio Hải
+                </div>
+                <div class="cell-actions">
+                  <a class="mini-btn" href="admin-donation-detail.html">Xem</a>
+                  <button class="mini-btn solid">Duyệt</button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="section-head">
+              <h2>Đóng góp tiền mặt</h2>
+              <span class="pill soft">Đối soát tự động</span>
+            </div>
+
+            <div class="money-grid">
+              <div class="money-card kpi-count">
+                <div class="money-label">Số lượng giao dịch hôm nay</div>
+                <div class="money-value">12</div>
+                <div class="money-sub">Đã khớp nội dung chuyển khoản</div>
+              </div>
+              <div class="money-card kpi-total">
+                <div class="money-label">7 ngày</div>
+                <div class="money-value">217.100.000đ</div>
+                <div class="money-sub">Tổng đã ghi nhận vào chiến dịch</div>
+              </div>
+            </div>
+
+            <div class="cash-tools">
+              <div class="cash-tools-left">
+                <select>
+                  <option>Lọc theo ngày: Hôm nay</option>
+                  <option>7 ngày gần nhất</option>
+                  <option>30 ngày gần nhất</option>
+                  <option>Tháng này</option>
+                  <option>Quý này</option>
+                </select>
+                <div class="cash-date">
+                  <span>Từ</span>
+                  <input type="date" value="2026-03-24" />
+                  <span>đến</span>
+                  <input type="date" value="2026-03-30" />
+                </div>
+              </div>
+              <div class="cash-tools-right">
+                <div class="search-box">
+                  <span class="search-icon">⌕</span>
+                  <input type="text" placeholder="Tìm mã GD / người chuyển / mã CK..." />
+                </div>
+              </div>
+            </div>
+
+            <div class="cash-table">
+              <div class="cash-head">
+                <div>Giao dịch</div>
+                <div>Chiến dịch / Mã chuyển khoản</div>
+                <div>Số tiền</div>
+                <div>Thời gian</div>
+              </div>
+
+              <div class="cash-row">
+                <div class="cash-main">
+                  <strong>Ẩn danh · GD-TN-240331-001</strong>
+                  <div class="muted">Ngân hàng: MBBank</div>
+                </div>
+                <div class="cash-main">
+                  <strong>Cứu trợ lũ Huế</strong>
+                  <div class="muted">TN240331001</div>
+                </div>
+                <div class="cash-amount">5.000.000đ</div>
+                <div class="cash-time">10:22<br>30/03/2026</div>
+              </div>
+
+              <div class="cash-row">
+                <div class="cash-main">
+                  <strong>Nguyễn Minh Anh · GD-TN-240331-002</strong>
+                  <div class="muted">Ngân hàng: Vietcombank</div>
+                </div>
+                <div class="cash-main">
+                  <strong>Phước Sơn</strong>
+                  <div class="muted">TN240331002</div>
+                </div>
+                <div class="cash-amount">2.000.000đ</div>
+                <div class="cash-time">09:48<br>30/03/2026</div>
+              </div>
+
+              <div class="cash-row">
+                <div class="cash-main">
+                  <strong>Ẩn danh · GD-TN-240331-003</strong>
+                  <div class="muted">Ngân hàng: BIDV</div>
+                </div>
+                <div class="cash-main">
+                  <strong>Gio Hải nước sạch</strong>
+                  <div class="muted">TN240331003</div>
+                </div>
+                <div class="cash-amount">1.500.000đ</div>
+                <div class="cash-time">08:31<br>30/03/2026</div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+      </section>
+    </main>
+  </div>
+</body>
+</html>

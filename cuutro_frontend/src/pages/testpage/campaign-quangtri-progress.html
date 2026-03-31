@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiến độ mặt hàng - Chiến dịch Quảng Trị</title>
+  <script src="https://unpkg.com/lucide@0.462.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6faf8;
+      --card: #fff;
+      --text: #202124;
+      --muted: #5f6368;
+      --line: #dfe9e5;
+      --success: #1e8e3e;
+      --success-soft: #e6f4ea;
+      --neutral: #9099a1;
+      --neutral-soft: #eef2f5;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      width: min(1120px, 94vw);
+      margin: 22px auto 40px;
+    }
+
+    .crumb {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+      color: #4a635a;
+    }
+
+    .crumb a {
+      color: #1c5e45;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .hero {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 1.25rem;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .asset-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .title {
+      font-size: 1rem;
+      font-weight: 760;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .chip {
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .chip.success { background: var(--success-soft); color: #185f32; border-color: #b8ddc1; }
+    .chip.gray { background: var(--neutral-soft); color: #55616a; border-color: #d5dee5; }
+
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+      color: #38524a;
+    }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .stepper li {
+      position: relative;
+      text-align: center;
+      font-size: 0.77rem;
+      color: #9aa4ab;
+      font-weight: 600;
+      padding: 0 5px;
+    }
+
+    .stepper li::before {
+      content: "";
+      width: 32px;
+      height: 32px;
+      border: 2px solid #cbd5d9;
+      border-radius: 50%;
+      display: block;
+      margin: 0 auto 7px;
+      background: #fff;
+      position: relative;
+      z-index: 2;
+    }
+
+    .stepper li::after {
+      content: "";
+      position: absolute;
+      left: -50%;
+      top: 15px;
+      width: 100%;
+      height: 3px;
+      background: #d4dce0;
+      z-index: 1;
+    }
+
+    .stepper li:first-child::after { content: none; }
+
+    .stepper li.done { color: var(--success); }
+
+    .stepper li.done::before {
+      border-color: var(--success);
+      background: var(--success);
+    }
+
+    .stepper li.done::after {
+      background: var(--success);
+    }
+
+    .stepper li.current {
+      color: #155a2f;
+      font-weight: 700;
+    }
+
+    .stepper li.current::before {
+      border-color: var(--success);
+      background: #dff2e6;
+      box-shadow: 0 0 0 4px rgba(30, 142, 62, 0.12);
+    }
+
+    .step-icon {
+      width: 15px;
+      height: 15px;
+      position: absolute;
+      top: 7px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      color: #fff;
+      pointer-events: none;
+    }
+
+    .stepper li.current .step-icon {
+      color: var(--success);
+    }
+
+    .stepper li.pending .step-icon {
+      color: #9aa4ab;
+    }
+
+    .hint {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: #405851;
+    }
+
+    .actions {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid #c9d8d3;
+      border-radius: 10px;
+      background: #fff;
+      color: #22453b;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 8px 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn.primary {
+      background: #1e8e3e;
+      border-color: #1e8e3e;
+      color: #fff;
+    }
+
+    @media (max-width: 860px) {
+      .meta { grid-template-columns: 1fr 1fr; }
+      .stepper { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .stepper li::after { content: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="crumb">
+      <a href="my-donations-dashboard.html">Ủng hộ của tôi</a>
+      <i data-lucide="chevron-right"></i>
+      <span>Tiến độ mặt hàng - Quảng Trị</span>
+    </div>
+
+    <section class="hero">
+      <h1>Cấp phát nhu yếu phẩm Quảng Trị 03/2026</h1>
+      <p>Tiến độ được theo dõi riêng cho từng tài sản / mặt hàng đã đăng ký hỗ trợ.</p>
+    </section>
+
+    <article class="asset-card" id="item-thuyen">
+      <div class="head">
+        <div class="title"><i data-lucide="ship-wheel"></i>Thuyền composite 5 chỗ (cho mượn)</div>
+        <span class="chip gray"><i data-lucide="activity"></i>Đang sử dụng</span>
+      </div>
+      <div class="meta">
+        <div>Giá trị ước tính: <strong>12.000.000đ</strong></div>
+        <div>Bàn giao: <strong>18/03/2026</strong></div>
+        <div>Dự kiến hoàn trả: <strong>30/04/2026</strong></div>
+        <div>Điều phối: <strong>Đội phản ứng 03</strong></div>
+      </div>
+
+      <ul class="stepper">
+        <li class="done"><i class="step-icon" data-lucide="file-plus-2"></i>Đã đăng ký</li>
+        <li class="done"><i class="step-icon" data-lucide="badge-check"></i>Đã duyệt</li>
+        <li class="done"><i class="step-icon" data-lucide="handshake"></i>Đã bàn giao</li>
+        <li class="current"><i class="step-icon" data-lucide="route"></i>Đang sử dụng</li>
+        <li class="pending"><i class="step-icon" data-lucide="undo-2"></i>Đã hoàn trả</li>
+      </ul>
+      <div class="hint">Tình trạng hiện tại: đang phục vụ vận chuyển tại khu vực ngập sâu.</div>
+    </article>
+
+    <article class="asset-card" id="item-gao">
+      <div class="head">
+        <div class="title"><i data-lucide="package-check"></i>Gạo tẻ 150kg</div>
+        <span class="chip success"><i data-lucide="circle-check-big"></i>Đã nhận đủ</span>
+      </div>
+      <div class="meta">
+        <div>Đơn giá tham chiếu: <strong>18.000đ/kg</strong></div>
+        <div>Quy đổi: <strong>2.700.000đ</strong></div>
+        <div>Điểm tiếp nhận: <strong>Kho Đông Hà</strong></div>
+        <div>Phiếu tiếp nhận: <strong>PTN-QT-230</strong></div>
+      </div>
+
+      <ul class="stepper">
+        <li class="done"><i class="step-icon" data-lucide="file-plus-2"></i>Đã đăng ký</li>
+        <li class="done"><i class="step-icon" data-lucide="badge-check"></i>Đã duyệt</li>
+        <li class="done"><i class="step-icon" data-lucide="truck"></i>Đang gửi</li>
+        <li class="done"><i class="step-icon" data-lucide="package-open"></i>Đã nhận</li>
+        <li class="done"><i class="step-icon" data-lucide="check-check"></i>Hoàn tất</li>
+      </ul>
+    </article>
+
+    <div class="actions">
+      <a class="btn" href="campaign-hue-progress.html"><i data-lucide="arrow-left-right"></i>Xem chiến dịch Huế</a>
+      <a class="btn primary" href="my-donations-dashboard.html"><i data-lucide="home"></i>Về dashboard</a>
+    </div>
+  </div>
+
+  <script>
+    if (window.lucide) window.lucide.createIcons();
+  </script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+.t3-footer {
+  background-color: var(--dark-bg);
+  color: rgba(255, 255, 255, 0.78);
+  padding: 180px 0 30px;
+  font-size: 15px;
+}
+
+.t3-footer-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
+  gap: 50px;
+  margin-bottom: 60px;
+}
+
+.t3-footer-grid h3 {
+  color: var(--text-light);
+  font-family: var(--font-heading);
+  font-size: 22px;
+  margin-bottom: 25px;
+}
+
+.t3-footer-grid ul li {
+  margin-bottom: 15px;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.t3-footer-grid ul li:hover {
+  color: var(--primary-orange);
+}
+
+.t3-footer-logo {
+  color: var(--text-light);
+  margin-bottom: 25px;
+  font-size: 24px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.t3-footer-logo-img {
+  width: 38px;
+  height: 38px;
+  object-fit: cover;
+  border-radius: 10px;
+  box-shadow: 0 8px 18px rgba(6, 6, 32, 0.24);
+}
+
+.t3-footer-hotline {
+  font-size: 22px;
+  color: var(--primary-orange);
+  margin: 15px 0;
+  font-weight: bold;
+}
+
+.t3-footer-email {
+  text-decoration: underline;
+  margin-top: 5px;
+  cursor: pointer;
+}
+
+.t3-footer-bottom {
+  text-align: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: 30px;
+}
+
+.t3-newsletter-input {
+  display: flex;
+  margin-top: 20px;
+}
+
+.t3-newsletter-input input {
+  padding: 15px;
+  border: none;
+  border-radius: 30px 0 0 30px;
+  outline: none;
+  width: 100%;
+  font-size: 14px;
+}
+
+.t3-newsletter-input button {
+  padding: 15px 25px;
+  border: none;
+  background: var(--primary-orange);
+  color: var(--text-light);
+  border-radius: 0 30px 30px 0;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.t3-newsletter-input button:hover {
+  background: #e96a2c;
+}
+
+.t3-social-icons {
+  display: flex;
+  gap: 15px;
+  font-size: 20px;
+  color: var(--text-light);
+  margin-top: 20px;
+}
+
+.t3-social-icons i {
+  width: 40px;
+  height: 40px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.t3-social-icons i:hover {
+  background: var(--primary-green);
+  transform: translateY(-3px);
+}
+
+@media (max-width: 900px) {
+  .t3-footer-grid {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+}
+

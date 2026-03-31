@@ -1,0 +1,90 @@
+.t3-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 50px;
+  background-color: var(--light-bg);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 2px 10px rgba(6, 6, 32, 0.06);
+  border-bottom: 1px solid rgba(6, 6, 32, 0.06);
+}
+
+.t3-logo {
+  font-size: 24px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.t3-logo i {
+  color: var(--primary-green);
+  font-size: 30px;
+}
+
+.t3-logo-img {
+  width: 30px;
+  height: 30px;
+  object-fit: cover;
+  border-radius: 8px;
+  box-shadow: 0 6px 16px rgba(6, 6, 32, 0.14);
+}
+
+.t3-nav-links {
+  display: flex;
+  gap: 30px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.t3-nav-links li {
+  position: relative;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.t3-nav-links li:hover {
+  color: var(--primary-green);
+}
+
+.t3-nav-links i {
+  font-size: 10px;
+  margin-left: 6px;
+}
+
+.t3-header-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.t3-header-right i.fa-phone {
+  color: var(--primary-orange);
+}
+
+.t3-header-icons {
+  display: flex;
+  gap: 15px;
+  color: rgba(6, 6, 32, 0.65);
+  cursor: pointer;
+}
+
+.t3-header-icons i:hover {
+  color: var(--primary-green);
+  transition: 0.3s;
+}
+
+@media (max-width: 1100px) {
+  .t3-header {
+    padding: 18px 20px;
+  }
+  .t3-nav-links {
+    display: none;
+  }
+}
+

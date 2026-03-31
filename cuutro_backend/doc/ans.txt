@@ -1,0 +1,661 @@
+1) Bản chất và mục tiêu của website
+
+Đây là một nền tảng web quản lý chiến dịch cứu trợ – thiện nguyện, định hướng giống mô hình trang chiến dịch công khai như thiennguyen.app, nhưng được mở rộng mạnh ở phần tiếp nhận yêu cầu cứu trợ, đóng góp đa hình thức, minh bạch chứng từ/audit trail, và đặc biệt là quản lý tài sản cho mượn – hoàn trả sau chiến dịch. Vấn đề mà hệ thống giải quyết là tình trạng tiếp nhận yêu cầu, xác minh, kêu gọi và phân phối nguồn lực còn rời rạc, khó kiểm chứng, khó theo dõi tiến độ và thiếu minh bạch khi vận hành thủ công hoặc qua mạng xã hội.
+
+Về công nghệ, hệ thống được định hướng theo kiến trúc Frontend/Backend tách biệt, dùng ReactJS cho giao diện, Spring Boot cho backend, Spring Security + JWT cho xác thực/phân quyền, Spring Data JPA + PostgreSQL cho lưu trữ dữ liệu; đồng thời có định hướng mở rộng bằng WebSocket và Kafka khi quy mô tăng lên.
+
+2) Mô hình vai trò cuối cùng nên chốt để triển khai
+2.1. Account roles
+
+Sau khi tối ưu trong quá trình phân tích, mô hình triển khai hợp lý nhất là chỉ dùng 3 account roles:
+
+ADMIN: quản trị và điều phối hệ thống
+
+USER: người dùng đã đăng nhập
+
+VOLUNTEER: người tham gia tác nghiệp
+
+2.2. Persona nghiệp vụ
+
+Hai khái niệm sau không nên là role hệ thống, mà nên là persona/ngữ cảnh sử dụng của USER:
+
+Requester persona: USER khi tạo yêu cầu cứu trợ
+
+Donor persona: USER khi thực hiện đóng góp
+
+2.3. Campaign roles
+
+Trong từng chiến dịch, VOLUNTEER hoặc USER có thể được gán vai trò theo chiến dịch, ví dụ:
+
+field_inspector
+
+warehouse_keeper
+
+driver
+
+team_lead
+
+Cách tách này phù hợp hơn với thực tế vận hành: role hệ thống ít, rõ, ổn định; còn quyền nghiệp vụ chi tiết gắn theo từng chiến dịch.
+
+3) Phạm vi chức năng tổng thể của website
+3.1. Nhóm chức năng public / người dùng
+
+Xem danh sách chiến dịch
+
+Xem chi tiết chiến dịch: mục tiêu, nhu cầu, tiến độ, điểm tập kết/cứu trợ, thông tin kêu gọi, minh bạch đóng góp
+
+Theo dõi tiến độ chiến dịch theo thời gian và theo hạng mục
+
+Đóng góp cho chiến dịch
+
+Theo dõi lịch sử đóng góp, chứng từ, trạng thái xử lý
+
+Tạo yêu cầu cứu trợ và theo dõi tiến trình xử lý (nếu hệ thống bật module intake)
+
+3.2. Nhóm chức năng Admin
+
+Tiếp nhận và xử lý yêu cầu trợ giúp trên danh sách/bản đồ
+
+Xác minh với địa phương hoặc nguồn kiểm chứng
+
+Tạo chiến dịch từ yêu cầu đã xác minh
+
+Thiết lập thời gian, nhu cầu, điểm tập kết, điểm cứu trợ
+
+Quản lý đóng góp, xác nhận giao dịch và tiến độ
+
+Điều phối vật phẩm/tài sản
+
+Phê duyệt và xử lý hoàn trả tài sản mượn
+
+Báo cáo, thống kê, audit trail
+
+3.3. Nhóm chức năng Volunteer
+
+Đăng ký tham gia, cập nhật hồ sơ/kỹ năng
+
+Tiếp nhận hiện vật/tài sản tại điểm tập kết
+
+Bàn giao/luân chuyển hàng hóa
+
+Báo cáo hiện trường
+
+Thực hiện bàn giao hoàn trả tài sản mượn theo kế hoạch
+
+4) Ba nghiệp vụ trọng tâm của hệ thống
+I. NGHIỆP VỤ 1 — YÊU CẦU CỨU TRỢ
+1. Mục tiêu
+
+Cho phép người dân hoặc tổ chức gửi yêu cầu trợ giúp một cách có cấu trúc, có minh chứng, có vị trí, có mức độ khẩn, để hệ thống tiếp nhận – xác minh – quyết định có mở chiến dịch hay không. Tài liệu xác định Requester có thể là cá nhân hoặc tổ chức; họ nhập tình huống, mức độ khẩn, vị trí (địa chỉ/GPS), số người ảnh hưởng, nhóm đối tượng cần hỗ trợ và minh chứng kèm theo.
+
+2. Dữ liệu đầu vào cốt lõi
+
+Một yêu cầu cứu trợ cần tối thiểu:
+
+Thông tin liên hệ
+
+Loại người gửi: cá nhân / tổ chức
+
+Mô tả tình huống
+
+Mức độ khẩn cấp
+
+Vị trí: địa chỉ hoặc GPS
+
+Số người bị ảnh hưởng
+
+Nhóm đối tượng cần hỗ trợ
+
+Minh chứng: ảnh/video/tài liệu
+
+Danh sách nhu cầu sơ bộ: tiền / vật phẩm / dịch vụ / tài sản mượn, kèm số lượng hoặc giá trị mục tiêu
+
+3. Luồng nghiệp vụ chuẩn hóa
+Bước 1 — USER tạo yêu cầu
+
+USER điền form yêu cầu trợ giúp. Hệ thống kiểm tra dữ liệu, lưu yêu cầu và cấp trạng thái ban đầu.
+
+Bước 2 — ADMIN tiếp nhận và phân loại
+
+ADMIN xem intake trên danh sách hoặc bản đồ, đánh giá mức độ ưu tiên, có thể yêu cầu bổ sung thông tin hoặc chuyển sang bước xác minh.
+
+Bước 3 — Xác minh
+
+ADMIN xác minh với chính quyền địa phương hoặc ghi nhận kết quả từ nguồn xác minh. Chính quyền địa phương là bên phối hợp xác minh mức độ thiệt hại, số hộ ảnh hưởng, tính hợp lệ của yêu cầu và cung cấp biên bản/tài liệu nếu có.
+
+Bước 4 — Kết luận yêu cầu
+
+Yêu cầu có thể rơi vào một trong các kết quả:
+
+Hợp lệ
+
+Cần bổ sung
+
+Bị từ chối
+
+Được chuyển thành chiến dịch
+
+Bước 5 — Chuyển thành chiến dịch
+
+Nếu hợp lệ, ADMIN tạo chiến dịch, sau đó cấu hình thời gian, nhu cầu, điểm tập kết và điểm cứu trợ.
+
+4. Trạng thái nên chuẩn hóa khi triển khai
+
+Để code dễ hơn, nên chuẩn hóa trạng thái yeu_cau thành:
+
+DRAFT
+
+SUBMITTED
+
+NEED_MORE_INFO
+
+TRIAGE_PENDING
+
+FIELD_VERIFYING
+
+VERIFIED
+
+REJECTED
+
+CONVERTED_TO_CAMPAIGN
+
+CLOSED
+
+5. Giá trị nghiệp vụ
+
+Đây là điểm khác biệt lớn nhất của hệ thống so với nền tảng quyên góp thông thường: hệ thống không chỉ nhận tiền, mà còn bắt đầu từ nhu cầu thực tế của người cần giúp, có xác minh, có quy trình ra quyết định và có thể chuyển thành chiến dịch công khai.
+
+II. NGHIỆP VỤ 2 — ĐÓNG GÓP
+
+Đây là phần lõi thứ hai của hệ thống, và là nơi cần phân biệt rõ cam kết với xác nhận.
+
+1. Mục tiêu
+
+Cho phép USER tham gia hỗ trợ chiến dịch bằng nhiều hình thức:
+
+Tiền
+
+Hiện vật
+
+Dịch vụ
+
+Tài sản cho mượn cần hoàn trả
+
+Đóng góp có thể theo toàn bộ hoặc một phần nhu cầu, và hệ thống cần theo dõi được tiến độ theo từng hạng mục, trạng thái đóng góp, chứng từ, và minh bạch công khai. Tài liệu mô tả đóng góp được thống kê theo chiến dịch/donor/loại đóng góp và gắn với % hoàn thành nhu cầu.
+
+2. Điểm quan trọng nhất: Cam kết ≠ Xác nhận
+
+Để nghiệp vụ thực tế và chặt chẽ, phải tách 2 lớp:
+
+Cam kết (Pledge)
+
+Người dùng đăng ký sẽ ủng hộ một khoản tiền, vật phẩm hoặc tài sản. Đây mới chỉ là “ý định đóng góp”.
+
+Xác nhận (Confirm)
+
+Chỉ khi:
+
+tiền được đối soát/chứng từ hợp lệ, hoặc
+
+hiện vật/tài sản đã được tình nguyện viên tiếp nhận và Admin duyệt
+thì đóng góp mới được coi là đã xác nhận và được cộng vào tiến độ.
+
+Tài liệu đã thể hiện rõ việc tình nguyện viên tiếp nhận tại điểm tập kết, đối chiếu cam kết, ghi nhận số lượng/tình trạng, sau đó hệ thống tạo biên nhận và cập nhật trạng thái; đồng thời có use case riêng cho “Xác nhận ủng hộ” và “Cập nhật tiến độ”.
+
+3. Luồng nghiệp vụ đóng góp chuẩn hóa
+Bước 1 — USER chọn chiến dịch và nhu cầu
+
+Trang chi tiết chiến dịch hiển thị:
+
+thông tin chung
+
+nhu cầu theo loại
+
+điểm tập kết / điểm cứu trợ
+
+thông tin kêu gọi
+
+tiến độ minh bạch
+
+Bước 2 — USER tạo cam kết đóng góp
+
+USER chọn:
+
+hạng mục muốn hỗ trợ
+
+hình thức đóng góp
+
+số lượng hoặc số tiền
+
+chế độ ẩn danh (nếu có)
+
+thông tin giao nhận
+
+chứng từ/hóa đơn/ảnh (nếu có)
+
+Tài liệu thể hiện rõ donor có thể chọn điểm tập kết, khai báo thông tin giao nhận, tải chứng từ, và tạo ủng hộ.
+
+Bước 3 — Hệ thống ghi nhận “cam kết”
+
+Ở mức triển khai, trạng thái nên được chuẩn hóa như sau:
+
+PLEDGED
+
+SCHEDULED
+
+PAID_PENDING_CONFIRM
+
+RECEIVED_PENDING_CONFIRM
+
+CONFIRMED
+
+NEED_MORE_INFO
+
+REJECTED
+
+CANCELLED
+
+Bước 4 — Giao nhận / đối soát
+
+Tiền: đối soát giao dịch hoặc kiểm tra chứng từ
+
+Hiện vật / tài sản / dịch vụ: Volunteer tiếp nhận tại điểm tập kết, ghi nhận số lượng, đơn vị, tình trạng, ảnh; hệ thống tạo biên nhận và chuyển sang chờ Admin xác nhận
+
+Bước 5 — ADMIN xác nhận
+
+ADMIN:
+
+xác nhận
+
+từ chối
+
+hoặc yêu cầu bổ sung thông tin/chứng từ
+
+Tài liệu có use case “Yêu cầu bổ sung”, cho phép Admin nhập nội dung cần bổ sung, đặt hạn bổ sung, gửi thông báo cho donor/volunteer; nếu quá hạn không phản hồi, Admin có thể từ chối hoặc xác nhận có điều kiện.
+
+Bước 6 — Cập nhật tiến độ
+
+Khi đóng góp được xác nhận, hệ thống cộng vào nhu cầu liên quan, tính lại % hoàn thành theo từng hạng mục và tổng chiến dịch.
+
+4. Các biến thể đóng góp phải hỗ trợ
+4.1. Đóng góp tiền
+
+có chứng từ / sao kê / mã giao dịch
+
+dùng để đáp ứng nhu cầu tiền hoặc quy đổi ra vật phẩm nếu chiến dịch cho phép
+
+4.2. Đóng góp hiện vật
+
+có điểm tập kết
+
+có tiếp nhận thực tế
+
+có thể phát sinh chênh lệch số lượng so với cam kết
+Trong trường hợp sai lệch, tình nguyện viên nhập số thực nhận và lý do sai lệch; hệ thống gửi donor xác nhận.
+
+4.3. Đóng góp dịch vụ
+
+Ví dụ:
+
+vận chuyển
+
+sửa chữa
+
+hỗ trợ kỹ thuật
+
+khám chữa bệnh
+
+4.4. Đóng góp tài sản cho mượn
+
+Đây là điểm khác biệt lớn của hệ thống:
+
+tài sản có thể có serial/mã định danh
+
+nếu không có, hệ thống cho phép tạo mã nội bộ/tem QR
+
+Volunteer tiếp nhận, kiểm tra tình trạng, gắn hồ sơ tài sản và lịch sử luân chuyển
+
+Admin xác nhận để tài sản trở thành nguồn lực đang sử dụng của chiến dịch
+
+5. Huỷ cam kết
+
+USER được phép hủy cam kết chỉ khi chưa được tiếp nhận/xác nhận. Khi hủy, hệ thống giải phóng chỉ tiêu nhu cầu và cập nhật lại tiến độ. Nếu đóng góp đã được tiếp nhận thì không thể hủy; lúc đó phải xử lý theo luồng hoàn trả hoặc hỗ trợ riêng.
+
+6. Yêu cầu minh bạch
+
+Hệ thống phải có:
+
+lịch sử ủng hộ
+
+trạng thái ủng hộ
+
+chứng từ/biên nhận
+
+báo cáo đóng góp theo chiến dịch, donor, loại đóng góp
+
+giới hạn dữ liệu nhạy cảm theo quyền truy cập
+
+III. NGHIỆP VỤ 3 — QUY TRÌNH HOÀN TRẢ TÀI SẢN MƯỢN
+
+Đây là nghiệp vụ thứ ba và cũng là phần đặc thù nhất của hệ thống.
+
+1. Mục tiêu
+
+Cho phép người đã cho mượn tài sản (thuyền, xe, máy bơm, máy phát điện...) gửi yêu cầu nhận lại tài sản sau khi chiến dịch kết thúc hoặc khi tài sản đã đủ điều kiện hoàn trả. Tài liệu nêu rõ donor có thể yêu cầu hoàn trả một phần hoặc toàn bộ tài sản đã cho mượn, khi tài sản đang ở trạng thái “đang sử dụng/đang giữ” và đạt điều kiện hoàn trả.
+
+2. Điều kiện để phát sinh hoàn trả
+
+Muốn tạo yêu cầu hoàn trả, các điều kiện phải đúng:
+
+giao dịch là loại tài sản mượn
+
+tài sản đã được tiếp nhận/xác nhận
+
+tài sản chưa hoàn trả
+
+tài sản còn tồn tại trong hệ thống
+
+chiến dịch đã kết thúc hoặc tài sản đủ điều kiện hoàn trả
+
+3. Luồng hoàn trả chuẩn hóa
+Bước 1 — USER tạo yêu cầu hoàn trả
+
+USER vào danh sách tài sản đã cho mượn, xem tình trạng và vị trí giữ hiện tại (nếu có), chọn một phần hoặc toàn bộ tài sản cần nhận lại, chọn thời gian hoặc cách nhận, ghi chú và gửi yêu cầu. Hệ thống tạo phiếu hoàn trả ở trạng thái CHO_XU_LY.
+
+Bước 2 — ADMIN phê duyệt
+
+ADMIN xem yêu cầu hoàn trả, đánh giá tính hợp lệ, lập kế hoạch bàn giao:
+
+thời gian
+
+địa điểm
+
+người phụ trách
+
+tình trạng chuẩn bị tài sản
+
+Theo tài liệu, Admin là người phê duyệt yêu cầu hoàn trả, lên kế hoạch bàn giao, xác nhận hoàn tất và lưu biên bản/chứng từ hoàn trả.
+
+Bước 3 — VOLUNTEER thực hiện bàn giao
+
+Volunteer chuẩn bị tài sản, bàn giao cho người nhận hoặc đơn vị vận chuyển, ghi nhận:
+
+ảnh
+
+số lượng
+
+tình trạng
+
+người nhận
+
+thời gian
+
+vị trí
+rồi cập nhật trạng thái để Admin xác nhận hoàn tất.
+
+Bước 4 — ADMIN xác nhận hoàn tất
+
+ADMIN kiểm tra biên bản và đóng hồ sơ hoàn trả. Nếu thành công, tài sản chuyển sang trạng thái đã hoàn trả.
+
+4. Hai tình huống ngoại lệ bắt buộc phải xử lý
+4.1. Tài sản đang sử dụng
+
+Nếu donor yêu cầu hoàn trả khi tài sản còn đang được phân bổ sử dụng, hệ thống phải thông báo “tài sản đang sử dụng, dự kiến hoàn trả vào ngày …” và cho phép gửi yêu cầu chờ.
+
+4.2. Không xác định được vị trí tài sản
+
+Nếu hệ thống không xác định được vị trí hiện tại, phải tự động kích hoạt truy vết tài sản mượn. Tài liệu cũng có use case riêng cho truy vết tài sản theo donor, vị trí, lịch sử luân chuyển và tình trạng.
+
+5. Xử lý sự cố sau chiến dịch
+
+Nếu tài sản:
+
+hư hỏng
+
+mất
+
+thiếu phụ kiện
+
+trả trễ
+thì hệ thống phải tạo hồ sơ sự cố, gắn với tài sản, chứng từ và người xử lý; sau đó Admin đánh giá và kết luận hướng xử lý. Đây là phần rất quan trọng để bảo đảm trách nhiệm giải trình.
+
+6. Trạng thái nên chuẩn hóa khi triển khai
+Trạng thái tài sản
+
+ACTIVE_LOAN
+
+RETURN_PENDING
+
+RETURNED
+
+DAMAGED
+
+LOST
+
+Trạng thái yêu cầu hoàn trả
+
+REQUESTED
+
+APPROVED
+
+SCHEDULED
+
+RETURNED_PENDING_CONFIRM
+
+CLOSED
+
+REJECTED
+
+ISSUE_OPEN
+
+5) Các chức năng hỗ trợ không thể thiếu
+5.1. Quản lý chiến dịch
+
+Chiến dịch phải được tạo từ yêu cầu đã xác minh, sau đó thiết lập tối thiểu:
+
+thời gian
+
+nhu cầu
+
+điểm tập kết
+
+điểm cứu trợ
+
+5.2. Điểm tập kết
+
+Là nơi nhận hiện vật/tài sản, có:
+
+tên điểm
+
+địa chỉ
+
+người phụ trách
+
+giờ hoạt động
+
+sức chứa
+
+khả năng nhận loại hàng nào
+
+5.3. Điểm cứu trợ
+
+Là nơi phát hàng/hỗ trợ trực tiếp, có:
+
+tên điểm
+
+địa chỉ/tọa độ
+
+khu vực phục vụ
+
+thời gian phục vụ
+
+liên hệ địa phương
+
+mức ưu tiên
+
+5.4. Theo dõi tiến độ chiến dịch
+
+Người dùng xem được:
+
+tổng nhu cầu theo hạng mục
+
+tổng đã nhận
+
+% hoàn thành
+
+phần còn thiếu
+
+tiến độ theo thời gian
+Nếu dữ liệu đóng góp chưa công khai, hệ thống chỉ hiển thị ở mức tổng quan hoặc ẩn chi tiết theo donor.
+
+5.5. Báo cáo và thống kê
+
+Admin có thể xem:
+
+báo cáo chiến dịch
+
+báo cáo đóng góp
+
+báo cáo tài sản mượn
+
+báo cáo điều phối
+
+báo cáo hiệu suất chiến dịch
+Các KPI bao gồm % hoàn thành nhu cầu, mốc 25/50/75/100%, số hoạt động/ngày, tỷ lệ giao thành công, backlog yêu cầu, top donors, trạng thái tài sản mượn, tồn kho và điều phối.
+
+6) Chuẩn hóa kiến trúc chức năng của website
+6.1. Khối public
+
+Danh sách chiến dịch
+
+Chi tiết chiến dịch
+
+Theo dõi tiến độ
+
+Đóng góp
+
+Lịch sử và chứng từ của tôi
+
+Minh bạch đóng góp công khai
+
+6.2. Khối nội bộ
+
+Quản lý yêu cầu cứu trợ
+
+Xác minh và tạo chiến dịch
+
+Thiết lập nhu cầu
+
+Quản lý tiếp nhận/điều phối
+
+Quản lý tài sản mượn
+
+Hoàn trả tài sản
+
+Báo cáo/thống kê/audit
+
+6.3. Khối mobile/responsive cho Volunteer
+
+Tiếp nhận tại điểm tập kết
+
+Chụp ảnh, đính kèm chứng từ
+
+Báo cáo hiện trường
+
+Bàn giao hoàn trả
+
+7) Dữ liệu lõi mà hệ thống phải quản lý
+
+Để triển khai đúng, hệ thống bắt buộc phải có các nhóm dữ liệu sau:
+
+users, user_account_role, volunteer_profile
+
+yeu_cau, yeu_cau_nhu_cau, tien_tram
+
+chien_dich, nhu_cau, diem_tap_ket, diem_cuu_tro
+
+dong_gop, dong_gop_item, giao_dich_tien, tiep_nhan, tiep_nhan_item
+
+tai_san, tai_san_di_chuyen
+
+yeu_cau_hoan_tra, phieu_hoan_tra, su_co_tai_san
+
+attachment, entity_attachment
+
+audit_log
+
+Đây là bộ xương sống để bảo đảm:
+
+dữ liệu chuẩn hóa
+
+không trùng lặp logic
+
+hỗ trợ truy vết
+
+đủ để tính báo cáo
+
+đủ để code backend/API ngay
+
+8) Những nguyên tắc nghiệp vụ phải giữ khi triển khai
+
+Không cộng tiến độ khi mới cam kết
+Chỉ cộng khi đã xác nhận.
+
+Cam kết được phép hủy, nhưng chỉ trước khi tiếp nhận/xác nhận.
+
+Đóng góp tài sản mượn phải có hồ sơ tài sản riêng, không được chỉ lưu như một dòng hiện vật chung.
+
+Mọi bước quan trọng phải có chứng từ hoặc bằng chứng:
+
+ảnh
+
+biên nhận
+
+mã giao dịch
+
+GPS
+
+người giao/nhận
+
+Hoàn trả không phải là “hủy đóng góp”
+Hoàn trả chỉ áp dụng với tài sản mượn; hủy áp dụng cho cam kết chưa xác nhận.
+
+Dữ liệu công khai và dữ liệu nội bộ phải tách rõ
+
+công khai: tiến độ, tổng hợp, lịch sử hỗ trợ ở mức cho phép
+
+nội bộ: thông tin nhạy cảm, donor khác, dữ liệu điều phối chi tiết, vị trí tài sản theo quyền
+
+Audit trail là bắt buộc
+Mọi thay đổi trạng thái, xác nhận, từ chối, điều chỉnh, xuất báo cáo đều phải ghi log.
+
+9) Phi chức năng và định hướng kỹ thuật
+
+Hệ thống cần đạt:
+
+xác thực và phân quyền chặt bằng JWT/RBAC
+
+dữ liệu bền vững, toàn vẹn, dễ mở rộng trên PostgreSQL
+
+validation đầu vào tốt
+
+bảo mật theo OWASP
+
+hỗ trợ minh bạch, truy vết, báo cáo
+
+có khả năng mở rộng về realtime bằng WebSocket và kiến trúc event-driven bằng Kafka khi cần
+
+10) Kết luận ngắn gọn
+
+Nếu cô đọng toàn bộ website lại, thì đây là một hệ thống gồm 3 trục chính:
+
+Trục 1: Yêu cầu cứu trợ
+Nhận yêu cầu thực tế từ người cần giúp → xác minh → chuyển thành chiến dịch.
+
+Trục 2: Đóng góp
+Công bố nhu cầu theo chiến dịch → ghi nhận cam kết → tiếp nhận/xác nhận → cập nhật tiến độ → minh bạch chứng từ.
+
+Trục 3: Hoàn trả tài sản mượn
+Theo dõi tài sản cho mượn trong suốt chiến dịch → người cho mượn gửi yêu cầu hoàn trả → bàn giao → xác nhận → xử lý sự cố nếu có.
+
+Ba trục này liên kết chặt với nhau, tạo thành một vòng đời nghiệp vụ đầy đủ, thực tế và có thể triển khai thành sản phẩm thật.

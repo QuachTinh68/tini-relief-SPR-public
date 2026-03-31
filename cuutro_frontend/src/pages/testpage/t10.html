@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TiNi Relief - Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- BIẾN MÀU SẮC (THEME VARIABLES) --- */
+:root {
+    --bg-color: #F4F7F9;        /* Nền xám cực nhạt */
+    --card-bg: #FFFFFF;         /* Nền card trắng */
+    --text-main: #334155;       /* Xám đậm cho text chính */
+    --text-muted: #64748B;      /* Xám nhạt cho text phụ */
+    
+    /* Semantic Colors */
+    --primary: #0EA5E9;         /* Xanh dương chủ đạo */
+    --success: #10B981;         /* Xanh lá - Hoàn tất/Ổn định */
+    --warning: #F59E0B;         /* Cam/Vàng - Cảnh báo/Chờ */
+    --danger:  #EF4444;         /* Đỏ - Nguy hiểm/Quá tải */
+    --info:    #3B82F6;         /* Xanh dương nhạt - Thông tin */
+    
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --shadow-soft: 0 4px 12px rgba(0,0,0,0.04);
+}
+
+/* --- RESET & BASE --- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-main);
+}
+
+/* --- LAYOUT CHÍNH --- */
+.dashboard-layout {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* --- SIDEBAR --- */
+.sidebar {
+    width: 260px;
+    background-color: var(--card-bg);
+    border-right: 1px solid #E2E8F0;
+    display: flex;
+    flex-direction: column;
+}
+
+.logo {
+    padding: 24px;
+    font-size: 1.2rem;
+    color: var(--primary);
+    border-bottom: 1px solid #E2E8F0;
+}
+
+.nav-menu {
+    list-style: none;
+    padding: 16px 0;
+}
+
+.nav-menu li {
+    padding: 12px 24px;
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.2s ease;
+}
+
+.nav-menu li:hover, .nav-menu li.active {
+    background-color: #F0F9FF;
+    color: var(--primary);
+    border-right: 4px solid var(--primary);
+}
+
+/* --- MAIN CONTENT --- */
+.main-content {
+    flex: 1;
+    padding: 24px 32px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px; /* Khoảng cách giữa các tầng */
+}
+
+/* --- CARD DÙNG CHUNG --- */
+.card {
+    background-color: var(--card-bg);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-soft);
+    padding: 24px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+}
+
+/* --- TẦNG 1: HEADER --- */
+.top-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.filters select {
+    padding: 8px 16px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    margin-right: 12px;
+    color: var(--text-main);
+    background: #fff;
+}
+
+.quick-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-primary {
+    background-color: var(--primary);
+    color: white;
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+}
+
+.user-profile img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+}
+
+/* --- TẦNG 2: KPI CARDS --- */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.kpi-title {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+
+.kpi-value {
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+/* Tiện ích màu chữ */
+.text-success { color: var(--success); }
+.text-warning { color: var(--warning); }
+.text-danger { color: var(--danger); }
+.text-info { color: var(--info); }
+
+/* --- TẦNG 3: COMMAND CENTER (Tỷ lệ 7:5) --- */
+.command-center {
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    gap: 24px;
+}
+
+.mock-map {
+    margin-top: 16px;
+    height: 300px;
+    background-color: #E2E8F0;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+/* --- BẢNG DỮ LIỆU (STATUS BOARD) --- */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+}
+
+.data-table th, .data-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #F1F5F9;
+}
+
+.data-table th {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.data-table tbody tr:hover {
+    background-color: #F8FAFC;
+}
+
+/* Badge Trạng Thái */
+.badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.bg-danger { background-color: #FEE2E2; color: var(--danger); }
+.bg-warning { background-color: #FEF3C7; color: var(--warning); }
+.bg-success { background-color: #D1FAE5; color: var(--success); }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-layout">
+    <aside class="sidebar">
+        <div class="logo">
+            <h2>TiNi Relief</h2>
+        </div>
+        <ul class="nav-menu">
+            <li class="active"><i class="fa-solid fa-chart-pie"></i> Tổng quan</li>
+            <li><i class="fa-solid fa-life-ring"></i> Yêu cầu cứu trợ</li>
+            <li><i class="fa-solid fa-flag"></i> Chiến dịch</li>
+            <li><i class="fa-solid fa-box-open"></i> Tiếp nhận & Kho</li>
+            <li><i class="fa-solid fa-truck-fast"></i> Phương tiện</li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        
+        <header class="top-header">
+            <div class="filters">
+                <select><option>Hôm nay</option><option>7 ngày qua</option></select>
+                <select><option>Tất cả khu vực</option><option>Thừa Thiên Huế</option></select>
+            </div>
+            <div class="quick-actions">
+                <button class="btn btn-primary">+ Tạo chiến dịch</button>
+                <div class="user-profile">
+                    <img src="https://ui-avatars.com/api/?name=Admin&background=0D8ABC&color=fff" alt="User">
+                    <span>Admin Điều Phối</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="kpi-grid">
+            <div class="card kpi-card">
+                <div class="kpi-title">Yêu cầu chờ xử lý</div>
+                <div class="kpi-value text-warning">12</div>
+            </div>
+            <div class="card kpi-card">
+                <div class="kpi-title">Chiến dịch đang mở</div>
+                <div class="kpi-value text-success">5</div>
+            </div>
+            <div class="card kpi-card">
+                <div class="kpi-title">Tổng giá trị (VNĐ)</div>
+                <div class="kpi-value text-info">1.2B</div>
+            </div>
+            <div class="card kpi-card">
+                <div class="kpi-title">Điểm tập kết cảnh báo</div>
+                <div class="kpi-value text-danger">2</div>
+            </div>
+        </section>
+
+        <section class="command-center">
+            <div class="card map-container">
+                <h3>Bản đồ điều phối</h3>
+                <div class="mock-map">
+                    <span>GIS Map Placeholder</span>
+                </div>
+            </div>
+            
+            <div class="card status-board">
+                <h3>Trạng thái Kho (Status Board)</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Điểm tập kết</th>
+                            <th>Mặt hàng</th>
+                            <th>Tình trạng</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Kho Huế</td>
+                            <td>Áo phao</td>
+                            <td><span class="badge bg-danger">Thiếu hụt</span></td>
+                        </tr>
+                        <tr>
+                            <td>Kho Quảng Trị</td>
+                            <td>Gạo</td>
+                            <td><span class="badge bg-warning">Sắp đầy (90%)</span></td>
+                        </tr>
+                        <tr>
+                            <td>Kho Đà Nẵng</td>
+                            <td>Nước sạch</td>
+                            <td><span class="badge bg-success">Ổn định</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+</body>
+</html>

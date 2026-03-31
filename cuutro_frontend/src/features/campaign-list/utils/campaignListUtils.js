@@ -1,0 +1,78 @@
+import {
+  API_BASE_URL,
+  STATUS_LABELS,
+} from '../data/campaignListData'
+
+export function formatDate(value, fallbackDate) {
+  if (!value) return fallbackDate
+
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return fallbackDate
+
+  return date.toLocaleDateString('vi-VN')
+}
+
+export function formatCurrency(value) {
+  return new Intl.NumberFormat('vi-VN', {
+    style: 'currency',
+    currency: 'VND',
+    maximumFractionDigits: 0,
+  }).format(Number(value || 0))
+}
+
+export function getProgress(received, requested) {
+  if (!requested || requested <= 0) return 0
+  return Math.min(100, Math.round((received / requested) * 100))
+}
+
+export function getRemainingDaysLabel(fundraisingEndAt) {
+  if (!fundraisingEndAt) return 'Chưa có hạn'
+
+  const end = new Date(fundraisingEndAt)
+  if (Number.isNaN(end.getTime())) return 'Chưa có hạn'
+
+  const diffMs = end.getTime() - Date.now()
+  const days = Math.ceil(diffMs / (1000 * 60 * 60 * 24))
+
+  if (days < 0) return 'Đã kết thúc'
+  if (days === 0) return 'Hết hạn hôm nay'
+  return `Còn ${days} ngày`
+}
+
+export function mapCampaigns(rows) {
+  function resolveImageUrl(value) {
+    const raw = String(value || '').trim()
+    if (!raw) return ''
+    if (/^https?:\/\//i.test(raw)) return raw
+    if (raw.startsWith('/')) return `${API_BASE_URL}${raw}`
+    return `${API_BASE_URL}/${raw}`
+  }
+
+  return rows.map((item, index) => {
+    const supportStatus = String(item.supportStatus || '').toUpperCase()
+    const isSos = Boolean(item.isSos)
+    let urgency = ''
+    if (isSos || supportStatus === 'UNASSIGNED') urgency = 'Rất cao'
+    else if (supportStatus === 'TEAM_EN_ROUTE' || supportStatus === 'PARTIAL') urgency = 'Cao'
+    else if (supportStatus === 'SUFFICIENT') urgency = 'Trung bình'
+    else if (supportStatus === 'COMPLETED') urgency = 'Thấp'
+
+    const rawStatus = String(item.status || '').toUpperCase()
+    const status = STATUS_LABELS[rawStatus] || item.status || 'Không xác định'
+    return {
+      id: item.id ?? `campaign-${index}`,
+      title: item.title || 'Chiến dịch cứu trợ',
+      story: item.story || 'Chiến dịch đang cập nhật mô tả từ hệ thống.',
+      status,
+      requested: Number(item.requested ?? 0),
+      received: Number(item.received ?? 0),
+      donors: Number(item.donors ?? 0),
+      verifiedAt: formatDate(item.verifiedAt || item.createdAt, '—'),
+      fundraisingEndAt: item.fundraisingEndAt ?? null,
+      location: item.location || 'Chưa cập nhật địa điểm',
+      category: item.categoryName || 'Chưa phân loại',
+      urgency,
+      image: resolveImageUrl(item.imageUrl),
+    }
+  })
+}

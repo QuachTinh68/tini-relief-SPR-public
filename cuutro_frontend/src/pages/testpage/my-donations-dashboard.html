@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ủng hộ của tôi - Dashboard</title>
+  <script src="https://unpkg.com/lucide@0.462.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --bg: #f5f8f7;
+      --card: #ffffff;
+      --text: #202124;
+      --muted: #5f6368;
+      --line: #e6ebea;
+      --success: #1e8e3e;
+      --success-soft: #e6f4ea;
+      --warning: #d98b00;
+      --warning-soft: #fff3df;
+      --danger: #c53929;
+      --danger-soft: #fde8e6;
+      --info: #1a73e8;
+      --shadow: 0 10px 24px rgba(18, 36, 32, 0.08);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", "Segoe UI", Arial, sans-serif;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    .container {
+      width: min(1240px, 94vw);
+      margin: 24px auto 56px;
+    }
+
+    .page-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .page-head h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+
+    .page-head p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .head-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      background: #fff;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); }
+    .btn-primary {
+      background: var(--success);
+      color: #fff;
+    }
+    .btn-outline { border-color: #cfd8d6; color: #1f3832; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      padding: 14px 16px 14px 14px;
+      height: 112px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .kpi-title {
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      padding-right: 34px;
+      line-height: 1.35;
+    }
+
+    .kpi-value {
+      font-size: 2rem;
+      font-weight: 900;
+      line-height: 1.2;
+      padding-right: 0;
+      color: #ffffff;
+      text-align: center;
+      width: 100%;
+    }
+
+    .kpi-icon {
+      position: absolute;
+      right: 12px;
+      top: 12px;
+      width: 22px;
+      height: 22px;
+      color: #ffffff;
+      opacity: 1;
+      pointer-events: none;
+      stroke: #ffffff;
+      stroke-width: 2;
+    }
+
+    .kpi-card.kpi-overview {
+      background: #26C6DA;
+      border-color: #26C6DA;
+    }
+
+    .kpi-card.kpi-turns {
+      background: #42A5F5;
+      border-color: #42A5F5;
+    }
+
+    .kpi-card.kpi-processing {
+      background: #66BB6A;
+      border-color: #66BB6A;
+    }
+
+    .kpi-card.kpi-completed {
+      background: #FFCA28;
+      border-color: #FFCA28;
+    }
+
+    .kpi-card.kpi-value-total {
+      background: #F57C00;
+      border-color: #F57C00;
+    }
+
+    .kpi-card.kpi-value-total .kpi-value {
+      font-size: 1.58rem;
+      line-height: 1.15;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .tabs-wrap {
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #fafdfc;
+    }
+
+    .tab {
+      border: 1px solid #d7e1df;
+      background: #fff;
+      color: #28443d;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      border-color: #18834f;
+      background: #1e8e3e;
+      color: #fff;
+    }
+
+    .filters {
+      padding: 12px;
+      display: flex;
+      align-items: stretch;
+      flex-wrap: nowrap;
+      gap: 10px;
+      border-bottom: 1px solid var(--line);
+      overflow-x: auto;
+    }
+
+    .filter-field {
+      position: relative;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      flex: 1 1 0;
+    }
+
+    .filter-field.filter-search { flex: 1.6 1 0; }
+    .filter-field.filter-status,
+    .filter-field.filter-time,
+    .filter-field.filter-sort { flex: 1 1 0; }
+
+    .filter-field i {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: #6b7c76;
+      pointer-events: none;
+    }
+
+    .filter-field .lucide {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: #6b7c76;
+      pointer-events: none;
+      stroke-width: 2.1;
+    }
+
+    .filters input, .filters select {
+      width: 100%;
+      border: 1px solid #d5dddb;
+      border-radius: 10px;
+      padding: 10px 11px 10px 34px;
+      font-size: 0.88rem;
+      background: #fff;
+      color: #21342f;
+      min-height: 40px;
+      height: 40px;
+      line-height: 1.2;
+      display: block;
+    }
+
+    .filters select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      padding-right: 30px;
+      background-image:
+        linear-gradient(45deg, transparent 50%, #758780 50%),
+        linear-gradient(135deg, #758780 50%, transparent 50%);
+      background-position:
+        calc(100% - 14px) 17px,
+        calc(100% - 9px) 17px;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+
+    .filters .btn {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      min-height: 40px;
+      height: 40px;
+      align-self: stretch;
+    }
+
+    .view-switch {
+      padding: 12px;
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--line);
+      background: #fcfefe;
+    }
+
+    .view-btn {
+      border: 1px solid #d4e0dd;
+      border-radius: 9px;
+      background: #fff;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .view-btn.active {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    .content-wrap { padding: 14px; }
+
+    .campaign-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      margin-bottom: 12px;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .campaign-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 26px rgba(14, 34, 29, 0.08);
+    }
+
+    .campaign-head {
+      display: grid;
+      grid-template-columns: 92px 1fr auto;
+      gap: 12px;
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .thumb {
+      width: 92px;
+      height: 72px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #d1ece1, #e7f6ef);
+      border: 1px solid #cde1db;
+      display: grid;
+      place-items: center;
+      color: #2b5e4a;
+      font-weight: 800;
+      font-size: 0.84rem;
+    }
+
+    .campaign-meta h3 {
+      margin: 0 0 6px;
+      font-size: 1.03rem;
+      line-height: 1.32;
+    }
+
+    .campaign-meta p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 6px 10px;
+      white-space: nowrap;
+      height: fit-content;
+    }
+
+    .badge.live { background: var(--success); color: #ffffff; border: 1px solid var(--success); }
+    .badge.done { background: #eceff1; color: #4e5960; border: 1px solid #d4dbe0; }
+    .badge.pending { background: #E65100; color: #ffffff; border: 1px solid #E65100; }
+
+    .campaign-stats {
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfdfd;
+    }
+
+    .stat-box {
+      border: 1px solid #e5ecea;
+      border-radius: 10px;
+      padding: 9px 10px;
+      background: #fff;
+    }
+
+    .stat-box .label { color: var(--muted); font-size: 0.77rem; }
+    .stat-box .value { margin-top: 4px; font-size: 0.96rem; font-weight: 750; }
+
+    .support-table-wrap {
+      padding: 10px 12px;
+    }
+
+    .support-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      border: 1px solid #e4ece9;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .support-table th,
+    .support-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #edf2f1;
+      font-size: 0.84rem;
+      text-align: left;
+      vertical-align: middle;
+      word-break: break-word;
+    }
+
+    .support-table th {
+      background: #f4f8f7;
+      color: #3a544d;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .support-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .actions {
+      padding: 10px 12px 12px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .detail-block {
+      margin: 0 12px 12px;
+      border: 1px dashed #cfe0dc;
+      background: #f8fcfb;
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .item-progress-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .item-progress-card {
+      border: 1px solid #dbe7e4;
+      border-radius: 10px;
+      background: #fff;
+      padding: 9px 10px;
+    }
+
+    .item-progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+      font-size: 0.85rem;
+    }
+
+    .item-progress-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: #23473d;
+    }
+
+    .item-progress-meta {
+      color: #4f645d;
+      font-size: 0.8rem;
+      margin-bottom: 8px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .item-progress-links {
+      margin-top: 8px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .mini-card {
+      border: 1px solid #dce8e5;
+      border-radius: 10px;
+      padding: 9px;
+      background: #fff;
+      font-size: 0.84rem;
+    }
+
+    .mini-card h4 { margin: 0 0 8px; font-size: 0.9rem; }
+
+    .process-track {
+      width: 100%;
+      margin-top: 6px;
+      padding: 4px 2px 2px;
+    }
+
+    .progressbar {
+      counter-reset: step;
+      display: flex;
+      justify-content: space-between;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      gap: 0;
+    }
+
+    .progressbar li {
+      position: relative;
+      text-align: center;
+      flex: 1;
+      color: #b0b8bc;
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.25;
+      padding: 0 4px;
+    }
+
+    .progressbar li::before {
+      content: counter(step);
+      counter-increment: step;
+      width: 32px;
+      height: 32px;
+      line-height: 29px;
+      border: 2px solid #c8d1d5;
+      display: block;
+      text-align: center;
+      margin: 0 auto 8px;
+      border-radius: 50%;
+      background: #fff;
+      color: #99a5aa;
+      font-weight: 700;
+      transition: all 0.25s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    .progressbar li::after {
+      content: "";
+      position: absolute;
+      width: 100%;
+      height: 3px;
+      background: #d4dde0;
+      top: 15px;
+      left: -50%;
+      z-index: 1;
+      transition: all 0.25s ease;
+    }
+
+    .progressbar li:first-child::after { content: none; }
+
+    .progressbar li.active {
+      color: #1e8e3e;
+    }
+
+    .progressbar li.active::before {
+      border-color: #1e8e3e;
+      background: #1e8e3e;
+      color: #fff;
+      content: "✓";
+    }
+
+    .progressbar li.active + li::after {
+      background: #1e8e3e;
+    }
+
+    .progressbar li small {
+      display: block;
+      margin-top: 3px;
+      font-size: 0.72rem;
+      color: #8b959b;
+      font-weight: 500;
+    }
+
+    .asset-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+
+    .asset-title { margin: 0 0 8px; font-size: 0.96rem; }
+
+    .asset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 0.84rem;
+      margin-bottom: 8px;
+    }
+
+    .asset-progress {
+      height: 9px;
+      border-radius: 999px;
+      background: #e6ecea;
+      overflow: hidden;
+      margin: 7px 0 6px;
+    }
+
+    .asset-progress > div {
+      width: 66%;
+      height: 100%;
+      background: linear-gradient(90deg, #1e8e3e, #4dae67);
+    }
+
+    .table-view { display: none; }
+    .table-view.active, .campaign-view.active { display: block; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px;
+      font-size: 0.84rem;
+      border-bottom: 1px solid #edf2f1;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f4f8f7;
+      font-weight: 700;
+      color: #2f4a43;
+      font-size: 0.82rem;
+    }
+
+    tr:hover td { background: #fbfefd; }
+
+    .chip {
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 4px 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid transparent;
+    }
+
+    .chip.registered { background: #FFFDE7; color: #F9A825; border-color: #F9A825; }
+    .chip.approved { background: #FFF3E0; color: #E67E22; border-color: #E67E22; }
+    .chip.shipping { background: #EAF4FB; color: #2980B9; border-color: #2980B9; }
+    .chip.delivered { background: #E8F5E9; color: #27AE60; border-color: #27AE60; }
+    .chip.success { background: #E8F5E9; color: #27AE60; border-color: #27AE60; }
+    .chip.warning { background: #FFFDE7; color: #F9A825; border-color: #F9A825; }
+    .chip.danger { background: #FFEBEE; color: #C62828; border-color: #C62828; }
+    .chip.gray { background: #eef2f3; color: #5f6770; border-color: #d7dee3; }
+
+    .empty-note {
+      margin-top: 10px;
+      border: 1px dashed #d4e0dd;
+      border-radius: 12px;
+      padding: 12px;
+      color: #536963;
+      background: #fcfffe;
+      font-size: 0.86rem;
+    }
+
+    @media (max-width: 1120px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .filters { flex-wrap: nowrap; overflow-x: auto; }
+      .filter-field { flex: 0 0 clamp(170px, 24vw, 220px); }
+      .filter-field.filter-search { flex: 0 0 clamp(250px, 34vw, 340px); }
+      .campaign-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .detail-grid, .asset-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .campaign-head { grid-template-columns: 1fr; }
+      .progressbar li { font-size: 0.74rem; }
+      .progressbar li::before {
+        width: 28px;
+        height: 28px;
+        line-height: 25px;
+      }
+      .page-head { flex-direction: column; align-items: flex-start; }
+      .head-actions { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="page-head">
+      <div>
+        <h1>Ủng hộ của tôi</h1>
+      </div>
+      <div class="head-actions">
+        <button class="btn btn-outline">Xuất lịch sử</button>
+        <button class="btn btn-outline">Tải biên nhận</button>
+        <button class="btn btn-primary">Ủng hộ tiếp</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <article class="kpi-card kpi-overview">
+        <i class="kpi-icon" data-lucide="layers-3"></i>
+        <div class="kpi-title">Tổng số chiến dịch đã ủng hộ</div>
+        <div class="kpi-value">8</div>
+      </article>
+      <article class="kpi-card kpi-turns">
+        <i class="kpi-icon" data-lucide="list-checks"></i>
+        <div class="kpi-title">Tổng số lượt ủng hộ</div>
+        <div class="kpi-value">12</div>
+      </article>
+      <article class="kpi-card kpi-processing">
+        <i class="kpi-icon" data-lucide="clock-3"></i>
+        <div class="kpi-title">Ủng hộ đang xử lý</div>
+        <div class="kpi-value">3</div>
+      </article>
+      <article class="kpi-card kpi-completed">
+        <i class="kpi-icon" data-lucide="badge-check"></i>
+        <div class="kpi-title">Chiến dịch đã hoàn tất</div>
+        <div class="kpi-value">2</div>
+      </article>
+      <article class="kpi-card kpi-value-total">
+        <i class="kpi-icon" data-lucide="wallet-cards"></i>
+        <div class="kpi-title">Tổng giá trị đã ủng hộ</div>
+        <div class="kpi-value">18.500.000đ</div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="filters">
+        <div class="filter-field filter-search">
+          <i data-lucide="search"></i>
+          <input type="text" placeholder="Tìm theo tên chiến dịch / hạng mục..." />
+        </div>
+        <div class="filter-field filter-status">
+          <i data-lucide="badge-check"></i>
+          <select>
+            <option>Trạng thái</option>
+            <option>Đã xác nhận</option>
+            <option>Đang xử lý</option>
+            <option>Đã hoàn tất</option>
+            <option>Bị từ chối</option>
+          </select>
+        </div>
+        <div class="filter-field filter-time">
+          <i data-lucide="calendar-range"></i>
+          <select>
+            <option>Thời gian</option>
+            <option>7 ngày gần nhất</option>
+            <option>30 ngày gần nhất</option>
+            <option>Quý này</option>
+            <option>Năm nay</option>
+          </select>
+        </div>
+        <div class="filter-field filter-sort">
+          <i data-lucide="arrow-up-down"></i>
+          <select>
+            <option>Mới nhất</option>
+            <option>Cũ nhất</option>
+            <option>Giá trị cao nhất</option>
+            <option>Nhiều lần ủng hộ nhất</option>
+          </select>
+        </div>
+        <button class="btn btn-outline" aria-label="Đặt lại bộ lọc" title="Đặt lại bộ lọc"><i data-lucide="rotate-ccw"></i></button>
+      </div>
+
+      <div class="view-switch">
+        <button class="view-btn active" data-view="campaign">Xem theo chiến dịch</button>
+        <button class="view-btn" data-view="table">Xem theo từng lần ủng hộ</button>
+      </div>
+
+      <div class="content-wrap">
+        <div id="campaignView" class="campaign-view active">
+          <article class="campaign-card">
+            <div class="campaign-head">
+              <div class="thumb">Ảnh chiến dịch</div>
+              <div class="campaign-meta">
+                <h3>Cứu trợ lũ Huế - Thuận An 02/2026</h3>
+                <p>Bạn đã ủng hộ từ: 12/03/2026 · Tổng số lần ủng hộ: 4 · Lần gần nhất: 28/03/2026</p>
+              </div>
+              <span class="badge live">Đang diễn ra</span>
+            </div>
+
+            <div class="campaign-stats">
+              <div class="stat-box"><div class="label">Tổng đã ủng hộ</div><div class="value">5.700.000đ</div></div>
+              <div class="stat-box"><div class="label">Tiền mặt</div><div class="value">3.000.000đ</div></div>
+              <div class="stat-box"><div class="label">Đang xử lý</div><div class="value">1 đóng góp</div></div>
+            </div>
+
+            <div class="support-table-wrap">
+              <table class="support-table">
+                <thead>
+                  <tr>
+                    <th>Hạng mục</th>
+                    <th>Loại đóng góp</th>
+                    <th>Số lượng / Giá trị</th>
+                    <th>Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Quỹ ứng cứu khẩn cấp</strong></td>
+                    <td>Tiền mặt</td>
+                    <td>3.000.000đ</td>
+                    <td><span class="chip delivered">Đã nhận</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Gạo tẻ</strong></td>
+                    <td>Hiện vật</td>
+                    <td>150kg</td>
+                    <td><span class="chip delivered">Đã nhận</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Nước sạch đóng bình</strong></td>
+                    <td>Hiện vật</td>
+                    <td>20 bình</td>
+                    <td><span class="chip shipping">Đang vận chuyển</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="actions">
+              <a class="btn btn-outline" href="campaign-hue-progress.html"><i data-lucide="layout-list"></i>Xem chi tiết chiến dịch</a>
+              <button class="btn btn-outline">Xem minh chứng / biên nhận</button>
+              <button class="btn btn-primary">Ủng hộ tiếp</button>
+            </div>
+
+          </article>
+
+          <article class="campaign-card">
+            <div class="campaign-head">
+              <div class="thumb">Ảnh chiến dịch</div>
+              <div class="campaign-meta">
+                <h3>Cấp phát nhu yếu phẩm Quảng Trị 03/2026</h3>
+                <p>Bắt đầu ủng hộ: 20/03/2026 · Tổng số lần ủng hộ: 2</p>
+              </div>
+              <span class="badge pending">Đang xử lý</span>
+            </div>
+            <div class="campaign-stats">
+              <div class="stat-box"><div class="label">Tổng đã ủng hộ</div><div class="value">2.800.000đ</div></div>
+              <div class="stat-box"><div class="label">Tiền mặt</div><div class="value">1.500.000đ</div></div>
+              <div class="stat-box"><div class="label">Hiện vật quy đổi</div><div class="value">1.300.000đ</div></div>
+              <div class="stat-box"><div class="label">Số lượt</div><div class="value">2</div></div>
+              <div class="stat-box"><div class="label">Đang xử lý</div><div class="value">1 kiện hàng</div></div>
+            </div>
+            <div class="support-table-wrap">
+              <table class="support-table">
+                <thead>
+                  <tr>
+                    <th>Hạng mục</th>
+                    <th>Loại đóng góp</th>
+                    <th>Số lượng / Giá trị</th>
+                    <th>Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Quỹ cứu trợ tuyến đầu</strong></td>
+                    <td>Tiền mặt</td>
+                    <td>1.500.000đ</td>
+                    <td><span class="chip delivered">Đã nhận</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Gạo tẻ</strong></td>
+                    <td>Hiện vật</td>
+                    <td>80kg</td>
+                    <td><span class="chip shipping">Đang vận chuyển</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Thuyền composite 5 chỗ</strong></td>
+                    <td>Phương tiện</td>
+                    <td>Cho mượn</td>
+                    <td><span class="chip delivered">Đã nhận</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="actions">
+              <a class="btn btn-outline" href="campaign-quangtri-progress.html"><i data-lucide="layout-list"></i>Xem chi tiết chiến dịch</a>
+              <button class="btn btn-primary">Ủng hộ tiếp</button>
+            </div>
+
+          </article>
+        </div>
+
+        <div id="tableView" class="table-view">
+          <table>
+            <thead>
+              <tr>
+                <th>Mã ủng hộ</th>
+                <th>Tên chiến dịch</th>
+                <th>Hạng mục</th>
+                <th>Loại</th>
+                <th>Giá trị</th>
+                <th>Thời gian</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>DG-20260328-01</td>
+                <td>Cứu trợ lũ Huế - Thuận An 02/2026</td>
+                <td>Quỹ ứng cứu khẩn cấp</td>
+                <td>Chuyển khoản</td>
+                <td>3.000.000đ</td>
+                <td>18:42 28/03/2026</td>
+                <td><span class="chip delivered">Đã nhận</span></td>
+                <td><a class="btn btn-outline" href="campaign-hue-progress.html#item-quy">Xem chi tiết</a></td>
+              </tr>
+              <tr>
+                <td>DG-20260320-14</td>
+                <td>Cấp phát nhu yếu phẩm Quảng Trị 03/2026</td>
+                <td>Gạo tẻ 300kg</td>
+                <td>Hiện vật</td>
+                <td>5.400.000đ</td>
+                <td>09:20 20/03/2026</td>
+                <td><span class="chip shipping">Đang vận chuyển</span></td>
+                <td><a class="btn btn-outline" href="campaign-quangtri-progress.html#item-gao">Xem timeline</a></td>
+              </tr>
+              <tr>
+                <td>DG-20260318-06</td>
+                <td>Cấp phát nhu yếu phẩm Quảng Trị 03/2026</td>
+                <td>Thuyền composite 5 chỗ</td>
+                <td>Phương tiện</td>
+                <td>12.000.000đ</td>
+                <td>14:10 18/03/2026</td>
+                <td><span class="chip delivered">Đã nhận</span></td>
+                <td><a class="btn btn-outline" href="campaign-quangtri-progress.html#item-thuyen">Theo dõi</a></td>
+              </tr>
+              <tr>
+                <td>DG-20260315-02</td>
+                <td>Cứu trợ lũ Huế - Thuận An 02/2026</td>
+                <td>Nước sạch đóng bình 20 bình</td>
+                <td>Hiện vật</td>
+                <td>600.000đ</td>
+                <td>08:00 15/03/2026</td>
+                <td><span class="chip shipping">Đã nhận một phần</span></td>
+                <td><a class="btn btn-outline" href="campaign-hue-progress.html#item-nuoc">Cập nhật giao</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="empty-note">
+          Gợi ý tính năng bổ sung: ghim chiến dịch yêu thích, tóm tắt theo tháng/năm, xuất file lịch sử ủng hộ, tải biên nhận và ảnh tiếp nhận.
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const viewButtons = document.querySelectorAll('.view-btn');
+    const campaignView = document.getElementById('campaignView');
+    const tableView = document.getElementById('tableView');
+
+    viewButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        viewButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const next = btn.dataset.view;
+        if (next === 'table') {
+          campaignView.classList.remove('active');
+          tableView.classList.add('active');
+        } else {
+          tableView.classList.remove('active');
+          campaignView.classList.add('active');
+        }
+      });
+    });
+
+    if (window.lucide) {
+      window.lucide.createIcons();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,921 @@
+export default function CampaignListPage() {
+    const campaigns = [
+      {
+        id: 1,
+        title: "Cứu trợ lũ Huế tháng 02-2026",
+        location: "Thuận An, Thành phố Huế",
+        category: "Khẩn cấp",
+        status: "Đang kêu gọi",
+        urgency: "Rất cao",
+        image:
+          "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1200&q=80",
+        story:
+          "Hỗ trợ 120 hộ dân bị ngập sâu sau mưa lớn, ưu tiên lương thực, nước sạch và phương tiện di chuyển vào khu vực còn chia cắt.",
+        requested: 280000000,
+        received: 192000000,
+        donors: 86,
+        volunteers: 14,
+        reliefPoint: "Trường THCS Thuận An",
+        collectionPoints: 2,
+        needs: [
+          { label: "Gạo", progress: 72, tone: "green" },
+          { label: "Mì tôm", progress: 48, tone: "amber" },
+          { label: "Thuyền mượn", progress: 100, tone: "blue" },
+        ],
+        tags: ["Xác minh", "Có sao kê", "Có hoàn trả tài sản"],
+        verifiedAt: "12/02/2026",
+      },
+      {
+        id: 2,
+        title: "Tiếp sức Trà Leng sau sạt lở",
+        location: "Nam Trà My, Quảng Nam",
+        category: "Cộng đồng",
+        status: "Đang vận hành",
+        urgency: "Cao",
+        image:
+          "https://images.unsplash.com/photo-1518391846015-55a9cc003b25?auto=format&fit=crop&w=1200&q=80",
+        story:
+          "Hỗ trợ 35 hộ dân đang bị cô lập do sạt lở, tập trung nhu yếu phẩm, áo ấm và chi phí trung chuyển hàng hóa.",
+        requested: 160000000,
+        received: 138500000,
+        donors: 52,
+        volunteers: 9,
+        reliefPoint: "Nhà văn hóa thôn 1 Trà Leng",
+        collectionPoints: 1,
+        needs: [
+          { label: "Nhu yếu phẩm", progress: 81, tone: "green" },
+          { label: "Xe tải", progress: 50, tone: "amber" },
+          { label: "Nhân lực", progress: 65, tone: "purple" },
+        ],
+        tags: ["Đã xác minh", "Cập nhật hiện trường", "Còn thiếu vận chuyển"],
+        verifiedAt: "10/02/2026",
+      },
+      {
+        id: 3,
+        title: "Hỗ trợ học sinh vùng cao Quảng Bình",
+        location: "Minh Hóa, Quảng Bình",
+        category: "Giáo dục",
+        status: "Sắp hoàn thành",
+        urgency: "Trung bình",
+        image:
+          "https://images.unsplash.com/photo-1509099836639-18ba1795216d?auto=format&fit=crop&w=1200&q=80",
+        story:
+          "Kêu gọi áo ấm, sách vở và quỹ sửa chữa lớp học tạm cho học sinh vùng cao sau đợt rét đậm kéo dài.",
+        requested: 95000000,
+        received: 88200000,
+        donors: 41,
+        volunteers: 6,
+        reliefPoint: "Điểm trường Ka Oóc",
+        collectionPoints: 1,
+        needs: [
+          { label: "Áo ấm", progress: 95, tone: "green" },
+          { label: "Sách vở", progress: 84, tone: "blue" },
+          { label: "Quỹ sửa lớp", progress: 76, tone: "amber" },
+        ],
+        tags: ["Minh bạch", "Có báo cáo", "Đủ điều kiện đóng chiến dịch"],
+        verifiedAt: "05/02/2026",
+      },
+      {
+        id: 4,
+        title: "Cầu nối y tế cho xã đảo Lý Sơn",
+        location: "Lý Sơn, Quảng Ngãi",
+        category: "Y tế",
+        status: "Mới mở",
+        urgency: "Cao",
+        image:
+          "https://images.unsplash.com/photo-1497486751825-1233686d5d80?auto=format&fit=crop&w=1200&q=80",
+        story:
+          "Vận động thuốc men, máy đo cơ bản và hỗ trợ tàu vận chuyển y tế cho người dân xã đảo trong giai đoạn biển động.",
+        requested: 210000000,
+        received: 34500000,
+        donors: 17,
+        volunteers: 5,
+        reliefPoint: "Trạm Y tế An Hải",
+        collectionPoints: 2,
+        needs: [
+          { label: "Thuốc thiết yếu", progress: 22, tone: "red" },
+          { label: "Thiết bị y tế", progress: 18, tone: "red" },
+          { label: "Vận chuyển", progress: 35, tone: "amber" },
+        ],
+        tags: ["Ưu tiên cao", "Đang kêu gọi", "Thiếu thiết bị"],
+        verifiedAt: "14/02/2026",
+      },
+    ];
+  
+    const currency = (value) =>
+      new Intl.NumberFormat("vi-VN", {
+        style: "currency",
+        currency: "VND",
+        maximumFractionDigits: 0,
+      }).format(value);
+  
+    const progressOf = (received, requested) => Math.min(100, Math.round((received / requested) * 100));
+  
+    const toneClass = {
+      green: "tone-green",
+      blue: "tone-blue",
+      amber: "tone-amber",
+      purple: "tone-purple",
+      red: "tone-red",
+    };
+  
+    const totalRequested = campaigns.reduce((sum, item) => sum + item.requested, 0);
+    const totalReceived = campaigns.reduce((sum, item) => sum + item.received, 0);
+    const totalDonors = campaigns.reduce((sum, item) => sum + item.donors, 0);
+    const totalVolunteers = campaigns.reduce((sum, item) => sum + item.volunteers, 0);
+  
+    return (
+      <div className="page-shell">
+        <style>
+          * { box-sizing: border-box; }
+          body { margin: 0; font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f4f7f6; color: #12211c; }
+          .page-shell {
+            min-height: 100vh;
+            background:
+              radial-gradient(circle at top right, rgba(22, 163, 74, 0.10), transparent 25%),
+              linear-gradient(180deg, #f7faf8 0%, #eef4f1 100%);
+            color: #11211c;
+          }
+          .container {
+            width: min(1200px, calc(100% - 32px));
+            margin: 0 auto;
+          }
+          .hero {
+            padding: 28px 0 20px;
+          }
+          .hero-card {
+            display: grid;
+            grid-template-columns: 1.25fr 0.9fr;
+            gap: 18px;
+            padding: 24px;
+            border-radius: 28px;
+            background: linear-gradient(135deg, #0f766e 0%, #166534 100%);
+            color: white;
+            box-shadow: 0 20px 50px rgba(8, 45, 32, 0.18);
+          }
+          .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.16);
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+          }
+          .hero h1 {
+            margin: 16px 0 10px;
+            font-size: clamp(30px, 4vw, 48px);
+            line-height: 1.08;
+          }
+          .hero p {
+            margin: 0;
+            max-width: 680px;
+            color: rgba(255,255,255,0.86);
+            line-height: 1.65;
+            font-size: 15px;
+          }
+          .hero-metrics {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 20px;
+          }
+          .metric-card {
+            padding: 14px 16px;
+            border-radius: 18px;
+            background: rgba(255,255,255,0.14);
+            border: 1px solid rgba(255,255,255,0.16);
+            backdrop-filter: blur(8px);
+          }
+          .metric-card strong {
+            display: block;
+            font-size: 18px;
+            margin-top: 6px;
+          }
+          .metric-card span {
+            font-size: 12px;
+            color: rgba(255,255,255,0.78);
+          }
+          .hero-side {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            justify-content: space-between;
+          }
+          .trust-card,
+          .search-panel,
+          .panel,
+          .campaign-card {
+            background: #ffffff;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            box-shadow: 0 14px 34px rgba(15, 23, 42, 0.06);
+          }
+          .search-panel {
+            margin-top: -28px;
+            border-radius: 24px;
+            padding: 16px;
+          }
+          .search-grid {
+            display: grid;
+            grid-template-columns: 1.8fr 1fr 1fr auto;
+            gap: 12px;
+            align-items: center;
+          }
+          .field {
+            background: #f6faf8;
+            border: 1px solid #d8e5df;
+            border-radius: 16px;
+            padding: 14px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+          }
+          .field label {
+            font-size: 12px;
+            color: #587066;
+            font-weight: 600;
+          }
+          .field input,
+          .field select {
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 15px;
+            color: #172722;
+          }
+          .primary-btn {
+            border: none;
+            background: linear-gradient(135deg, #16a34a, #15803d);
+            color: white;
+            font-weight: 700;
+            padding: 16px 20px;
+            border-radius: 16px;
+            cursor: pointer;
+            min-height: 100%;
+          }
+          .section {
+            padding: 22px 0;
+          }
+          .section-header {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 16px;
+          }
+          .section-header h2 {
+            margin: 0;
+            font-size: 24px;
+            color: #12211c;
+          }
+          .section-header p {
+            margin: 6px 0 0;
+            color: #60756d;
+            font-size: 14px;
+          }
+          .chip-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+          }
+          .chip {
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: white;
+            border: 1px solid #d6e1dc;
+            font-size: 13px;
+            font-weight: 600;
+            color: #294239;
+          }
+          .chip.active {
+            background: #103f2f;
+            border-color: #103f2f;
+            color: white;
+          }
+          .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 16px;
+          }
+          .panel {
+            border-radius: 24px;
+            padding: 18px;
+          }
+          .map-preview {
+            position: relative;
+            min-height: 270px;
+            overflow: hidden;
+            background:
+              linear-gradient(180deg, rgba(15,118,110,0.08), rgba(22,163,74,0.04)),
+              repeating-linear-gradient(0deg, #eef5f1, #eef5f1 39px, #dde8e2 40px),
+              repeating-linear-gradient(90deg, #eef5f1, #eef5f1 39px, #dde8e2 40px);
+          }
+          .map-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+          }
+          .map-badge {
+            font-size: 12px;
+            color: #0f766e;
+            font-weight: 700;
+            background: #ddfbf5;
+            border-radius: 999px;
+            padding: 8px 12px;
+          }
+          .marker {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 8px 16px rgba(15, 23, 42, 0.18);
+          }
+          .marker.red { background: #dc2626; }
+          .marker.green { background: #16a34a; }
+          .marker.blue { background: #2563eb; }
+          .marker.orange { background: #f59e0b; }
+          .map-label {
+            position: absolute;
+            transform: translate(-10%, -120%);
+            background: rgba(255,255,255,0.96);
+            border: 1px solid rgba(15,23,42,0.08);
+            border-radius: 12px;
+            padding: 8px 10px;
+            font-size: 12px;
+            color: #21322c;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+          }
+          .summary-list {
+            display: grid;
+            gap: 12px;
+          }
+          .summary-item {
+            padding: 14px;
+            border-radius: 18px;
+            background: #f7faf8;
+            border: 1px solid #e1ebe6;
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            align-items: center;
+          }
+          .summary-item strong {
+            display: block;
+            font-size: 15px;
+          }
+          .summary-item span {
+            font-size: 12px;
+            color: #62766e;
+          }
+          .summary-value {
+            font-weight: 800;
+            color: #123c2d;
+          }
+          .campaign-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+          }
+          .campaign-card {
+            border-radius: 24px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+          }
+          .campaign-image {
+            height: 220px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+          }
+          .overlay-row {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            right: 14px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            align-items: start;
+          }
+          .status-chip,
+          .urgency-chip {
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            backdrop-filter: blur(10px);
+          }
+          .status-chip {
+            background: rgba(255,255,255,0.9);
+            color: #173529;
+          }
+          .urgency-chip {
+            background: rgba(15, 23, 42, 0.58);
+            color: white;
+          }
+          .campaign-body {
+            padding: 18px;
+            display: grid;
+            gap: 14px;
+          }
+          .meta-line {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 13px;
+            color: #5e746b;
+          }
+          .campaign-title {
+            margin: 0;
+            font-size: 22px;
+            line-height: 1.25;
+            color: #12211c;
+          }
+          .campaign-story {
+            margin: 0;
+            color: #546b63;
+            font-size: 14px;
+            line-height: 1.65;
+          }
+          .money-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            gap: 12px;
+          }
+          .money-row strong {
+            font-size: 24px;
+            color: #114232;
+          }
+          .money-row span {
+            display: block;
+            color: #597168;
+            font-size: 12px;
+          }
+          .progress-wrap {
+            display: grid;
+            gap: 8px;
+          }
+          .progress-head {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #466056;
+            font-weight: 600;
+          }
+          .progress-bar {
+            width: 100%;
+            height: 10px;
+            border-radius: 999px;
+            background: #e7efeb;
+            overflow: hidden;
+          }
+          .progress-fill {
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #16a34a, #22c55e);
+          }
+          .need-grid {
+            display: grid;
+            gap: 10px;
+          }
+          .need-item {
+            display: grid;
+            gap: 6px;
+            padding: 12px 14px;
+            border-radius: 16px;
+            background: #f7faf8;
+            border: 1px solid #e1ebe6;
+          }
+          .need-head {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #2b4138;
+            font-weight: 700;
+          }
+          .need-bar {
+            height: 8px;
+            border-radius: 999px;
+            background: #e6eeea;
+            overflow: hidden;
+          }
+          .need-bar > div {
+            height: 100%;
+            border-radius: inherit;
+          }
+          .tone-green { background: linear-gradient(90deg, #16a34a, #22c55e); }
+          .tone-blue { background: linear-gradient(90deg, #2563eb, #60a5fa); }
+          .tone-amber { background: linear-gradient(90deg, #d97706, #fbbf24); }
+          .tone-purple { background: linear-gradient(90deg, #7c3aed, #a78bfa); }
+          .tone-red { background: linear-gradient(90deg, #dc2626, #fb7185); }
+          .card-footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            padding-top: 4px;
+          }
+          .mini-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            color: #536961;
+            font-size: 13px;
+            font-weight: 600;
+          }
+          .action-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+          }
+          .secondary-btn,
+          .ghost-btn {
+            border-radius: 14px;
+            padding: 12px 16px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+          }
+          .secondary-btn {
+            background: #123b2e;
+            color: white;
+            border: none;
+          }
+          .ghost-btn {
+            background: #f6faf8;
+            color: #123b2e;
+            border: 1px solid #d7e4de;
+          }
+          .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+          }
+          .tag {
+            font-size: 12px;
+            color: #335248;
+            background: #eff7f3;
+            border: 1px solid #dbe8e2;
+            padding: 8px 10px;
+            border-radius: 999px;
+          }
+          .foot-note {
+            padding: 4px 0 36px;
+            color: #60756d;
+            font-size: 13px;
+          }
+          .trust-card {
+            border-radius: 22px;
+            padding: 16px;
+            display: grid;
+            gap: 12px;
+          }
+          .trust-card h3 {
+            margin: 0;
+            font-size: 18px;
+            color: #123528;
+          }
+          .trust-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+          }
+          .trust-box {
+            padding: 12px;
+            border-radius: 16px;
+            background: #f7faf8;
+            border: 1px solid #e1ebe6;
+          }
+          .trust-box strong {
+            display: block;
+            margin-top: 6px;
+            font-size: 16px;
+          }
+          .trust-box span {
+            font-size: 12px;
+            color: #61756d;
+          }
+          @media (max-width: 1080px) {
+            .hero-card,
+            .dashboard-grid,
+            .campaign-grid,
+            .search-grid {
+              grid-template-columns: 1fr;
+            }
+            .hero-metrics {
+              grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+          }
+          @media (max-width: 720px) {
+            .container { width: min(100% - 20px, 1200px); }
+            .hero-card,
+            .search-panel,
+            .panel,
+            .campaign-body { padding: 16px; }
+            .campaign-image { height: 190px; }
+            .hero-metrics,
+            .trust-grid {
+              grid-template-columns: 1fr;
+            }
+            .section-header {
+              align-items: start;
+              flex-direction: column;
+            }
+          }
+        </style>
+  
+        <div className="container hero">
+          <div className="hero-card">
+            <div>
+              <div className="eyebrow">TiNi • Cổng thông tin cứu trợ và thiện nguyện</div>
+              <h1>Danh sách chiến dịch minh bạch, có nhu cầu rõ ràng và theo dõi được đến điểm cuối.</h1>
+              <p>
+                Giao diện tập trung vào ba ý đồ cốt lõi của dự án: hiển thị nhu cầu thực tế, minh bạch trạng thái đóng góp và cho thấy rõ cơ chế điều phối - hoàn trả tài sản mượn trong từng chiến dịch.
+              </p>
+              <div className="hero-metrics">
+                <div className="metric-card">
+                  <span>Tổng chiến dịch đang hiển thị</span>
+                  <strong>{campaigns.length}</strong>
+                </div>
+                <div className="metric-card">
+                  <span>Tổng mục tiêu huy động</span>
+                  <strong>{currency(totalRequested)}</strong>
+                </div>
+                <div className="metric-card">
+                  <span>Tổng đã tiếp nhận/xác nhận</span>
+                  <strong>{currency(totalReceived)}</strong>
+                </div>
+                <div className="metric-card">
+                  <span>Nhà hỗ trợ / Tình nguyện viên</span>
+                  <strong>{totalDonors} / {totalVolunteers}</strong>
+                </div>
+              </div>
+            </div>
+  
+            <div className="hero-side">
+              <div className="trust-card">
+                <h3>Thiết kế ưu tiên tính tin cậy</h3>
+                <div className="trust-grid">
+                  <div className="trust-box">
+                    <span>Yêu cầu đã xác minh</span>
+                    <strong>100%</strong>
+                  </div>
+                  <div className="trust-box">
+                    <span>Chiến dịch có sao kê</span>
+                    <strong>4/4</strong>
+                  </div>
+                  <div className="trust-box">
+                    <span>Chiến dịch có tài sản mượn</span>
+                    <strong>1 chiến dịch</strong>
+                  </div>
+                  <div className="trust-box">
+                    <span>Cập nhật hiện trường gần nhất</span>
+                    <strong>2 giờ trước</strong>
+                  </div>
+                </div>
+              </div>
+              <div className="trust-card">
+                <h3>Điểm nhấn UX</h3>
+                <div className="tag-list">
+                  <span className="tag">Tìm nhanh theo khu vực</span>
+                  <span className="tag">Đọc nhanh nhu cầu còn thiếu</span>
+                  <span className="tag">Xem rõ tiến độ và mức khẩn</span>
+                  <span className="tag">Phân biệt công khai / vận hành</span>
+                </div>
+              </div>
+            </div>
+          </div>
+  
+          <div className="search-panel">
+            <div className="search-grid">
+              <div className="field">
+                <label>Tìm theo tên chiến dịch hoặc khu vực</label>
+                <input defaultValue="Cứu trợ lũ, Huế, Quảng Nam..." />
+              </div>
+              <div className="field">
+                <label>Trạng thái</label>
+                <select defaultValue="all">
+                  <option value="all">Tất cả trạng thái</option>
+                  <option>Đang kêu gọi</option>
+                  <option>Đang vận hành</option>
+                  <option>Sắp hoàn thành</option>
+                </select>
+              </div>
+              <div className="field">
+                <label>Loại chiến dịch</label>
+                <select defaultValue="all">
+                  <option value="all">Tất cả loại</option>
+                  <option>Khẩn cấp</option>
+                  <option>Y tế</option>
+                  <option>Giáo dục</option>
+                </select>
+              </div>
+              <button className="primary-btn">Tìm chiến dịch</button>
+            </div>
+          </div>
+        </div>
+  
+        <div className="container section">
+          <div className="section-header">
+            <div>
+              <h2>Bộ lọc trực quan theo đúng nghiệp vụ</h2>
+              <p>Người dùng đọc được ngay chiến dịch nào cần gấp, chiến dịch nào có tài sản mượn, chiến dịch nào minh bạch tốt.</p>
+            </div>
+            <div className="chip-row">
+              <span className="chip active">Tất cả</span>
+              <span className="chip">Khẩn cấp</span>
+              <span className="chip">Có tài sản mượn</span>
+              <span className="chip">Đã xác minh</span>
+              <span className="chip">Còn thiếu vận chuyển</span>
+              <span className="chip">Sắp hoàn thành</span>
+            </div>
+          </div>
+  
+          <div className="dashboard-grid">
+            <div className="panel map-preview">
+              <div className="map-title">
+                <div>
+                  <strong>Bản đồ chiến dịch</strong>
+                  <div style="color: #60756d; font-size: 13px; margin-top: 4px;">
+                    Gợi ý thêm cho UX: người dùng có thể chuyển từ danh sách sang bản đồ để khám phá theo địa lý.
+                  </div>
+                </div>
+                <span className="map-badge">4 chiến dịch đang hiển thị</span>
+              </div>
+  
+              <div className="marker red" style="top: 34%; left: 58%;" />
+              <div className="map-label" style="top: 34%; left: 58%;">
+                Huế • Khẩn cấp
+              </div>
+  
+              <div className="marker green" style="top: 46%; left: 51%;" />
+              <div className="map-label" style="top: 46%; left: 51%;">
+                Quảng Nam • Đang vận hành
+              </div>
+  
+              <div className="marker blue" style="top: 53%; left: 47%;" />
+              <div className="map-label" style="top: 53%; left: 47%;">
+                Quảng Bình • Sắp hoàn thành
+              </div>
+  
+              <div className="marker orange" style="top: 58%; left: 56%;" />
+              <div className="map-label" style="top: 58%; left: 56%;">
+                Quảng Ngãi • Mới mở
+              </div>
+            </div>
+  
+            <div className="panel">
+              <div className="section-header" style="margin-bottom: 14px;">
+                <div>
+                  <h2 style="font-size: 20px;">Tổng quan nhanh</h2>
+                  <p style="margin-top: 4px;">Tạo niềm tin bằng các con số có ý nghĩa vận hành.</p>
+                </div>
+              </div>
+              <div className="summary-list">
+                <div className="summary-item">
+                  <div>
+                    <strong>Chiến dịch còn thiếu gấp</strong>
+                    <span>Dưới 40% nhu cầu hoặc đang mở mới</span>
+                  </div>
+                  <div className="summary-value">2</div>
+                </div>
+                <div className="summary-item">
+                  <div>
+                    <strong>Chiến dịch có tài sản mượn</strong>
+                    <span>Cần theo dõi hoàn trả sau khi đóng chiến dịch</span>
+                  </div>
+                  <div className="summary-value">1</div>
+                </div>
+                <div className="summary-item">
+                  <div>
+                    <strong>Điểm tập kết đang hoạt động</strong>
+                    <span>Hỗ trợ tiếp nhận hiện vật và tài sản</span>
+                  </div>
+                  <div className="summary-value">5</div>
+                </div>
+                <div className="summary-item">
+                  <div>
+                    <strong>Báo cáo hiện trường mới nhất</strong>
+                    <span>Giúp donor nhìn thấy kết quả thực tế</span>
+                  </div>
+                  <div className="summary-value">7 bản</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+  
+        <div className="container section">
+          <div className="section-header">
+            <div>
+              <h2>Danh sách chiến dịch</h2>
+              <p>Mỗi thẻ chiến dịch hiển thị đồng thời: mức khẩn, tiến độ tổng, nhu cầu còn thiếu, minh bạch và khả năng điều phối.</p>
+            </div>
+            <div className="chip-row">
+              <span className="chip">Sắp xếp: Ưu tiên cao</span>
+              <span className="chip">Mới cập nhật</span>
+            </div>
+          </div>
+  
+          <div className="campaign-grid">
+            {campaigns.map((campaign) => {
+              const progress = progressOf(campaign.received, campaign.requested);
+              return (
+                <article className="campaign-card" key={campaign.id}>
+                  <div className="campaign-image">
+                    <div className="overlay-row">
+                      <span className="status-chip">{campaign.status}</span>
+                      <span className="urgency-chip">Mức ưu tiên: {campaign.urgency}</span>
+                    </div>
+                  </div>
+  
+                  <div className="campaign-body">
+                    <div className="meta-line">
+                      <span>{campaign.category}</span>
+                      <span>•</span>
+                      <span>{campaign.location}</span>
+                      <span>•</span>
+                      <span>Xác minh: {campaign.verifiedAt}</span>
+                    </div>
+  
+                    <h3 className="campaign-title">{campaign.title}</h3>
+                    <p className="campaign-story">{campaign.story}</p>
+  
+                    <div className="tag-list">
+                      {campaign.tags.map((tag) => (
+                        <span className="tag" key={tag}>{tag}</span>
+                      ))}
+                    </div>
+  
+                    <div className="money-row">
+                      <div>
+                        <span>Đã tiếp nhận / Mục tiêu</span>
+                        <strong>{currency(campaign.received)}</strong>
+                      </div>
+                      <div style="text-align: right;">
+                        <span>Mục tiêu chiến dịch</span>
+                        <strong style="font-size: 18px;">{currency(campaign.requested)}</strong>
+                      </div>
+                    </div>
+  
+                    <div className="progress-wrap">
+                      <div className="progress-head">
+                        <span>Tiến độ tổng</span>
+                        <span>{progress}%</span>
+                      </div>
+                      <div className="progress-bar">
+                        <div className="progress-fill" />
+                      </div>
+                    </div>
+  
+                    <div className="need-grid">
+                      {campaign.needs.map((need) => (
+                        <div className="need-item" key={need.label}>
+                          <div className="need-head">
+                            <span>{need.label}</span>
+                            <span>{need.progress}%</span>
+                          </div>
+                          <div className="need-bar">
+                            <div className={toneClass[need.tone]} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+  
+                    <div className="mini-stats">
+                      <span>{campaign.donors} nhà hỗ trợ</span>
+                      <span>{campaign.volunteers} tình nguyện viên</span>
+                      <span>{campaign.collectionPoints} điểm tập kết</span>
+                      <span>{campaign.reliefPoint}</span>
+                    </div>
+  
+                    <div className="card-footer">
+                      <div className="action-row">
+                        <button className="secondary-btn">Xem chi tiết</button>
+                        <button className="ghost-btn">Ủng hộ ngay</button>
+                      </div>
+                      <div style="color: #60756d; font-size: 13px; font-weight: 600;">
+                        Sao kê • Báo cáo • Theo dõi hoàn trả
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+  
+        <div className="container foot-note">
+          Gợi ý triển khai thật: trang danh sách này nên nối với API phân trang, bộ lọc theo trạng thái/loại chiến dịch/khu vực, và có chế độ chuyển sang bản đồ để phản ánh đúng tinh thần “cổng thông tin kết nối cứu trợ và thiện nguyện”.
+        </div>
+      </div>
+    );
+  }
+  

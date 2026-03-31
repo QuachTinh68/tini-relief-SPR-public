@@ -1,0 +1,1 @@
+Từ nội dung từ trong đoạn chat,tóm tắt lại  yêu cầu, nghiệp vụ và tất các các thông tin liên quen đến trang web. Chú trọng 3 chức năng (nghiệp vụ chính: yêu cầu cứu trợ, đóng góp (tài sản, tiền,..), và quy trình hoàn trả hàng. Có thể tối ưu và hệ thống hóa nếu có thể, mức độ hoàn thiện cao nhất có thể 

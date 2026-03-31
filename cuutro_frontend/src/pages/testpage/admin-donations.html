@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Hiện vật & Phương tiện - Admin Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #f97316; /* Màu cam chủ đạo */
+            --primary-hover: #ea580c;
+            --primary-light: #fff7ed;
+            --bg-body: #f3f4f6;
+            --bg-card: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border-color: #e5e7eb;
+            
+            /* Màu trạng thái */
+            --status-pending-bg: #fef08a;
+            --status-pending-text: #854d0e;
+            --status-shipping-bg: #bfdbfe;
+            --status-shipping-text: #1e3a8a;
+            --status-success-bg: #bbf7d0;
+            --status-success-text: #166534;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 260px;
+            background-color: var(--bg-card);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            padding: 24px;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 16px 0;
+        }
+
+        .nav-item {
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .nav-item:hover {
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .nav-item.active {
+            background-color: var(--primary-light);
+            color: var(--primary);
+            border-right: 3px solid var(--primary);
+        }
+
+        /* --- MAIN CONTENT --- */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .topbar {
+            background-color: var(--bg-card);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .page-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            background-color: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        /* --- DASHBOARD CONTENT --- */
+        .content-wrapper {
+            padding: 24px 32px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Thống kê nhanh */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background-color: var(--bg-card);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .icon-orange { background-color: var(--primary-light); color: var(--primary); }
+        .icon-blue { background-color: #eff6ff; color: #3b82f6; }
+        .icon-green { background-color: #f0fdf4; color: #22c55e; }
+
+        .stat-info p { color: var(--text-muted); font-size: 14px; margin-bottom: 4px; }
+        .stat-info h3 { font-size: 24px; color: var(--text-main); }
+
+        /* Vùng Filter và Tab */
+        .controls-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+        }
+
+        .tab-btn {
+            padding: 8px 16px;
+            border: none;
+            background-color: transparent;
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 20px;
+            transition: 0.2s;
+        }
+
+        .tab-btn.active {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .tab-btn:hover:not(.active) {
+            background-color: #e5e7eb;
+        }
+
+        /* Data Table */
+        .table-container {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f9fafb;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 13px;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        td {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+            font-size: 14px;
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tr:hover { background-color: #f9fafb; }
+
+        /* Tối ưu hiển thị nội dung cột để không bị rối */
+        .donor-info strong { display: block; color: var(--text-main); margin-bottom: 2px;}
+        .donor-info span { font-size: 12px; color: var(--text-muted); }
+
+        .item-type {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+            font-size: 13px;
+        }
+        .type-goods { color: #d97706; } /* Hiện vật */
+        .type-vehicle { color: #4f46e5; } /* Phương tiện */
+
+        /* Badges Trạng thái */
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .badge-pending { background-color: var(--status-pending-bg); color: var(--status-pending-text); }
+        .badge-shipping { background-color: var(--status-shipping-bg); color: var(--status-shipping-text); }
+        .badge-success { background-color: var(--status-success-bg); color: var(--status-success-text); }
+
+        /* Nút hành động (Gọn gàng) */
+        .action-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover { background-color: var(--primary-hover); }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+        }
+        .btn-outline:hover { background-color: #f3f4f6; }
+
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo">
+            <i class="fa-solid fa-heart"></i> ThiệnNguyện
+        </div>
+        <ul class="nav-menu">
+            <li><a href="#" class="nav-item"><i class="fa-solid fa-chart-pie w-5"></i> Tổng quan</a></li>
+            <li><a href="#" class="nav-item"><i class="fa-solid fa-flag w-5"></i> Chiến dịch</a></li>
+            <li><a href="#" class="nav-item"><i class="fa-solid fa-money-bill-wave w-5"></i> Giao dịch tiền mặt</a></li>
+            <li><a href="#" class="nav-item active"><i class="fa-solid fa-box-open w-5"></i> Hiện vật & Logistics</a></li>
+            <li><a href="#" class="nav-item"><i class="fa-solid fa-users w-5"></i> Người dùng</a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div class="page-title">Quản lý đóng góp Hiện vật & Phương tiện</div>
+            <div class="user-profile">
+                <i class="fa-regular fa-bell" style="font-size: 20px; color: var(--text-muted); margin-right: 15px; cursor: pointer;"></i>
+                <div class="avatar">A</div>
+                <span style="font-weight: 500; font-size: 14px;">Admin</span>
+            </div>
+        </header>
+
+        <div class="content-wrapper">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon icon-orange"><i class="fa-solid fa-hourglass-half"></i></div>
+                    <div class="stat-info">
+                        <p>Chờ xác nhận</p>
+                        <h3>24 <span style="font-size: 14px; font-weight: normal; color: var(--text-muted)">yêu cầu</span></h3>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon icon-blue"><i class="fa-solid fa-truck-fast"></i></div>
+                    <div class="stat-info">
+                        <p>Đang điều phối / Vận chuyển</p>
+                        <h3>12 <span style="font-size: 14px; font-weight: normal; color: var(--text-muted)">chuyến</span></h3>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon icon-green"><i class="fa-solid fa-warehouse"></i></div>
+                    <div class="stat-info">
+                        <p>Đã nhập kho (Tháng này)</p>
+                        <h3>1,450 <span style="font-size: 14px; font-weight: normal; color: var(--text-muted)">kiện hàng</span></h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls-bar">
+                <div class="tabs">
+                    <button class="tab-btn active">Chờ xác nhận (24)</button>
+                    <button class="tab-btn">Đang vận chuyển</button>
+                    <button class="tab-btn">Đã nhận / Hoàn thành</button>
+                    <button class="tab-btn">Từ chối / Đã hủy</button>
+                </div>
+                <div>
+                    <select class="btn btn-outline" style="padding: 8px 12px;">
+                        <option>Tất cả loại</option>
+                        <option>Chỉ Hiện vật</option>
+                        <option>Chỉ Phương tiện</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Mã ĐG</th>
+                            <th>Thông tin người tặng</th>
+                            <th>Phân loại</th>
+                            <th>Chi tiết hỗ trợ</th>
+                            <th>Chiến dịch đích</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="font-weight: 600; color: var(--text-muted);">#HV1042</td>
+                            <td class="donor-info">
+                                <strong>Nguyễn Thị Lan</strong>
+                                <span><i class="fa-solid fa-phone"></i> 0904.xxx.123</span>
+                            </td>
+                            <td>
+                                <span class="item-type type-goods"><i class="fa-solid fa-box"></i> Hiện vật</span>
+                            </td>
+                            <td>
+                                <strong>50 Thùng mì Hảo Hảo, 20 Áo phao</strong>
+                                <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Khoảng cách: 12km (Chờ xe đến lấy)</div>
+                            </td>
+                            <td>Khắc phục hậu quả bão Yagi</td>
+                            <td><span class="badge badge-pending">Chờ xác nhận</span></td>
+                            <td class="action-btns">
+                                <button class="btn btn-primary" title="Xác nhận & Điều xe"><i class="fa-solid fa-check"></i> Duyệt</button>
+                                <button class="btn btn-outline" title="Liên hệ"><i class="fa-solid fa-comment-dots"></i></button>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td style="font-weight: 600; color: var(--text-muted);">#PT0089</td>
+                            <td class="donor-info">
+                                <strong>Trần Văn Bình</strong>
+                                <span><i class="fa-solid fa-phone"></i> 0988.xxx.456</span>
+                            </td>
+                            <td>
+                                <span class="item-type type-vehicle"><i class="fa-solid fa-truck"></i> Phương tiện</span>
+                            </td>
+                            <td>
+                                <strong>Xe tải 2.5 Tấn (Trống chiều đi)</strong>
+                                <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Sẵn sàng ngày: 15/09/2024</div>
+                            </td>
+                            <td>(Chung / Chờ điều phối)</td>
+                            <td><span class="badge badge-pending">Chờ xác nhận</span></td>
+                            <td class="action-btns">
+                                <button class="btn btn-primary" title="Xác nhận đưa vào đội xe"><i class="fa-solid fa-check"></i> Duyệt</button>
+                                <button class="btn btn-outline" title="Liên hệ"><i class="fa-solid fa-comment-dots"></i></button>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td style="font-weight: 600; color: var(--text-muted);">#HV1038</td>
+                            <td class="donor-info">
+                                <strong>Công ty TNHH ABC</strong>
+                                <span><i class="fa-solid fa-phone"></i> 0243.xxx.789</span>
+                            </td>
+                            <td>
+                                <span class="item-type type-goods"><i class="fa-solid fa-box"></i> Hiện vật</span>
+                            </td>
+                            <td>
+                                <strong>1000 Chai nước suối, 500 Bánh chưng</strong>
+                                <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Người tặng tự chở đến kho</div>
+                            </td>
+                            <td>Cứu trợ ngập lụt Thái Nguyên</td>
+                            <td><span class="badge badge-shipping">Đang vận chuyển</span></td>
+                            <td class="action-btns">
+                                <button class="btn btn-outline" title="Xác nhận đã nhập kho thành công">Nhận hàng</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

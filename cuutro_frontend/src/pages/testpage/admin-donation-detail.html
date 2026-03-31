@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TiNi Relief - Chi tiết phiếu xử lý</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin-donation-detail.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div>
+        <h1 class="title">Chi tiết phiếu xử lý</h1>
+      </div>
+      <div style="display:flex;gap:8px">
+        <a class="btn back" href="admin-donations-simple.html">Quay lại danh sách</a>
+      </div>
+    </header>
+
+    <section class="layout">
+      <article class="card">
+        <h2>Thông tin phiếu</h2>
+        <div class="ticket-topline">
+          <div class="ticket-code">Mã phiếu: <strong>DG-2026-0013</strong></div>
+          <span class="status pending">Chờ duyệt</span>
+          <span class="priority-badge urgent">🚨 Cấp bách</span>
+        </div>
+
+        <div class="ticket-grid">
+          <div class="ticket-field ticket-field--full">
+            <span>Người đóng góp</span>
+            <div class="donor-inline">
+              <strong>Nguyễn Hoàng Minh</strong>
+              <span class="donor-dot">·</span>
+              <a class="donor-phone" href="tel:0901234567">📞 090.123.4567</a>
+            </div>
+          </div>
+          <div class="ticket-field">
+            <span>Chiến dịch</span>
+            <strong>Cứu trợ lũ Huế</strong>
+          </div>
+          <div class="ticket-field">
+            <span>Số hạng mục</span>
+            <strong>3 hạng mục</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>Tiến trình xử lý phiếu</h2>
+        <div class="ticket-progress">
+          <div class="ticket-progress-step done">
+            <div class="ticket-progress-label">Đăng ký</div>
+            <div class="ticket-progress-rail">
+              <span class="ticket-progress-dot" aria-hidden="true">✓</span>
+            </div>
+            <div class="ticket-progress-content">
+              <strong>Phiếu đã được tạo</strong>
+              <small>30/03/2026 17:45</small>
+            </div>
+          </div>
+          <div class="ticket-progress-step done">
+            <div class="ticket-progress-label">Đối soát</div>
+            <div class="ticket-progress-rail">
+              <span class="ticket-progress-dot" aria-hidden="true">✓</span>
+            </div>
+            <div class="ticket-progress-content">
+              <strong>Thông tin đã đối soát</strong>
+              <small>30/03/2026 17:52</small>
+            </div>
+          </div>
+          <div class="ticket-progress-step active">
+            <div class="ticket-progress-label">Duyệt</div>
+            <div class="ticket-progress-rail">
+              <span class="ticket-progress-dot" aria-hidden="true"></span>
+            </div>
+            <div class="ticket-progress-content">
+              <strong>Đang duyệt từng hạng mục</strong>
+              <small>Đang thực hiện</small>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" style="grid-column:1 / -1">
+        <div class="card-head">
+          <h2>Hạng mục trong phiếu và tiến độ từng hạng mục</h2>
+          <button class="btn primary" type="button">Duyệt tất cả hạng mục đạt yêu cầu</button>
+        </div>
+        <div class="items">
+          <div class="item">
+            <div class="item-top">
+              <div>
+                <div class="item-title">Gạo tẻ</div>
+                <div class="item-meta">Hiện vật · Kho Hương Thủy</div>
+              </div>
+              <span class="status pending">Chờ duyệt</span>
+            </div>
+            <div class="quantity-group">
+              <div class="metrics">
+                <div class="metric metric-editable">
+                  <div class="k metric-edit-label">
+                    Đăng ký
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
+                    </svg>
+                  </div>
+                  <div class="input-wrapper">
+                    <input type="number" class="qty-input" value="300" min="0" />
+                    <span class="unit">kg</span>
+                  </div>
+                  <div class="metric-edit-hint">*Có thể cân đối lại</div>
+                </div>
+                <div class="metric"><div class="k">Đã tiếp nhận</div><div class="v">220kg</div></div>
+                <div class="metric"><div class="k">Còn thiếu</div><div class="v warn">80kg</div></div>
+              </div>
+              <div class="progress-wrap">
+                <div class="progress-label"><span>Tiến độ hạng mục</span><strong>73%</strong></div>
+                <div class="progress"><span style="width:73%"></span></div>
+              </div>
+            </div>
+            <div class="flow-row">
+              <div class="item-stepper">
+                <div class="item-stepper-title">Tiến trình hạng mục</div>
+                <div class="item-stepper-track">
+                  <div class="item-stepper-node done"><div class="item-stepper-dot"></div><span>Đăng ký</span></div>
+                  <div class="item-stepper-node active"><div class="item-stepper-dot"></div><span>Duyệt</span></div>
+                  <div class="item-stepper-node"><div class="item-stepper-dot"></div><span>Đang gửi</span></div>
+                  <div class="item-stepper-node"><div class="item-stepper-dot"></div><span>Đã nhận</span></div>
+                </div>
+              </div>
+              <div class="actions">
+                <button class="action-btn no" type="button" aria-label="Từ chối hạng mục">✖ Từ chối</button>
+                <button class="action-btn ok" type="button" aria-label="Duyệt hạng mục">✔ Duyệt</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="item">
+            <div class="item-top">
+              <div>
+                <div class="item-title">Nước sạch đóng bình</div>
+                <div class="item-meta">Hiện vật · Kho Hương Thủy</div>
+              </div>
+              <span class="status pending">Chờ duyệt</span>
+            </div>
+            <div class="quantity-group">
+              <div class="metrics">
+                <div class="metric metric-editable">
+                  <div class="k metric-edit-label">
+                    Đăng ký
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
+                    </svg>
+                  </div>
+                  <div class="input-wrapper">
+                    <input type="number" class="qty-input" value="80" min="0" />
+                    <span class="unit">bình</span>
+                  </div>
+                  <div class="metric-edit-hint">*Có thể cân đối lại</div>
+                </div>
+                <div class="metric"><div class="k">Đã tiếp nhận</div><div class="v">40 bình</div></div>
+                <div class="metric"><div class="k">Còn thiếu</div><div class="v warn">40 bình</div></div>
+              </div>
+              <div class="progress-wrap">
+                <div class="progress-label"><span>Tiến độ hạng mục</span><strong>50%</strong></div>
+                <div class="progress"><span style="width:50%"></span></div>
+              </div>
+            </div>
+            <div class="flow-row">
+              <div class="item-stepper">
+                <div class="item-stepper-title">Tiến trình hạng mục</div>
+                <div class="item-stepper-track">
+                  <div class="item-stepper-node done"><div class="item-stepper-dot"></div><span>Đăng ký</span></div>
+                  <div class="item-stepper-node active"><div class="item-stepper-dot"></div><span>Duyệt</span></div>
+                  <div class="item-stepper-node"><div class="item-stepper-dot"></div><span>Đang gửi</span></div>
+                  <div class="item-stepper-node"><div class="item-stepper-dot"></div><span>Đã nhận</span></div>
+                </div>
+              </div>
+              <div class="actions">
+                <button class="action-btn no" type="button" aria-label="Từ chối hạng mục">✖ Từ chối</button>
+                <button class="action-btn ok" type="button" aria-label="Duyệt hạng mục">✔ Duyệt</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="item">
+            <div class="item-top">
+              <div>
+                <div class="item-title">Chuyến xe tải 1.5 tấn</div>
+                <div class="item-meta">Phương tiện · Điểm giao lưu động</div>
+              </div>
+              <span class="status pending">Chờ duyệt</span>
+            </div>
+            <div class="quantity-group">
+              <div class="metrics">
+                <div class="metric metric-editable">
+                  <div class="k metric-edit-label">
+                    Đăng ký
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
+                    </svg>
+                  </div>
+                  <div class="input-wrapper">
+                    <input type="number" class="qty-input" value="2" min="0" />
+                    <span class="unit">chuyến</span>
+                  </div>
+                  <div class="metric-edit-hint">*Có thể cân đối lại</div>
+                </div>
+                <div class="metric"><div class="k">Đã hoàn tất</div><div class="v">1 chuyến</div></div>
+                <div class="metric"><div class="k">Còn lại</div><div class="v warn">1 chuyến</div></div>
+              </div>
+              <div class="progress-wrap">
+                <div class="progress-label"><span>Tiến độ hạng mục</span><strong>50%</strong></div>
+                <div class="progress"><span style="width:50%"></span></div>
+              </div>
+            </div>
+            <div class="flow-row">
+              <div class="item-stepper">
+                <div class="item-stepper-title">Tiến trình hạng mục</div>
+                <div class="item-stepper-track">
+                  <div class="item-stepper-node done"><div class="item-stepper-dot"></div><span>Đăng ký</span></div>
+                  <div class="item-stepper-node done"><div class="item-stepper-dot"></div><span>Duyệt</span></div>
+                  <div class="item-stepper-node active"><div class="item-stepper-dot"></div><span>Đang gửi</span></div>
+                  <div class="item-stepper-node"><div class="item-stepper-dot"></div><span>Đã nhận</span></div>
+                </div>
+              </div>
+              <div class="actions">
+                <button class="action-btn no" type="button" aria-label="Từ chối hạng mục">✖ Từ chối</button>
+                <button class="action-btn ok" type="button" aria-label="Duyệt hạng mục">✔ Duyệt</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </div>
+</body>
+</html>

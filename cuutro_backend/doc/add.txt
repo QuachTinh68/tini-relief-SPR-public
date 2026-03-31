@@ -1,0 +1,221 @@
+## Bổ sung DB cho feature Map (PostgreSQL)
+
+Mục tiêu: hỗ trợ map full-screen + cluster + filter + ưu tiên SOS/active/verified, có backoffice duyệt, nhật ký cập nhật, tránh chồng chéo hỗ trợ, gộp trùng case/địa chỉ.
+
+Lưu ý:
+- Schema hiện có trong `backup.sql` đã có `yeu_cau(lat,lng,address_text,severity,status,updated_at)` và `audit_log`.
+- Các SQL dưới đây thiết kế để chạy trực tiếp trên PostgreSQL.
+- Một số phần (PostGIS) là *khuyến nghị* nếu dữ liệu lớn/cluster nhiều.
+
+---
+
+### 1) Thêm trường “Đã xác minh” trực tiếp cho `yeu_cau`
+
+```sql
+ALTER TABLE public.yeu_cau
+  ADD COLUMN IF NOT EXISTS verified_by_admin uuid,
+  ADD COLUMN IF NOT EXISTS verified_at timestamptz;
+
+ALTER TABLE public.yeu_cau
+  ADD CONSTRAINT IF NOT EXISTS yeu_cau_verified_by_admin_fkey
+  FOREIGN KEY (verified_by_admin) REFERENCES public.users(id) ON DELETE SET NULL;
+
+CREATE INDEX IF NOT EXISTS idx_yeu_cau_verified_at
+  ON public.yeu_cau (verified_at DESC);
+```
+
+Gợi ý nghiệp vụ:
+- Khi admin duyệt “VERIFIED”, set `verified_by_admin/verified_at` đồng thời ghi `audit_log`.
+
+---
+
+### 2) Trạng thái điều phối (tránh chồng chéo đoàn hỗ trợ)
+
+```sql
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'support_status') THEN
+    CREATE TYPE public.support_status AS ENUM (
+      'NO_TEAM',        -- Chưa có đoàn hỗ trợ
+      'TEAM_EN_ROUTE',  -- Đang có đoàn tới
+      'SUPPORTED',      -- Đã có hỗ trợ / đang xử lý
+      'FULFILLED'       -- Đã đủ nhu cầu
+    );
+  END IF;
+END $$;
+
+ALTER TABLE public.yeu_cau
+  ADD COLUMN IF NOT EXISTS support_status public.support_status DEFAULT 'NO_TEAM'::public.support_status NOT NULL,
+  ADD COLUMN IF NOT EXISTS support_status_updated_at timestamptz DEFAULT now() NOT NULL;
+
+CREATE INDEX IF NOT EXISTS idx_yeu_cau_support_status
+  ON public.yeu_cau (support_status, updated_at DESC);
+```
+
+---
+
+### 3) SOS flag + điểm ưu tiên (phục vụ “Gợi ý cần hỗ trợ”)
+
+```sql
+ALTER TABLE public.yeu_cau
+  ADD COLUMN IF NOT EXISTS is_sos boolean DEFAULT false NOT NULL,
+  ADD COLUMN IF NOT EXISTS priority_score integer DEFAULT 0 NOT NULL;
+
+CREATE INDEX IF NOT EXISTS idx_yeu_cau_is_sos
+  ON public.yeu_cau (is_sos, updated_at DESC);
+```
+
+Gợi ý tính `priority_score` (có thể tính runtime hoặc materialize):
+- SOS (+100)
+- severity (LOW/MEDIUM/HIGH/CRITICAL)
+- chưa được hỗ trợ (support_status = NO_TEAM)
+- mới cập nhật (updated_at mới)
+- gần user (khoảng cách) -> tính ở query nếu có PostGIS
+
+---
+
+### 4) Danh mục (category/tag) để filter chips
+
+```sql
+CREATE TABLE IF NOT EXISTS public.category (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  code varchar(60) UNIQUE NOT NULL,
+  name text NOT NULL,
+  created_at timestamptz DEFAULT now() NOT NULL
+);
+
+-- Gán danh mục cho yêu cầu (case) trên map
+CREATE TABLE IF NOT EXISTS public.yeu_cau_category (
+  yeu_cau_id uuid NOT NULL REFERENCES public.yeu_cau(id) ON DELETE CASCADE,
+  category_id uuid NOT NULL REFERENCES public.category(id) ON DELETE CASCADE,
+  PRIMARY KEY (yeu_cau_id, category_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_yeu_cau_category_category
+  ON public.yeu_cau_category (category_id);
+```
+
+Nếu muốn gán danh mục theo *chiến dịch* (thay vì case), tạo thêm bảng tương tự cho `chien_dich`.
+
+---
+
+### 5) Cơ chế gộp trùng case/địa chỉ
+
+Mục tiêu: các record trùng địa chỉ / trùng nội dung có thể gộp về “case gốc”.
+
+```sql
+ALTER TABLE public.yeu_cau
+  ADD COLUMN IF NOT EXISTS duplicate_of_id uuid,
+  ADD COLUMN IF NOT EXISTS location_hash text;
+
+ALTER TABLE public.yeu_cau
+  ADD CONSTRAINT IF NOT EXISTS yeu_cau_duplicate_of_fkey
+  FOREIGN KEY (duplicate_of_id) REFERENCES public.yeu_cau(id) ON DELETE SET NULL;
+
+CREATE INDEX IF NOT EXISTS idx_yeu_cau_duplicate_of
+  ON public.yeu_cau (duplicate_of_id);
+
+CREATE INDEX IF NOT EXISTS idx_yeu_cau_location_hash
+  ON public.yeu_cau (location_hash);
+```
+
+Gợi ý cách set `location_hash`:
+- Hash từ `(normalized_address + rounded_lat + rounded_lng)` (normalize ở service) để tìm trùng nhanh.
+
+---
+
+### 6) Nhật ký cập nhật từ tổ chức/điều phối viên (timeline)
+
+Nếu muốn tách rõ timeline thay vì dùng `audit_log` chung:
+
+```sql
+CREATE TABLE IF NOT EXISTS public.yeu_cau_update (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  yeu_cau_id uuid NOT NULL REFERENCES public.yeu_cau(id) ON DELETE CASCADE,
+  created_by uuid REFERENCES public.users(id) ON DELETE SET NULL,
+  created_at timestamptz DEFAULT now() NOT NULL,
+  content text NOT NULL,
+  attachments_json jsonb,
+  is_public boolean DEFAULT true NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_yeu_cau_update_yc_time
+  ON public.yeu_cau_update (yeu_cau_id, created_at DESC);
+```
+
+---
+
+### 7) (Khuyến nghị) PostGIS để query theo vùng/cluster/khoảng cách nhanh
+
+```sql
+CREATE EXTENSION IF NOT EXISTS postgis;
+
+ALTER TABLE public.yeu_cau
+  ADD COLUMN IF NOT EXISTS geo geography(Point, 4326);
+
+-- set geo từ lat/lng hiện có
+UPDATE public.yeu_cau
+SET geo = ST_SetSRID(ST_MakePoint(lng::double precision, lat::double precision), 4326)::geography
+WHERE geo IS NULL AND lat IS NOT NULL AND lng IS NOT NULL;
+
+CREATE INDEX IF NOT EXISTS idx_yeu_cau_geo_gist
+  ON public.yeu_cau USING GIST (geo);
+```
+
+Tương tự có thể áp dụng cho `diem_cuu_tro` / `diem_tap_ket` nếu bạn cluster theo điểm chiến dịch.
+
+---
+
+### 8) View gợi ý cho API map (marker list + ưu tiên)
+
+Ví dụ view “case gốc” (ẩn trùng) và có sort ưu tiên:
+
+```sql
+CREATE OR REPLACE VIEW public.v_map_cases AS
+SELECT
+  yc.id,
+  yc.title,
+  yc.description,
+  yc.address_text,
+  yc.lat,
+  yc.lng,
+  yc.severity,
+  yc.status,
+  yc.support_status,
+  yc.is_sos,
+  yc.verified_at,
+  yc.updated_at,
+  yc.created_at,
+  yc.priority_score
+FROM public.yeu_cau yc
+WHERE yc.duplicate_of_id IS NULL;
+```
+
+Gợi ý query “Gần tôi” (khi có PostGIS):
+
+```sql
+-- :userLng, :userLat, :radiusMeters
+SELECT *
+FROM public.v_map_cases
+WHERE geo IS NOT NULL
+  AND ST_DWithin(geo, ST_SetSRID(ST_MakePoint(:userLng, :userLat), 4326)::geography, :radiusMeters)
+ORDER BY is_sos DESC, (verified_at IS NOT NULL) DESC, updated_at DESC
+LIMIT 200;
+```
+
+---
+
+### 9) Checklist mapping yêu cầu UI/UX -> DB
+
+- Marker theo trạng thái/SOS/verified: `yeu_cau.status`, `is_sos`, `verified_at`
+- Filter: status/category/verified/khẩn cấp/khoảng cách/update time:
+  - status: `yeu_cau.status`
+  - category: `yeu_cau_category`
+  - verified: `verified_at IS NOT NULL`
+  - khẩn cấp: `severity` + `is_sos`
+  - khoảng cách: PostGIS `ST_DWithin`
+  - update time: `updated_at`
+- Tránh chồng chéo: `support_status`
+- Nhật ký: `yeu_cau_update` hoặc dùng `audit_log`
+- Gộp trùng: `duplicate_of_id`, `location_hash`
+```

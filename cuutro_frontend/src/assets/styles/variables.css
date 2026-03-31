@@ -1,0 +1,20 @@
+:root {
+  --primary-green: #20b970;
+  --primary-orange: #ff7b38;
+
+  --dark-bg: #060620;
+  --light-bg: #ffffff;
+
+  --text-dark: #060620;
+  --text-light: #ffffff;
+  --text-gray: rgba(6, 6, 32, 0.62);
+
+  --border-light: rgba(6, 6, 32, 0.12);
+  --shadow: rgba(6, 6, 32, 0.12);
+
+  --font-heading: 'Playfair Display', serif;
+  --font-body: 'Inter', sans-serif;
+
+  --container-width: 1200px;
+}
+

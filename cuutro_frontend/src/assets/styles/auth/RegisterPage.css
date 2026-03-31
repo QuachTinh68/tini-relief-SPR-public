@@ -1,0 +1,221 @@
+.register-page {
+  --primary-color: var(--primary-orange);
+  --primary-hover: var(--primary-orange);
+
+  height: 100dvh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 16px 20px 16px 10%;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  overflow: hidden;
+}
+
+.register-glass {
+  width: 100%;
+  max-width: 500px;
+  max-height: calc(100dvh - 32px);
+  padding: 18px 22px;
+  background: rgba(255, 255, 255, 0.34);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+  color: var(--text-dark);
+  overflow: hidden;
+}
+
+.register-logo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 2px;
+}
+
+.register-logo img {
+  width: 62px;
+  height: 62px;
+  object-fit: contain;
+}
+
+.register-glass h1 {
+  margin: 0 0 8px;
+  text-align: center;
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+.register-message {
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.register-message--error {
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.28);
+  color: #991b1b;
+}
+
+.register-form {
+  display: grid;
+  gap: 6px;
+}
+
+.register-group {
+  display: grid;
+  gap: 6px;
+}
+
+.register-group label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.register-group input {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  background: rgba(255, 255, 255, 0.55);
+  font-size: 14px;
+  color: #000;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.register-group input.input-error {
+  border-color: #dc2626;
+  background: rgba(254, 226, 226, 0.74);
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+}
+
+.register-group input::placeholder {
+  color: #666;
+}
+
+.register-group input:focus {
+  background: rgba(255, 255, 255, 0.84);
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(255, 123, 56, 0.22);
+}
+
+.register-password-wrap {
+  position: relative;
+}
+
+.register-group--password input {
+  padding-right: 48px;
+}
+
+.register-password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: var(--text-gray);
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.register-password-toggle:hover {
+  color: var(--primary-color);
+  transform: translateY(-50%) scale(1.05);
+}
+
+.register-field-error {
+  color: #b91c1c;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.register-submit {
+  width: 100%;
+  margin-top: 2px;
+  padding: 11px;
+  border: none;
+  border-radius: 12px;
+  background: var(--primary-color);
+  color: var(--text-light);
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  box-shadow: 0 8px 24px rgba(255, 123, 56, 0.36);
+}
+
+.register-submit:hover {
+  background: var(--primary-hover);
+  transform: translateY(-2px);
+  filter: brightness(1.02);
+  box-shadow: 0 12px 26px rgba(255, 123, 56, 0.42);
+}
+
+.register-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.register-switch {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-dark);
+}
+
+.register-switch__link {
+  color: var(--primary-color);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.register-legal {
+  margin-top: 6px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  color: rgba(6, 6, 32, 0.45);
+  font-size: 12px;
+}
+
+.register-legal a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.register-legal a:hover {
+  color: var(--text-gray);
+}
+
+@media (max-width: 768px) {
+  .register-page {
+    justify-content: center;
+    height: auto;
+    min-height: 100dvh;
+    overflow-y: auto;
+    padding: 16px;
+  }
+
+  .register-glass {
+    max-height: none;
+    padding: 24px 18px;
+    background: rgba(255, 255, 255, 0.62);
+  }
+}
+

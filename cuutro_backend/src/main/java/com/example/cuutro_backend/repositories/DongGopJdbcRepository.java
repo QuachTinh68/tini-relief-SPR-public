@@ -1,0 +1,299 @@
+package com.example.cuutro_backend.repositories;
+
+import java.math.BigDecimal;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.example.cuutro_backend.dtos.donggop.DonationResponse;
+
+import lombok.RequiredArgsConstructor;
+
+@Repository
+@RequiredArgsConstructor
+public class DongGopJdbcRepository {
+    private final JdbcTemplate jdbcTemplate;
+
+    @Transactional
+    public UUID insertCashDonation(
+            UUID campaignId,
+            UUID userId,
+            boolean anonymous,
+            String donorDisplayName,
+            String message,
+            UUID needId,
+            BigDecimal amount
+    ) {
+        UUID dongGopId = UUID.randomUUID();
+        String bankRef = "TN" + dongGopId.toString().replace("-", "").substring(0, 12).toUpperCase();
+        OffsetDateTime now = OffsetDateTime.now();
+        String storedDisplayName = anonymous ? null : donorDisplayName;
+
+        String insertDongGop = """
+                insert into dong_gop(id, chien_dich_id, user_id, is_anonymous, donor_display_name, message, status, created_at)
+                values (?, ?, ?, ?, ?, ?, cast(? as dong_gop_status), ?)
+                """;
+        jdbcTemplate.update(
+                insertDongGop,
+                dongGopId,
+                campaignId,
+                userId,
+                anonymous,
+                storedDisplayName,
+                message,
+                "PAID_PENDING_CONFIRM",
+                now
+        );
+
+        UUID dongGopItemId = UUID.randomUUID();
+        String insertItem = """
+                insert into dong_gop_item(id, dong_gop_id, nhu_cau_id, kind, pledged_amount)
+                values (?, ?, ?, cast(? as need_kind), ?)
+                """;
+        jdbcTemplate.update(insertItem, dongGopItemId, dongGopId, needId, "CASH", amount);
+
+        UUID giaoDichId = UUID.randomUUID();
+        String insertPayment = """
+                insert into giao_dich_tien(id, dong_gop_id, amount, method, bank_ref, status)
+                values (?, ?, ?, cast(? as payment_method), ?, cast(? as payment_status))
+                """;
+        jdbcTemplate.update(
+                insertPayment,
+                giaoDichId,
+                dongGopId,
+                amount,
+                "BANK_TRANSFER",
+                bankRef,
+                "PENDING"
+        );
+
+        return dongGopId;
+    }
+
+    @Transactional
+    public UUID insertItemDonation(UUID campaignId, UUID userId, boolean anonymous, String message, List<ItemLineInput> items, String kind) {
+        UUID dongGopId = UUID.randomUUID();
+        OffsetDateTime now = OffsetDateTime.now();
+
+        String insertDongGop = """
+                insert into dong_gop(id, chien_dich_id, user_id, is_anonymous, message, status, created_at)
+                values (?, ?, ?, ?, ?, cast(? as dong_gop_status), ?)
+                """;
+        jdbcTemplate.update(
+                insertDongGop,
+                dongGopId,
+                campaignId,
+                userId,
+                anonymous,
+                message,
+                "PLEDGED",
+                now
+        );
+
+        String insertItem = """
+                insert into dong_gop_item(id, dong_gop_id, nhu_cau_id, kind, ten_tu_do, pledged_qty, unit, note)
+                values (?, ?, ?, cast(? as need_kind), ?, ?, ?, ?)
+                """;
+        for (ItemLineInput line : items) {
+            UUID itemId = UUID.randomUUID();
+            String freeName = line.note() == null || line.note().isBlank() ? "Đóng góp" : line.note().trim();
+            jdbcTemplate.update(
+                    insertItem,
+                    itemId,
+                    dongGopId,
+                    line.needId(),
+                    kind,
+                    freeName,
+                    line.qty(),
+                    line.unit(),
+                    line.note()
+            );
+        }
+
+        return dongGopId;
+    }
+
+    public List<DonationResponse> findMyDonations(UUID userId) {
+        String sql = """
+                select
+                  d.id as donation_id,
+                  d.chien_dich_id as campaign_id,
+                  c.name as campaign_name,
+                  cast(c.status as text) as campaign_status,
+                  d.user_id as user_id,
+                  d.is_anonymous as is_anonymous,
+                  cast(d.status as text) as donation_status,
+                  d.message as message,
+                  d.created_at as created_at,
+                  t.amount as cash_amount,
+                  cast(t.status as text) as cash_status,
+                  di.id as item_id,
+                  di.nhu_cau_id as need_id,
+                  cast(di.kind as text) as need_kind,
+                  coalesce(vp.name, nc.ten_tu_do, di.ten_tu_do, 'Nhu cầu') as need_name,
+                  di.pledged_qty as pledged_qty,
+                  coalesce(di.unit, nc.unit) as unit,
+                  nc.estimated_unit_value as estimated_unit_value,
+                  di.note as note
+                from dong_gop d
+                left join chien_dich c on c.id = d.chien_dich_id
+                left join giao_dich_tien t on t.dong_gop_id = d.id
+                left join dong_gop_item di on di.dong_gop_id = d.id
+                left join nhu_cau nc on nc.id = di.nhu_cau_id
+                left join vat_pham vp on vp.id = nc.vat_pham_id
+                where d.user_id = ?
+                order by d.created_at desc, di.id asc
+                """;
+
+        List<MyDonationRow> rows = jdbcTemplate.query(sql, myDonationRowMapper(), userId);
+
+        Map<UUID, DonationAggregate> agg = new LinkedHashMap<>();
+        for (MyDonationRow r : rows) {
+            DonationAggregate a = agg.computeIfAbsent(r.donationId(), id -> new DonationAggregate(r));
+            if (r.itemId() != null) {
+                BigDecimal qty = r.pledgedQty() == null ? BigDecimal.ZERO : r.pledgedQty();
+                BigDecimal unitValue = r.estimatedUnitValue() == null ? BigDecimal.ZERO : r.estimatedUnitValue();
+                BigDecimal estValue = qty.multiply(unitValue);
+                a.items.add(new DonationResponse.ItemLine(
+                        r.itemId(),
+                        r.needId(),
+                        r.needKind(),
+                        r.needName(),
+                        r.pledgedQty(),
+                        r.unit(),
+                        r.estimatedUnitValue(),
+                        estValue,
+                        r.note()
+                ));
+            }
+        }
+
+        return agg.values().stream().map(DonationAggregate::toResponse).toList();
+    }
+
+    public int markDonationAsSentByUser(UUID donationId, UUID userId) {
+        return jdbcTemplate.update("""
+                update dong_gop
+                set status = cast(? as dong_gop_status)
+                where id = ?
+                  and user_id = ?
+                  and status = cast(? as dong_gop_status)
+                """,
+                "RECEIVED_PENDING_CONFIRM",
+                donationId,
+                userId,
+                "SCHEDULED"
+        );
+    }
+
+    private RowMapper<MyDonationRow> myDonationRowMapper() {
+        return (rs, rowNum) -> toMyDonationRow(rs);
+    }
+
+    private MyDonationRow toMyDonationRow(ResultSet rs) throws SQLException {
+        return new MyDonationRow(
+                rs.getObject("donation_id", UUID.class),
+                rs.getObject("campaign_id", UUID.class),
+                rs.getString("campaign_name"),
+                rs.getString("campaign_status"),
+                rs.getObject("user_id", UUID.class),
+                rs.getBoolean("is_anonymous"),
+                rs.getString("donation_status"),
+                rs.getString("message"),
+                rs.getObject("created_at", OffsetDateTime.class),
+                rs.getBigDecimal("cash_amount"),
+                rs.getString("cash_status"),
+                rs.getObject("item_id", UUID.class),
+                rs.getObject("need_id", UUID.class),
+                rs.getString("need_kind"),
+                rs.getString("need_name"),
+                rs.getBigDecimal("pledged_qty"),
+                rs.getString("unit"),
+                rs.getBigDecimal("estimated_unit_value"),
+                rs.getString("note")
+        );
+    }
+
+    private record MyDonationRow(
+            UUID donationId,
+            UUID campaignId,
+            String campaignName,
+            String campaignStatus,
+            UUID userId,
+            boolean anonymous,
+            String donationStatus,
+            String message,
+            OffsetDateTime createdAt,
+            BigDecimal cashAmount,
+            String cashStatus,
+            UUID itemId,
+            UUID needId,
+            String needKind,
+            String needName,
+            BigDecimal pledgedQty,
+            String unit,
+            BigDecimal estimatedUnitValue,
+            String note
+    ) {
+    }
+
+    private static final class DonationAggregate {
+        final UUID donationId;
+        final UUID campaignId;
+        final String campaignName;
+        final String campaignStatus;
+        final UUID userId;
+        final boolean anonymous;
+        final String status;
+        final String message;
+        final OffsetDateTime createdAt;
+        final BigDecimal cashAmount;
+        final String cashStatus;
+        final List<DonationResponse.ItemLine> items = new ArrayList<>();
+
+        DonationAggregate(MyDonationRow row) {
+            this.donationId = row.donationId();
+            this.campaignId = row.campaignId();
+            this.campaignName = row.campaignName();
+            this.campaignStatus = row.campaignStatus();
+            this.userId = row.userId();
+            this.anonymous = row.anonymous();
+            this.status = row.donationStatus();
+            this.message = row.message();
+            this.createdAt = row.createdAt();
+            this.cashAmount = row.cashAmount();
+            this.cashStatus = row.cashStatus();
+        }
+
+        DonationResponse toResponse() {
+            return new DonationResponse(
+                    donationId,
+                    campaignId,
+                    campaignName,
+                    campaignStatus,
+                    userId,
+                    anonymous,
+                    status,
+                    message,
+                    createdAt,
+                    cashAmount,
+                    cashStatus,
+                    items
+            );
+        }
+    }
+
+    public record ItemLineInput(UUID needId, BigDecimal qty, String unit, String note) {
+    }
+}
+

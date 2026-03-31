@@ -1,0 +1,171 @@
+-- Seed dữ liệu cho biểu đồ "Hỗ trợ theo thời gian"
+-- Mục tiêu:
+-- 1) Có dữ liệu đẹp cho cả chế độ Ngày / Tháng / Năm
+-- 2) Có đủ 2 nhóm "Ẩn danh" và "Công khai"
+-- 3) Không phá dữ liệu thật: chỉ xóa/ghi lại các dòng có prefix [SEED_TIMELINE]
+
+begin;
+
+-- 0) Dọn seed cũ (nếu đã chạy trước đó)
+delete from dong_gop_item dgi
+where dgi.dong_gop_id in (
+  select dg.id
+  from dong_gop dg
+  where coalesce(dg.message, '') like '[SEED_TIMELINE]%'
+);
+
+delete from dong_gop dg
+where coalesce(dg.message, '') like '[SEED_TIMELINE]%';
+
+-- 1) Seed theo tháng (24 tháng gần nhất) để chart Tháng/Năm mượt và có xu hướng
+with target_campaign as (
+  select cd.id
+  from chien_dich cd
+  order by cd.created_at desc
+  limit 1
+),
+cash_need as (
+  select nc.id
+  from nhu_cau nc
+  join target_campaign tc on tc.id = nc.chien_dich_id
+  where nc.kind = 'CASH'
+  order by nc.created_at desc
+  limit 1
+),
+month_series as (
+  select
+    gs::date as month_start,
+    row_number() over (order by gs) as month_idx
+  from generate_series(
+    date_trunc('month', now()) - interval '23 months',
+    date_trunc('month', now()),
+    interval '1 month'
+  ) gs
+),
+month_seed as (
+  select
+    gen_random_uuid() as dg_id,
+    tc.id as chien_dich_id,
+    -- tăng dần nhẹ tỷ lệ công khai ở các tháng gần đây
+    (random() < (0.42 - least(0.22, ms.month_idx * 0.007))) as is_anonymous,
+    '[SEED_TIMELINE] tháng ' || to_char(ms.month_start, 'MM/YYYY') as message,
+    (
+      ms.month_start
+      + ((random() * 26)::int || ' day')::interval
+      + ((7 + (random() * 13)::int) || ' hour')::interval
+    )::timestamptz as created_at,
+    -- tạo xu hướng tăng theo tháng + nhiễu ngẫu nhiên
+    round((2200000 + ms.month_idx * 280000 + random() * 6500000)::numeric, 2) as pledged_amount
+  from month_series ms
+  join target_campaign tc on true
+  join lateral generate_series(1, (5 + floor(random() * 7))::int) g(n) on true
+),
+insert_dg as (
+  insert into dong_gop(id, chien_dich_id, user_id, is_anonymous, message, status, created_at)
+  select
+    s.dg_id,
+    s.chien_dich_id,
+    null,
+    s.is_anonymous,
+    s.message,
+    'CONFIRMED'::dong_gop_status,
+    s.created_at
+  from month_seed s
+  returning id
+)
+insert into dong_gop_item(
+  id, dong_gop_id, nhu_cau_id, kind, vat_pham_id, ten_tu_do, unit, mode,
+  pledged_qty, pledged_amount, expected_return_at, note
+)
+select
+  gen_random_uuid(),
+  i.id,
+  (select id from cash_need),
+  'CASH'::need_kind,
+  null,
+  null,
+  null,
+  'DONATE'::donation_mode,
+  null,
+  s.pledged_amount,
+  null,
+  '[SEED_TIMELINE] cash monthly'
+from insert_dg i
+join month_seed s on s.dg_id = i.id;
+
+-- 2) Seed theo ngày (35 ngày gần nhất) để chart Ngày dày và rõ
+with target_campaign as (
+  select cd.id
+  from chien_dich cd
+  order by cd.created_at desc
+  limit 1
+),
+cash_need as (
+  select nc.id
+  from nhu_cau nc
+  join target_campaign tc on tc.id = nc.chien_dich_id
+  where nc.kind = 'CASH'
+  order by nc.created_at desc
+  limit 1
+),
+day_series as (
+  select
+    gs::date as day_at,
+    row_number() over (order by gs) as day_idx
+  from generate_series(
+    current_date - interval '34 days',
+    current_date,
+    interval '1 day'
+  ) gs
+),
+day_seed as (
+  select
+    gen_random_uuid() as dg_id,
+    tc.id as chien_dich_id,
+    (random() < 0.35) as is_anonymous,
+    '[SEED_TIMELINE] ngày ' || to_char(ds.day_at, 'DD/MM/YYYY') as message,
+    (
+      ds.day_at
+      + ((8 + (random() * 12)::int) || ' hour')::interval
+      + ((random() * 50)::int || ' minute')::interval
+    )::timestamptz as created_at,
+    -- dao động theo ngày để line chart có nhịp
+    round((1500000 + (1 + sin(ds.day_idx / 4.0)) * 1400000 + random() * 2600000)::numeric, 2) as pledged_amount
+  from day_series ds
+  join target_campaign tc on true
+  join lateral generate_series(1, (2 + floor(random() * 5))::int) g(n) on true
+),
+insert_dg as (
+  insert into dong_gop(id, chien_dich_id, user_id, is_anonymous, message, status, created_at)
+  select
+    s.dg_id,
+    s.chien_dich_id,
+    null,
+    s.is_anonymous,
+    s.message,
+    'CONFIRMED'::dong_gop_status,
+    s.created_at
+  from day_seed s
+  returning id
+)
+insert into dong_gop_item(
+  id, dong_gop_id, nhu_cau_id, kind, vat_pham_id, ten_tu_do, unit, mode,
+  pledged_qty, pledged_amount, expected_return_at, note
+)
+select
+  gen_random_uuid(),
+  i.id,
+  (select id from cash_need),
+  'CASH'::need_kind,
+  null,
+  null,
+  null,
+  'DONATE'::donation_mode,
+  null,
+  s.pledged_amount,
+  null,
+  '[SEED_TIMELINE] cash daily'
+from insert_dg i
+join day_seed s on s.dg_id = i.id;
+
+commit;

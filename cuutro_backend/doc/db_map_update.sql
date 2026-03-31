@@ -1,0 +1,4429 @@
+--
+-- PostgreSQL database dump
+--
+
+\restrict 2u2hZUv5SDKCtTIao9AV2jTRmV52QxhjQFGLjdI8tlcA3FJnnJ79lF88hRmeMh1
+
+-- Dumped from database version 18.0
+-- Dumped by pg_dump version 18.0
+
+-- Started on 2026-03-29 10:49:30
+
+SET statement_timeout = 0;
+SET lock_timeout = 0;
+SET idle_in_transaction_session_timeout = 0;
+SET transaction_timeout = 0;
+SET client_encoding = 'UTF8';
+SET standard_conforming_strings = on;
+SELECT pg_catalog.set_config('search_path', '', false);
+SET check_function_bodies = false;
+SET xmloption = content;
+SET client_min_messages = warning;
+SET row_security = off;
+
+--
+-- TOC entry 3 (class 3079 OID 29915)
+-- Name: citext; Type: EXTENSION; Schema: -; Owner: -
+--
+
+CREATE EXTENSION IF NOT EXISTS citext WITH SCHEMA public;
+
+
+--
+-- TOC entry 6555 (class 0 OID 0)
+-- Dependencies: 3
+-- Name: EXTENSION citext; Type: COMMENT; Schema: -; Owner: 
+--
+
+COMMENT ON EXTENSION citext IS 'data type for case-insensitive character strings';
+
+
+--
+-- TOC entry 2 (class 3079 OID 29877)
+-- Name: pgcrypto; Type: EXTENSION; Schema: -; Owner: -
+--
+
+CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA public;
+
+
+--
+-- TOC entry 6556 (class 0 OID 0)
+-- Dependencies: 2
+-- Name: EXTENSION pgcrypto; Type: COMMENT; Schema: -; Owner: 
+--
+
+COMMENT ON EXTENSION pgcrypto IS 'cryptographic functions';
+
+
+--
+-- TOC entry 4 (class 3079 OID 31591)
+-- Name: postgis; Type: EXTENSION; Schema: -; Owner: -
+--
+
+CREATE EXTENSION IF NOT EXISTS postgis WITH SCHEMA public;
+
+
+--
+-- TOC entry 6557 (class 0 OID 0)
+-- Dependencies: 4
+-- Name: EXTENSION postgis; Type: COMMENT; Schema: -; Owner: 
+--
+
+COMMENT ON EXTENSION postgis IS 'PostGIS geometry and geography spatial types and functions';
+
+
+--
+-- TOC entry 1743 (class 1247 OID 30028)
+-- Name: account_role; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.account_role AS ENUM (
+    'ADMIN',
+    'USER',
+    'VOLUNTEER'
+);
+
+
+ALTER TYPE public.account_role OWNER TO postgres;
+
+--
+-- TOC entry 1782 (class 1247 OID 30170)
+-- Name: asset_status; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.asset_status AS ENUM (
+    'ACTIVE_LOAN',
+    'RETURN_PENDING',
+    'RETURNED',
+    'DAMAGED',
+    'LOST'
+);
+
+
+ALTER TYPE public.asset_status OWNER TO postgres;
+
+--
+-- TOC entry 1752 (class 1247 OID 30066)
+-- Name: chien_dich_status; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.chien_dich_status AS ENUM (
+    'DRAFT',
+    'READY',
+    'FUNDRAISING_OPEN',
+    'FUNDRAISING_CLOSED',
+    'OPERATING',
+    'CLOSED',
+    'ARCHIVED'
+);
+
+
+ALTER TYPE public.chien_dich_status OWNER TO postgres;
+
+--
+-- TOC entry 1767 (class 1247 OID 30128)
+-- Name: donation_mode; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.donation_mode AS ENUM (
+    'DONATE',
+    'LOAN'
+);
+
+
+ALTER TYPE public.donation_mode OWNER TO postgres;
+
+--
+-- TOC entry 1764 (class 1247 OID 30110)
+-- Name: dong_gop_status; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.dong_gop_status AS ENUM (
+    'PLEDGED',
+    'SCHEDULED',
+    'PAID_PENDING_CONFIRM',
+    'RECEIVED_PENDING_CONFIRM',
+    'CONFIRMED',
+    'NEED_MORE_INFO',
+    'REJECTED',
+    'CANCELLED'
+);
+
+
+ALTER TYPE public.dong_gop_status OWNER TO postgres;
+
+--
+-- TOC entry 1794 (class 1247 OID 30218)
+-- Name: issue_status; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.issue_status AS ENUM (
+    'OPEN',
+    'RESOLVED'
+);
+
+
+ALTER TYPE public.issue_status OWNER TO postgres;
+
+--
+-- TOC entry 1791 (class 1247 OID 30206)
+-- Name: issue_type; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.issue_type AS ENUM (
+    'DAMAGED',
+    'LOST',
+    'MISSING_PART',
+    'LATE_RETURN',
+    'OTHER',
+    'CHECKED_OK'
+);
+
+
+ALTER TYPE public.issue_type OWNER TO postgres;
+
+--
+-- TOC entry 1779 (class 1247 OID 30154)
+-- Name: kho_tx_type; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.kho_tx_type AS ENUM (
+    'IN',
+    'OUT',
+    'TRANSFER_IN',
+    'TRANSFER_OUT',
+    'DISTRIBUTE',
+    'RETURN',
+    'ADJUST'
+);
+
+
+ALTER TYPE public.kho_tx_type OWNER TO postgres;
+
+--
+-- TOC entry 1776 (class 1247 OID 30148)
+-- Name: kho_type; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.kho_type AS ENUM (
+    'TAP_KET',
+    'CUU_TRO'
+);
+
+
+ALTER TYPE public.kho_type OWNER TO postgres;
+
+--
+-- TOC entry 1755 (class 1247 OID 30082)
+-- Name: need_kind; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.need_kind AS ENUM (
+    'CASH',
+    'ITEM',
+    'SERVICE',
+    'ASSET',
+    'HUMAN'
+);
+
+
+ALTER TYPE public.need_kind OWNER TO postgres;
+
+--
+-- TOC entry 1758 (class 1247 OID 30094)
+-- Name: need_status; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.need_status AS ENUM (
+    'OPEN',
+    'PARTIAL',
+    'FULFILLED',
+    'CLOSED'
+);
+
+
+ALTER TYPE public.need_status OWNER TO postgres;
+
+--
+-- TOC entry 1770 (class 1247 OID 30134)
+-- Name: payment_method; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.payment_method AS ENUM (
+    'BANK_TRANSFER',
+    'CASH'
+);
+
+
+ALTER TYPE public.payment_method OWNER TO postgres;
+
+--
+-- TOC entry 1773 (class 1247 OID 30140)
+-- Name: payment_status; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.payment_status AS ENUM (
+    'PENDING',
+    'VERIFIED',
+    'REJECTED'
+);
+
+
+ALTER TYPE public.payment_status OWNER TO postgres;
+
+--
+-- TOC entry 1788 (class 1247 OID 30198)
+-- Name: return_method; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.return_method AS ENUM (
+    'DROPOFF',
+    'PICKUP',
+    'SHIP'
+);
+
+
+ALTER TYPE public.return_method OWNER TO postgres;
+
+--
+-- TOC entry 1785 (class 1247 OID 30182)
+-- Name: return_request_status; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.return_request_status AS ENUM (
+    'REQUESTED',
+    'APPROVED',
+    'SCHEDULED',
+    'RETURNED_PENDING_CONFIRM',
+    'CLOSED',
+    'REJECTED',
+    'ISSUE_OPEN'
+);
+
+
+ALTER TYPE public.return_request_status OWNER TO postgres;
+
+--
+-- TOC entry 1749 (class 1247 OID 30056)
+-- Name: severity_level; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.severity_level AS ENUM (
+    'LOW',
+    'MEDIUM',
+    'HIGH',
+    'CRITICAL'
+);
+
+
+ALTER TYPE public.severity_level OWNER TO postgres;
+
+--
+-- TOC entry 1923 (class 1247 OID 32680)
+-- Name: support_status; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.support_status AS ENUM (
+    'UNASSIGNED',
+    'TEAM_EN_ROUTE',
+    'PARTIAL',
+    'SUFFICIENT',
+    'COMPLETED'
+);
+
+
+ALTER TYPE public.support_status OWNER TO postgres;
+
+--
+-- TOC entry 1761 (class 1247 OID 30104)
+-- Name: tracking_method; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.tracking_method AS ENUM (
+    'BULK',
+    'SERIAL'
+);
+
+
+ALTER TYPE public.tracking_method OWNER TO postgres;
+
+--
+-- TOC entry 1740 (class 1247 OID 30021)
+-- Name: user_status; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.user_status AS ENUM (
+    'ACTIVE',
+    'SUSPENDED',
+    'DELETED'
+);
+
+
+ALTER TYPE public.user_status OWNER TO postgres;
+
+--
+-- TOC entry 1746 (class 1247 OID 30036)
+-- Name: yeu_cau_status; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.yeu_cau_status AS ENUM (
+    'DRAFT',
+    'SUBMITTED',
+    'NEED_MORE_INFO',
+    'TRIAGE_PENDING',
+    'FIELD_VERIFYING',
+    'VERIFIED',
+    'REJECTED',
+    'CONVERTED_TO_CAMPAIGN',
+    'CLOSED'
+);
+
+
+ALTER TYPE public.yeu_cau_status OWNER TO postgres;
+
+--
+-- TOC entry 512 (class 1255 OID 32694)
+-- Name: log_support_status_change(); Type: FUNCTION; Schema: public; Owner: postgres
+--
+
+CREATE FUNCTION public.log_support_status_change() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+DECLARE
+  v_actor uuid;
+BEGIN
+  IF TG_OP = 'UPDATE' AND OLD.support_status IS DISTINCT FROM NEW.support_status THEN
+    BEGIN
+      v_actor := NULLIF(current_setting('app.user_id', true), '')::uuid;
+    EXCEPTION
+      WHEN others THEN
+        v_actor := NULL;
+    END;
+
+    INSERT INTO public.dieu_phoi_nhat_ky (
+      entity_type,
+      entity_id,
+      from_status,
+      to_status,
+      actor_user_id,
+      note
+    ) VALUES (
+      TG_ARGV[0],
+      NEW.id,
+      OLD.support_status,
+      NEW.support_status,
+      v_actor,
+      'Auto log from trigger'
+    );
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+
+ALTER FUNCTION public.log_support_status_change() OWNER TO postgres;
+
+--
+-- TOC entry 429 (class 1255 OID 32691)
+-- Name: normalize_map_address(text); Type: FUNCTION; Schema: public; Owner: postgres
+--
+
+CREATE FUNCTION public.normalize_map_address(input_text text) RETURNS text
+    LANGUAGE sql IMMUTABLE
+    AS $$
+  SELECT NULLIF(
+    trim(regexp_replace(lower(coalesce(input_text, '')), '\s+', ' ', 'g')),
+    ''
+  );
+$$;
+
+
+ALTER FUNCTION public.normalize_map_address(input_text text) OWNER TO postgres;
+
+--
+-- TOC entry 1050 (class 1255 OID 32692)
+-- Name: sync_point_cols(); Type: FUNCTION; Schema: public; Owner: postgres
+--
+
+CREATE FUNCTION public.sync_point_cols() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  IF NEW.lat IS NULL OR NEW.lng IS NULL THEN
+    NEW.geom := NULL;
+    NEW.geo := NULL;
+  ELSE
+    NEW.geom := ST_SetSRID(
+      ST_MakePoint(NEW.lng::double precision, NEW.lat::double precision),
+      4326
+    );
+    NEW.geo := NEW.geom::geography;
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+
+ALTER FUNCTION public.sync_point_cols() OWNER TO postgres;
+
+--
+-- TOC entry 529 (class 1255 OID 32693)
+-- Name: sync_yeu_cau_map_fields(); Type: FUNCTION; Schema: public; Owner: postgres
+--
+
+CREATE FUNCTION public.sync_yeu_cau_map_fields() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  IF NEW.lat IS NULL OR NEW.lng IS NULL THEN
+    NEW.geom := NULL;
+    NEW.geo := NULL;
+  ELSE
+    NEW.geom := ST_SetSRID(
+      ST_MakePoint(NEW.lng::double precision, NEW.lat::double precision),
+      4326
+    );
+    NEW.geo := NEW.geom::geography;
+  END IF;
+
+  NEW.normalized_address := public.normalize_map_address(NEW.address_text);
+
+  IF NEW.normalized_address IS NULL AND NEW.lat IS NULL AND NEW.lng IS NULL THEN
+    NEW.location_hash := NULL;
+  ELSE
+    NEW.location_hash := encode(
+      digest(
+        coalesce(NEW.normalized_address, '') || '|' ||
+        coalesce(round(NEW.lat::numeric, 4)::text, '') || '|' ||
+        coalesce(round(NEW.lng::numeric, 4)::text, ''),
+        'sha256'
+      ),
+      'hex'
+    );
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+
+ALTER FUNCTION public.sync_yeu_cau_map_fields() OWNER TO postgres;
+
+SET default_tablespace = '';
+
+SET default_table_access_method = heap;
+
+--
+-- TOC entry 225 (class 1259 OID 30273)
+-- Name: attachment; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.attachment (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    uploader_user_id uuid,
+    file_url text NOT NULL,
+    mime_type text,
+    file_size bigint,
+    checksum text,
+    is_public boolean DEFAULT false NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE public.attachment OWNER TO postgres;
+
+--
+-- TOC entry 253 (class 1259 OID 31030)
+-- Name: audit_log; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.audit_log (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    entity_type text NOT NULL,
+    entity_id uuid NOT NULL,
+    action text NOT NULL,
+    actor_user_id uuid,
+    at_time timestamp with time zone DEFAULT now() NOT NULL,
+    before_json jsonb,
+    after_json jsonb
+);
+
+
+ALTER TABLE public.audit_log OWNER TO postgres;
+
+--
+-- TOC entry 252 (class 1259 OID 31000)
+-- Name: bao_cao_hien_truong; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.bao_cao_hien_truong (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    hoat_dong_id uuid NOT NULL,
+    submitted_by uuid,
+    submitted_at timestamp with time zone DEFAULT now() NOT NULL,
+    lat numeric(10,7),
+    lng numeric(10,7),
+    content text,
+    status text DEFAULT 'SUBMITTED'::text NOT NULL,
+    approved_by_admin uuid,
+    approved_at timestamp with time zone
+);
+
+
+ALTER TABLE public.bao_cao_hien_truong OWNER TO postgres;
+
+--
+-- TOC entry 234 (class 1259 OID 30477)
+-- Name: campaign_role; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.campaign_role (
+    code character varying(50) NOT NULL,
+    name text NOT NULL
+);
+
+
+ALTER TABLE public.campaign_role OWNER TO postgres;
+
+--
+-- TOC entry 231 (class 1259 OID 30414)
+-- Name: chien_dich; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.chien_dich (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    yeu_cau_id uuid,
+    name text NOT NULL,
+    description text,
+    public_slug character varying(120),
+    fundraising_start_at timestamp with time zone,
+    fundraising_end_at timestamp with time zone,
+    status public.chien_dich_status DEFAULT 'DRAFT'::public.chien_dich_status NOT NULL,
+    created_by_admin uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    verified_by_admin uuid,
+    verified_at timestamp with time zone,
+    support_status public.support_status DEFAULT 'UNASSIGNED'::public.support_status NOT NULL,
+    support_status_updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    is_sos boolean DEFAULT false NOT NULL
+);
+
+
+ALTER TABLE public.chien_dich OWNER TO postgres;
+
+--
+-- TOC entry 263 (class 1259 OID 32762)
+-- Name: chien_dich_danh_muc; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.chien_dich_danh_muc (
+    chien_dich_id uuid NOT NULL,
+    danh_muc_id uuid NOT NULL,
+    is_primary boolean DEFAULT false NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE public.chien_dich_danh_muc OWNER TO postgres;
+
+--
+-- TOC entry 235 (class 1259 OID 30486)
+-- Name: chien_dich_user_role; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.chien_dich_user_role (
+    chien_dich_id uuid NOT NULL,
+    user_id uuid NOT NULL,
+    role_code character varying(50) NOT NULL,
+    assigned_by uuid,
+    assigned_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE public.chien_dich_user_role OWNER TO postgres;
+
+--
+-- TOC entry 261 (class 1259 OID 32722)
+-- Name: danh_muc; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.danh_muc (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    code character varying(50) NOT NULL,
+    name text NOT NULL,
+    description text,
+    icon_key character varying(50),
+    sort_order integer DEFAULT 0 NOT NULL,
+    is_active boolean DEFAULT true NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE public.danh_muc OWNER TO postgres;
+
+--
+-- TOC entry 232 (class 1259 OID 30443)
+-- Name: diem_cuu_tro; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.diem_cuu_tro (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    chien_dich_id uuid NOT NULL,
+    name text NOT NULL,
+    address_text text,
+    lat numeric(10,7),
+    lng numeric(10,7),
+    contact_name text,
+    contact_phone character varying(20),
+    geom public.geometry(Point,4326),
+    geo public.geography(Point,4326)
+);
+
+
+ALTER TABLE public.diem_cuu_tro OWNER TO postgres;
+
+--
+-- TOC entry 233 (class 1259 OID 30460)
+-- Name: diem_tap_ket; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.diem_tap_ket (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    chien_dich_id uuid NOT NULL,
+    name text NOT NULL,
+    address_text text,
+    lat numeric(10,7),
+    lng numeric(10,7),
+    contact_name text,
+    contact_phone character varying(20),
+    capacity_json jsonb,
+    geom public.geometry(Point,4326),
+    geo public.geography(Point,4326)
+);
+
+
+ALTER TABLE public.diem_tap_ket OWNER TO postgres;
+
+--
+-- TOC entry 264 (class 1259 OID 32783)
+-- Name: dieu_phoi_nhat_ky; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.dieu_phoi_nhat_ky (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    entity_type text NOT NULL,
+    entity_id uuid NOT NULL,
+    from_status public.support_status,
+    to_status public.support_status NOT NULL,
+    actor_user_id uuid,
+    note text,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT dieu_phoi_nhat_ky_entity_type_check CHECK ((entity_type = ANY (ARRAY['yeu_cau'::text, 'chien_dich'::text])))
+);
+
+
+ALTER TABLE public.dieu_phoi_nhat_ky OWNER TO postgres;
+
+--
+-- TOC entry 237 (class 1259 OID 30555)
+-- Name: dong_gop; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.dong_gop (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    chien_dich_id uuid NOT NULL,
+    user_id uuid,
+    is_anonymous boolean DEFAULT false NOT NULL,
+    message text,
+    status public.dong_gop_status DEFAULT 'PLEDGED'::public.dong_gop_status NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    donor_display_name text
+);
+
+
+ALTER TABLE public.dong_gop OWNER TO postgres;
+
+--
+-- TOC entry 6569 (class 0 OID 0)
+-- Dependencies: 237
+-- Name: COLUMN dong_gop.donor_display_name; Type: COMMENT; Schema: public; Owner: postgres
+--
+
+COMMENT ON COLUMN public.dong_gop.donor_display_name IS 'Họ tên do người ủng hộ nhập (khách), khi không ẩn danh';
+
+
+--
+-- TOC entry 238 (class 1259 OID 30583)
+-- Name: dong_gop_item; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.dong_gop_item (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    dong_gop_id uuid NOT NULL,
+    nhu_cau_id uuid,
+    kind public.need_kind NOT NULL,
+    vat_pham_id uuid,
+    ten_tu_do text,
+    unit text,
+    mode public.donation_mode DEFAULT 'DONATE'::public.donation_mode NOT NULL,
+    pledged_qty numeric(18,3),
+    pledged_amount numeric(18,2),
+    expected_return_at timestamp with time zone,
+    note text,
+    CONSTRAINT ck_dg_item_cash CHECK ((((kind = 'CASH'::public.need_kind) AND (pledged_amount IS NOT NULL) AND (pledged_qty IS NULL)) OR ((kind <> 'CASH'::public.need_kind) AND ((pledged_qty IS NOT NULL) OR (pledged_amount IS NOT NULL))))),
+    CONSTRAINT ck_dg_item_loan CHECK ((((mode = 'LOAN'::public.donation_mode) AND (kind = 'ASSET'::public.need_kind)) OR (mode = 'DONATE'::public.donation_mode))),
+    CONSTRAINT ck_dg_item_name CHECK (((vat_pham_id IS NOT NULL) OR (ten_tu_do IS NOT NULL) OR (kind = 'CASH'::public.need_kind)))
+);
+
+
+ALTER TABLE public.dong_gop_item OWNER TO postgres;
+
+--
+-- TOC entry 226 (class 1259 OID 30292)
+-- Name: entity_attachment; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.entity_attachment (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    entity_type text NOT NULL,
+    entity_id uuid NOT NULL,
+    attachment_id uuid NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE public.entity_attachment OWNER TO postgres;
+
+--
+-- TOC entry 239 (class 1259 OID 30616)
+-- Name: giao_dich_tien; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.giao_dich_tien (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    dong_gop_id uuid NOT NULL,
+    amount numeric(18,2) NOT NULL,
+    method public.payment_method NOT NULL,
+    bank_ref text,
+    evidence_attachment_id uuid,
+    status public.payment_status DEFAULT 'PENDING'::public.payment_status NOT NULL,
+    paid_at timestamp with time zone,
+    verified_by_admin uuid,
+    verified_at timestamp with time zone,
+    counterparty_name text
+);
+
+
+ALTER TABLE public.giao_dich_tien OWNER TO postgres;
+
+--
+-- TOC entry 6573 (class 0 OID 0)
+-- Dependencies: 239
+-- Name: COLUMN giao_dich_tien.counterparty_name; Type: COMMENT; Schema: public; Owner: postgres
+--
+
+COMMENT ON COLUMN public.giao_dich_tien.counterparty_name IS 'Tên người chuyển trích từ mô tả sao kê ngân hàng sau khi khớp';
+
+
+--
+-- TOC entry 251 (class 1259 OID 30975)
+-- Name: hoat_dong; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.hoat_dong (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    chien_dich_id uuid NOT NULL,
+    title text NOT NULL,
+    description text,
+    start_at timestamp with time zone,
+    end_at timestamp with time zone,
+    status text DEFAULT 'OPEN'::text NOT NULL,
+    created_by uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE public.hoat_dong OWNER TO postgres;
+
+--
+-- TOC entry 242 (class 1259 OID 30713)
+-- Name: kho; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.kho (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    chien_dich_id uuid NOT NULL,
+    kho_type public.kho_type NOT NULL,
+    diem_tap_ket_id uuid,
+    diem_cuu_tro_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT ck_kho_exactly_one_ref CHECK ((((diem_tap_ket_id IS NOT NULL) AND (diem_cuu_tro_id IS NULL)) OR ((diem_tap_ket_id IS NULL) AND (diem_cuu_tro_id IS NOT NULL))))
+);
+
+
+ALTER TABLE public.kho OWNER TO postgres;
+
+--
+-- TOC entry 244 (class 1259 OID 30763)
+-- Name: kho_giao_dich; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.kho_giao_dich (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    kho_id uuid NOT NULL,
+    tx_type public.kho_tx_type NOT NULL,
+    vat_pham_id uuid,
+    qty numeric(18,3),
+    ref_type text,
+    ref_id uuid,
+    created_by uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    note text
+);
+
+
+ALTER TABLE public.kho_giao_dich OWNER TO postgres;
+
+--
+-- TOC entry 255 (class 1259 OID 31569)
+-- Name: lich_su_bien_dong_tk; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.lich_su_bien_dong_tk (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    ma_gd_ngoai text NOT NULL,
+    so_tai_khoan text NOT NULL,
+    mo_ta text,
+    so_tien numeric(18,2) NOT NULL,
+    thoi_diem timestamp with time zone NOT NULL,
+    nguon_sync text DEFAULT 'GOOGLE_APPS_SCRIPT'::text NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE public.lich_su_bien_dong_tk OWNER TO postgres;
+
+--
+-- TOC entry 236 (class 1259 OID 30517)
+-- Name: nhu_cau; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.nhu_cau (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    chien_dich_id uuid NOT NULL,
+    kind public.need_kind NOT NULL,
+    vat_pham_id uuid,
+    ten_tu_do text,
+    unit text,
+    required_qty numeric(18,3),
+    required_amount numeric(18,2),
+    estimated_unit_value numeric(18,2),
+    allow_partial boolean DEFAULT true NOT NULL,
+    allow_cash_equivalent boolean DEFAULT false NOT NULL,
+    allow_substitution boolean DEFAULT false NOT NULL,
+    return_required boolean DEFAULT false NOT NULL,
+    priority integer DEFAULT 3 NOT NULL,
+    status public.need_status DEFAULT 'OPEN'::public.need_status NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT ck_need_cash CHECK ((((kind = 'CASH'::public.need_kind) AND (required_amount IS NOT NULL) AND (required_qty IS NULL)) OR ((kind <> 'CASH'::public.need_kind) AND ((required_qty IS NOT NULL) OR (required_amount IS NOT NULL))))),
+    CONSTRAINT ck_need_name CHECK (((vat_pham_id IS NOT NULL) OR (ten_tu_do IS NOT NULL)))
+);
+
+
+ALTER TABLE public.nhu_cau OWNER TO postgres;
+
+--
+-- TOC entry 249 (class 1259 OID 30920)
+-- Name: phieu_hoan_tra; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.phieu_hoan_tra (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    return_request_id uuid NOT NULL,
+    processed_by_user_id uuid,
+    returned_at timestamp with time zone,
+    status text DEFAULT 'RETURNED_PENDING_CONFIRM'::text NOT NULL,
+    note text
+);
+
+
+ALTER TABLE public.phieu_hoan_tra OWNER TO postgres;
+
+--
+-- TOC entry 254 (class 1259 OID 31051)
+-- Name: public_share; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.public_share (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    chien_dich_id uuid NOT NULL,
+    token character varying(80) NOT NULL,
+    content_type text DEFAULT 'LEDGER'::text NOT NULL,
+    expires_at timestamp with time zone,
+    revoked_at timestamp with time zone,
+    created_by_admin uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE public.public_share OWNER TO postgres;
+
+--
+-- TOC entry 250 (class 1259 OID 30943)
+-- Name: su_co_tai_san; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.su_co_tai_san (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    chien_dich_id uuid,
+    tai_san_id uuid NOT NULL,
+    issue_type public.issue_type NOT NULL,
+    description text NOT NULL,
+    status public.issue_status DEFAULT 'OPEN'::public.issue_status NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    resolved_by_admin uuid,
+    resolved_at timestamp with time zone,
+    resolution_note text
+);
+
+
+ALTER TABLE public.su_co_tai_san OWNER TO postgres;
+
+--
+-- TOC entry 245 (class 1259 OID 30793)
+-- Name: tai_san; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.tai_san (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    vat_pham_id uuid NOT NULL,
+    owner_user_id uuid,
+    dong_gop_item_id uuid,
+    asset_tag character varying(80),
+    serial_no text,
+    status public.asset_status DEFAULT 'ACTIVE_LOAN'::public.asset_status NOT NULL,
+    condition_note text,
+    current_kho_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE public.tai_san OWNER TO postgres;
+
+--
+-- TOC entry 246 (class 1259 OID 30831)
+-- Name: tai_san_di_chuyen; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.tai_san_di_chuyen (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    tai_san_id uuid NOT NULL,
+    from_kho_id uuid,
+    to_kho_id uuid,
+    moved_by uuid,
+    moved_at timestamp with time zone DEFAULT now() NOT NULL,
+    note text
+);
+
+
+ALTER TABLE public.tai_san_di_chuyen OWNER TO postgres;
+
+--
+-- TOC entry 230 (class 1259 OID 30384)
+-- Name: tien_tram; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.tien_tram (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    yeu_cau_id uuid NOT NULL,
+    assigned_user_id uuid,
+    authority_contact text,
+    result_json jsonb,
+    status text DEFAULT 'SUBMITTED'::text NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    verified_by_admin uuid,
+    verified_at timestamp with time zone
+);
+
+
+ALTER TABLE public.tien_tram OWNER TO postgres;
+
+--
+-- TOC entry 240 (class 1259 OID 30646)
+-- Name: tiep_nhan; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.tiep_nhan (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    chien_dich_id uuid NOT NULL,
+    diem_tap_ket_id uuid NOT NULL,
+    received_by_user_id uuid,
+    received_at timestamp with time zone DEFAULT now() NOT NULL,
+    admin_confirmed_by uuid,
+    admin_confirmed_at timestamp with time zone,
+    status text DEFAULT 'RECEIVED_PENDING_CONFIRM'::text NOT NULL,
+    note text
+);
+
+
+ALTER TABLE public.tiep_nhan OWNER TO postgres;
+
+--
+-- TOC entry 241 (class 1259 OID 30683)
+-- Name: tiep_nhan_item; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.tiep_nhan_item (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    tiep_nhan_id uuid NOT NULL,
+    dong_gop_item_id uuid,
+    kind public.need_kind NOT NULL,
+    vat_pham_id uuid,
+    ten_tu_do text,
+    unit text,
+    received_qty numeric(18,3),
+    condition_note text,
+    mode public.donation_mode DEFAULT 'DONATE'::public.donation_mode NOT NULL,
+    expected_return_at timestamp with time zone,
+    CONSTRAINT ck_tn_item_name CHECK (((vat_pham_id IS NOT NULL) OR (ten_tu_do IS NOT NULL) OR (kind = 'CASH'::public.need_kind)))
+);
+
+
+ALTER TABLE public.tiep_nhan_item OWNER TO postgres;
+
+--
+-- TOC entry 243 (class 1259 OID 30741)
+-- Name: ton_kho; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.ton_kho (
+    kho_id uuid NOT NULL,
+    vat_pham_id uuid NOT NULL,
+    qty numeric(18,3) DEFAULT 0 NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT ck_ton_kho_nonneg CHECK ((qty >= (0)::numeric))
+);
+
+
+ALTER TABLE public.ton_kho OWNER TO postgres;
+
+--
+-- TOC entry 223 (class 1259 OID 30245)
+-- Name: user_account_role; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.user_account_role (
+    user_id uuid NOT NULL,
+    role public.account_role DEFAULT 'USER'::public.account_role NOT NULL
+);
+
+
+ALTER TABLE public.user_account_role OWNER TO postgres;
+
+--
+-- TOC entry 222 (class 1259 OID 30223)
+-- Name: users; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.users (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    email public.citext,
+    phone character varying(20),
+    password_hash text NOT NULL,
+    full_name text NOT NULL,
+    avatar_url text,
+    status public.user_status DEFAULT 'ACTIVE'::public.user_status NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    dob date,
+    CONSTRAINT ck_users_contact CHECK (((email IS NOT NULL) OR (phone IS NOT NULL)))
+);
+
+
+ALTER TABLE public.users OWNER TO postgres;
+
+--
+-- TOC entry 227 (class 1259 OID 30312)
+-- Name: yeu_cau; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.yeu_cau (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    requester_user_id uuid,
+    created_by_user_id uuid,
+    title text NOT NULL,
+    description text NOT NULL,
+    severity public.severity_level DEFAULT 'MEDIUM'::public.severity_level NOT NULL,
+    status public.yeu_cau_status DEFAULT 'SUBMITTED'::public.yeu_cau_status NOT NULL,
+    contact_name text,
+    contact_phone character varying(20),
+    address_text text,
+    lat numeric(10,7),
+    lng numeric(10,7),
+    affected_people integer,
+    vulnerable_json jsonb,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    geom public.geometry(Point,4326),
+    geo public.geography(Point,4326),
+    verified_by_admin uuid,
+    verified_at timestamp with time zone,
+    support_status public.support_status DEFAULT 'UNASSIGNED'::public.support_status NOT NULL,
+    support_status_updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    is_sos boolean DEFAULT false NOT NULL,
+    normalized_address text,
+    location_hash character varying(64),
+    duplicate_of_id uuid,
+    merged_at timestamp with time zone,
+    merge_note text
+);
+
+
+ALTER TABLE public.yeu_cau OWNER TO postgres;
+
+--
+-- TOC entry 262 (class 1259 OID 32741)
+-- Name: yeu_cau_danh_muc; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.yeu_cau_danh_muc (
+    yeu_cau_id uuid NOT NULL,
+    danh_muc_id uuid NOT NULL,
+    is_primary boolean DEFAULT false NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE public.yeu_cau_danh_muc OWNER TO postgres;
+
+--
+-- TOC entry 265 (class 1259 OID 32825)
+-- Name: v_map_items; Type: VIEW; Schema: public; Owner: postgres
+--
+
+CREATE VIEW public.v_map_items AS
+ WITH yeu_cau_cat AS (
+         SELECT ydm.yeu_cau_id,
+            array_agg(dm.code ORDER BY dm.sort_order, dm.code) AS category_codes
+           FROM (public.yeu_cau_danh_muc ydm
+             JOIN public.danh_muc dm ON ((dm.id = ydm.danh_muc_id)))
+          GROUP BY ydm.yeu_cau_id
+        ), chien_dich_cat AS (
+         SELECT cdm.chien_dich_id,
+            array_agg(dm.code ORDER BY dm.sort_order, dm.code) AS category_codes
+           FROM (public.chien_dich_danh_muc cdm
+             JOIN public.danh_muc dm ON ((dm.id = cdm.danh_muc_id)))
+          GROUP BY cdm.chien_dich_id
+        ), chien_dich_point AS (
+         SELECT c.id AS chien_dich_id,
+            COALESCE(y.address_text, dc.address_text, dt.address_text) AS address_text,
+            COALESCE(y.geom, dc.geom, dt.geom) AS geom,
+            COALESCE(y.geo, dc.geo, dt.geo) AS geo,
+            COALESCE(c.verified_at, y.verified_at) AS verified_at,
+            COALESCE(c.verified_by_admin, y.verified_by_admin) AS verified_by_admin,
+            (c.is_sos OR COALESCE(y.is_sos, false)) AS is_sos,
+            (y.severity)::text AS severity
+           FROM (((public.chien_dich c
+             LEFT JOIN public.yeu_cau y ON ((y.id = c.yeu_cau_id)))
+             LEFT JOIN LATERAL ( SELECT d.address_text,
+                    d.geom,
+                    d.geo
+                   FROM public.diem_cuu_tro d
+                  WHERE ((d.chien_dich_id = c.id) AND (d.geom IS NOT NULL))
+                  ORDER BY d.id
+                 LIMIT 1) dc ON (true))
+             LEFT JOIN LATERAL ( SELECT d.address_text,
+                    d.geom,
+                    d.geo
+                   FROM public.diem_tap_ket d
+                  WHERE ((d.chien_dich_id = c.id) AND (d.geom IS NOT NULL))
+                  ORDER BY d.id
+                 LIMIT 1) dt ON (true))
+        )
+ SELECT 'yeu_cau'::text AS item_type,
+    y.id AS item_id,
+    NULL::uuid AS source_yeu_cau_id,
+    y.title,
+    y.description,
+    (y.status)::text AS workflow_status,
+    (y.support_status)::text AS support_status,
+    (y.severity)::text AS severity,
+    y.is_sos,
+    (y.verified_at IS NOT NULL) AS is_verified,
+    y.verified_at,
+    y.verified_by_admin,
+    y.address_text,
+    y.geom,
+    y.geo,
+    y.updated_at,
+    y.affected_people,
+    COALESCE(yc.category_codes, (ARRAY[]::text[])::character varying[]) AS category_codes,
+    y.duplicate_of_id
+   FROM (public.yeu_cau y
+     LEFT JOIN yeu_cau_cat yc ON ((yc.yeu_cau_id = y.id)))
+  WHERE (y.duplicate_of_id IS NULL)
+UNION ALL
+ SELECT 'chien_dich'::text AS item_type,
+    c.id AS item_id,
+    c.yeu_cau_id AS source_yeu_cau_id,
+    c.name AS title,
+    c.description,
+    (c.status)::text AS workflow_status,
+    (c.support_status)::text AS support_status,
+    cp.severity,
+    cp.is_sos,
+    (cp.verified_at IS NOT NULL) AS is_verified,
+    cp.verified_at,
+    cp.verified_by_admin,
+    cp.address_text,
+    cp.geom,
+    cp.geo,
+    c.updated_at,
+    NULL::integer AS affected_people,
+    COALESCE(cc.category_codes, (ARRAY[]::text[])::character varying[]) AS category_codes,
+    NULL::uuid AS duplicate_of_id
+   FROM ((public.chien_dich c
+     LEFT JOIN chien_dich_point cp ON ((cp.chien_dich_id = c.id)))
+     LEFT JOIN chien_dich_cat cc ON ((cc.chien_dich_id = c.id)));
+
+
+ALTER VIEW public.v_map_items OWNER TO postgres;
+
+--
+-- TOC entry 228 (class 1259 OID 30343)
+-- Name: vat_pham; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.vat_pham (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    code character varying(50),
+    name text NOT NULL,
+    kind_default public.need_kind NOT NULL,
+    unit_default text,
+    tracking public.tracking_method DEFAULT 'BULK'::public.tracking_method NOT NULL,
+    default_estimated_value numeric(18,2),
+    is_active boolean DEFAULT true NOT NULL
+);
+
+
+ALTER TABLE public.vat_pham OWNER TO postgres;
+
+--
+-- TOC entry 224 (class 1259 OID 30258)
+-- Name: volunteer_profile; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.volunteer_profile (
+    user_id uuid NOT NULL,
+    dob date,
+    address_text text,
+    cccd_number character varying(20),
+    driver_license_no character varying(30),
+    emergency_name text,
+    emergency_phone character varying(20),
+    skills_note text,
+    area_note text,
+    available_status text,
+    verified_status text,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE public.volunteer_profile OWNER TO postgres;
+
+--
+-- TOC entry 247 (class 1259 OID 30864)
+-- Name: yeu_cau_hoan_tra; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.yeu_cau_hoan_tra (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    chien_dich_id uuid NOT NULL,
+    owner_user_id uuid NOT NULL,
+    method public.return_method DEFAULT 'DROPOFF'::public.return_method NOT NULL,
+    requested_at timestamp with time zone DEFAULT now() NOT NULL,
+    status public.return_request_status DEFAULT 'REQUESTED'::public.return_request_status NOT NULL,
+    note text,
+    approved_by_admin uuid,
+    approved_at timestamp with time zone,
+    scheduled_at timestamp with time zone,
+    location_note text
+);
+
+
+ALTER TABLE public.yeu_cau_hoan_tra OWNER TO postgres;
+
+--
+-- TOC entry 248 (class 1259 OID 30898)
+-- Name: yeu_cau_hoan_tra_item; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.yeu_cau_hoan_tra_item (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    return_request_id uuid NOT NULL,
+    tai_san_id uuid NOT NULL
+);
+
+
+ALTER TABLE public.yeu_cau_hoan_tra_item OWNER TO postgres;
+
+--
+-- TOC entry 229 (class 1259 OID 30360)
+-- Name: yeu_cau_nhu_cau; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.yeu_cau_nhu_cau (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    yeu_cau_id uuid NOT NULL,
+    kind public.need_kind NOT NULL,
+    vat_pham_id uuid,
+    ten_tu_do text,
+    unit text,
+    qty numeric(18,3),
+    amount numeric(18,2),
+    note text,
+    CONSTRAINT ck_yc_need_cash CHECK ((((kind = 'CASH'::public.need_kind) AND (amount IS NOT NULL) AND (qty IS NULL)) OR ((kind <> 'CASH'::public.need_kind) AND ((qty IS NOT NULL) OR (amount IS NOT NULL))))),
+    CONSTRAINT ck_yc_need_name CHECK (((vat_pham_id IS NOT NULL) OR (ten_tu_do IS NOT NULL)))
+);
+
+
+ALTER TABLE public.yeu_cau_nhu_cau OWNER TO postgres;
+
+--
+-- TOC entry 6514 (class 0 OID 30273)
+-- Dependencies: 225
+-- Data for Name: attachment; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.attachment (id, uploader_user_id, file_url, mime_type, file_size, checksum, is_public, created_at) FROM stdin;
+10000000-0000-0000-0000-000000000001	00000000-0000-0000-0000-000000000002	https://cdn.tini.vn/files/demo-file-01.jpg	image/jpeg	201234	chk-demo-01	f	2026-02-01 09:00:00+07
+10000000-0000-0000-0000-000000000002	00000000-0000-0000-0000-000000000003	https://cdn.tini.vn/files/demo-file-02.jpg	image/jpeg	202468	chk-demo-02	f	2026-02-02 10:00:00+07
+10000000-0000-0000-0000-000000000003	00000000-0000-0000-0000-000000000008	https://cdn.tini.vn/files/demo-file-03.jpg	image/jpeg	203702	chk-demo-03	f	2026-02-02 11:00:00+07
+10000000-0000-0000-0000-000000000004	00000000-0000-0000-0000-000000000009	https://cdn.tini.vn/files/demo-file-04.jpg	image/jpeg	204936	chk-demo-04	f	2026-02-03 12:00:00+07
+10000000-0000-0000-0000-000000000005	00000000-0000-0000-0000-000000000010	https://cdn.tini.vn/files/demo-file-05.jpg	image/jpeg	206170	chk-demo-05	f	2026-02-03 08:00:00+07
+10000000-0000-0000-0000-000000000006	00000000-0000-0000-0000-000000000011	https://cdn.tini.vn/files/demo-file-06.jpg	image/jpeg	207404	chk-demo-06	f	2026-02-04 09:00:00+07
+10000000-0000-0000-0000-000000000007	00000000-0000-0000-0000-000000000018	https://cdn.tini.vn/files/demo-file-07.jpg	image/jpeg	208638	chk-demo-07	t	2026-02-04 10:00:00+07
+10000000-0000-0000-0000-000000000008	00000000-0000-0000-0000-000000000019	https://cdn.tini.vn/files/demo-file-08.jpg	image/jpeg	209872	chk-demo-08	f	2026-02-05 11:00:00+07
+10000000-0000-0000-0000-000000000009	00000000-0000-0000-0000-000000000020	https://cdn.tini.vn/files/demo-file-09.jpg	image/jpeg	211106	chk-demo-09	f	2026-02-05 12:00:00+07
+10000000-0000-0000-0000-000000000010	00000000-0000-0000-0000-000000000021	https://cdn.tini.vn/files/demo-file-10.jpg	image/jpeg	212340	chk-demo-10	f	2026-02-06 08:00:00+07
+10000000-0000-0000-0000-000000000011	00000000-0000-0000-0000-000000000004	https://cdn.tini.vn/files/demo-file-11.jpg	image/jpeg	213574	chk-demo-11	f	2026-02-06 09:00:00+07
+10000000-0000-0000-0000-000000000012	00000000-0000-0000-0000-000000000005	https://cdn.tini.vn/files/demo-file-12.jpg	image/jpeg	214808	chk-demo-12	f	2026-02-07 10:00:00+07
+10000000-0000-0000-0000-000000000013	00000000-0000-0000-0000-000000000012	https://cdn.tini.vn/files/demo-file-13.jpg	image/jpeg	216042	chk-demo-13	f	2026-02-07 11:00:00+07
+10000000-0000-0000-0000-000000000014	00000000-0000-0000-0000-000000000013	https://cdn.tini.vn/files/demo-file-14.jpg	image/jpeg	217276	chk-demo-14	t	2026-02-08 12:00:00+07
+10000000-0000-0000-0000-000000000015	00000000-0000-0000-0000-000000000014	https://cdn.tini.vn/files/demo-file-15.jpg	image/jpeg	218510	chk-demo-15	f	2026-02-08 08:00:00+07
+10000000-0000-0000-0000-000000000016	00000000-0000-0000-0000-000000000006	https://cdn.tini.vn/files/demo-file-16.jpg	image/jpeg	219744	chk-demo-16	f	2026-02-09 09:00:00+07
+10000000-0000-0000-0000-000000000017	00000000-0000-0000-0000-000000000007	https://cdn.tini.vn/files/demo-file-17.jpg	image/jpeg	220978	chk-demo-17	f	2026-02-09 10:00:00+07
+10000000-0000-0000-0000-000000000018	00000000-0000-0000-0000-000000000015	https://cdn.tini.vn/files/demo-file-18.jpg	image/jpeg	222212	chk-demo-18	f	2026-02-10 11:00:00+07
+10000000-0000-0000-0000-000000000019	00000000-0000-0000-0000-000000000016	https://cdn.tini.vn/files/demo-file-19.jpg	image/jpeg	223446	chk-demo-19	f	2026-02-10 12:00:00+07
+10000000-0000-0000-0000-000000000020	00000000-0000-0000-0000-000000000017	https://cdn.tini.vn/files/demo-file-20.jpg	image/jpeg	224680	chk-demo-20	f	2026-02-11 08:00:00+07
+10000000-0000-0000-0000-000000000021	00000000-0000-0000-0000-000000000022	https://cdn.tini.vn/files/demo-file-21.jpg	image/jpeg	225914	chk-demo-21	t	2026-02-11 09:00:00+07
+10000000-0000-0000-0000-000000000022	00000000-0000-0000-0000-000000000023	https://cdn.tini.vn/files/demo-file-22.jpg	image/jpeg	227148	chk-demo-22	f	2026-02-12 10:00:00+07
+10000000-0000-0000-0000-000000000023	00000000-0000-0000-0000-000000000024	https://cdn.tini.vn/files/demo-file-23.jpg	image/jpeg	228382	chk-demo-23	f	2026-02-12 11:00:00+07
+10000000-0000-0000-0000-000000000024	00000000-0000-0000-0000-000000000025	https://cdn.tini.vn/files/demo-file-24.jpg	image/jpeg	229616	chk-demo-24	f	2026-02-13 12:00:00+07
+10000000-0000-0000-0000-000000000025	00000000-0000-0000-0000-000000000026	https://cdn.tini.vn/files/demo-file-25.jpg	image/jpeg	230850	chk-demo-25	f	2026-02-13 08:00:00+07
+10000000-0000-0000-0000-000000000026	00000000-0000-0000-0000-000000000001	https://cdn.tini.vn/files/demo-file-26.jpg	image/jpeg	232084	chk-demo-26	f	2026-02-14 09:00:00+07
+10000000-0000-0000-0000-000000000027	00000000-0000-0000-0000-000000000002	https://cdn.tini.vn/files/demo-file-27.jpg	image/jpeg	233318	chk-demo-27	f	2026-02-14 10:00:00+07
+10000000-0000-0000-0000-000000000028	00000000-0000-0000-0000-000000000003	https://cdn.tini.vn/files/demo-file-28.jpg	image/jpeg	234552	chk-demo-28	t	2026-02-15 11:00:00+07
+10000000-0000-0000-0000-000000000029	00000000-0000-0000-0000-000000000008	https://cdn.tini.vn/files/demo-file-29.jpg	image/jpeg	235786	chk-demo-29	f	2026-02-15 12:00:00+07
+10000000-0000-0000-0000-000000000030	00000000-0000-0000-0000-000000000009	https://cdn.tini.vn/files/demo-file-30.jpg	image/jpeg	237020	chk-demo-30	f	2026-02-16 08:00:00+07
+10000000-0000-0000-0000-000000000031	00000000-0000-0000-0000-000000000010	https://cdn.tini.vn/files/demo-file-31.jpg	image/jpeg	238254	chk-demo-31	f	2026-02-16 09:00:00+07
+10000000-0000-0000-0000-000000000032	00000000-0000-0000-0000-000000000011	https://cdn.tini.vn/files/demo-file-32.jpg	image/jpeg	239488	chk-demo-32	f	2026-02-17 10:00:00+07
+10000000-0000-0000-0000-000000000033	00000000-0000-0000-0000-000000000018	https://cdn.tini.vn/files/demo-file-33.jpg	image/jpeg	240722	chk-demo-33	f	2026-02-17 11:00:00+07
+10000000-0000-0000-0000-000000000034	00000000-0000-0000-0000-000000000019	https://cdn.tini.vn/files/demo-file-34.jpg	image/jpeg	241956	chk-demo-34	f	2026-02-18 12:00:00+07
+10000000-0000-0000-0000-000000000035	00000000-0000-0000-0000-000000000020	https://cdn.tini.vn/files/demo-file-35.jpg	image/jpeg	243190	chk-demo-35	t	2026-02-18 08:00:00+07
+10000000-0000-0000-0000-000000000036	00000000-0000-0000-0000-000000000021	https://cdn.tini.vn/files/demo-file-36.jpg	image/jpeg	244424	chk-demo-36	f	2026-02-19 09:00:00+07
+10000000-0000-0000-0000-000000000037	00000000-0000-0000-0000-000000000004	https://cdn.tini.vn/files/demo-file-37.jpg	image/jpeg	245658	chk-demo-37	f	2026-02-19 10:00:00+07
+10000000-0000-0000-0000-000000000038	00000000-0000-0000-0000-000000000005	https://cdn.tini.vn/files/demo-file-38.jpg	image/jpeg	246892	chk-demo-38	f	2026-02-20 11:00:00+07
+10000000-0000-0000-0000-000000000039	00000000-0000-0000-0000-000000000012	https://cdn.tini.vn/files/demo-file-39.jpg	image/jpeg	248126	chk-demo-39	f	2026-02-20 12:00:00+07
+10000000-0000-0000-0000-000000000040	00000000-0000-0000-0000-000000000013	https://cdn.tini.vn/files/demo-file-40.jpg	image/jpeg	249360	chk-demo-40	f	2026-02-21 08:00:00+07
+\.
+
+
+--
+-- TOC entry 6542 (class 0 OID 31030)
+-- Dependencies: 253
+-- Data for Name: audit_log; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.audit_log (id, entity_type, entity_id, action, actor_user_id, at_time, before_json, after_json) FROM stdin;
+d0000000-0000-0000-0000-000000000001	yeu_cau	20000000-0000-0000-0000-000000000001	STATUS_CHANGE	00000000-0000-0000-0000-000000000001	2026-02-07 08:00:00+07	{"status": "FIELD_VERIFYING"}	{"status": "VERIFIED"}
+d0000000-0000-0000-0000-000000000002	yeu_cau	20000000-0000-0000-0000-000000000002	STATUS_CHANGE	00000000-0000-0000-0000-000000000001	2026-02-08 08:00:00+07	{"status": "FIELD_VERIFYING"}	{"status": "VERIFIED"}
+d0000000-0000-0000-0000-000000000003	yeu_cau	20000000-0000-0000-0000-000000000003	STATUS_CHANGE	00000000-0000-0000-0000-000000000001	2026-02-09 08:00:00+07	{"status": "FIELD_VERIFYING"}	{"status": "VERIFIED"}
+d0000000-0000-0000-0000-000000000004	yeu_cau	20000000-0000-0000-0000-000000000004	STATUS_CHANGE	00000000-0000-0000-0000-000000000001	2026-02-10 08:00:00+07	{"status": "FIELD_VERIFYING"}	{"status": "VERIFIED"}
+d0000000-0000-0000-0000-000000000005	yeu_cau	20000000-0000-0000-0000-000000000005	STATUS_CHANGE	00000000-0000-0000-0000-000000000001	2026-02-11 08:00:00+07	{"status": "FIELD_VERIFYING"}	{"status": "VERIFIED"}
+d0000000-0000-0000-0000-000000000006	yeu_cau	20000000-0000-0000-0000-000000000006	STATUS_CHANGE	00000000-0000-0000-0000-000000000001	2026-02-12 08:00:00+07	{"status": "FIELD_VERIFYING"}	{"status": "VERIFIED"}
+d0000000-0000-0000-0000-000000000007	yeu_cau	20000000-0000-0000-0000-000000000007	STATUS_CHANGE	00000000-0000-0000-0000-000000000001	2026-02-13 08:00:00+07	{"status": "FIELD_VERIFYING"}	{"status": "VERIFIED"}
+d0000000-0000-0000-0000-000000000008	yeu_cau	20000000-0000-0000-0000-000000000008	STATUS_CHANGE	00000000-0000-0000-0000-000000000001	2026-02-14 08:00:00+07	{"status": "FIELD_VERIFYING"}	{"status": "VERIFIED"}
+d0000000-0000-0000-0000-000000000009	yeu_cau	20000000-0000-0000-0000-000000000009	STATUS_CHANGE	00000000-0000-0000-0000-000000000001	2026-02-15 08:00:00+07	{"status": "FIELD_VERIFYING"}	{"status": "VERIFIED"}
+d0000000-0000-0000-0000-000000000010	yeu_cau	20000000-0000-0000-0000-000000000010	STATUS_CHANGE	00000000-0000-0000-0000-000000000001	2026-02-16 08:00:00+07	{"status": "FIELD_VERIFYING"}	{"status": "VERIFIED"}
+d0000000-0000-0000-0000-000000000101	chien_dich	60000000-0000-0000-0000-000000000001	OPEN_CAMPAIGN	00000000-0000-0000-0000-000000000001	2026-02-14 08:00:00+07	{"status": "READY"}	{"status": "FUNDRAISING_OPEN"}
+d0000000-0000-0000-0000-000000000102	chien_dich	60000000-0000-0000-0000-000000000002	OPEN_CAMPAIGN	00000000-0000-0000-0000-000000000001	2026-02-15 08:00:00+07	{"status": "READY"}	{"status": "FUNDRAISING_OPEN"}
+d0000000-0000-0000-0000-000000000103	chien_dich	60000000-0000-0000-0000-000000000003	OPEN_CAMPAIGN	00000000-0000-0000-0000-000000000001	2026-02-16 08:00:00+07	{"status": "READY"}	{"status": "FUNDRAISING_OPEN"}
+d0000000-0000-0000-0000-000000000104	chien_dich	60000000-0000-0000-0000-000000000004	OPEN_CAMPAIGN	00000000-0000-0000-0000-000000000001	2026-02-17 08:00:00+07	{"status": "READY"}	{"status": "FUNDRAISING_OPEN"}
+d0000000-0000-0000-0000-000000000105	chien_dich	60000000-0000-0000-0000-000000000005	OPEN_CAMPAIGN	00000000-0000-0000-0000-000000000001	2026-02-18 08:00:00+07	{"status": "READY"}	{"status": "FUNDRAISING_OPEN"}
+d0000000-0000-0000-0000-000000000106	chien_dich	60000000-0000-0000-0000-000000000006	OPEN_CAMPAIGN	00000000-0000-0000-0000-000000000001	2026-02-19 08:00:00+07	{"status": "READY"}	{"status": "FUNDRAISING_OPEN"}
+d0000000-0000-0000-0000-000000000107	chien_dich	60000000-0000-0000-0000-000000000007	OPEN_CAMPAIGN	00000000-0000-0000-0000-000000000001	2026-02-20 08:00:00+07	{"status": "READY"}	{"status": "FUNDRAISING_OPEN"}
+d0000000-0000-0000-0000-000000000108	chien_dich	60000000-0000-0000-0000-000000000008	OPEN_CAMPAIGN	00000000-0000-0000-0000-000000000001	2026-02-21 08:00:00+07	{"status": "READY"}	{"status": "FUNDRAISING_OPEN"}
+d0000000-0000-0000-0000-000000000109	chien_dich	60000000-0000-0000-0000-000000000009	OPEN_CAMPAIGN	00000000-0000-0000-0000-000000000001	2026-02-22 08:00:00+07	{"status": "READY"}	{"status": "FUNDRAISING_OPEN"}
+d0000000-0000-0000-0000-000000000110	chien_dich	60000000-0000-0000-0000-000000000010	OPEN_CAMPAIGN	00000000-0000-0000-0000-000000000001	2026-02-23 08:00:00+07	{"status": "READY"}	{"status": "FUNDRAISING_OPEN"}
+d0000000-0000-0000-0000-000000000201	dong_gop	80000000-0000-0000-0000-000000000001	CONFIRM_PAYMENT	00000000-0000-0000-0000-000000000001	2026-03-02 08:00:00+07	{"status": "PAID_PENDING_CONFIRM"}	{"status": "CONFIRMED"}
+d0000000-0000-0000-0000-000000000202	dong_gop	80000000-0000-0000-0000-000000000004	CONFIRM_PAYMENT	00000000-0000-0000-0000-000000000001	2026-03-03 08:00:00+07	{"status": "PAID_PENDING_CONFIRM"}	{"status": "CONFIRMED"}
+d0000000-0000-0000-0000-000000000203	dong_gop	80000000-0000-0000-0000-000000000007	CONFIRM_PAYMENT	00000000-0000-0000-0000-000000000001	2026-03-04 08:00:00+07	{"status": "PAID_PENDING_CONFIRM"}	{"status": "CONFIRMED"}
+d0000000-0000-0000-0000-000000000204	dong_gop	80000000-0000-0000-0000-000000000010	CONFIRM_PAYMENT	00000000-0000-0000-0000-000000000001	2026-03-05 08:00:00+07	{"status": "PAID_PENDING_CONFIRM"}	{"status": "CONFIRMED"}
+d0000000-0000-0000-0000-000000000205	dong_gop	80000000-0000-0000-0000-000000000013	CONFIRM_PAYMENT	00000000-0000-0000-0000-000000000001	2026-03-06 08:00:00+07	{"status": "PAID_PENDING_CONFIRM"}	{"status": "CONFIRMED"}
+d0000000-0000-0000-0000-000000000206	dong_gop	80000000-0000-0000-0000-000000000016	CONFIRM_PAYMENT	00000000-0000-0000-0000-000000000001	2026-03-07 08:00:00+07	{"status": "PAID_PENDING_CONFIRM"}	{"status": "CONFIRMED"}
+d0000000-0000-0000-0000-000000000207	dong_gop	80000000-0000-0000-0000-000000000019	CONFIRM_PAYMENT	00000000-0000-0000-0000-000000000001	2026-03-08 08:00:00+07	{"status": "PAID_PENDING_CONFIRM"}	{"status": "CONFIRMED"}
+d0000000-0000-0000-0000-000000000208	dong_gop	80000000-0000-0000-0000-000000000022	CONFIRM_PAYMENT	00000000-0000-0000-0000-000000000001	2026-03-09 08:00:00+07	{"status": "PAID_PENDING_CONFIRM"}	{"status": "CONFIRMED"}
+d0000000-0000-0000-0000-000000000209	dong_gop	80000000-0000-0000-0000-000000000025	CONFIRM_PAYMENT	00000000-0000-0000-0000-000000000001	2026-03-10 08:00:00+07	{"status": "PAID_PENDING_CONFIRM"}	{"status": "CONFIRMED"}
+d0000000-0000-0000-0000-000000000210	dong_gop	80000000-0000-0000-0000-000000000028	CONFIRM_PAYMENT	00000000-0000-0000-0000-000000000001	2026-03-11 08:00:00+07	{"status": "PAID_PENDING_CONFIRM"}	{"status": "CONFIRMED"}
+\.
+
+
+--
+-- TOC entry 6541 (class 0 OID 31000)
+-- Dependencies: 252
+-- Data for Name: bao_cao_hien_truong; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.bao_cao_hien_truong (id, hoat_dong_id, submitted_by, submitted_at, lat, lng, content, status, approved_by_admin, approved_at) FROM stdin;
+f1000000-0000-0000-0000-000000000001	f0000000-0000-0000-0000-000000000001	00000000-0000-0000-0000-000000000006	2026-03-04 16:10:00+07	16.5686200	107.6386100	Đã hoàn thành hoạt động cấp phát theo kế hoạch, không phát sinh sự cố lớn, người dân đã nhận đủ phần hỗ trợ đợt này.	APPROVED	00000000-0000-0000-0000-000000000001	2026-03-04 17:00:00+07
+f1000000-0000-0000-0000-000000000002	f0000000-0000-0000-0000-000000000002	00000000-0000-0000-0000-000000000007	2026-03-05 16:10:00+07	15.3383700	108.0912500	Đã hoàn thành hoạt động cấp phát theo kế hoạch, không phát sinh sự cố lớn, người dân đã nhận đủ phần hỗ trợ đợt này.	APPROVED	00000000-0000-0000-0000-000000000001	2026-03-05 17:00:00+07
+f1000000-0000-0000-0000-000000000003	f0000000-0000-0000-0000-000000000003	00000000-0000-0000-0000-000000000015	2026-03-06 16:10:00+07	16.9309100	107.1534300	Đã hoàn thành hoạt động cấp phát theo kế hoạch, không phát sinh sự cố lớn, người dân đã nhận đủ phần hỗ trợ đợt này.	APPROVED	00000000-0000-0000-0000-000000000001	2026-03-06 17:00:00+07
+f1000000-0000-0000-0000-000000000004	f0000000-0000-0000-0000-000000000004	00000000-0000-0000-0000-000000000016	2026-03-07 16:10:00+07	14.9528100	108.6972100	Đã hoàn thành hoạt động cấp phát theo kế hoạch, không phát sinh sự cố lớn, người dân đã nhận đủ phần hỗ trợ đợt này.	APPROVED	00000000-0000-0000-0000-000000000001	2026-03-07 17:00:00+07
+f1000000-0000-0000-0000-000000000005	f0000000-0000-0000-0000-000000000005	00000000-0000-0000-0000-000000000017	2026-03-08 16:10:00+07	17.0842600	106.7064400	Đã hoàn thành hoạt động cấp phát theo kế hoạch, không phát sinh sự cố lớn, người dân đã nhận đủ phần hỗ trợ đợt này.	APPROVED	00000000-0000-0000-0000-000000000001	2026-03-08 17:00:00+07
+f1000000-0000-0000-0000-000000000006	f0000000-0000-0000-0000-000000000006	00000000-0000-0000-0000-000000000022	2026-03-09 16:10:00+07	13.2696100	109.3023200	Đã hoàn thành hoạt động cấp phát theo kế hoạch, không phát sinh sự cố lớn, người dân đã nhận đủ phần hỗ trợ đợt này.	APPROVED	00000000-0000-0000-0000-000000000001	2026-03-09 17:00:00+07
+f1000000-0000-0000-0000-000000000007	f0000000-0000-0000-0000-000000000007	00000000-0000-0000-0000-000000000023	2026-03-10 16:10:00+07	16.1940500	107.9939700	Đã hoàn thành hoạt động cấp phát theo kế hoạch, không phát sinh sự cố lớn, người dân đã nhận đủ phần hỗ trợ đợt này.	APPROVED	00000000-0000-0000-0000-000000000001	2026-03-10 17:00:00+07
+f1000000-0000-0000-0000-000000000008	f0000000-0000-0000-0000-000000000008	00000000-0000-0000-0000-000000000024	2026-03-11 16:10:00+07	16.6996100	107.1978300	Đã hoàn thành hoạt động cấp phát theo kế hoạch, không phát sinh sự cố lớn, người dân đã nhận đủ phần hỗ trợ đợt này.	APPROVED	00000000-0000-0000-0000-000000000001	2026-03-11 17:00:00+07
+f1000000-0000-0000-0000-000000000009	f0000000-0000-0000-0000-000000000009	00000000-0000-0000-0000-000000000025	2026-03-12 16:10:00+07	16.5017100	107.6500100	Đã hoàn thành hoạt động cấp phát theo kế hoạch, không phát sinh sự cố lớn, người dân đã nhận đủ phần hỗ trợ đợt này.	APPROVED	00000000-0000-0000-0000-000000000001	2026-03-12 17:00:00+07
+f1000000-0000-0000-0000-000000000010	f0000000-0000-0000-0000-000000000010	00000000-0000-0000-0000-000000000026	2026-03-13 16:10:00+07	15.3903200	107.8743500	Đã hoàn thành hoạt động cấp phát theo kế hoạch, không phát sinh sự cố lớn, người dân đã nhận đủ phần hỗ trợ đợt này.	APPROVED	00000000-0000-0000-0000-000000000001	2026-03-13 17:00:00+07
+\.
+
+
+--
+-- TOC entry 6523 (class 0 OID 30477)
+-- Dependencies: 234
+-- Data for Name: campaign_role; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.campaign_role (code, name) FROM stdin;
+warehouse_keeper	Phụ trách điểm tập kết
+field_inspector	Tiền trạm/xác minh thực địa
+driver	Vận chuyển
+team_lead	Trưởng nhóm hiện trường
+medic	Hỗ trợ y tế
+boat_operator	Vận hành thuyền/xuồng
+logistics_coordinator	Điều phối hậu cần
+communications_officer	Thông tin liên lạc
+kitchen_support	Hỗ trợ nấu ăn
+dispatcher	Điều phối vận chuyển
+\.
+
+
+--
+-- TOC entry 6520 (class 0 OID 30414)
+-- Dependencies: 231
+-- Data for Name: chien_dich; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.chien_dich (id, yeu_cau_id, name, description, public_slug, fundraising_start_at, fundraising_end_at, status, created_by_admin, created_at, updated_at, verified_by_admin, verified_at, support_status, support_status_updated_at, is_sos) FROM stdin;
+60000000-0000-0000-0000-000000000001	20000000-0000-0000-0000-000000000001	Cứu trợ lũ Huế - Thuận An 02/2026	Chiến dịch cứu trợ lũ huế - thuận an 02/2026 nhằm hỗ trợ trực tiếp các hộ dân bị ảnh hưởng, ưu tiên lương thực, nước sạch và điều phối hiện trường.	cuu-tro-lu-hue-thuan-an-02-2026	2026-02-12 08:00:00+07	2026-02-24 08:00:00+07	CLOSED	00000000-0000-0000-0000-000000000001	2026-02-12 08:00:00+07	2026-02-13 08:00:00+07	00000000-0000-0000-0000-000000000001	2026-02-07 08:00:00+07	COMPLETED	2026-03-29 10:40:14.06589+07	t
+60000000-0000-0000-0000-000000000002	20000000-0000-0000-0000-000000000002	Hỗ trợ Trà Leng sau sạt lở 02/2026	Chiến dịch hỗ trợ trà leng sau sạt lở 02/2026 nhằm hỗ trợ trực tiếp các hộ dân bị ảnh hưởng, ưu tiên lương thực, nước sạch và điều phối hiện trường.	ho-tro-tra-leng-sau-sat-lo-02-2026	2026-02-13 08:00:00+07	2026-02-25 08:00:00+07	CLOSED	00000000-0000-0000-0000-000000000001	2026-02-13 08:00:00+07	2026-02-14 08:00:00+07	00000000-0000-0000-0000-000000000001	2026-02-08 08:00:00+07	COMPLETED	2026-03-29 10:40:14.06589+07	f
+60000000-0000-0000-0000-000000000003	20000000-0000-0000-0000-000000000003	Nước sạch cho Gio Hải 02/2026	Chiến dịch nước sạch cho gio hải 02/2026 nhằm hỗ trợ trực tiếp các hộ dân bị ảnh hưởng, ưu tiên lương thực, nước sạch và điều phối hiện trường.	nuoc-sach-gio-hai-02-2026	2026-02-14 08:00:00+07	2026-02-26 08:00:00+07	CLOSED	00000000-0000-0000-0000-000000000001	2026-02-14 08:00:00+07	2026-02-15 08:00:00+07	00000000-0000-0000-0000-000000000001	2026-02-09 08:00:00+07	COMPLETED	2026-03-29 10:40:14.06589+07	f
+60000000-0000-0000-0000-000000000004	20000000-0000-0000-0000-000000000004	Tiếp tế Minh Long 02/2026	Chiến dịch tiếp tế minh long 02/2026 nhằm hỗ trợ trực tiếp các hộ dân bị ảnh hưởng, ưu tiên lương thực, nước sạch và điều phối hiện trường.	tiep-te-minh-long-02-2026	2026-02-15 08:00:00+07	2026-02-27 08:00:00+07	CLOSED	00000000-0000-0000-0000-000000000001	2026-02-15 08:00:00+07	2026-02-16 08:00:00+07	00000000-0000-0000-0000-000000000001	2026-02-10 08:00:00+07	COMPLETED	2026-03-29 10:40:14.06589+07	f
+60000000-0000-0000-0000-000000000005	20000000-0000-0000-0000-000000000005	Hỗ trợ Lệ Thủy sau ngập 02/2026	Chiến dịch hỗ trợ lệ thủy sau ngập 02/2026 nhằm hỗ trợ trực tiếp các hộ dân bị ảnh hưởng, ưu tiên lương thực, nước sạch và điều phối hiện trường.	ho-tro-le-thuy-sau-ngap-02-2026	2026-02-16 08:00:00+07	2026-02-28 08:00:00+07	FUNDRAISING_OPEN	00000000-0000-0000-0000-000000000001	2026-02-16 08:00:00+07	2026-02-17 08:00:00+07	00000000-0000-0000-0000-000000000001	2026-02-11 08:00:00+07	PARTIAL	2026-03-29 10:40:14.06589+07	f
+60000000-0000-0000-0000-000000000006	20000000-0000-0000-0000-000000000006	Đồng hành cùng An Ninh Đông 02/2026	Chiến dịch đồng hành cùng an ninh đông 02/2026 nhằm hỗ trợ trực tiếp các hộ dân bị ảnh hưởng, ưu tiên lương thực, nước sạch và điều phối hiện trường.	dong-hanh-an-ninh-dong-02-2026	2026-02-17 08:00:00+07	2026-03-01 08:00:00+07	FUNDRAISING_OPEN	00000000-0000-0000-0000-000000000001	2026-02-17 08:00:00+07	2026-02-18 08:00:00+07	00000000-0000-0000-0000-000000000001	2026-02-12 08:00:00+07	PARTIAL	2026-03-29 10:40:14.06589+07	f
+60000000-0000-0000-0000-000000000007	20000000-0000-0000-0000-000000000007	Cứu trợ Hòa Bắc vùng cô lập 02/2026	Chiến dịch cứu trợ hòa bắc vùng cô lập 02/2026 nhằm hỗ trợ trực tiếp các hộ dân bị ảnh hưởng, ưu tiên lương thực, nước sạch và điều phối hiện trường.	cuu-tro-hoa-bac-vung-co-lap-02-2026	2026-02-18 08:00:00+07	2026-03-02 08:00:00+07	FUNDRAISING_OPEN	00000000-0000-0000-0000-000000000001	2026-02-18 08:00:00+07	2026-02-19 08:00:00+07	00000000-0000-0000-0000-000000000001	2026-02-13 08:00:00+07	PARTIAL	2026-03-29 10:40:14.06589+07	f
+60000000-0000-0000-0000-000000000008	20000000-0000-0000-0000-000000000008	Tiếp sức Hải Lăng khu tái định cư 02/2026	Chiến dịch tiếp sức hải lăng khu tái định cư 02/2026 nhằm hỗ trợ trực tiếp các hộ dân bị ảnh hưởng, ưu tiên lương thực, nước sạch và điều phối hiện trường.	tiep-suc-hai-lang-khu-tai-dinh-cu-02-2026	2026-02-19 08:00:00+07	2026-03-03 08:00:00+07	FUNDRAISING_OPEN	00000000-0000-0000-0000-000000000001	2026-02-19 08:00:00+07	2026-02-20 08:00:00+07	00000000-0000-0000-0000-000000000001	2026-02-14 08:00:00+07	PARTIAL	2026-03-29 10:40:14.06589+07	f
+60000000-0000-0000-0000-000000000009	20000000-0000-0000-0000-000000000009	Phú Mậu vượt triều cường 02/2026	Chiến dịch phú mậu vượt triều cường 02/2026 nhằm hỗ trợ trực tiếp các hộ dân bị ảnh hưởng, ưu tiên lương thực, nước sạch và điều phối hiện trường.	phu-mau-vuot-trieu-cuong-02-2026	2026-02-20 08:00:00+07	2026-03-04 08:00:00+07	READY	00000000-0000-0000-0000-000000000001	2026-02-20 08:00:00+07	2026-02-21 08:00:00+07	00000000-0000-0000-0000-000000000001	2026-02-15 08:00:00+07	UNASSIGNED	2026-03-29 10:40:14.06589+07	f
+60000000-0000-0000-0000-000000000010	20000000-0000-0000-0000-000000000010	Hỗ trợ Phước Sơn sau chia cắt 02/2026	Chiến dịch hỗ trợ phước sơn sau chia cắt 02/2026 nhằm hỗ trợ trực tiếp các hộ dân bị ảnh hưởng, ưu tiên lương thực, nước sạch và điều phối hiện trường.	ho-tro-phuoc-son-sau-chia-cat-02-2026	2026-02-21 08:00:00+07	2026-03-05 08:00:00+07	READY	00000000-0000-0000-0000-000000000001	2026-02-21 08:00:00+07	2026-02-22 08:00:00+07	00000000-0000-0000-0000-000000000001	2026-02-16 08:00:00+07	UNASSIGNED	2026-03-29 10:40:14.06589+07	f
+\.
+
+
+--
+-- TOC entry 6547 (class 0 OID 32762)
+-- Dependencies: 263
+-- Data for Name: chien_dich_danh_muc; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.chien_dich_danh_muc (chien_dich_id, danh_muc_id, is_primary, created_at) FROM stdin;
+60000000-0000-0000-0000-000000000002	f3b98bed-4df6-4e1b-b1c4-dfd58eb21052	t	2026-03-29 10:40:14.06589+07
+60000000-0000-0000-0000-000000000003	f3b98bed-4df6-4e1b-b1c4-dfd58eb21052	t	2026-03-29 10:40:14.06589+07
+60000000-0000-0000-0000-000000000004	f3b98bed-4df6-4e1b-b1c4-dfd58eb21052	t	2026-03-29 10:40:14.06589+07
+60000000-0000-0000-0000-000000000005	f3b98bed-4df6-4e1b-b1c4-dfd58eb21052	t	2026-03-29 10:40:14.06589+07
+60000000-0000-0000-0000-000000000006	f3b98bed-4df6-4e1b-b1c4-dfd58eb21052	t	2026-03-29 10:40:14.06589+07
+60000000-0000-0000-0000-000000000007	f3b98bed-4df6-4e1b-b1c4-dfd58eb21052	t	2026-03-29 10:40:14.06589+07
+60000000-0000-0000-0000-000000000008	f3b98bed-4df6-4e1b-b1c4-dfd58eb21052	t	2026-03-29 10:40:14.06589+07
+60000000-0000-0000-0000-000000000009	f3b98bed-4df6-4e1b-b1c4-dfd58eb21052	t	2026-03-29 10:40:14.06589+07
+60000000-0000-0000-0000-000000000010	f3b98bed-4df6-4e1b-b1c4-dfd58eb21052	t	2026-03-29 10:40:14.06589+07
+60000000-0000-0000-0000-000000000001	f3b98bed-4df6-4e1b-b1c4-dfd58eb21052	t	2026-03-29 10:40:14.06589+07
+60000000-0000-0000-0000-000000000003	53567045-ae95-4c28-bd67-604a3ab01243	f	2026-03-29 10:40:14.06589+07
+60000000-0000-0000-0000-000000000006	53567045-ae95-4c28-bd67-604a3ab01243	f	2026-03-29 10:40:14.06589+07
+60000000-0000-0000-0000-000000000007	53567045-ae95-4c28-bd67-604a3ab01243	f	2026-03-29 10:40:14.06589+07
+60000000-0000-0000-0000-000000000009	53567045-ae95-4c28-bd67-604a3ab01243	f	2026-03-29 10:40:14.06589+07
+60000000-0000-0000-0000-000000000004	fc7be0c3-9fb3-4591-9336-c7e0d3234e2e	f	2026-03-29 10:40:14.06589+07
+60000000-0000-0000-0000-000000000006	9c3b958f-9c9a-4b4f-8ee7-0a030a4b72e3	f	2026-03-29 10:40:14.06589+07
+\.
+
+
+--
+-- TOC entry 6524 (class 0 OID 30486)
+-- Dependencies: 235
+-- Data for Name: chien_dich_user_role; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.chien_dich_user_role (chien_dich_id, user_id, role_code, assigned_by, assigned_at) FROM stdin;
+60000000-0000-0000-0000-000000000001	00000000-0000-0000-0000-000000000006	warehouse_keeper	00000000-0000-0000-0000-000000000001	2026-02-12 08:15:00+07
+60000000-0000-0000-0000-000000000001	00000000-0000-0000-0000-000000000007	field_inspector	00000000-0000-0000-0000-000000000001	2026-02-12 08:20:00+07
+60000000-0000-0000-0000-000000000001	00000000-0000-0000-0000-000000000015	driver	00000000-0000-0000-0000-000000000001	2026-02-12 08:25:00+07
+60000000-0000-0000-0000-000000000002	00000000-0000-0000-0000-000000000007	warehouse_keeper	00000000-0000-0000-0000-000000000001	2026-02-13 08:15:00+07
+60000000-0000-0000-0000-000000000002	00000000-0000-0000-0000-000000000015	field_inspector	00000000-0000-0000-0000-000000000001	2026-02-13 08:20:00+07
+60000000-0000-0000-0000-000000000002	00000000-0000-0000-0000-000000000016	driver	00000000-0000-0000-0000-000000000001	2026-02-13 08:25:00+07
+60000000-0000-0000-0000-000000000003	00000000-0000-0000-0000-000000000015	warehouse_keeper	00000000-0000-0000-0000-000000000001	2026-02-14 08:15:00+07
+60000000-0000-0000-0000-000000000003	00000000-0000-0000-0000-000000000016	field_inspector	00000000-0000-0000-0000-000000000001	2026-02-14 08:20:00+07
+60000000-0000-0000-0000-000000000003	00000000-0000-0000-0000-000000000017	driver	00000000-0000-0000-0000-000000000001	2026-02-14 08:25:00+07
+60000000-0000-0000-0000-000000000004	00000000-0000-0000-0000-000000000016	warehouse_keeper	00000000-0000-0000-0000-000000000001	2026-02-15 08:15:00+07
+60000000-0000-0000-0000-000000000004	00000000-0000-0000-0000-000000000017	field_inspector	00000000-0000-0000-0000-000000000001	2026-02-15 08:20:00+07
+60000000-0000-0000-0000-000000000004	00000000-0000-0000-0000-000000000022	driver	00000000-0000-0000-0000-000000000001	2026-02-15 08:25:00+07
+60000000-0000-0000-0000-000000000005	00000000-0000-0000-0000-000000000017	warehouse_keeper	00000000-0000-0000-0000-000000000001	2026-02-16 08:15:00+07
+60000000-0000-0000-0000-000000000005	00000000-0000-0000-0000-000000000022	field_inspector	00000000-0000-0000-0000-000000000001	2026-02-16 08:20:00+07
+60000000-0000-0000-0000-000000000005	00000000-0000-0000-0000-000000000023	driver	00000000-0000-0000-0000-000000000001	2026-02-16 08:25:00+07
+60000000-0000-0000-0000-000000000006	00000000-0000-0000-0000-000000000022	warehouse_keeper	00000000-0000-0000-0000-000000000001	2026-02-17 08:15:00+07
+60000000-0000-0000-0000-000000000006	00000000-0000-0000-0000-000000000023	field_inspector	00000000-0000-0000-0000-000000000001	2026-02-17 08:20:00+07
+60000000-0000-0000-0000-000000000006	00000000-0000-0000-0000-000000000024	driver	00000000-0000-0000-0000-000000000001	2026-02-17 08:25:00+07
+60000000-0000-0000-0000-000000000007	00000000-0000-0000-0000-000000000023	warehouse_keeper	00000000-0000-0000-0000-000000000001	2026-02-18 08:15:00+07
+60000000-0000-0000-0000-000000000007	00000000-0000-0000-0000-000000000024	field_inspector	00000000-0000-0000-0000-000000000001	2026-02-18 08:20:00+07
+60000000-0000-0000-0000-000000000007	00000000-0000-0000-0000-000000000025	driver	00000000-0000-0000-0000-000000000001	2026-02-18 08:25:00+07
+60000000-0000-0000-0000-000000000008	00000000-0000-0000-0000-000000000024	warehouse_keeper	00000000-0000-0000-0000-000000000001	2026-02-19 08:15:00+07
+60000000-0000-0000-0000-000000000008	00000000-0000-0000-0000-000000000025	field_inspector	00000000-0000-0000-0000-000000000001	2026-02-19 08:20:00+07
+60000000-0000-0000-0000-000000000008	00000000-0000-0000-0000-000000000026	driver	00000000-0000-0000-0000-000000000001	2026-02-19 08:25:00+07
+60000000-0000-0000-0000-000000000009	00000000-0000-0000-0000-000000000025	warehouse_keeper	00000000-0000-0000-0000-000000000001	2026-02-20 08:15:00+07
+60000000-0000-0000-0000-000000000009	00000000-0000-0000-0000-000000000026	field_inspector	00000000-0000-0000-0000-000000000001	2026-02-20 08:20:00+07
+60000000-0000-0000-0000-000000000009	00000000-0000-0000-0000-000000000006	driver	00000000-0000-0000-0000-000000000001	2026-02-20 08:25:00+07
+60000000-0000-0000-0000-000000000010	00000000-0000-0000-0000-000000000026	warehouse_keeper	00000000-0000-0000-0000-000000000001	2026-02-21 08:15:00+07
+60000000-0000-0000-0000-000000000010	00000000-0000-0000-0000-000000000006	field_inspector	00000000-0000-0000-0000-000000000001	2026-02-21 08:20:00+07
+60000000-0000-0000-0000-000000000010	00000000-0000-0000-0000-000000000007	driver	00000000-0000-0000-0000-000000000001	2026-02-21 08:25:00+07
+\.
+
+
+--
+-- TOC entry 6545 (class 0 OID 32722)
+-- Dependencies: 261
+-- Data for Name: danh_muc; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.danh_muc (id, code, name, description, icon_key, sort_order, is_active, created_at) FROM stdin;
+f3b98bed-4df6-4e1b-b1c4-dfd58eb21052	THIEN_TAI	Thiên tai	Lũ, ngập, sạt lở, bão, triều cường, cô lập	storm	10	t	2026-03-29 10:40:14.06589+07
+53567045-ae95-4c28-bd67-604a3ab01243	NUOC_SACH	Nước sạch	Nhu cầu nước uống, lọc nước, bồn chứa	droplets	20	t	2026-03-29 10:40:14.06589+07
+fc7be0c3-9fb3-4591-9336-c7e0d3234e2e	Y_TE	Y tế	Thuốc men, khám chữa bệnh, hỗ trợ y tế	heart-pulse	30	t	2026-03-29 10:40:14.06589+07
+6db240d7-f3be-4cc9-af22-fa3e9a2ecc05	GIAO_DUC	Giáo dục	Sách vở, học tập, trường lớp	graduation-cap	40	t	2026-03-29 10:40:14.06589+07
+6e02811b-d312-449d-8eb8-b505dacd7c9d	MOI_TRUONG	Môi trường	Xử lý rác, làm sạch môi trường	leaf	50	t	2026-03-29 10:40:14.06589+07
+9c3b958f-9c9a-4b4f-8ee7-0a030a4b72e3	NHA_O	Nhà ở	Sửa nhà, mái tạm, tái thiết	house	60	t	2026-03-29 10:40:14.06589+07
+86e33946-618e-4f8a-b73c-8c5601f0c856	TRE_EM	Trẻ em	Nhóm cần hỗ trợ có trẻ em	baby	70	t	2026-03-29 10:40:14.06589+07
+d205efbc-71b7-46a2-bafa-b1abe2a2f652	NGUOI_GIA	Người cao tuổi	Nhóm cần hỗ trợ có người cao tuổi	users	80	t	2026-03-29 10:40:14.06589+07
+\.
+
+
+--
+-- TOC entry 6521 (class 0 OID 30443)
+-- Dependencies: 232
+-- Data for Name: diem_cuu_tro; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.diem_cuu_tro (id, chien_dich_id, name, address_text, lat, lng, contact_name, contact_phone, geom, geo) FROM stdin;
+61000000-0000-0000-0000-000000000001	60000000-0000-0000-0000-000000000001	Điểm cứu trợ 1	Phường Thuận An, quận Thuận Hóa, TP Huế	16.5680200	107.6397100	Lê Thị Thanh Hà phụ trách điểm	0901000002	0101000020E6100000253B3602F1E85A4053793BC269913040	0101000020E6100000253B3602F1E85A4053793BC269913040
+61000000-0000-0000-0000-000000000002	60000000-0000-0000-0000-000000000002	Điểm cứu trợ 2	Thôn 1, Trà Leng, Nam Trà My, Quảng Nam	15.3377700	108.0923500	Trần Văn Đức phụ trách điểm	0901000003	0101000020E61000004772F90FE9055B40CD237F30F0AC2E40	0101000020E61000004772F90FE9055B40CD237F30F0AC2E40
+61000000-0000-0000-0000-000000000003	60000000-0000-0000-0000-000000000003	Điểm cứu trợ 3	Xã Gio Hải, Gio Linh, Quảng Trị	16.9303100	107.1545300	Hoàng Thị Bích Ngọc phụ trách điểm	0901000008	0101000020E61000000E10CCD1E3C95A404A24D1CB28EE3040	0101000020E61000000E10CCD1E3C95A404A24D1CB28EE3040
+61000000-0000-0000-0000-000000000004	60000000-0000-0000-0000-000000000004	Điểm cứu trợ 4	Xã Long Môn, Minh Long, Quảng Ngãi	14.9522100	108.6983100	Phạm Văn Khoa phụ trách điểm	0901000009	0101000020E6100000111E6D1CB12C5B402BD9B11188E72D40	0101000020E6100000111E6D1CB12C5B402BD9B11188E72D40
+61000000-0000-0000-0000-000000000005	60000000-0000-0000-0000-000000000005	Điểm cứu trợ 5	Xã An Thủy, Lệ Thủy, Quảng Bình	17.0836600	106.7075400	Nguyễn Thị Thu Huyền phụ trách điểm	0901000010	0101000020E61000002827DA5548AD5A40BDFBE3BD6A153140	0101000020E61000002827DA5548AD5A40BDFBE3BD6A153140
+61000000-0000-0000-0000-000000000006	60000000-0000-0000-0000-000000000006	Điểm cứu trợ 6	Xã An Ninh Đông, Tuy An, Phú Yên	13.2690100	109.3034200	Trần Quốc Bảo phụ trách điểm	0901000011	0101000020E6100000F33CB83B6B535B400B98C0ADBB892A40	0101000020E6100000F33CB83B6B535B400B98C0ADBB892A40
+61000000-0000-0000-0000-000000000007	60000000-0000-0000-0000-000000000007	Điểm cứu trợ 7	Xã Hòa Bắc, Hòa Vang, Đà Nẵng	16.1934500	107.9950700	Bùi Thị Ngọc Hà phụ trách điểm	0901000018	0101000020E6100000C4CE143AAFFF5A4044696FF085313040	0101000020E6100000C4CE143AAFFF5A4044696FF085313040
+61000000-0000-0000-0000-000000000008	60000000-0000-0000-0000-000000000008	Điểm cứu trợ 8	Xã Hải Trường, Hải Lăng, Quảng Trị	16.6990100	107.1989300	Ngô Văn Thành phụ trách điểm	0901000019	0101000020E61000005F0CE544BBCC5A40B493C151F2B23040	0101000020E61000005F0CE544BBCC5A40B493C151F2B23040
+61000000-0000-0000-0000-000000000009	60000000-0000-0000-0000-000000000009	Điểm cứu trợ 9	Xã Phú Mậu, Phú Vang, TP Huế	16.5011100	107.6511100	Đặng Thị Mỹ Linh phụ trách điểm	0901000020	0101000020E61000004F0647C9ABE95A40D5B2B5BE48803040	0101000020E61000004F0647C9ABE95A40D5B2B5BE48803040
+61000000-0000-0000-0000-000000000010	60000000-0000-0000-0000-000000000010	Điểm cứu trợ 10	Xã Phước Thành, Phước Sơn, Quảng Nam	15.3897200	107.8754500	Lương Văn Hải phụ trách điểm	0901000021	0101000020E610000020D26F5F07F85A40BA313D6189C72E40	0101000020E610000020D26F5F07F85A40BA313D6189C72E40
+\.
+
+
+--
+-- TOC entry 6522 (class 0 OID 30460)
+-- Dependencies: 233
+-- Data for Name: diem_tap_ket; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.diem_tap_ket (id, chien_dich_id, name, address_text, lat, lng, contact_name, contact_phone, capacity_json, geom, geo) FROM stdin;
+62000000-0000-0000-0000-000000000001	60000000-0000-0000-0000-000000000001	Điểm tập kết 1	Kho trung chuyển khu vực 1	16.5601200	107.6275100	Phạm Thị Lan	0901000006	{"ghi_chú": "Nhận hàng cứu trợ và tài sản cồng kềnh", "sức_chứa_tấn": 4}	0101000020E61000006EFAB31F29E85A40E5D53906648F3040	0101000020E61000006EFAB31F29E85A40E5D53906648F3040
+62000000-0000-0000-0000-000000000002	60000000-0000-0000-0000-000000000002	Điểm tập kết 2	Kho trung chuyển khu vực 2	15.3298700	108.0801500	Võ Quốc Khang	0901000007	{"ghi_chú": "Nhận hàng cứu trợ và tài sản cồng kềnh", "sức_chứa_tấn": 5}	0101000020E61000009031772D21055B40F0DC7BB8E4A82E40	0101000020E61000009031772D21055B40F0DC7BB8E4A82E40
+62000000-0000-0000-0000-000000000003	60000000-0000-0000-0000-000000000003	Điểm tập kết 3	Kho trung chuyển khu vực 3	16.9224100	107.1423300	Trần Thị Thảo	0901000015	{"ghi_chú": "Nhận hàng cứu trợ và tài sản cồng kềnh", "sức_chứa_tấn": 6}	0101000020E610000057CF49EF1BC95A40DC80CF0F23EC3040	0101000020E610000057CF49EF1BC95A40DC80CF0F23EC3040
+62000000-0000-0000-0000-000000000004	60000000-0000-0000-0000-000000000004	Điểm tập kết 4	Kho trung chuyển khu vực 4	14.9443100	108.6861100	Lê Minh Tuấn	0901000016	{"ghi_chú": "Nhận hàng cứu trợ và tài sản cồng kềnh", "sức_chứa_tấn": 3}	0101000020E610000059DDEA39E92B5B404F92AE997CE32D40	0101000020E610000059DDEA39E92B5B404F92AE997CE32D40
+62000000-0000-0000-0000-000000000005	60000000-0000-0000-0000-000000000005	Điểm tập kết 5	Kho trung chuyển khu vực 5	17.0757600	106.6953400	Nguyễn Văn Hải	0901000017	{"ghi_chú": "Nhận hàng cứu trợ và tài sản cồng kềnh", "sức_chứa_tấn": 4}	0101000020E610000071E6577380AC5A404F58E20165133140	0101000020E610000071E6577380AC5A404F58E20165133140
+62000000-0000-0000-0000-000000000006	60000000-0000-0000-0000-000000000006	Điểm tập kết 6	Kho trung chuyển khu vực 6	13.2611100	109.2912200	Phan Ngọc Châu	0901000022	{"ghi_chú": "Nhận hàng cứu trợ và tài sản cồng kềnh", "sức_chứa_tấn": 5}	0101000020E61000003BFC3559A3525B402F51BD35B0852A40	0101000020E61000003BFC3559A3525B402F51BD35B0852A40
+62000000-0000-0000-0000-000000000007	60000000-0000-0000-0000-000000000007	Điểm tập kết 7	Kho trung chuyển khu vực 7	16.1855500	107.9828700	Đỗ Minh Phúc	0901000023	{"ghi_chú": "Nhận hàng cứu trợ và tài sản cồng kềnh", "sức_chứa_tấn": 6}	0101000020E61000000D8E9257E7FE5A40D6C56D34802F3040	0101000020E61000000D8E9257E7FE5A40D6C56D34802F3040
+62000000-0000-0000-0000-000000000008	60000000-0000-0000-0000-000000000008	Điểm tập kết 8	Kho trung chuyển khu vực 8	16.6911100	107.1867300	Lâm Quỳnh Anh	0901000024	{"ghi_chú": "Nhận hàng cứu trợ và tài sản cồng kềnh", "sức_chứa_tấn": 3}	0101000020E6100000A7CB6262F3CB5A4045F0BF95ECB03040	0101000020E6100000A7CB6262F3CB5A4045F0BF95ECB03040
+62000000-0000-0000-0000-000000000009	60000000-0000-0000-0000-000000000009	Điểm tập kết 9	Kho trung chuyển khu vực 9	16.4932100	107.6389100	Đinh Quốc Hùng	0901000025	{"ghi_chú": "Nhận hàng cứu trợ và tài sản cồng kềnh", "sức_chứa_tấn": 4}	0101000020E610000097C5C4E6E3E85A40670FB402437E3040	0101000020E610000097C5C4E6E3E85A40670FB402437E3040
+62000000-0000-0000-0000-000000000010	60000000-0000-0000-0000-000000000010	Điểm tập kết 10	Kho trung chuyển khu vực 10	15.3818200	107.8632500	Tạ Hoài Mai	0901000026	{"ghi_chú": "Nhận hàng cứu trợ và tài sản cồng kềnh", "sức_chứa_tấn": 5}	0101000020E61000006891ED7C3FF75A40DDEA39E97DC32E40	0101000020E61000006891ED7C3FF75A40DDEA39E97DC32E40
+\.
+
+
+--
+-- TOC entry 6548 (class 0 OID 32783)
+-- Dependencies: 264
+-- Data for Name: dieu_phoi_nhat_ky; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.dieu_phoi_nhat_ky (id, entity_type, entity_id, from_status, to_status, actor_user_id, note, created_at) FROM stdin;
+36d025e3-34a3-424e-a61e-a3aa454d18f9	yeu_cau	20000000-0000-0000-0000-000000000002	UNASSIGNED	TEAM_EN_ROUTE	\N	Auto log from trigger	2026-03-29 10:40:14.06589+07
+9374b887-ab23-4cd4-9a9f-a6093d771a56	yeu_cau	20000000-0000-0000-0000-000000000003	UNASSIGNED	TEAM_EN_ROUTE	\N	Auto log from trigger	2026-03-29 10:40:14.06589+07
+af5c1b28-83c7-4429-b34d-1fdc7b74346c	yeu_cau	20000000-0000-0000-0000-000000000004	UNASSIGNED	TEAM_EN_ROUTE	\N	Auto log from trigger	2026-03-29 10:40:14.06589+07
+e4ba35f5-c0a8-4731-8602-f11a99544568	yeu_cau	20000000-0000-0000-0000-000000000005	UNASSIGNED	TEAM_EN_ROUTE	\N	Auto log from trigger	2026-03-29 10:40:14.06589+07
+ba57932f-11b0-46b0-bdfd-8c2d458efbe9	yeu_cau	20000000-0000-0000-0000-000000000006	UNASSIGNED	TEAM_EN_ROUTE	\N	Auto log from trigger	2026-03-29 10:40:14.06589+07
+88bf0d89-6cb8-4268-8c97-2d72c4abd9eb	yeu_cau	20000000-0000-0000-0000-000000000007	UNASSIGNED	TEAM_EN_ROUTE	\N	Auto log from trigger	2026-03-29 10:40:14.06589+07
+ca1e1cef-59fc-4f1b-b6ca-7d6fed7cd2ca	yeu_cau	20000000-0000-0000-0000-000000000008	UNASSIGNED	TEAM_EN_ROUTE	\N	Auto log from trigger	2026-03-29 10:40:14.06589+07
+0fa6e978-0f3c-425b-bee6-3af8d85aa5eb	yeu_cau	20000000-0000-0000-0000-000000000009	UNASSIGNED	TEAM_EN_ROUTE	\N	Auto log from trigger	2026-03-29 10:40:14.06589+07
+42662633-c0d6-4736-9235-4b825adc2189	yeu_cau	20000000-0000-0000-0000-000000000010	UNASSIGNED	TEAM_EN_ROUTE	\N	Auto log from trigger	2026-03-29 10:40:14.06589+07
+d32c610e-7b0f-4092-bff6-f5c4bdd77996	yeu_cau	20000000-0000-0000-0000-000000000001	UNASSIGNED	TEAM_EN_ROUTE	\N	Auto log from trigger	2026-03-29 10:40:14.06589+07
+9bb62fca-a7d1-4b4a-97b5-8773afea385b	chien_dich	60000000-0000-0000-0000-000000000001	UNASSIGNED	COMPLETED	\N	Auto log from trigger	2026-03-29 10:40:14.06589+07
+9fa66315-0f59-47da-95be-40d5a5673b10	chien_dich	60000000-0000-0000-0000-000000000002	UNASSIGNED	COMPLETED	\N	Auto log from trigger	2026-03-29 10:40:14.06589+07
+b759b921-47ab-45b6-8e4f-61573ade3e8a	chien_dich	60000000-0000-0000-0000-000000000003	UNASSIGNED	COMPLETED	\N	Auto log from trigger	2026-03-29 10:40:14.06589+07
+2acbd34b-f829-4b36-a530-6693344b2d41	chien_dich	60000000-0000-0000-0000-000000000004	UNASSIGNED	COMPLETED	\N	Auto log from trigger	2026-03-29 10:40:14.06589+07
+8819ebee-d7b3-47c9-a075-74c778461d0d	chien_dich	60000000-0000-0000-0000-000000000005	UNASSIGNED	PARTIAL	\N	Auto log from trigger	2026-03-29 10:40:14.06589+07
+1690bbb4-7e61-434d-9a54-a4674189e725	chien_dich	60000000-0000-0000-0000-000000000006	UNASSIGNED	PARTIAL	\N	Auto log from trigger	2026-03-29 10:40:14.06589+07
+6ce98a8b-9b5d-4941-a50c-350a802ebe9a	chien_dich	60000000-0000-0000-0000-000000000007	UNASSIGNED	PARTIAL	\N	Auto log from trigger	2026-03-29 10:40:14.06589+07
+7cde1315-4bdd-48a3-bcd3-8de3034c6ae4	chien_dich	60000000-0000-0000-0000-000000000008	UNASSIGNED	PARTIAL	\N	Auto log from trigger	2026-03-29 10:40:14.06589+07
+\.
+
+
+--
+-- TOC entry 6526 (class 0 OID 30555)
+-- Dependencies: 237
+-- Data for Name: dong_gop; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.dong_gop (id, chien_dich_id, user_id, is_anonymous, message, status, created_at, donor_display_name) FROM stdin;
+80000000-0000-0000-0000-000000000001	60000000-0000-0000-0000-000000000001	00000000-0000-0000-0000-000000000004	f	Ủng hộ quỹ khẩn cấp cho chiến dịch 1	CONFIRMED	2026-02-27 09:00:00+07	\N
+80000000-0000-0000-0000-000000000002	60000000-0000-0000-0000-000000000001	00000000-0000-0000-0000-000000000004	f	Gửi gạo về điểm tập kết chiến dịch 1	CONFIRMED	2026-02-28 10:00:00+07	\N
+80000000-0000-0000-0000-000000000003	60000000-0000-0000-0000-000000000001	00000000-0000-0000-0000-000000000005	f	Cho mượn phương tiện cứu trợ cho chiến dịch 1	CONFIRMED	2026-03-01 11:00:00+07	\N
+80000000-0000-0000-0000-000000000004	60000000-0000-0000-0000-000000000002	00000000-0000-0000-0000-000000000005	f	Ủng hộ quỹ khẩn cấp cho chiến dịch 2	CONFIRMED	2026-02-28 09:00:00+07	\N
+80000000-0000-0000-0000-000000000005	60000000-0000-0000-0000-000000000002	00000000-0000-0000-0000-000000000004	f	Gửi gạo về điểm tập kết chiến dịch 2	CONFIRMED	2026-03-01 10:00:00+07	\N
+80000000-0000-0000-0000-000000000006	60000000-0000-0000-0000-000000000002	00000000-0000-0000-0000-000000000012	t	Cam kết hỗ trợ chuyến xe tải cho chiến dịch 2	SCHEDULED	2026-03-02 11:00:00+07	\N
+80000000-0000-0000-0000-000000000007	60000000-0000-0000-0000-000000000003	00000000-0000-0000-0000-000000000012	f	Ủng hộ quỹ khẩn cấp cho chiến dịch 3	CONFIRMED	2026-03-01 09:00:00+07	\N
+80000000-0000-0000-0000-000000000008	60000000-0000-0000-0000-000000000003	00000000-0000-0000-0000-000000000004	f	Gửi gạo về điểm tập kết chiến dịch 3	CONFIRMED	2026-03-02 10:00:00+07	\N
+80000000-0000-0000-0000-000000000009	60000000-0000-0000-0000-000000000003	00000000-0000-0000-0000-000000000005	f	Cho mượn phương tiện cứu trợ cho chiến dịch 3	CONFIRMED	2026-03-03 11:00:00+07	\N
+80000000-0000-0000-0000-000000000010	60000000-0000-0000-0000-000000000004	00000000-0000-0000-0000-000000000013	f	Ủng hộ quỹ khẩn cấp cho chiến dịch 4	CONFIRMED	2026-03-02 09:00:00+07	\N
+80000000-0000-0000-0000-000000000011	60000000-0000-0000-0000-000000000004	00000000-0000-0000-0000-000000000004	f	Gửi gạo về điểm tập kết chiến dịch 4	CONFIRMED	2026-03-03 10:00:00+07	\N
+80000000-0000-0000-0000-000000000012	60000000-0000-0000-0000-000000000004	00000000-0000-0000-0000-000000000012	t	Cam kết hỗ trợ chuyến xe tải cho chiến dịch 4	SCHEDULED	2026-03-04 11:00:00+07	\N
+80000000-0000-0000-0000-000000000013	60000000-0000-0000-0000-000000000005	00000000-0000-0000-0000-000000000014	f	Ủng hộ quỹ khẩn cấp cho chiến dịch 5	CONFIRMED	2026-03-03 09:00:00+07	\N
+80000000-0000-0000-0000-000000000014	60000000-0000-0000-0000-000000000005	00000000-0000-0000-0000-000000000004	f	Gửi gạo về điểm tập kết chiến dịch 5	CONFIRMED	2026-03-04 10:00:00+07	\N
+80000000-0000-0000-0000-000000000015	60000000-0000-0000-0000-000000000005	00000000-0000-0000-0000-000000000005	f	Cho mượn phương tiện cứu trợ cho chiến dịch 5	CONFIRMED	2026-03-05 11:00:00+07	\N
+80000000-0000-0000-0000-000000000016	60000000-0000-0000-0000-000000000006	00000000-0000-0000-0000-000000000004	f	Ủng hộ quỹ khẩn cấp cho chiến dịch 6	CONFIRMED	2026-03-04 09:00:00+07	\N
+80000000-0000-0000-0000-000000000017	60000000-0000-0000-0000-000000000006	00000000-0000-0000-0000-000000000004	f	Gửi gạo về điểm tập kết chiến dịch 6	CONFIRMED	2026-03-05 10:00:00+07	\N
+80000000-0000-0000-0000-000000000018	60000000-0000-0000-0000-000000000006	00000000-0000-0000-0000-000000000012	t	Cam kết hỗ trợ chuyến xe tải cho chiến dịch 6	SCHEDULED	2026-03-06 11:00:00+07	\N
+80000000-0000-0000-0000-000000000019	60000000-0000-0000-0000-000000000007	00000000-0000-0000-0000-000000000005	f	Ủng hộ quỹ khẩn cấp cho chiến dịch 7	CONFIRMED	2026-03-05 09:00:00+07	\N
+80000000-0000-0000-0000-000000000020	60000000-0000-0000-0000-000000000007	00000000-0000-0000-0000-000000000004	f	Gửi gạo về điểm tập kết chiến dịch 7	CONFIRMED	2026-03-06 10:00:00+07	\N
+80000000-0000-0000-0000-000000000021	60000000-0000-0000-0000-000000000007	00000000-0000-0000-0000-000000000005	f	Cho mượn phương tiện cứu trợ cho chiến dịch 7	CONFIRMED	2026-03-07 11:00:00+07	\N
+80000000-0000-0000-0000-000000000022	60000000-0000-0000-0000-000000000008	00000000-0000-0000-0000-000000000012	f	Ủng hộ quỹ khẩn cấp cho chiến dịch 8	CONFIRMED	2026-03-06 09:00:00+07	\N
+80000000-0000-0000-0000-000000000023	60000000-0000-0000-0000-000000000008	00000000-0000-0000-0000-000000000004	f	Gửi gạo về điểm tập kết chiến dịch 8	CONFIRMED	2026-03-07 10:00:00+07	\N
+80000000-0000-0000-0000-000000000024	60000000-0000-0000-0000-000000000008	00000000-0000-0000-0000-000000000012	t	Cam kết hỗ trợ chuyến xe tải cho chiến dịch 8	SCHEDULED	2026-03-08 11:00:00+07	\N
+80000000-0000-0000-0000-000000000025	60000000-0000-0000-0000-000000000009	00000000-0000-0000-0000-000000000013	f	Ủng hộ quỹ khẩn cấp cho chiến dịch 9	CONFIRMED	2026-03-07 09:00:00+07	\N
+80000000-0000-0000-0000-000000000026	60000000-0000-0000-0000-000000000009	00000000-0000-0000-0000-000000000004	f	Gửi gạo về điểm tập kết chiến dịch 9	CONFIRMED	2026-03-08 10:00:00+07	\N
+80000000-0000-0000-0000-000000000027	60000000-0000-0000-0000-000000000009	00000000-0000-0000-0000-000000000005	f	Cho mượn phương tiện cứu trợ cho chiến dịch 9	CONFIRMED	2026-03-09 11:00:00+07	\N
+80000000-0000-0000-0000-000000000028	60000000-0000-0000-0000-000000000010	00000000-0000-0000-0000-000000000014	f	Ủng hộ quỹ khẩn cấp cho chiến dịch 10	CONFIRMED	2026-03-08 09:00:00+07	\N
+80000000-0000-0000-0000-000000000029	60000000-0000-0000-0000-000000000010	00000000-0000-0000-0000-000000000004	f	Gửi gạo về điểm tập kết chiến dịch 10	CONFIRMED	2026-03-09 10:00:00+07	\N
+80000000-0000-0000-0000-000000000030	60000000-0000-0000-0000-000000000010	00000000-0000-0000-0000-000000000012	t	Cam kết hỗ trợ chuyến xe tải cho chiến dịch 10	SCHEDULED	2026-03-10 11:00:00+07	\N
+a5565d6b-f1b9-4517-abc9-f1c2d94d9e2e	60000000-0000-0000-0000-000000000010	\N	t	USER:test | Ho tro tien mat khan cap Ung ho dot 1	PAID_PENDING_CONFIRM	2026-03-27 19:40:57.628411+07	\N
+bf236916-1cd7-490a-8df7-8266ebd0fca3	60000000-0000-0000-0000-000000000010	\N	f	USER:test | Ho tro tien mat khan cap Ung ho dot 1	PAID_PENDING_CONFIRM	2026-03-27 19:41:26.830015+07	\N
+663c09af-0517-41b8-bc42-dfeb0f1c7b23	60000000-0000-0000-0000-000000000010	\N	t	USER:test | Ho tro tien mat khan cap Ung ho dot 1	PAID_PENDING_CONFIRM	2026-03-27 19:45:32.347007+07	\N
+a4cd8842-32fe-41ad-886d-a7f7008b46c9	60000000-0000-0000-0000-000000000010	301ca1a2-b667-44d6-862c-ebe926f86cf9	t	Ung ho dot 1	PLEDGED	2026-03-27 19:46:51.17945+07	\N
+4807355f-c2fa-4fed-9ce6-dc98dcb43aaf	60000000-0000-0000-0000-000000000010	301ca1a2-b667-44d6-862c-ebe926f86cf9	t	Ung ho dot 1	PLEDGED	2026-03-27 19:46:51.942398+07	\N
+c3687962-567f-4453-af2d-3f271091875f	60000000-0000-0000-0000-000000000010	301ca1a2-b667-44d6-862c-ebe926f86cf9	t	Ung ho dot 1	PLEDGED	2026-03-27 19:46:52.116398+07	\N
+8a8cf076-89cf-4aa1-bf5e-380f2c5e0dd3	60000000-0000-0000-0000-000000000010	\N	t	USER:test | Ung ho Ung ho dot 1	PAID_PENDING_CONFIRM	2026-03-27 19:47:01.75343+07	\N
+2e1a95b1-8815-4e4b-95c0-cdd18cac9e6c	60000000-0000-0000-0000-000000000010	\N	f	USER:test | Ho tro tien mat khan cap Ung ho dot 1	PAID_PENDING_CONFIRM	2026-03-27 20:07:07.61183+07	\N
+c8361736-757f-40ff-b164-04208d314a57	60000000-0000-0000-0000-000000000007	\N	f	USER:test | Ho tro tien mat khan cap Ung ho dot 1	PAID_PENDING_CONFIRM	2026-03-28 18:03:47.165368+07	\N
+dc7f79e6-54b9-4c5a-89a6-987c22179192	60000000-0000-0000-0000-000000000007	\N	f	USER:test | Ho tro tien mat khan cap Ung ho dot 1	PAID_PENDING_CONFIRM	2026-03-28 18:04:13.696385+07	\N
+052f70b4-8dfb-4ef0-8d7d-46409185f45b	60000000-0000-0000-0000-000000000007	301ca1a2-b667-44d6-862c-ebe926f86cf9	f	USER:test | Ho tro tien mat khan cap Ung ho dot 1	PAID_PENDING_CONFIRM	2026-03-28 18:25:36.222202+07	test
+066c329c-1890-442b-9528-ef2728726489	60000000-0000-0000-0000-000000000007	301ca1a2-b667-44d6-862c-ebe926f86cf9	f	USER:test | Ho tro tien mat khan cap Ung ho dot 1	CONFIRMED	2026-03-28 18:25:52.975215+07	test
+f3dafa63-2ff3-424c-95c1-09fd5c1dc941	60000000-0000-0000-0000-000000000007	301ca1a2-b667-44d6-862c-ebe926f86cf9	f	USER:test | Ho tro tien mat khan cap Ung ho dot 1	PAID_PENDING_CONFIRM	2026-03-28 18:33:48.35472+07	test
+30a42097-7318-4e2f-b4a7-4f0bc13f4467	60000000-0000-0000-0000-000000000007	301ca1a2-b667-44d6-862c-ebe926f86cf9	f	USER:test | Ho tro tien mat khan cap Ung ho dot 1	CONFIRMED	2026-03-28 18:34:21.27321+07	test
+b8b95e7c-f7df-4cfb-993a-998ea757a4ff	60000000-0000-0000-0000-000000000007	301ca1a2-b667-44d6-862c-ebe926f86cf9	f	USER:test | Ho tro tien mat khan cap Ung ho dot 1	PAID_PENDING_CONFIRM	2026-03-28 18:42:21.496581+07	test
+161a6b80-7114-4b6c-8d0f-0bb70c2e341a	60000000-0000-0000-0000-000000000007	301ca1a2-b667-44d6-862c-ebe926f86cf9	f	USER:test | Ho tro tien mat khan cap Ung ho dot 1	PAID_PENDING_CONFIRM	2026-03-28 18:44:03.560176+07	test
+ca8cb8fc-f30b-4e86-8984-fb7c13c0e0fe	60000000-0000-0000-0000-000000000007	301ca1a2-b667-44d6-862c-ebe926f86cf9	f	USER:test | Ho tro tien mat khan cap Ung ho dot 1	PAID_PENDING_CONFIRM	2026-03-28 18:44:11.11252+07	test
+0e1f3e87-c280-4844-ba68-bc2c327d1002	60000000-0000-0000-0000-000000000007	301ca1a2-b667-44d6-862c-ebe926f86cf9	t	USER:test | Ho tro tien mat khan cap Ung ho dot 1	CONFIRMED	2026-03-28 18:44:31.975223+07	\N
+bf8eba1a-b093-47d6-9574-a28bfa6b9aed	60000000-0000-0000-0000-000000000007	301ca1a2-b667-44d6-862c-ebe926f86cf9	f	USER:test | Ho tro tien mat khan cap Ung ho dot 1	CONFIRMED	2026-03-28 18:48:52.059777+07	test
+\.
+
+
+--
+-- TOC entry 6527 (class 0 OID 30583)
+-- Dependencies: 238
+-- Data for Name: dong_gop_item; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.dong_gop_item (id, dong_gop_id, nhu_cau_id, kind, vat_pham_id, ten_tu_do, unit, mode, pledged_qty, pledged_amount, expected_return_at, note) FROM stdin;
+81000000-0000-0000-0000-000000000001	80000000-0000-0000-0000-000000000001	70000000-0000-0000-0000-000000000001	CASH	\N	\N	\N	DONATE	\N	23000000.00	\N	Chuyển khoản vào quỹ ứng cứu
+81000000-0000-0000-0000-000000000002	80000000-0000-0000-0000-000000000002	70000000-0000-0000-0000-000000000002	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	DONATE	550.000	\N	\N	Gạo đóng bao 25kg
+81000000-0000-0000-0000-000000000003	80000000-0000-0000-0000-000000000003	70000000-0000-0000-0000-000000000004	ASSET	30000000-0000-0000-0000-000000000003	\N	chiếc	LOAN	1.000	\N	2026-03-21 11:00:00+07	Cho mượn thuyền phục vụ trung chuyển
+81000000-0000-0000-0000-000000000004	80000000-0000-0000-0000-000000000004	70000000-0000-0000-0000-000000000005	CASH	\N	\N	\N	DONATE	\N	26000000.00	\N	Chuyển khoản vào quỹ ứng cứu
+81000000-0000-0000-0000-000000000005	80000000-0000-0000-0000-000000000005	70000000-0000-0000-0000-000000000006	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	DONATE	600.000	\N	\N	Gạo đóng bao 25kg
+81000000-0000-0000-0000-000000000006	80000000-0000-0000-0000-000000000006	70000000-0000-0000-0000-000000000008	SERVICE	30000000-0000-0000-0000-000000000004	\N	chuyến	DONATE	1.000	\N	\N	Điều xe tải nhẹ trung chuyển hàng
+81000000-0000-0000-0000-000000000007	80000000-0000-0000-0000-000000000007	70000000-0000-0000-0000-000000000009	CASH	\N	\N	\N	DONATE	\N	29000000.00	\N	Chuyển khoản vào quỹ ứng cứu
+81000000-0000-0000-0000-000000000008	80000000-0000-0000-0000-000000000008	70000000-0000-0000-0000-000000000010	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	DONATE	650.000	\N	\N	Gạo đóng bao 25kg
+81000000-0000-0000-0000-000000000009	80000000-0000-0000-0000-000000000009	70000000-0000-0000-0000-000000000012	ASSET	30000000-0000-0000-0000-000000000003	\N	chiếc	LOAN	1.000	\N	2026-03-23 11:00:00+07	Cho mượn thuyền phục vụ trung chuyển
+81000000-0000-0000-0000-000000000010	80000000-0000-0000-0000-000000000010	70000000-0000-0000-0000-000000000013	CASH	\N	\N	\N	DONATE	\N	32000000.00	\N	Chuyển khoản vào quỹ ứng cứu
+81000000-0000-0000-0000-000000000011	80000000-0000-0000-0000-000000000011	70000000-0000-0000-0000-000000000014	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	DONATE	700.000	\N	\N	Gạo đóng bao 25kg
+81000000-0000-0000-0000-000000000012	80000000-0000-0000-0000-000000000012	70000000-0000-0000-0000-000000000016	SERVICE	30000000-0000-0000-0000-000000000004	\N	chuyến	DONATE	1.000	\N	\N	Điều xe tải nhẹ trung chuyển hàng
+81000000-0000-0000-0000-000000000013	80000000-0000-0000-0000-000000000013	70000000-0000-0000-0000-000000000017	CASH	\N	\N	\N	DONATE	\N	35000000.00	\N	Chuyển khoản vào quỹ ứng cứu
+81000000-0000-0000-0000-000000000014	80000000-0000-0000-0000-000000000014	70000000-0000-0000-0000-000000000018	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	DONATE	750.000	\N	\N	Gạo đóng bao 25kg
+81000000-0000-0000-0000-000000000015	80000000-0000-0000-0000-000000000015	70000000-0000-0000-0000-000000000020	ASSET	30000000-0000-0000-0000-000000000003	\N	chiếc	LOAN	1.000	\N	2026-03-25 11:00:00+07	Cho mượn thuyền phục vụ trung chuyển
+81000000-0000-0000-0000-000000000016	80000000-0000-0000-0000-000000000016	70000000-0000-0000-0000-000000000021	CASH	\N	\N	\N	DONATE	\N	38000000.00	\N	Chuyển khoản vào quỹ ứng cứu
+81000000-0000-0000-0000-000000000017	80000000-0000-0000-0000-000000000017	70000000-0000-0000-0000-000000000022	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	DONATE	800.000	\N	\N	Gạo đóng bao 25kg
+81000000-0000-0000-0000-000000000018	80000000-0000-0000-0000-000000000018	70000000-0000-0000-0000-000000000024	SERVICE	30000000-0000-0000-0000-000000000004	\N	chuyến	DONATE	1.000	\N	\N	Điều xe tải nhẹ trung chuyển hàng
+81000000-0000-0000-0000-000000000019	80000000-0000-0000-0000-000000000019	70000000-0000-0000-0000-000000000025	CASH	\N	\N	\N	DONATE	\N	41000000.00	\N	Chuyển khoản vào quỹ ứng cứu
+81000000-0000-0000-0000-000000000020	80000000-0000-0000-0000-000000000020	70000000-0000-0000-0000-000000000026	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	DONATE	850.000	\N	\N	Gạo đóng bao 25kg
+81000000-0000-0000-0000-000000000021	80000000-0000-0000-0000-000000000021	70000000-0000-0000-0000-000000000028	ASSET	30000000-0000-0000-0000-000000000003	\N	chiếc	LOAN	1.000	\N	2026-03-27 11:00:00+07	Cho mượn thuyền phục vụ trung chuyển
+81000000-0000-0000-0000-000000000022	80000000-0000-0000-0000-000000000022	70000000-0000-0000-0000-000000000029	CASH	\N	\N	\N	DONATE	\N	44000000.00	\N	Chuyển khoản vào quỹ ứng cứu
+81000000-0000-0000-0000-000000000023	80000000-0000-0000-0000-000000000023	70000000-0000-0000-0000-000000000030	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	DONATE	900.000	\N	\N	Gạo đóng bao 25kg
+81000000-0000-0000-0000-000000000024	80000000-0000-0000-0000-000000000024	70000000-0000-0000-0000-000000000032	SERVICE	30000000-0000-0000-0000-000000000004	\N	chuyến	DONATE	1.000	\N	\N	Điều xe tải nhẹ trung chuyển hàng
+81000000-0000-0000-0000-000000000025	80000000-0000-0000-0000-000000000025	70000000-0000-0000-0000-000000000033	CASH	\N	\N	\N	DONATE	\N	47000000.00	\N	Chuyển khoản vào quỹ ứng cứu
+81000000-0000-0000-0000-000000000026	80000000-0000-0000-0000-000000000026	70000000-0000-0000-0000-000000000034	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	DONATE	950.000	\N	\N	Gạo đóng bao 25kg
+81000000-0000-0000-0000-000000000027	80000000-0000-0000-0000-000000000027	70000000-0000-0000-0000-000000000036	ASSET	30000000-0000-0000-0000-000000000003	\N	chiếc	LOAN	1.000	\N	2026-03-29 11:00:00+07	Cho mượn thuyền phục vụ trung chuyển
+81000000-0000-0000-0000-000000000028	80000000-0000-0000-0000-000000000028	70000000-0000-0000-0000-000000000037	CASH	\N	\N	\N	DONATE	\N	50000000.00	\N	Chuyển khoản vào quỹ ứng cứu
+81000000-0000-0000-0000-000000000029	80000000-0000-0000-0000-000000000029	70000000-0000-0000-0000-000000000038	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	DONATE	1000.000	\N	\N	Gạo đóng bao 25kg
+81000000-0000-0000-0000-000000000030	80000000-0000-0000-0000-000000000030	70000000-0000-0000-0000-000000000040	SERVICE	30000000-0000-0000-0000-000000000004	\N	chuyến	DONATE	1.000	\N	\N	Điều xe tải nhẹ trung chuyển hàng
+0cb583ee-c66a-4be4-a72a-c777cdca958a	a5565d6b-f1b9-4517-abc9-f1c2d94d9e2e	70000000-0000-0000-0000-000000000037	CASH	\N	\N	\N	DONATE	\N	500000.00	\N	\N
+d3d6176f-aa19-415d-8972-114d3d2cf46c	bf236916-1cd7-490a-8df7-8266ebd0fca3	70000000-0000-0000-0000-000000000037	CASH	\N	\N	\N	DONATE	\N	500000.00	\N	\N
+fddc04bc-8026-4421-8b26-e27d538a6de4	663c09af-0517-41b8-bc42-dfeb0f1c7b23	70000000-0000-0000-0000-000000000037	CASH	\N	\N	\N	DONATE	\N	500000.00	\N	\N
+b46f579e-a028-46ff-ae42-95f3b2831090	a4cd8842-32fe-41ad-886d-a7f7008b46c9	70000000-0000-0000-0000-000000000038	ITEM	\N	Gạo tẻ	kg	DONATE	1.000	\N	\N	Gạo tẻ
+95b02dd9-9e4c-4944-a734-ec6634fa708a	a4cd8842-32fe-41ad-886d-a7f7008b46c9	70000000-0000-0000-0000-000000000039	ITEM	\N	Nước sạch đóng bình	bình	DONATE	1.000	\N	\N	Nước sạch đóng bình
+c2c4575a-0993-46b9-9964-a083cebf6fcf	4807355f-c2fa-4fed-9ce6-dc98dcb43aaf	70000000-0000-0000-0000-000000000038	ITEM	\N	Gạo tẻ	kg	DONATE	1.000	\N	\N	Gạo tẻ
+8b682074-9b52-4a38-b1d0-d93a5020e848	4807355f-c2fa-4fed-9ce6-dc98dcb43aaf	70000000-0000-0000-0000-000000000039	ITEM	\N	Nước sạch đóng bình	bình	DONATE	1.000	\N	\N	Nước sạch đóng bình
+317c0aae-8fd8-4535-9514-8c09770560c6	c3687962-567f-4453-af2d-3f271091875f	70000000-0000-0000-0000-000000000038	ITEM	\N	Gạo tẻ	kg	DONATE	1.000	\N	\N	Gạo tẻ
+c0f84f1f-8b63-4dc2-b479-11c9ad1c42e2	c3687962-567f-4453-af2d-3f271091875f	70000000-0000-0000-0000-000000000039	ITEM	\N	Nước sạch đóng bình	bình	DONATE	1.000	\N	\N	Nước sạch đóng bình
+a2a4bd42-dda6-43bf-b1df-f83e0ff8dbde	8a8cf076-89cf-4aa1-bf5e-380f2c5e0dd3	70000000-0000-0000-0000-000000000037	CASH	\N	\N	\N	DONATE	\N	500000.00	\N	\N
+1b883807-08c0-430c-a93f-8e5135e3b2fa	2e1a95b1-8815-4e4b-95c0-cdd18cac9e6c	70000000-0000-0000-0000-000000000037	CASH	\N	\N	\N	DONATE	\N	500000.00	\N	\N
+f847d4d0-8093-4c6a-945c-3a5464d50c2f	c8361736-757f-40ff-b164-04208d314a57	70000000-0000-0000-0000-000000000025	CASH	\N	\N	\N	DONATE	\N	500000.00	\N	\N
+9cee5691-ca96-4f92-8db1-5be6bb02fbf8	dc7f79e6-54b9-4c5a-89a6-987c22179192	70000000-0000-0000-0000-000000000025	CASH	\N	\N	\N	DONATE	\N	2000.00	\N	\N
+d3d5212e-8531-477f-a366-49691f572c09	052f70b4-8dfb-4ef0-8d7d-46409185f45b	70000000-0000-0000-0000-000000000025	CASH	\N	\N	\N	DONATE	\N	500000.00	\N	\N
+9bd7a7f5-467b-4c8e-9419-2182e25e2027	066c329c-1890-442b-9528-ef2728726489	70000000-0000-0000-0000-000000000025	CASH	\N	\N	\N	DONATE	\N	2000.00	\N	\N
+10528c70-44dd-4333-93c9-a0158d0568f4	f3dafa63-2ff3-424c-95c1-09fd5c1dc941	70000000-0000-0000-0000-000000000025	CASH	\N	\N	\N	DONATE	\N	500000.00	\N	\N
+c403c718-1317-412f-a01e-fa2fdfccb2c9	30a42097-7318-4e2f-b4a7-4f0bc13f4467	70000000-0000-0000-0000-000000000025	CASH	\N	\N	\N	DONATE	\N	2000.00	\N	\N
+40f3b4fa-15bc-4d77-9876-677a582fb63d	b8b95e7c-f7df-4cfb-993a-998ea757a4ff	70000000-0000-0000-0000-000000000025	CASH	\N	\N	\N	DONATE	\N	200000.00	\N	\N
+0ed8ffdd-ef5e-4df1-b647-006e2df359b5	161a6b80-7114-4b6c-8d0f-0bb70c2e341a	70000000-0000-0000-0000-000000000025	CASH	\N	\N	\N	DONATE	\N	200000.00	\N	\N
+43f554fb-33dd-45a5-ba70-65ff827237aa	ca8cb8fc-f30b-4e86-8984-fb7c13c0e0fe	70000000-0000-0000-0000-000000000025	CASH	\N	\N	\N	DONATE	\N	2000000.00	\N	\N
+c8d5873d-abe6-462d-907c-6d86d02e19ef	0e1f3e87-c280-4844-ba68-bc2c327d1002	70000000-0000-0000-0000-000000000025	CASH	\N	\N	\N	DONATE	\N	2000.00	\N	\N
+5b4f54f7-b9cb-44f6-ab18-ebcec87a70ab	bf8eba1a-b093-47d6-9574-a28bfa6b9aed	70000000-0000-0000-0000-000000000025	CASH	\N	\N	\N	DONATE	\N	2000.00	\N	\N
+\.
+
+
+--
+-- TOC entry 6515 (class 0 OID 30292)
+-- Dependencies: 226
+-- Data for Name: entity_attachment; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.entity_attachment (id, entity_type, entity_id, attachment_id, created_at) FROM stdin;
+11000000-0000-0000-0000-000000000001	yeu_cau	20000000-0000-0000-0000-000000000001	10000000-0000-0000-0000-000000000001	2026-02-02 09:00:00+07
+11000000-0000-0000-0000-000000000002	yeu_cau	20000000-0000-0000-0000-000000000002	10000000-0000-0000-0000-000000000002	2026-02-03 09:00:00+07
+11000000-0000-0000-0000-000000000003	yeu_cau	20000000-0000-0000-0000-000000000003	10000000-0000-0000-0000-000000000003	2026-02-04 09:00:00+07
+11000000-0000-0000-0000-000000000004	yeu_cau	20000000-0000-0000-0000-000000000004	10000000-0000-0000-0000-000000000004	2026-02-05 09:00:00+07
+11000000-0000-0000-0000-000000000005	yeu_cau	20000000-0000-0000-0000-000000000005	10000000-0000-0000-0000-000000000005	2026-02-06 09:00:00+07
+11000000-0000-0000-0000-000000000006	yeu_cau	20000000-0000-0000-0000-000000000006	10000000-0000-0000-0000-000000000006	2026-02-07 09:00:00+07
+11000000-0000-0000-0000-000000000007	yeu_cau	20000000-0000-0000-0000-000000000007	10000000-0000-0000-0000-000000000007	2026-02-08 09:00:00+07
+11000000-0000-0000-0000-000000000008	yeu_cau	20000000-0000-0000-0000-000000000008	10000000-0000-0000-0000-000000000008	2026-02-09 09:00:00+07
+11000000-0000-0000-0000-000000000009	yeu_cau	20000000-0000-0000-0000-000000000009	10000000-0000-0000-0000-000000000009	2026-02-10 09:00:00+07
+11000000-0000-0000-0000-000000000010	yeu_cau	20000000-0000-0000-0000-000000000010	10000000-0000-0000-0000-000000000010	2026-02-11 09:00:00+07
+11000000-0000-0000-0000-000000000101	giao_dich_tien	82000000-0000-0000-0000-000000000001	10000000-0000-0000-0000-000000000021	2026-02-27 09:21:00+07
+11000000-0000-0000-0000-000000000201	tiep_nhan	90000000-0000-0000-0000-000000000001	10000000-0000-0000-0000-000000000031	2026-02-28 12:10:00+07
+11000000-0000-0000-0000-000000000301	yeu_cau_hoan_tra	c0000000-0000-0000-0000-000000000001	10000000-0000-0000-0000-000000000011	2026-03-19 12:00:00+07
+11000000-0000-0000-0000-000000000102	giao_dich_tien	82000000-0000-0000-0000-000000000002	10000000-0000-0000-0000-000000000022	2026-02-28 09:21:00+07
+11000000-0000-0000-0000-000000000203	tiep_nhan	90000000-0000-0000-0000-000000000003	10000000-0000-0000-0000-000000000032	2026-03-01 12:10:00+07
+11000000-0000-0000-0000-000000000103	giao_dich_tien	82000000-0000-0000-0000-000000000003	10000000-0000-0000-0000-000000000023	2026-03-01 09:21:00+07
+11000000-0000-0000-0000-000000000204	tiep_nhan	90000000-0000-0000-0000-000000000004	10000000-0000-0000-0000-000000000033	2026-03-02 12:10:00+07
+11000000-0000-0000-0000-000000000302	yeu_cau_hoan_tra	c0000000-0000-0000-0000-000000000002	10000000-0000-0000-0000-000000000013	2026-03-21 12:00:00+07
+11000000-0000-0000-0000-000000000104	giao_dich_tien	82000000-0000-0000-0000-000000000004	10000000-0000-0000-0000-000000000024	2026-03-02 09:21:00+07
+11000000-0000-0000-0000-000000000206	tiep_nhan	90000000-0000-0000-0000-000000000006	10000000-0000-0000-0000-000000000034	2026-03-03 12:10:00+07
+11000000-0000-0000-0000-000000000105	giao_dich_tien	82000000-0000-0000-0000-000000000005	10000000-0000-0000-0000-000000000025	2026-03-03 09:21:00+07
+11000000-0000-0000-0000-000000000207	tiep_nhan	90000000-0000-0000-0000-000000000007	10000000-0000-0000-0000-000000000035	2026-03-04 12:10:00+07
+11000000-0000-0000-0000-000000000303	yeu_cau_hoan_tra	c0000000-0000-0000-0000-000000000003	10000000-0000-0000-0000-000000000015	2026-03-23 12:00:00+07
+11000000-0000-0000-0000-000000000106	giao_dich_tien	82000000-0000-0000-0000-000000000006	10000000-0000-0000-0000-000000000026	2026-03-04 09:21:00+07
+11000000-0000-0000-0000-000000000209	tiep_nhan	90000000-0000-0000-0000-000000000009	10000000-0000-0000-0000-000000000036	2026-03-05 12:10:00+07
+11000000-0000-0000-0000-000000000107	giao_dich_tien	82000000-0000-0000-0000-000000000007	10000000-0000-0000-0000-000000000027	2026-03-05 09:21:00+07
+11000000-0000-0000-0000-000000000210	tiep_nhan	90000000-0000-0000-0000-000000000010	10000000-0000-0000-0000-000000000037	2026-03-06 12:10:00+07
+11000000-0000-0000-0000-000000000304	yeu_cau_hoan_tra	c0000000-0000-0000-0000-000000000004	10000000-0000-0000-0000-000000000017	2026-03-25 12:00:00+07
+11000000-0000-0000-0000-000000000108	giao_dich_tien	82000000-0000-0000-0000-000000000008	10000000-0000-0000-0000-000000000028	2026-03-06 09:21:00+07
+11000000-0000-0000-0000-000000000212	tiep_nhan	90000000-0000-0000-0000-000000000012	10000000-0000-0000-0000-000000000038	2026-03-07 12:10:00+07
+11000000-0000-0000-0000-000000000109	giao_dich_tien	82000000-0000-0000-0000-000000000009	10000000-0000-0000-0000-000000000029	2026-03-07 09:21:00+07
+11000000-0000-0000-0000-000000000213	tiep_nhan	90000000-0000-0000-0000-000000000013	10000000-0000-0000-0000-000000000039	2026-03-08 12:10:00+07
+11000000-0000-0000-0000-000000000305	yeu_cau_hoan_tra	c0000000-0000-0000-0000-000000000005	10000000-0000-0000-0000-000000000019	2026-03-27 12:00:00+07
+11000000-0000-0000-0000-000000000110	giao_dich_tien	82000000-0000-0000-0000-000000000010	10000000-0000-0000-0000-000000000030	2026-03-08 09:21:00+07
+11000000-0000-0000-0000-000000000215	tiep_nhan	90000000-0000-0000-0000-000000000015	10000000-0000-0000-0000-000000000040	2026-03-09 12:10:00+07
+11000000-0000-0000-0000-000000000401	bao_cao_hien_truong	f1000000-0000-0000-0000-000000000001	10000000-0000-0000-0000-000000000001	2026-03-04 16:20:00+07
+11000000-0000-0000-0000-000000000402	bao_cao_hien_truong	f1000000-0000-0000-0000-000000000002	10000000-0000-0000-0000-000000000002	2026-03-05 16:20:00+07
+11000000-0000-0000-0000-000000000403	bao_cao_hien_truong	f1000000-0000-0000-0000-000000000003	10000000-0000-0000-0000-000000000003	2026-03-06 16:20:00+07
+11000000-0000-0000-0000-000000000404	bao_cao_hien_truong	f1000000-0000-0000-0000-000000000004	10000000-0000-0000-0000-000000000004	2026-03-07 16:20:00+07
+11000000-0000-0000-0000-000000000405	bao_cao_hien_truong	f1000000-0000-0000-0000-000000000005	10000000-0000-0000-0000-000000000005	2026-03-08 16:20:00+07
+11000000-0000-0000-0000-000000000406	bao_cao_hien_truong	f1000000-0000-0000-0000-000000000006	10000000-0000-0000-0000-000000000006	2026-03-09 16:20:00+07
+11000000-0000-0000-0000-000000000407	bao_cao_hien_truong	f1000000-0000-0000-0000-000000000007	10000000-0000-0000-0000-000000000007	2026-03-10 16:20:00+07
+11000000-0000-0000-0000-000000000408	bao_cao_hien_truong	f1000000-0000-0000-0000-000000000008	10000000-0000-0000-0000-000000000008	2026-03-11 16:20:00+07
+11000000-0000-0000-0000-000000000409	bao_cao_hien_truong	f1000000-0000-0000-0000-000000000009	10000000-0000-0000-0000-000000000009	2026-03-12 16:20:00+07
+11000000-0000-0000-0000-000000000410	bao_cao_hien_truong	f1000000-0000-0000-0000-000000000010	10000000-0000-0000-0000-000000000010	2026-03-13 16:20:00+07
+\.
+
+
+--
+-- TOC entry 6528 (class 0 OID 30616)
+-- Dependencies: 239
+-- Data for Name: giao_dich_tien; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.giao_dich_tien (id, dong_gop_id, amount, method, bank_ref, evidence_attachment_id, status, paid_at, verified_by_admin, verified_at, counterparty_name) FROM stdin;
+82000000-0000-0000-0000-000000000001	80000000-0000-0000-0000-000000000001	23000000.00	BANK_TRANSFER	VCBDEM001	10000000-0000-0000-0000-000000000021	VERIFIED	2026-02-27 09:20:00+07	00000000-0000-0000-0000-000000000001	2026-02-27 09:45:00+07	\N
+82000000-0000-0000-0000-000000000002	80000000-0000-0000-0000-000000000004	26000000.00	BANK_TRANSFER	VCBDEM002	10000000-0000-0000-0000-000000000022	VERIFIED	2026-02-28 09:20:00+07	00000000-0000-0000-0000-000000000001	2026-02-28 09:45:00+07	\N
+82000000-0000-0000-0000-000000000003	80000000-0000-0000-0000-000000000007	29000000.00	BANK_TRANSFER	VCBDEM003	10000000-0000-0000-0000-000000000023	VERIFIED	2026-03-01 09:20:00+07	00000000-0000-0000-0000-000000000001	2026-03-01 09:45:00+07	\N
+82000000-0000-0000-0000-000000000004	80000000-0000-0000-0000-000000000010	32000000.00	BANK_TRANSFER	VCBDEM004	10000000-0000-0000-0000-000000000024	VERIFIED	2026-03-02 09:20:00+07	00000000-0000-0000-0000-000000000001	2026-03-02 09:45:00+07	\N
+82000000-0000-0000-0000-000000000005	80000000-0000-0000-0000-000000000013	35000000.00	BANK_TRANSFER	VCBDEM005	10000000-0000-0000-0000-000000000025	VERIFIED	2026-03-03 09:20:00+07	00000000-0000-0000-0000-000000000001	2026-03-03 09:45:00+07	\N
+82000000-0000-0000-0000-000000000006	80000000-0000-0000-0000-000000000016	38000000.00	BANK_TRANSFER	VCBDEM006	10000000-0000-0000-0000-000000000026	VERIFIED	2026-03-04 09:20:00+07	00000000-0000-0000-0000-000000000001	2026-03-04 09:45:00+07	\N
+82000000-0000-0000-0000-000000000007	80000000-0000-0000-0000-000000000019	41000000.00	BANK_TRANSFER	VCBDEM007	10000000-0000-0000-0000-000000000027	VERIFIED	2026-03-05 09:20:00+07	00000000-0000-0000-0000-000000000001	2026-03-05 09:45:00+07	\N
+82000000-0000-0000-0000-000000000008	80000000-0000-0000-0000-000000000022	44000000.00	BANK_TRANSFER	VCBDEM008	10000000-0000-0000-0000-000000000028	VERIFIED	2026-03-06 09:20:00+07	00000000-0000-0000-0000-000000000001	2026-03-06 09:45:00+07	\N
+82000000-0000-0000-0000-000000000009	80000000-0000-0000-0000-000000000025	47000000.00	BANK_TRANSFER	VCBDEM009	10000000-0000-0000-0000-000000000029	VERIFIED	2026-03-07 09:20:00+07	00000000-0000-0000-0000-000000000001	2026-03-07 09:45:00+07	\N
+82000000-0000-0000-0000-000000000010	80000000-0000-0000-0000-000000000028	50000000.00	BANK_TRANSFER	VCBDEM010	10000000-0000-0000-0000-000000000030	VERIFIED	2026-03-08 09:20:00+07	00000000-0000-0000-0000-000000000001	2026-03-08 09:45:00+07	\N
+916f5c2f-9e7e-4d01-90c6-7cbe4e88fb75	a5565d6b-f1b9-4517-abc9-f1c2d94d9e2e	500000.00	BANK_TRANSFER	\N	\N	PENDING	\N	\N	\N	\N
+b1c14a6b-20de-4373-8768-00adcfb799e7	bf236916-1cd7-490a-8df7-8266ebd0fca3	500000.00	BANK_TRANSFER	\N	\N	PENDING	\N	\N	\N	\N
+cd78615d-2d69-4cac-9f2b-bb4625e1da9d	663c09af-0517-41b8-bc42-dfeb0f1c7b23	500000.00	BANK_TRANSFER	\N	\N	PENDING	\N	\N	\N	\N
+be854deb-7c65-477c-93ba-c3bfe16f9595	8a8cf076-89cf-4aa1-bf5e-380f2c5e0dd3	500000.00	BANK_TRANSFER	\N	\N	PENDING	\N	\N	\N	\N
+5ee1e969-83c9-49da-9f57-d19b45b7f20e	2e1a95b1-8815-4e4b-95c0-cdd18cac9e6c	500000.00	BANK_TRANSFER	\N	\N	PENDING	\N	\N	\N	\N
+aa58d549-2e58-4cf9-a020-1f01561811cc	c8361736-757f-40ff-b164-04208d314a57	500000.00	BANK_TRANSFER	\N	\N	PENDING	\N	\N	\N	\N
+9a3a9bc8-788c-4a03-93f5-08b8fe8e3b9c	dc7f79e6-54b9-4c5a-89a6-987c22179192	2000.00	BANK_TRANSFER	\N	\N	PENDING	\N	\N	\N	\N
+eb83a487-25f4-4917-9582-ef76518e7723	052f70b4-8dfb-4ef0-8d7d-46409185f45b	500000.00	BANK_TRANSFER	TN052F70B48DFB	\N	PENDING	\N	\N	\N	\N
+e0e03045-1fce-4e77-90c1-de6d3341ab43	066c329c-1890-442b-9528-ef2728726489	2000.00	BANK_TRANSFER	TN066C329C1890	\N	VERIFIED	2026-03-28 18:26:00+07	\N	2026-03-28 18:26:25.608653+07	\N
+81e5f7ab-ab6c-4b80-bbe4-13c3ceadc93c	f3dafa63-2ff3-424c-95c1-09fd5c1dc941	500000.00	BANK_TRANSFER	TNF3DAFA632FF3	\N	PENDING	\N	\N	\N	\N
+91805a79-5faa-4b3c-80e7-c7f0ef310b3c	30a42097-7318-4e2f-b4a7-4f0bc13f4467	2000.00	BANK_TRANSFER	TN30A420977318	\N	VERIFIED	2026-03-28 18:34:00+07	\N	2026-03-28 18:34:57.103392+07	\N
+77f2a4cd-8f7a-4676-9ad2-2cfa8023c892	b8b95e7c-f7df-4cfb-993a-998ea757a4ff	200000.00	BANK_TRANSFER	TNB8B95E7CF7DF	\N	PENDING	\N	\N	\N	\N
+3661df7d-16f1-4378-b063-74ba9e1b4cd3	161a6b80-7114-4b6c-8d0f-0bb70c2e341a	200000.00	BANK_TRANSFER	TN161A6B807114	\N	PENDING	\N	\N	\N	\N
+a57de510-3669-4921-835c-76978d487a42	ca8cb8fc-f30b-4e86-8984-fb7c13c0e0fe	2000000.00	BANK_TRANSFER	TNCA8CB8FCF30B	\N	PENDING	\N	\N	\N	\N
+5b6547f9-f6e7-45c5-94e8-1ff0108386d3	0e1f3e87-c280-4844-ba68-bc2c327d1002	2000.00	BANK_TRANSFER	TN0E1F3E87C280	\N	VERIFIED	2026-03-28 18:44:00+07	\N	2026-03-28 18:45:04.991172+07	\N
+72856b1e-4329-465e-9094-eda7a43ab590	bf8eba1a-b093-47d6-9574-a28bfa6b9aed	2000.00	BANK_TRANSFER	TNBF8EBA1AB093	\N	VERIFIED	2026-03-28 18:49:00+07	\N	2026-03-28 18:49:45.776045+07	\N
+\.
+
+
+--
+-- TOC entry 6540 (class 0 OID 30975)
+-- Dependencies: 251
+-- Data for Name: hoat_dong; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.hoat_dong (id, chien_dich_id, title, description, start_at, end_at, status, created_by, created_at) FROM stdin;
+f0000000-0000-0000-0000-000000000001	60000000-0000-0000-0000-000000000001	Hoạt động cấp phát đợt 2	Cấp phát gạo, nước sạch và túi nhu yếu phẩm cho các hộ dân trong khu vực ưu tiên.	2026-03-04 08:00:00+07	2026-03-04 16:00:00+07	COMPLETED	00000000-0000-0000-0000-000000000001	2026-03-03 20:00:00+07
+f0000000-0000-0000-0000-000000000002	60000000-0000-0000-0000-000000000002	Hoạt động cấp phát đợt 1	Cấp phát gạo, nước sạch và túi nhu yếu phẩm cho các hộ dân trong khu vực ưu tiên.	2026-03-05 08:00:00+07	2026-03-05 16:00:00+07	COMPLETED	00000000-0000-0000-0000-000000000001	2026-03-04 20:00:00+07
+f0000000-0000-0000-0000-000000000003	60000000-0000-0000-0000-000000000003	Hoạt động cấp phát đợt 2	Cấp phát gạo, nước sạch và túi nhu yếu phẩm cho các hộ dân trong khu vực ưu tiên.	2026-03-06 08:00:00+07	2026-03-06 16:00:00+07	COMPLETED	00000000-0000-0000-0000-000000000001	2026-03-05 20:00:00+07
+f0000000-0000-0000-0000-000000000004	60000000-0000-0000-0000-000000000004	Hoạt động cấp phát đợt 1	Cấp phát gạo, nước sạch và túi nhu yếu phẩm cho các hộ dân trong khu vực ưu tiên.	2026-03-07 08:00:00+07	2026-03-07 16:00:00+07	COMPLETED	00000000-0000-0000-0000-000000000001	2026-03-06 20:00:00+07
+f0000000-0000-0000-0000-000000000005	60000000-0000-0000-0000-000000000005	Hoạt động cấp phát đợt 2	Cấp phát gạo, nước sạch và túi nhu yếu phẩm cho các hộ dân trong khu vực ưu tiên.	2026-03-08 08:00:00+07	2026-03-08 16:00:00+07	COMPLETED	00000000-0000-0000-0000-000000000001	2026-03-07 20:00:00+07
+f0000000-0000-0000-0000-000000000006	60000000-0000-0000-0000-000000000006	Hoạt động cấp phát đợt 1	Cấp phát gạo, nước sạch và túi nhu yếu phẩm cho các hộ dân trong khu vực ưu tiên.	2026-03-09 08:00:00+07	2026-03-09 16:00:00+07	COMPLETED	00000000-0000-0000-0000-000000000001	2026-03-08 20:00:00+07
+f0000000-0000-0000-0000-000000000007	60000000-0000-0000-0000-000000000007	Hoạt động cấp phát đợt 2	Cấp phát gạo, nước sạch và túi nhu yếu phẩm cho các hộ dân trong khu vực ưu tiên.	2026-03-10 08:00:00+07	2026-03-10 16:00:00+07	COMPLETED	00000000-0000-0000-0000-000000000001	2026-03-09 20:00:00+07
+f0000000-0000-0000-0000-000000000008	60000000-0000-0000-0000-000000000008	Hoạt động cấp phát đợt 1	Cấp phát gạo, nước sạch và túi nhu yếu phẩm cho các hộ dân trong khu vực ưu tiên.	2026-03-11 08:00:00+07	2026-03-11 16:00:00+07	COMPLETED	00000000-0000-0000-0000-000000000001	2026-03-10 20:00:00+07
+f0000000-0000-0000-0000-000000000009	60000000-0000-0000-0000-000000000009	Hoạt động cấp phát đợt 2	Cấp phát gạo, nước sạch và túi nhu yếu phẩm cho các hộ dân trong khu vực ưu tiên.	2026-03-12 08:00:00+07	2026-03-12 16:00:00+07	COMPLETED	00000000-0000-0000-0000-000000000001	2026-03-11 20:00:00+07
+f0000000-0000-0000-0000-000000000010	60000000-0000-0000-0000-000000000010	Hoạt động cấp phát đợt 1	Cấp phát gạo, nước sạch và túi nhu yếu phẩm cho các hộ dân trong khu vực ưu tiên.	2026-03-13 08:00:00+07	2026-03-13 16:00:00+07	COMPLETED	00000000-0000-0000-0000-000000000001	2026-03-12 20:00:00+07
+\.
+
+
+--
+-- TOC entry 6531 (class 0 OID 30713)
+-- Dependencies: 242
+-- Data for Name: kho; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.kho (id, chien_dich_id, kho_type, diem_tap_ket_id, diem_cuu_tro_id, created_at) FROM stdin;
+a0000000-0000-0000-0000-000000000001	60000000-0000-0000-0000-000000000001	TAP_KET	62000000-0000-0000-0000-000000000001	\N	2026-02-22 08:00:00+07
+a0000000-0000-0000-0000-000000000002	60000000-0000-0000-0000-000000000001	CUU_TRO	\N	61000000-0000-0000-0000-000000000001	2026-02-22 08:00:00+07
+a0000000-0000-0000-0000-000000000003	60000000-0000-0000-0000-000000000002	TAP_KET	62000000-0000-0000-0000-000000000002	\N	2026-02-23 08:00:00+07
+a0000000-0000-0000-0000-000000000004	60000000-0000-0000-0000-000000000002	CUU_TRO	\N	61000000-0000-0000-0000-000000000002	2026-02-23 08:00:00+07
+a0000000-0000-0000-0000-000000000005	60000000-0000-0000-0000-000000000003	TAP_KET	62000000-0000-0000-0000-000000000003	\N	2026-02-24 08:00:00+07
+a0000000-0000-0000-0000-000000000006	60000000-0000-0000-0000-000000000003	CUU_TRO	\N	61000000-0000-0000-0000-000000000003	2026-02-24 08:00:00+07
+a0000000-0000-0000-0000-000000000007	60000000-0000-0000-0000-000000000004	TAP_KET	62000000-0000-0000-0000-000000000004	\N	2026-02-25 08:00:00+07
+a0000000-0000-0000-0000-000000000008	60000000-0000-0000-0000-000000000004	CUU_TRO	\N	61000000-0000-0000-0000-000000000004	2026-02-25 08:00:00+07
+a0000000-0000-0000-0000-000000000009	60000000-0000-0000-0000-000000000005	TAP_KET	62000000-0000-0000-0000-000000000005	\N	2026-02-26 08:00:00+07
+a0000000-0000-0000-0000-000000000010	60000000-0000-0000-0000-000000000005	CUU_TRO	\N	61000000-0000-0000-0000-000000000005	2026-02-26 08:00:00+07
+a0000000-0000-0000-0000-000000000011	60000000-0000-0000-0000-000000000006	TAP_KET	62000000-0000-0000-0000-000000000006	\N	2026-02-27 08:00:00+07
+a0000000-0000-0000-0000-000000000012	60000000-0000-0000-0000-000000000006	CUU_TRO	\N	61000000-0000-0000-0000-000000000006	2026-02-27 08:00:00+07
+a0000000-0000-0000-0000-000000000013	60000000-0000-0000-0000-000000000007	TAP_KET	62000000-0000-0000-0000-000000000007	\N	2026-02-28 08:00:00+07
+a0000000-0000-0000-0000-000000000014	60000000-0000-0000-0000-000000000007	CUU_TRO	\N	61000000-0000-0000-0000-000000000007	2026-02-28 08:00:00+07
+a0000000-0000-0000-0000-000000000015	60000000-0000-0000-0000-000000000008	TAP_KET	62000000-0000-0000-0000-000000000008	\N	2026-03-01 08:00:00+07
+a0000000-0000-0000-0000-000000000016	60000000-0000-0000-0000-000000000008	CUU_TRO	\N	61000000-0000-0000-0000-000000000008	2026-03-01 08:00:00+07
+a0000000-0000-0000-0000-000000000017	60000000-0000-0000-0000-000000000009	TAP_KET	62000000-0000-0000-0000-000000000009	\N	2026-03-02 08:00:00+07
+a0000000-0000-0000-0000-000000000018	60000000-0000-0000-0000-000000000009	CUU_TRO	\N	61000000-0000-0000-0000-000000000009	2026-03-02 08:00:00+07
+a0000000-0000-0000-0000-000000000019	60000000-0000-0000-0000-000000000010	TAP_KET	62000000-0000-0000-0000-000000000010	\N	2026-03-03 08:00:00+07
+a0000000-0000-0000-0000-000000000020	60000000-0000-0000-0000-000000000010	CUU_TRO	\N	61000000-0000-0000-0000-000000000010	2026-03-03 08:00:00+07
+\.
+
+
+--
+-- TOC entry 6533 (class 0 OID 30763)
+-- Dependencies: 244
+-- Data for Name: kho_giao_dich; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.kho_giao_dich (id, kho_id, tx_type, vat_pham_id, qty, ref_type, ref_id, created_by, created_at, note) FROM stdin;
+a1000000-0000-0000-0000-000000000001	a0000000-0000-0000-0000-000000000001	IN	30000000-0000-0000-0000-000000000001	550.000	tiep_nhan	90000000-0000-0000-0000-000000000001	00000000-0000-0000-0000-000000000006	2026-02-28 12:00:00+07	Nhập gạo vào điểm tập kết
+a1000000-0000-0000-0000-000000000101	a0000000-0000-0000-0000-000000000002	TRANSFER_IN	30000000-0000-0000-0000-000000000001	550.000	van_chuyen	a2000000-0000-0000-0000-000000000001	00000000-0000-0000-0000-000000000007	2026-03-01 10:00:00+07	Nhận gạo tại điểm cứu trợ
+a1000000-0000-0000-0000-000000000003	a0000000-0000-0000-0000-000000000003	IN	30000000-0000-0000-0000-000000000001	600.000	tiep_nhan	90000000-0000-0000-0000-000000000003	00000000-0000-0000-0000-000000000007	2026-03-01 12:00:00+07	Nhập gạo vào điểm tập kết
+a1000000-0000-0000-0000-000000000103	a0000000-0000-0000-0000-000000000004	TRANSFER_IN	30000000-0000-0000-0000-000000000001	600.000	van_chuyen	a2000000-0000-0000-0000-000000000002	00000000-0000-0000-0000-000000000015	2026-03-02 10:00:00+07	Nhận gạo tại điểm cứu trợ
+a1000000-0000-0000-0000-000000000004	a0000000-0000-0000-0000-000000000005	IN	30000000-0000-0000-0000-000000000001	650.000	tiep_nhan	90000000-0000-0000-0000-000000000004	00000000-0000-0000-0000-000000000015	2026-03-02 12:00:00+07	Nhập gạo vào điểm tập kết
+a1000000-0000-0000-0000-000000000104	a0000000-0000-0000-0000-000000000006	TRANSFER_IN	30000000-0000-0000-0000-000000000001	650.000	van_chuyen	a2000000-0000-0000-0000-000000000003	00000000-0000-0000-0000-000000000016	2026-03-03 10:00:00+07	Nhận gạo tại điểm cứu trợ
+a1000000-0000-0000-0000-000000000006	a0000000-0000-0000-0000-000000000007	IN	30000000-0000-0000-0000-000000000001	700.000	tiep_nhan	90000000-0000-0000-0000-000000000006	00000000-0000-0000-0000-000000000016	2026-03-03 12:00:00+07	Nhập gạo vào điểm tập kết
+a1000000-0000-0000-0000-000000000106	a0000000-0000-0000-0000-000000000008	TRANSFER_IN	30000000-0000-0000-0000-000000000001	700.000	van_chuyen	a2000000-0000-0000-0000-000000000004	00000000-0000-0000-0000-000000000017	2026-03-04 10:00:00+07	Nhận gạo tại điểm cứu trợ
+a1000000-0000-0000-0000-000000000007	a0000000-0000-0000-0000-000000000009	IN	30000000-0000-0000-0000-000000000001	750.000	tiep_nhan	90000000-0000-0000-0000-000000000007	00000000-0000-0000-0000-000000000017	2026-03-04 12:00:00+07	Nhập gạo vào điểm tập kết
+a1000000-0000-0000-0000-000000000107	a0000000-0000-0000-0000-000000000010	TRANSFER_IN	30000000-0000-0000-0000-000000000001	750.000	van_chuyen	a2000000-0000-0000-0000-000000000005	00000000-0000-0000-0000-000000000022	2026-03-05 10:00:00+07	Nhận gạo tại điểm cứu trợ
+a1000000-0000-0000-0000-000000000009	a0000000-0000-0000-0000-000000000011	IN	30000000-0000-0000-0000-000000000001	800.000	tiep_nhan	90000000-0000-0000-0000-000000000009	00000000-0000-0000-0000-000000000022	2026-03-05 12:00:00+07	Nhập gạo vào điểm tập kết
+a1000000-0000-0000-0000-000000000109	a0000000-0000-0000-0000-000000000012	TRANSFER_IN	30000000-0000-0000-0000-000000000001	800.000	van_chuyen	a2000000-0000-0000-0000-000000000006	00000000-0000-0000-0000-000000000023	2026-03-06 10:00:00+07	Nhận gạo tại điểm cứu trợ
+a1000000-0000-0000-0000-000000000010	a0000000-0000-0000-0000-000000000013	IN	30000000-0000-0000-0000-000000000001	850.000	tiep_nhan	90000000-0000-0000-0000-000000000010	00000000-0000-0000-0000-000000000023	2026-03-06 12:00:00+07	Nhập gạo vào điểm tập kết
+a1000000-0000-0000-0000-000000000110	a0000000-0000-0000-0000-000000000014	TRANSFER_IN	30000000-0000-0000-0000-000000000001	850.000	van_chuyen	a2000000-0000-0000-0000-000000000007	00000000-0000-0000-0000-000000000024	2026-03-07 10:00:00+07	Nhận gạo tại điểm cứu trợ
+a1000000-0000-0000-0000-000000000012	a0000000-0000-0000-0000-000000000015	IN	30000000-0000-0000-0000-000000000001	900.000	tiep_nhan	90000000-0000-0000-0000-000000000012	00000000-0000-0000-0000-000000000024	2026-03-07 12:00:00+07	Nhập gạo vào điểm tập kết
+a1000000-0000-0000-0000-000000000112	a0000000-0000-0000-0000-000000000016	TRANSFER_IN	30000000-0000-0000-0000-000000000001	900.000	van_chuyen	a2000000-0000-0000-0000-000000000008	00000000-0000-0000-0000-000000000025	2026-03-08 10:00:00+07	Nhận gạo tại điểm cứu trợ
+a1000000-0000-0000-0000-000000000013	a0000000-0000-0000-0000-000000000017	IN	30000000-0000-0000-0000-000000000001	950.000	tiep_nhan	90000000-0000-0000-0000-000000000013	00000000-0000-0000-0000-000000000025	2026-03-08 12:00:00+07	Nhập gạo vào điểm tập kết
+a1000000-0000-0000-0000-000000000113	a0000000-0000-0000-0000-000000000018	TRANSFER_IN	30000000-0000-0000-0000-000000000001	950.000	van_chuyen	a2000000-0000-0000-0000-000000000009	00000000-0000-0000-0000-000000000026	2026-03-09 10:00:00+07	Nhận gạo tại điểm cứu trợ
+a1000000-0000-0000-0000-000000000015	a0000000-0000-0000-0000-000000000019	IN	30000000-0000-0000-0000-000000000001	1000.000	tiep_nhan	90000000-0000-0000-0000-000000000015	00000000-0000-0000-0000-000000000026	2026-03-09 12:00:00+07	Nhập gạo vào điểm tập kết
+a1000000-0000-0000-0000-000000000115	a0000000-0000-0000-0000-000000000020	TRANSFER_IN	30000000-0000-0000-0000-000000000001	1000.000	van_chuyen	a2000000-0000-0000-0000-000000000010	00000000-0000-0000-0000-000000000006	2026-03-10 10:00:00+07	Nhận gạo tại điểm cứu trợ
+\.
+
+
+--
+-- TOC entry 6544 (class 0 OID 31569)
+-- Dependencies: 255
+-- Data for Name: lich_su_bien_dong_tk; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.lich_su_bien_dong_tk (id, ma_gd_ngoai, so_tai_khoan, mo_ta, so_tien, thoi_diem, nguon_sync, created_at, updated_at) FROM stdin;
+a8995cf9-b8bc-4767-9074-f057e363f6a4	13906642	5909123688888	TRUONG NGOC Y NHI chuyen tien   Ma giao dich  Trace966664 Trace 966664	2000.00	2026-03-28 17:46:00+07	GOOGLE_APPS_SCRIPT	2026-03-28 18:05:36.285925+07	2026-03-28 18:26:20.251795+07
+7260c584-536f-43a0-bc77-825129d7950a	13906785	5909123688888	QR   TNDC7F79E654B9 Ho tro tien mat khan cap   Ma giao dich  Trace042828 Trace 042828	2000.00	2026-03-28 18:05:00+07	GOOGLE_APPS_SCRIPT	2026-03-28 18:05:36.588084+07	2026-03-28 18:34:51.299231+07
+e82a0f1a-0c50-4eca-bb7f-b3d5c4d403fc	13906921	5909123688888	QR   TN066C329C1890 Ho tro tien mat khan cap   Ma giao dich  Trace109525 Trace 109525	2000.00	2026-03-28 18:26:00+07	GOOGLE_APPS_SCRIPT	2026-03-28 18:26:23.005679+07	2026-03-28 18:44:59.006988+07
+ad667398-cd8d-4df6-86bf-411512047244	13906972	5909123688888	QR   TN30A420977318 Ho tro tien mat khan cap   Ma giao dich  Trace137248 Trace 137248	2000.00	2026-03-28 18:34:00+07	GOOGLE_APPS_SCRIPT	2026-03-28 18:34:54.308088+07	2026-03-28 18:49:40.090643+07
+355192e1-7e01-4db5-8c53-c3ad50a83d48	13907030	5909123688888	QR   TN0E1F3E87C280 Ho tro tien mat khan cap   Ma giao dich  Trace168814 Trace 168814	2000.00	2026-03-28 18:44:00+07	GOOGLE_APPS_SCRIPT	2026-03-28 18:45:01.999608+07	2026-03-28 18:51:47.052938+07
+193e00c2-92bc-489c-9564-078a5b3d439c	13907055	5909123688888	QR   TNBF8EBA1AB093 Ho tro tien mat khan cap   Ma giao dich  Trace184670 Trace 184670	2000.00	2026-03-28 18:49:00+07	GOOGLE_APPS_SCRIPT	2026-03-28 18:49:43.097195+07	2026-03-28 18:51:47.052938+07
+\.
+
+
+--
+-- TOC entry 6525 (class 0 OID 30517)
+-- Dependencies: 236
+-- Data for Name: nhu_cau; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.nhu_cau (id, chien_dich_id, kind, vat_pham_id, ten_tu_do, unit, required_qty, required_amount, estimated_unit_value, allow_partial, allow_cash_equivalent, allow_substitution, return_required, priority, status, created_at) FROM stdin;
+70000000-0000-0000-0000-000000000001	60000000-0000-0000-0000-000000000001	CASH	\N	Quỹ ứng cứu khẩn cấp	\N	\N	87000000.00	\N	t	f	f	f	1	PARTIAL	2026-02-12 08:30:00+07
+70000000-0000-0000-0000-000000000002	60000000-0000-0000-0000-000000000001	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	1350.000	\N	18000.00	t	t	f	f	1	PARTIAL	2026-02-12 08:31:00+07
+70000000-0000-0000-0000-000000000003	60000000-0000-0000-0000-000000000001	ITEM	30000000-0000-0000-0000-000000000006	\N	bình	120.000	\N	45000.00	t	t	t	f	2	OPEN	2026-02-12 08:32:00+07
+70000000-0000-0000-0000-000000000004	60000000-0000-0000-0000-000000000001	ASSET	30000000-0000-0000-0000-000000000003	\N	chiếc	2.000	\N	45000000.00	t	f	f	t	3	OPEN	2026-02-12 08:33:00+07
+70000000-0000-0000-0000-000000000005	60000000-0000-0000-0000-000000000002	CASH	\N	Quỹ ứng cứu khẩn cấp	\N	\N	94000000.00	\N	t	f	f	f	1	PARTIAL	2026-02-13 08:30:00+07
+70000000-0000-0000-0000-000000000006	60000000-0000-0000-0000-000000000002	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	1500.000	\N	18000.00	t	t	f	f	1	PARTIAL	2026-02-13 08:31:00+07
+70000000-0000-0000-0000-000000000007	60000000-0000-0000-0000-000000000002	ITEM	30000000-0000-0000-0000-000000000006	\N	bình	140.000	\N	45000.00	t	t	t	f	2	OPEN	2026-02-13 08:32:00+07
+70000000-0000-0000-0000-000000000008	60000000-0000-0000-0000-000000000002	SERVICE	30000000-0000-0000-0000-000000000004	\N	chuyến	3.000	\N	2500000.00	t	f	f	f	3	OPEN	2026-02-13 08:33:00+07
+70000000-0000-0000-0000-000000000009	60000000-0000-0000-0000-000000000003	CASH	\N	Quỹ ứng cứu khẩn cấp	\N	\N	101000000.00	\N	t	f	f	f	1	PARTIAL	2026-02-14 08:30:00+07
+70000000-0000-0000-0000-000000000010	60000000-0000-0000-0000-000000000003	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	1650.000	\N	18000.00	t	t	f	f	1	PARTIAL	2026-02-14 08:31:00+07
+70000000-0000-0000-0000-000000000011	60000000-0000-0000-0000-000000000003	ITEM	30000000-0000-0000-0000-000000000006	\N	bình	160.000	\N	45000.00	t	t	t	f	2	OPEN	2026-02-14 08:32:00+07
+70000000-0000-0000-0000-000000000012	60000000-0000-0000-0000-000000000003	ASSET	30000000-0000-0000-0000-000000000003	\N	chiếc	1.000	\N	45000000.00	t	f	f	t	3	OPEN	2026-02-14 08:33:00+07
+70000000-0000-0000-0000-000000000013	60000000-0000-0000-0000-000000000004	CASH	\N	Quỹ ứng cứu khẩn cấp	\N	\N	108000000.00	\N	t	f	f	f	1	PARTIAL	2026-02-15 08:30:00+07
+70000000-0000-0000-0000-000000000014	60000000-0000-0000-0000-000000000004	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	1800.000	\N	18000.00	t	t	f	f	1	PARTIAL	2026-02-15 08:31:00+07
+70000000-0000-0000-0000-000000000015	60000000-0000-0000-0000-000000000004	ITEM	30000000-0000-0000-0000-000000000006	\N	bình	180.000	\N	45000.00	t	t	t	f	2	OPEN	2026-02-15 08:32:00+07
+70000000-0000-0000-0000-000000000016	60000000-0000-0000-0000-000000000004	SERVICE	30000000-0000-0000-0000-000000000004	\N	chuyến	2.000	\N	2500000.00	t	f	f	f	3	OPEN	2026-02-15 08:33:00+07
+70000000-0000-0000-0000-000000000017	60000000-0000-0000-0000-000000000005	CASH	\N	Quỹ ứng cứu khẩn cấp	\N	\N	115000000.00	\N	t	f	f	f	1	PARTIAL	2026-02-16 08:30:00+07
+70000000-0000-0000-0000-000000000018	60000000-0000-0000-0000-000000000005	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	1950.000	\N	18000.00	t	t	f	f	1	PARTIAL	2026-02-16 08:31:00+07
+70000000-0000-0000-0000-000000000019	60000000-0000-0000-0000-000000000005	ITEM	30000000-0000-0000-0000-000000000006	\N	bình	200.000	\N	45000.00	t	t	t	f	2	OPEN	2026-02-16 08:32:00+07
+70000000-0000-0000-0000-000000000020	60000000-0000-0000-0000-000000000005	ASSET	30000000-0000-0000-0000-000000000003	\N	chiếc	3.000	\N	45000000.00	t	f	f	t	3	OPEN	2026-02-16 08:33:00+07
+70000000-0000-0000-0000-000000000021	60000000-0000-0000-0000-000000000006	CASH	\N	Quỹ ứng cứu khẩn cấp	\N	\N	122000000.00	\N	t	f	f	f	1	PARTIAL	2026-02-17 08:30:00+07
+70000000-0000-0000-0000-000000000022	60000000-0000-0000-0000-000000000006	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	2100.000	\N	18000.00	t	t	f	f	1	PARTIAL	2026-02-17 08:31:00+07
+70000000-0000-0000-0000-000000000023	60000000-0000-0000-0000-000000000006	ITEM	30000000-0000-0000-0000-000000000006	\N	bình	220.000	\N	45000.00	t	t	t	f	2	OPEN	2026-02-17 08:32:00+07
+70000000-0000-0000-0000-000000000024	60000000-0000-0000-0000-000000000006	SERVICE	30000000-0000-0000-0000-000000000004	\N	chuyến	1.000	\N	2500000.00	t	f	f	f	3	OPEN	2026-02-17 08:33:00+07
+70000000-0000-0000-0000-000000000025	60000000-0000-0000-0000-000000000007	CASH	\N	Quỹ ứng cứu khẩn cấp	\N	\N	129000000.00	\N	t	f	f	f	1	OPEN	2026-02-18 08:30:00+07
+70000000-0000-0000-0000-000000000026	60000000-0000-0000-0000-000000000007	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	2250.000	\N	18000.00	t	t	f	f	1	OPEN	2026-02-18 08:31:00+07
+70000000-0000-0000-0000-000000000027	60000000-0000-0000-0000-000000000007	ITEM	30000000-0000-0000-0000-000000000006	\N	bình	240.000	\N	45000.00	t	t	t	f	2	OPEN	2026-02-18 08:32:00+07
+70000000-0000-0000-0000-000000000028	60000000-0000-0000-0000-000000000007	ASSET	30000000-0000-0000-0000-000000000003	\N	chiếc	2.000	\N	45000000.00	t	f	f	t	3	OPEN	2026-02-18 08:33:00+07
+70000000-0000-0000-0000-000000000029	60000000-0000-0000-0000-000000000008	CASH	\N	Quỹ ứng cứu khẩn cấp	\N	\N	136000000.00	\N	t	f	f	f	1	OPEN	2026-02-19 08:30:00+07
+70000000-0000-0000-0000-000000000030	60000000-0000-0000-0000-000000000008	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	2400.000	\N	18000.00	t	t	f	f	1	OPEN	2026-02-19 08:31:00+07
+70000000-0000-0000-0000-000000000031	60000000-0000-0000-0000-000000000008	ITEM	30000000-0000-0000-0000-000000000006	\N	bình	260.000	\N	45000.00	t	t	t	f	2	OPEN	2026-02-19 08:32:00+07
+70000000-0000-0000-0000-000000000032	60000000-0000-0000-0000-000000000008	SERVICE	30000000-0000-0000-0000-000000000004	\N	chuyến	3.000	\N	2500000.00	t	f	f	f	3	OPEN	2026-02-19 08:33:00+07
+70000000-0000-0000-0000-000000000033	60000000-0000-0000-0000-000000000009	CASH	\N	Quỹ ứng cứu khẩn cấp	\N	\N	143000000.00	\N	t	f	f	f	1	OPEN	2026-02-20 08:30:00+07
+70000000-0000-0000-0000-000000000034	60000000-0000-0000-0000-000000000009	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	2550.000	\N	18000.00	t	t	f	f	1	OPEN	2026-02-20 08:31:00+07
+70000000-0000-0000-0000-000000000035	60000000-0000-0000-0000-000000000009	ITEM	30000000-0000-0000-0000-000000000006	\N	bình	280.000	\N	45000.00	t	t	t	f	2	OPEN	2026-02-20 08:32:00+07
+70000000-0000-0000-0000-000000000036	60000000-0000-0000-0000-000000000009	ASSET	30000000-0000-0000-0000-000000000003	\N	chiếc	1.000	\N	45000000.00	t	f	f	t	3	OPEN	2026-02-20 08:33:00+07
+70000000-0000-0000-0000-000000000037	60000000-0000-0000-0000-000000000010	CASH	\N	Quỹ ứng cứu khẩn cấp	\N	\N	150000000.00	\N	t	f	f	f	1	OPEN	2026-02-21 08:30:00+07
+70000000-0000-0000-0000-000000000038	60000000-0000-0000-0000-000000000010	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	2700.000	\N	18000.00	t	t	f	f	1	OPEN	2026-02-21 08:31:00+07
+70000000-0000-0000-0000-000000000039	60000000-0000-0000-0000-000000000010	ITEM	30000000-0000-0000-0000-000000000006	\N	bình	300.000	\N	45000.00	t	t	t	f	2	OPEN	2026-02-21 08:32:00+07
+70000000-0000-0000-0000-000000000040	60000000-0000-0000-0000-000000000010	SERVICE	30000000-0000-0000-0000-000000000004	\N	chuyến	2.000	\N	2500000.00	t	f	f	f	3	OPEN	2026-02-21 08:33:00+07
+\.
+
+
+--
+-- TOC entry 6538 (class 0 OID 30920)
+-- Dependencies: 249
+-- Data for Name: phieu_hoan_tra; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.phieu_hoan_tra (id, return_request_id, processed_by_user_id, returned_at, status, note) FROM stdin;
+c2000000-0000-0000-0000-000000000001	c0000000-0000-0000-0000-000000000001	00000000-0000-0000-0000-000000000015	2026-03-19 12:00:00+07	COMPLETED	Bàn giao tài sản cho chủ sở hữu, có biên bản đầy đủ
+c2000000-0000-0000-0000-000000000002	c0000000-0000-0000-0000-000000000002	00000000-0000-0000-0000-000000000017	2026-03-21 12:00:00+07	COMPLETED	Bàn giao tài sản cho chủ sở hữu, có biên bản đầy đủ
+c2000000-0000-0000-0000-000000000003	c0000000-0000-0000-0000-000000000003	00000000-0000-0000-0000-000000000023	2026-03-23 12:00:00+07	COMPLETED	Bàn giao tài sản cho chủ sở hữu, có biên bản đầy đủ
+c2000000-0000-0000-0000-000000000004	c0000000-0000-0000-0000-000000000004	00000000-0000-0000-0000-000000000025	2026-03-25 12:00:00+07	COMPLETED	Bàn giao tài sản cho chủ sở hữu, có biên bản đầy đủ
+c2000000-0000-0000-0000-000000000005	c0000000-0000-0000-0000-000000000005	00000000-0000-0000-0000-000000000006	2026-03-27 12:00:00+07	COMPLETED	Bàn giao tài sản cho chủ sở hữu, có biên bản đầy đủ
+\.
+
+
+--
+-- TOC entry 6543 (class 0 OID 31051)
+-- Dependencies: 254
+-- Data for Name: public_share; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.public_share (id, chien_dich_id, token, content_type, expires_at, revoked_at, created_by_admin, created_at) FROM stdin;
+e0000000-0000-0000-0000-000000000001	60000000-0000-0000-0000-000000000001	ledger-demo-01-tini-public-01	LEDGER	\N	\N	00000000-0000-0000-0000-000000000001	2026-02-12 09:00:00+07
+e0000000-0000-0000-0000-000000000002	60000000-0000-0000-0000-000000000002	ledger-demo-02-tini-public-01	LEDGER	\N	\N	00000000-0000-0000-0000-000000000001	2026-02-13 09:00:00+07
+e0000000-0000-0000-0000-000000000003	60000000-0000-0000-0000-000000000003	ledger-demo-03-tini-public-01	LEDGER	\N	\N	00000000-0000-0000-0000-000000000001	2026-02-14 09:00:00+07
+e0000000-0000-0000-0000-000000000004	60000000-0000-0000-0000-000000000004	ledger-demo-04-tini-public-01	LEDGER	\N	\N	00000000-0000-0000-0000-000000000001	2026-02-15 09:00:00+07
+e0000000-0000-0000-0000-000000000005	60000000-0000-0000-0000-000000000005	ledger-demo-05-tini-public-01	LEDGER	\N	\N	00000000-0000-0000-0000-000000000001	2026-02-16 09:00:00+07
+e0000000-0000-0000-0000-000000000006	60000000-0000-0000-0000-000000000006	ledger-demo-06-tini-public-01	LEDGER	\N	\N	00000000-0000-0000-0000-000000000001	2026-02-17 09:00:00+07
+e0000000-0000-0000-0000-000000000007	60000000-0000-0000-0000-000000000007	ledger-demo-07-tini-public-01	LEDGER	\N	\N	00000000-0000-0000-0000-000000000001	2026-02-18 09:00:00+07
+e0000000-0000-0000-0000-000000000008	60000000-0000-0000-0000-000000000008	ledger-demo-08-tini-public-01	LEDGER	\N	\N	00000000-0000-0000-0000-000000000001	2026-02-19 09:00:00+07
+e0000000-0000-0000-0000-000000000009	60000000-0000-0000-0000-000000000009	ledger-demo-09-tini-public-01	LEDGER	\N	\N	00000000-0000-0000-0000-000000000001	2026-02-20 09:00:00+07
+e0000000-0000-0000-0000-000000000010	60000000-0000-0000-0000-000000000010	ledger-demo-10-tini-public-01	LEDGER	\N	\N	00000000-0000-0000-0000-000000000001	2026-02-21 09:00:00+07
+\.
+
+
+--
+-- TOC entry 6011 (class 0 OID 31910)
+-- Dependencies: 257
+-- Data for Name: spatial_ref_sys; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.spatial_ref_sys (srid, auth_name, auth_srid, srtext, proj4text) FROM stdin;
+\.
+
+
+--
+-- TOC entry 6539 (class 0 OID 30943)
+-- Dependencies: 250
+-- Data for Name: su_co_tai_san; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.su_co_tai_san (id, chien_dich_id, tai_san_id, issue_type, description, status, created_at, resolved_by_admin, resolved_at, resolution_note) FROM stdin;
+c3000000-0000-0000-0000-000000000001	60000000-0000-0000-0000-000000000001	b0000000-0000-0000-0000-000000000001	CHECKED_OK	Tài sản được kiểm tra và hoàn trả trong tình trạng tốt.	RESOLVED	2026-03-19 12:30:00+07	00000000-0000-0000-0000-000000000001	2026-03-19 13:00:00+07	Đóng hồ sơ sau khi chủ sở hữu xác nhận.
+c3000000-0000-0000-0000-000000000002	60000000-0000-0000-0000-000000000003	b0000000-0000-0000-0000-000000000002	CHECKED_OK	Tài sản được kiểm tra và hoàn trả trong tình trạng tốt.	RESOLVED	2026-03-21 12:30:00+07	00000000-0000-0000-0000-000000000001	2026-03-21 13:00:00+07	Đóng hồ sơ sau khi chủ sở hữu xác nhận.
+c3000000-0000-0000-0000-000000000003	60000000-0000-0000-0000-000000000005	b0000000-0000-0000-0000-000000000003	CHECKED_OK	Tài sản được kiểm tra và hoàn trả trong tình trạng tốt.	RESOLVED	2026-03-23 12:30:00+07	00000000-0000-0000-0000-000000000001	2026-03-23 13:00:00+07	Đóng hồ sơ sau khi chủ sở hữu xác nhận.
+c3000000-0000-0000-0000-000000000004	60000000-0000-0000-0000-000000000007	b0000000-0000-0000-0000-000000000004	CHECKED_OK	Tài sản được kiểm tra và hoàn trả trong tình trạng tốt.	RESOLVED	2026-03-25 12:30:00+07	00000000-0000-0000-0000-000000000001	2026-03-25 13:00:00+07	Đóng hồ sơ sau khi chủ sở hữu xác nhận.
+c3000000-0000-0000-0000-000000000005	60000000-0000-0000-0000-000000000009	b0000000-0000-0000-0000-000000000005	CHECKED_OK	Tài sản được kiểm tra và hoàn trả trong tình trạng tốt.	RESOLVED	2026-03-27 12:30:00+07	00000000-0000-0000-0000-000000000001	2026-03-27 13:00:00+07	Đóng hồ sơ sau khi chủ sở hữu xác nhận.
+\.
+
+
+--
+-- TOC entry 6534 (class 0 OID 30793)
+-- Dependencies: 245
+-- Data for Name: tai_san; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.tai_san (id, vat_pham_id, owner_user_id, dong_gop_item_id, asset_tag, serial_no, status, condition_note, current_kho_id, created_at) FROM stdin;
+b0000000-0000-0000-0000-000000000001	30000000-0000-0000-0000-000000000003	00000000-0000-0000-0000-000000000005	81000000-0000-0000-0000-000000000003	TS-THUYEN-0001	SX-BOAT-2026-001	RETURNED	Đã hoàn trả đúng hẹn	\N	2026-03-01 12:05:00+07
+b0000000-0000-0000-0000-000000000002	30000000-0000-0000-0000-000000000003	00000000-0000-0000-0000-000000000005	81000000-0000-0000-0000-000000000009	TS-THUYEN-0003	SX-BOAT-2026-003	RETURNED	Đã hoàn trả đúng hẹn	\N	2026-03-03 12:05:00+07
+b0000000-0000-0000-0000-000000000003	30000000-0000-0000-0000-000000000003	00000000-0000-0000-0000-000000000005	81000000-0000-0000-0000-000000000015	TS-THUYEN-0005	SX-BOAT-2026-005	RETURNED	Đã hoàn trả đúng hẹn	\N	2026-03-05 12:05:00+07
+b0000000-0000-0000-0000-000000000004	30000000-0000-0000-0000-000000000003	00000000-0000-0000-0000-000000000005	81000000-0000-0000-0000-000000000021	TS-THUYEN-0007	SX-BOAT-2026-007	RETURNED	Đã hoàn trả đúng hẹn	\N	2026-03-07 12:05:00+07
+b0000000-0000-0000-0000-000000000005	30000000-0000-0000-0000-000000000003	00000000-0000-0000-0000-000000000005	81000000-0000-0000-0000-000000000027	TS-THUYEN-0009	SX-BOAT-2026-009	RETURNED	Đã hoàn trả đúng hẹn	\N	2026-03-09 12:05:00+07
+\.
+
+
+--
+-- TOC entry 6535 (class 0 OID 30831)
+-- Dependencies: 246
+-- Data for Name: tai_san_di_chuyen; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.tai_san_di_chuyen (id, tai_san_id, from_kho_id, to_kho_id, moved_by, moved_at, note) FROM stdin;
+b1000000-0000-0000-0000-000000000001	b0000000-0000-0000-0000-000000000001	a0000000-0000-0000-0000-000000000001	a0000000-0000-0000-0000-000000000002	00000000-0000-0000-0000-000000000007	2026-03-01 13:00:00+07	Điều chuyển tài sản ra điểm cứu trợ
+b1000000-0000-0000-0000-000000000101	b0000000-0000-0000-0000-000000000001	a0000000-0000-0000-0000-000000000002	\N	00000000-0000-0000-0000-000000000015	2026-03-19 11:00:00+07	Bàn giao hoàn trả tài sản cho chủ sở hữu
+b1000000-0000-0000-0000-000000000002	b0000000-0000-0000-0000-000000000002	a0000000-0000-0000-0000-000000000005	a0000000-0000-0000-0000-000000000006	00000000-0000-0000-0000-000000000016	2026-03-03 13:00:00+07	Điều chuyển tài sản ra điểm cứu trợ
+b1000000-0000-0000-0000-000000000102	b0000000-0000-0000-0000-000000000002	a0000000-0000-0000-0000-000000000006	\N	00000000-0000-0000-0000-000000000017	2026-03-21 11:00:00+07	Bàn giao hoàn trả tài sản cho chủ sở hữu
+b1000000-0000-0000-0000-000000000003	b0000000-0000-0000-0000-000000000003	a0000000-0000-0000-0000-000000000009	a0000000-0000-0000-0000-000000000010	00000000-0000-0000-0000-000000000022	2026-03-05 13:00:00+07	Điều chuyển tài sản ra điểm cứu trợ
+b1000000-0000-0000-0000-000000000103	b0000000-0000-0000-0000-000000000003	a0000000-0000-0000-0000-000000000010	\N	00000000-0000-0000-0000-000000000023	2026-03-23 11:00:00+07	Bàn giao hoàn trả tài sản cho chủ sở hữu
+b1000000-0000-0000-0000-000000000004	b0000000-0000-0000-0000-000000000004	a0000000-0000-0000-0000-000000000013	a0000000-0000-0000-0000-000000000014	00000000-0000-0000-0000-000000000024	2026-03-07 13:00:00+07	Điều chuyển tài sản ra điểm cứu trợ
+b1000000-0000-0000-0000-000000000104	b0000000-0000-0000-0000-000000000004	a0000000-0000-0000-0000-000000000014	\N	00000000-0000-0000-0000-000000000025	2026-03-25 11:00:00+07	Bàn giao hoàn trả tài sản cho chủ sở hữu
+b1000000-0000-0000-0000-000000000005	b0000000-0000-0000-0000-000000000005	a0000000-0000-0000-0000-000000000017	a0000000-0000-0000-0000-000000000018	00000000-0000-0000-0000-000000000026	2026-03-09 13:00:00+07	Điều chuyển tài sản ra điểm cứu trợ
+b1000000-0000-0000-0000-000000000105	b0000000-0000-0000-0000-000000000005	a0000000-0000-0000-0000-000000000018	\N	00000000-0000-0000-0000-000000000006	2026-03-27 11:00:00+07	Bàn giao hoàn trả tài sản cho chủ sở hữu
+\.
+
+
+--
+-- TOC entry 6519 (class 0 OID 30384)
+-- Dependencies: 230
+-- Data for Name: tien_tram; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.tien_tram (id, yeu_cau_id, assigned_user_id, authority_contact, result_json, status, created_at, verified_by_admin, verified_at) FROM stdin;
+50000000-0000-0000-0000-000000000001	20000000-0000-0000-0000-000000000001	00000000-0000-0000-0000-000000000006	Cán bộ địa phương phụ trách điểm 1 - 0900000082	{"ghi_chu": "Đã xác minh nhu cầu và đề xuất chuyển chiến dịch", "so_ho_anh_huong": 140, "muc_do_thiet_hai": "mức_1"}	VERIFIED	2026-02-03 10:00:00+07	00000000-0000-0000-0000-000000000001	2026-02-04 08:00:00+07
+50000000-0000-0000-0000-000000000002	20000000-0000-0000-0000-000000000002	00000000-0000-0000-0000-000000000007	Cán bộ địa phương phụ trách điểm 2 - 0900000083	{"ghi_chu": "Đã xác minh nhu cầu và đề xuất chuyển chiến dịch", "so_ho_anh_huong": 42, "muc_do_thiet_hai": "mức_2"}	VERIFIED	2026-02-04 10:00:00+07	00000000-0000-0000-0000-000000000001	2026-02-05 08:00:00+07
+50000000-0000-0000-0000-000000000003	20000000-0000-0000-0000-000000000003	00000000-0000-0000-0000-000000000015	Cán bộ địa phương phụ trách điểm 3 - 0900000084	{"ghi_chu": "Đã xác minh nhu cầu và đề xuất chuyển chiến dịch", "so_ho_anh_huong": 62, "muc_do_thiet_hai": "mức_3"}	VERIFIED	2026-02-05 10:00:00+07	00000000-0000-0000-0000-000000000001	2026-02-06 08:00:00+07
+50000000-0000-0000-0000-000000000004	20000000-0000-0000-0000-000000000004	00000000-0000-0000-0000-000000000016	Cán bộ địa phương phụ trách điểm 4 - 0900000085	{"ghi_chu": "Đã xác minh nhu cầu và đề xuất chuyển chiến dịch", "so_ho_anh_huong": 77, "muc_do_thiet_hai": "mức_4"}	VERIFIED	2026-02-06 10:00:00+07	00000000-0000-0000-0000-000000000001	2026-02-07 08:00:00+07
+50000000-0000-0000-0000-000000000005	20000000-0000-0000-0000-000000000005	00000000-0000-0000-0000-000000000017	Cán bộ địa phương phụ trách điểm 5 - 0900000086	{"ghi_chu": "Đã xác minh nhu cầu và đề xuất chuyển chiến dịch", "so_ho_anh_huong": 101, "muc_do_thiet_hai": "mức_5"}	VERIFIED	2026-02-07 10:00:00+07	00000000-0000-0000-0000-000000000001	2026-02-08 08:00:00+07
+50000000-0000-0000-0000-000000000006	20000000-0000-0000-0000-000000000006	00000000-0000-0000-0000-000000000022	Cán bộ địa phương phụ trách điểm 6 - 0900000087	{"ghi_chu": "Đã xác minh nhu cầu và đề xuất chuyển chiến dịch", "so_ho_anh_huong": 47, "muc_do_thiet_hai": "mức_6"}	VERIFIED	2026-02-08 10:00:00+07	00000000-0000-0000-0000-000000000001	2026-02-09 08:00:00+07
+50000000-0000-0000-0000-000000000007	20000000-0000-0000-0000-000000000007	00000000-0000-0000-0000-000000000023	Cán bộ địa phương phụ trách điểm 7 - 0900000088	{"ghi_chu": "Đã xác minh nhu cầu và đề xuất chuyển chiến dịch", "so_ho_anh_huong": 57, "muc_do_thiet_hai": "mức_7"}	VERIFIED	2026-02-09 10:00:00+07	00000000-0000-0000-0000-000000000001	2026-02-10 08:00:00+07
+50000000-0000-0000-0000-000000000008	20000000-0000-0000-0000-000000000008	00000000-0000-0000-0000-000000000024	Cán bộ địa phương phụ trách điểm 8 - 0900000089	{"ghi_chu": "Đã xác minh nhu cầu và đề xuất chuyển chiến dịch", "so_ho_anh_huong": 70, "muc_do_thiet_hai": "mức_8"}	VERIFIED	2026-02-10 10:00:00+07	00000000-0000-0000-0000-000000000001	2026-02-11 08:00:00+07
+50000000-0000-0000-0000-000000000009	20000000-0000-0000-0000-000000000009	00000000-0000-0000-0000-000000000025	Cán bộ địa phương phụ trách điểm 9 - 0900000090	{"ghi_chu": "Đã xác minh nhu cầu và đề xuất chuyển chiến dịch", "so_ho_anh_huong": 82, "muc_do_thiet_hai": "mức_9"}	VERIFIED	2026-02-11 10:00:00+07	00000000-0000-0000-0000-000000000001	2026-02-12 08:00:00+07
+50000000-0000-0000-0000-000000000010	20000000-0000-0000-0000-000000000010	00000000-0000-0000-0000-000000000026	Cán bộ địa phương phụ trách điểm 10 - 0900000091	{"ghi_chu": "Đã xác minh nhu cầu và đề xuất chuyển chiến dịch", "so_ho_anh_huong": 63, "muc_do_thiet_hai": "mức_10"}	VERIFIED	2026-02-12 10:00:00+07	00000000-0000-0000-0000-000000000001	2026-02-13 08:00:00+07
+\.
+
+
+--
+-- TOC entry 6529 (class 0 OID 30646)
+-- Dependencies: 240
+-- Data for Name: tiep_nhan; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.tiep_nhan (id, chien_dich_id, diem_tap_ket_id, received_by_user_id, received_at, admin_confirmed_by, admin_confirmed_at, status, note) FROM stdin;
+90000000-0000-0000-0000-000000000001	60000000-0000-0000-0000-000000000001	62000000-0000-0000-0000-000000000001	00000000-0000-0000-0000-000000000006	2026-02-28 12:00:00+07	00000000-0000-0000-0000-000000000001	2026-02-28 12:30:00+07	CONFIRMED	Tiếp nhận gạo tại điểm tập kết
+90000000-0000-0000-0000-000000000002	60000000-0000-0000-0000-000000000001	62000000-0000-0000-0000-000000000001	00000000-0000-0000-0000-000000000007	2026-03-01 12:00:00+07	00000000-0000-0000-0000-000000000001	2026-03-01 12:20:00+07	CONFIRMED	Tiếp nhận tài sản cho mượn
+90000000-0000-0000-0000-000000000003	60000000-0000-0000-0000-000000000002	62000000-0000-0000-0000-000000000002	00000000-0000-0000-0000-000000000007	2026-03-01 12:00:00+07	00000000-0000-0000-0000-000000000001	2026-03-01 12:30:00+07	CONFIRMED	Tiếp nhận gạo tại điểm tập kết
+90000000-0000-0000-0000-000000000004	60000000-0000-0000-0000-000000000003	62000000-0000-0000-0000-000000000003	00000000-0000-0000-0000-000000000015	2026-03-02 12:00:00+07	00000000-0000-0000-0000-000000000001	2026-03-02 12:30:00+07	CONFIRMED	Tiếp nhận gạo tại điểm tập kết
+90000000-0000-0000-0000-000000000005	60000000-0000-0000-0000-000000000003	62000000-0000-0000-0000-000000000003	00000000-0000-0000-0000-000000000016	2026-03-03 12:00:00+07	00000000-0000-0000-0000-000000000001	2026-03-03 12:20:00+07	CONFIRMED	Tiếp nhận tài sản cho mượn
+90000000-0000-0000-0000-000000000006	60000000-0000-0000-0000-000000000004	62000000-0000-0000-0000-000000000004	00000000-0000-0000-0000-000000000016	2026-03-03 12:00:00+07	00000000-0000-0000-0000-000000000001	2026-03-03 12:30:00+07	CONFIRMED	Tiếp nhận gạo tại điểm tập kết
+90000000-0000-0000-0000-000000000007	60000000-0000-0000-0000-000000000005	62000000-0000-0000-0000-000000000005	00000000-0000-0000-0000-000000000017	2026-03-04 12:00:00+07	00000000-0000-0000-0000-000000000001	2026-03-04 12:30:00+07	CONFIRMED	Tiếp nhận gạo tại điểm tập kết
+90000000-0000-0000-0000-000000000008	60000000-0000-0000-0000-000000000005	62000000-0000-0000-0000-000000000005	00000000-0000-0000-0000-000000000022	2026-03-05 12:00:00+07	00000000-0000-0000-0000-000000000001	2026-03-05 12:20:00+07	CONFIRMED	Tiếp nhận tài sản cho mượn
+90000000-0000-0000-0000-000000000009	60000000-0000-0000-0000-000000000006	62000000-0000-0000-0000-000000000006	00000000-0000-0000-0000-000000000022	2026-03-05 12:00:00+07	00000000-0000-0000-0000-000000000001	2026-03-05 12:30:00+07	CONFIRMED	Tiếp nhận gạo tại điểm tập kết
+90000000-0000-0000-0000-000000000010	60000000-0000-0000-0000-000000000007	62000000-0000-0000-0000-000000000007	00000000-0000-0000-0000-000000000023	2026-03-06 12:00:00+07	00000000-0000-0000-0000-000000000001	2026-03-06 12:30:00+07	CONFIRMED	Tiếp nhận gạo tại điểm tập kết
+90000000-0000-0000-0000-000000000011	60000000-0000-0000-0000-000000000007	62000000-0000-0000-0000-000000000007	00000000-0000-0000-0000-000000000024	2026-03-07 12:00:00+07	00000000-0000-0000-0000-000000000001	2026-03-07 12:20:00+07	CONFIRMED	Tiếp nhận tài sản cho mượn
+90000000-0000-0000-0000-000000000012	60000000-0000-0000-0000-000000000008	62000000-0000-0000-0000-000000000008	00000000-0000-0000-0000-000000000024	2026-03-07 12:00:00+07	00000000-0000-0000-0000-000000000001	2026-03-07 12:30:00+07	CONFIRMED	Tiếp nhận gạo tại điểm tập kết
+90000000-0000-0000-0000-000000000013	60000000-0000-0000-0000-000000000009	62000000-0000-0000-0000-000000000009	00000000-0000-0000-0000-000000000025	2026-03-08 12:00:00+07	00000000-0000-0000-0000-000000000001	2026-03-08 12:30:00+07	CONFIRMED	Tiếp nhận gạo tại điểm tập kết
+90000000-0000-0000-0000-000000000014	60000000-0000-0000-0000-000000000009	62000000-0000-0000-0000-000000000009	00000000-0000-0000-0000-000000000026	2026-03-09 12:00:00+07	00000000-0000-0000-0000-000000000001	2026-03-09 12:20:00+07	CONFIRMED	Tiếp nhận tài sản cho mượn
+90000000-0000-0000-0000-000000000015	60000000-0000-0000-0000-000000000010	62000000-0000-0000-0000-000000000010	00000000-0000-0000-0000-000000000026	2026-03-09 12:00:00+07	00000000-0000-0000-0000-000000000001	2026-03-09 12:30:00+07	CONFIRMED	Tiếp nhận gạo tại điểm tập kết
+\.
+
+
+--
+-- TOC entry 6530 (class 0 OID 30683)
+-- Dependencies: 241
+-- Data for Name: tiep_nhan_item; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.tiep_nhan_item (id, tiep_nhan_id, dong_gop_item_id, kind, vat_pham_id, ten_tu_do, unit, received_qty, condition_note, mode, expected_return_at) FROM stdin;
+91000000-0000-0000-0000-000000000001	90000000-0000-0000-0000-000000000001	81000000-0000-0000-0000-000000000002	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	550.000	Hàng nguyên bao, chất lượng tốt	DONATE	\N
+91000000-0000-0000-0000-000000000002	90000000-0000-0000-0000-000000000002	81000000-0000-0000-0000-000000000003	ASSET	30000000-0000-0000-0000-000000000003	\N	chiếc	1.000	Tình trạng tốt, đủ phụ kiện	LOAN	2026-03-21 11:00:00+07
+91000000-0000-0000-0000-000000000003	90000000-0000-0000-0000-000000000003	81000000-0000-0000-0000-000000000005	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	600.000	Hàng nguyên bao, chất lượng tốt	DONATE	\N
+91000000-0000-0000-0000-000000000004	90000000-0000-0000-0000-000000000004	81000000-0000-0000-0000-000000000008	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	650.000	Hàng nguyên bao, chất lượng tốt	DONATE	\N
+91000000-0000-0000-0000-000000000005	90000000-0000-0000-0000-000000000005	81000000-0000-0000-0000-000000000009	ASSET	30000000-0000-0000-0000-000000000003	\N	chiếc	1.000	Tình trạng tốt, đủ phụ kiện	LOAN	2026-03-23 11:00:00+07
+91000000-0000-0000-0000-000000000006	90000000-0000-0000-0000-000000000006	81000000-0000-0000-0000-000000000011	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	700.000	Hàng nguyên bao, chất lượng tốt	DONATE	\N
+91000000-0000-0000-0000-000000000007	90000000-0000-0000-0000-000000000007	81000000-0000-0000-0000-000000000014	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	750.000	Hàng nguyên bao, chất lượng tốt	DONATE	\N
+91000000-0000-0000-0000-000000000008	90000000-0000-0000-0000-000000000008	81000000-0000-0000-0000-000000000015	ASSET	30000000-0000-0000-0000-000000000003	\N	chiếc	1.000	Tình trạng tốt, đủ phụ kiện	LOAN	2026-03-25 11:00:00+07
+91000000-0000-0000-0000-000000000009	90000000-0000-0000-0000-000000000009	81000000-0000-0000-0000-000000000017	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	800.000	Hàng nguyên bao, chất lượng tốt	DONATE	\N
+91000000-0000-0000-0000-000000000010	90000000-0000-0000-0000-000000000010	81000000-0000-0000-0000-000000000020	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	850.000	Hàng nguyên bao, chất lượng tốt	DONATE	\N
+91000000-0000-0000-0000-000000000011	90000000-0000-0000-0000-000000000011	81000000-0000-0000-0000-000000000021	ASSET	30000000-0000-0000-0000-000000000003	\N	chiếc	1.000	Tình trạng tốt, đủ phụ kiện	LOAN	2026-03-27 11:00:00+07
+91000000-0000-0000-0000-000000000012	90000000-0000-0000-0000-000000000012	81000000-0000-0000-0000-000000000023	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	900.000	Hàng nguyên bao, chất lượng tốt	DONATE	\N
+91000000-0000-0000-0000-000000000013	90000000-0000-0000-0000-000000000013	81000000-0000-0000-0000-000000000026	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	950.000	Hàng nguyên bao, chất lượng tốt	DONATE	\N
+91000000-0000-0000-0000-000000000014	90000000-0000-0000-0000-000000000014	81000000-0000-0000-0000-000000000027	ASSET	30000000-0000-0000-0000-000000000003	\N	chiếc	1.000	Tình trạng tốt, đủ phụ kiện	LOAN	2026-03-29 11:00:00+07
+91000000-0000-0000-0000-000000000015	90000000-0000-0000-0000-000000000015	81000000-0000-0000-0000-000000000029	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	1000.000	Hàng nguyên bao, chất lượng tốt	DONATE	\N
+\.
+
+
+--
+-- TOC entry 6532 (class 0 OID 30741)
+-- Dependencies: 243
+-- Data for Name: ton_kho; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.ton_kho (kho_id, vat_pham_id, qty, updated_at) FROM stdin;
+a0000000-0000-0000-0000-000000000001	30000000-0000-0000-0000-000000000001	0.000	2026-03-14 08:00:00+07
+a0000000-0000-0000-0000-000000000002	30000000-0000-0000-0000-000000000001	420.000	2026-03-16 08:00:00+07
+a0000000-0000-0000-0000-000000000003	30000000-0000-0000-0000-000000000001	0.000	2026-03-15 08:00:00+07
+a0000000-0000-0000-0000-000000000004	30000000-0000-0000-0000-000000000001	440.000	2026-03-17 08:00:00+07
+a0000000-0000-0000-0000-000000000005	30000000-0000-0000-0000-000000000001	0.000	2026-03-16 08:00:00+07
+a0000000-0000-0000-0000-000000000006	30000000-0000-0000-0000-000000000001	460.000	2026-03-18 08:00:00+07
+a0000000-0000-0000-0000-000000000007	30000000-0000-0000-0000-000000000001	0.000	2026-03-17 08:00:00+07
+a0000000-0000-0000-0000-000000000008	30000000-0000-0000-0000-000000000001	480.000	2026-03-19 08:00:00+07
+a0000000-0000-0000-0000-000000000009	30000000-0000-0000-0000-000000000001	0.000	2026-03-18 08:00:00+07
+a0000000-0000-0000-0000-000000000010	30000000-0000-0000-0000-000000000001	500.000	2026-03-20 08:00:00+07
+a0000000-0000-0000-0000-000000000011	30000000-0000-0000-0000-000000000001	0.000	2026-03-19 08:00:00+07
+a0000000-0000-0000-0000-000000000012	30000000-0000-0000-0000-000000000001	520.000	2026-03-21 08:00:00+07
+a0000000-0000-0000-0000-000000000013	30000000-0000-0000-0000-000000000001	0.000	2026-03-20 08:00:00+07
+a0000000-0000-0000-0000-000000000014	30000000-0000-0000-0000-000000000001	540.000	2026-03-22 08:00:00+07
+a0000000-0000-0000-0000-000000000015	30000000-0000-0000-0000-000000000001	0.000	2026-03-21 08:00:00+07
+a0000000-0000-0000-0000-000000000016	30000000-0000-0000-0000-000000000001	560.000	2026-03-23 08:00:00+07
+a0000000-0000-0000-0000-000000000017	30000000-0000-0000-0000-000000000001	0.000	2026-03-22 08:00:00+07
+a0000000-0000-0000-0000-000000000018	30000000-0000-0000-0000-000000000001	580.000	2026-03-24 08:00:00+07
+a0000000-0000-0000-0000-000000000019	30000000-0000-0000-0000-000000000001	0.000	2026-03-23 08:00:00+07
+a0000000-0000-0000-0000-000000000020	30000000-0000-0000-0000-000000000001	600.000	2026-03-25 08:00:00+07
+\.
+
+
+--
+-- TOC entry 6512 (class 0 OID 30245)
+-- Dependencies: 223
+-- Data for Name: user_account_role; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.user_account_role (user_id, role) FROM stdin;
+00000000-0000-0000-0000-000000000001	ADMIN
+00000000-0000-0000-0000-000000000002	USER
+00000000-0000-0000-0000-000000000003	USER
+00000000-0000-0000-0000-000000000008	USER
+00000000-0000-0000-0000-000000000009	USER
+00000000-0000-0000-0000-000000000010	USER
+00000000-0000-0000-0000-000000000011	USER
+00000000-0000-0000-0000-000000000018	USER
+00000000-0000-0000-0000-000000000019	USER
+00000000-0000-0000-0000-000000000020	USER
+00000000-0000-0000-0000-000000000021	USER
+00000000-0000-0000-0000-000000000004	USER
+00000000-0000-0000-0000-000000000005	USER
+00000000-0000-0000-0000-000000000012	USER
+00000000-0000-0000-0000-000000000013	USER
+00000000-0000-0000-0000-000000000014	USER
+00000000-0000-0000-0000-000000000006	VOLUNTEER
+00000000-0000-0000-0000-000000000007	VOLUNTEER
+00000000-0000-0000-0000-000000000015	VOLUNTEER
+00000000-0000-0000-0000-000000000016	VOLUNTEER
+00000000-0000-0000-0000-000000000017	VOLUNTEER
+00000000-0000-0000-0000-000000000022	VOLUNTEER
+00000000-0000-0000-0000-000000000023	VOLUNTEER
+00000000-0000-0000-0000-000000000024	VOLUNTEER
+00000000-0000-0000-0000-000000000025	VOLUNTEER
+00000000-0000-0000-0000-000000000026	VOLUNTEER
+301ca1a2-b667-44d6-862c-ebe926f86cf9	USER
+\.
+
+
+--
+-- TOC entry 6511 (class 0 OID 30223)
+-- Dependencies: 222
+-- Data for Name: users; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.users (id, email, phone, password_hash, full_name, avatar_url, status, created_at, updated_at, dob) FROM stdin;
+00000000-0000-0000-0000-000000000001	admin@tini.vn	0901000001	$2a$10$7EqJtq98hPqEX7fNZaFWoOHi6XW1DgYdExgkt1PyfuzMdGII4XESy	Nguyễn Thị Minh Châu	\N	ACTIVE	2026-01-07 08:00:00+07	2026-01-07 08:00:00+07	\N
+00000000-0000-0000-0000-000000000002	requester.hue@tini.vn	0901000002	$2a$10$7EqJtq98hPqEX7fNZaFWoOHi6XW1DgYdExgkt1PyfuzMdGII4XESy	Lê Thị Thanh Hà	\N	ACTIVE	2026-01-08 08:00:00+07	2026-01-08 08:00:00+07	\N
+00000000-0000-0000-0000-000000000003	requester.quangnam@tini.vn	0901000003	$2a$10$7EqJtq98hPqEX7fNZaFWoOHi6XW1DgYdExgkt1PyfuzMdGII4XESy	Trần Văn Đức	\N	ACTIVE	2026-01-09 08:00:00+07	2026-01-09 08:00:00+07	\N
+00000000-0000-0000-0000-000000000008	requester.quangtri@tini.vn	0901000008	$2a$10$7EqJtq98hPqEX7fNZaFWoOHi6XW1DgYdExgkt1PyfuzMdGII4XESy	Hoàng Thị Bích Ngọc	\N	ACTIVE	2026-01-10 08:00:00+07	2026-01-10 08:00:00+07	\N
+00000000-0000-0000-0000-000000000009	requester.quangngai@tini.vn	0901000009	$2a$10$7EqJtq98hPqEX7fNZaFWoOHi6XW1DgYdExgkt1PyfuzMdGII4XESy	Phạm Văn Khoa	\N	ACTIVE	2026-01-11 08:00:00+07	2026-01-11 08:00:00+07	\N
+00000000-0000-0000-0000-000000000010	requester.quangbinh@tini.vn	0901000010	$2a$10$7EqJtq98hPqEX7fNZaFWoOHi6XW1DgYdExgkt1PyfuzMdGII4XESy	Nguyễn Thị Thu Huyền	\N	ACTIVE	2026-01-12 08:00:00+07	2026-01-12 08:00:00+07	\N
+00000000-0000-0000-0000-000000000011	requester.phuyen@tini.vn	0901000011	$2a$10$7EqJtq98hPqEX7fNZaFWoOHi6XW1DgYdExgkt1PyfuzMdGII4XESy	Trần Quốc Bảo	\N	ACTIVE	2026-01-13 08:00:00+07	2026-01-13 08:00:00+07	\N
+00000000-0000-0000-0000-000000000018	requester.danang@tini.vn	0901000018	$2a$10$7EqJtq98hPqEX7fNZaFWoOHi6XW1DgYdExgkt1PyfuzMdGII4XESy	Bùi Thị Ngọc Hà	\N	ACTIVE	2026-01-14 08:00:00+07	2026-01-14 08:00:00+07	\N
+00000000-0000-0000-0000-000000000019	requester.quangtri2@tini.vn	0901000019	$2a$10$7EqJtq98hPqEX7fNZaFWoOHi6XW1DgYdExgkt1PyfuzMdGII4XESy	Ngô Văn Thành	\N	ACTIVE	2026-01-15 08:00:00+07	2026-01-15 08:00:00+07	\N
+00000000-0000-0000-0000-000000000020	requester.hue2@tini.vn	0901000020	$2a$10$7EqJtq98hPqEX7fNZaFWoOHi6XW1DgYdExgkt1PyfuzMdGII4XESy	Đặng Thị Mỹ Linh	\N	ACTIVE	2026-01-16 08:00:00+07	2026-01-16 08:00:00+07	\N
+00000000-0000-0000-0000-000000000021	requester.quangnam2@tini.vn	0901000021	$2a$10$7EqJtq98hPqEX7fNZaFWoOHi6XW1DgYdExgkt1PyfuzMdGII4XESy	Lương Văn Hải	\N	ACTIVE	2026-01-17 08:00:00+07	2026-01-17 08:00:00+07	\N
+00000000-0000-0000-0000-000000000004	minh.donor@tini.vn	0901000004	$2a$10$7EqJtq98hPqEX7fNZaFWoOHi6XW1DgYdExgkt1PyfuzMdGII4XESy	Nguyễn Hoàng Minh	\N	ACTIVE	2026-01-18 08:00:00+07	2026-01-18 08:00:00+07	\N
+00000000-0000-0000-0000-000000000005	songxanh@tini.vn	0901000005	$2a$10$7EqJtq98hPqEX7fNZaFWoOHi6XW1DgYdExgkt1PyfuzMdGII4XESy	Công ty TNHH Sóng Xanh	\N	ACTIVE	2026-01-19 08:00:00+07	2026-01-19 08:00:00+07	\N
+00000000-0000-0000-0000-000000000012	donor.anphat@tini.vn	0901000012	$2a$10$7EqJtq98hPqEX7fNZaFWoOHi6XW1DgYdExgkt1PyfuzMdGII4XESy	Công ty Cổ phần An Phát Logistics	\N	ACTIVE	2026-01-20 08:00:00+07	2026-01-20 08:00:00+07	\N
+00000000-0000-0000-0000-000000000013	donor.binhminh@tini.vn	0901000013	$2a$10$7EqJtq98hPqEX7fNZaFWoOHi6XW1DgYdExgkt1PyfuzMdGII4XESy	Quỹ Bình Minh	\N	ACTIVE	2026-01-21 08:00:00+07	2026-01-21 08:00:00+07	\N
+00000000-0000-0000-0000-000000000014	donor.kimlong@tini.vn	0901000014	$2a$10$7EqJtq98hPqEX7fNZaFWoOHi6XW1DgYdExgkt1PyfuzMdGII4XESy	Hợp tác xã Kim Long	\N	ACTIVE	2026-01-22 08:00:00+07	2026-01-22 08:00:00+07	\N
+00000000-0000-0000-0000-000000000006	volunteer.lan@tini.vn	0901000006	$2a$10$7EqJtq98hPqEX7fNZaFWoOHi6XW1DgYdExgkt1PyfuzMdGII4XESy	Phạm Thị Lan	\N	ACTIVE	2026-01-23 08:00:00+07	2026-01-23 08:00:00+07	\N
+00000000-0000-0000-0000-000000000007	volunteer.khang@tini.vn	0901000007	$2a$10$7EqJtq98hPqEX7fNZaFWoOHi6XW1DgYdExgkt1PyfuzMdGII4XESy	Võ Quốc Khang	\N	ACTIVE	2026-01-24 08:00:00+07	2026-01-24 08:00:00+07	\N
+00000000-0000-0000-0000-000000000015	volunteer.thao@tini.vn	0901000015	$2a$10$7EqJtq98hPqEX7fNZaFWoOHi6XW1DgYdExgkt1PyfuzMdGII4XESy	Trần Thị Thảo	\N	ACTIVE	2026-01-25 08:00:00+07	2026-01-25 08:00:00+07	\N
+00000000-0000-0000-0000-000000000016	volunteer.tuan@tini.vn	0901000016	$2a$10$7EqJtq98hPqEX7fNZaFWoOHi6XW1DgYdExgkt1PyfuzMdGII4XESy	Lê Minh Tuấn	\N	ACTIVE	2026-01-26 08:00:00+07	2026-01-26 08:00:00+07	\N
+00000000-0000-0000-0000-000000000017	volunteer.hai@tini.vn	0901000017	$2a$10$7EqJtq98hPqEX7fNZaFWoOHi6XW1DgYdExgkt1PyfuzMdGII4XESy	Nguyễn Văn Hải	\N	ACTIVE	2026-01-27 08:00:00+07	2026-01-27 08:00:00+07	\N
+00000000-0000-0000-0000-000000000022	volunteer.ngoc@tini.vn	0901000022	$2a$10$7EqJtq98hPqEX7fNZaFWoOHi6XW1DgYdExgkt1PyfuzMdGII4XESy	Phan Ngọc Châu	\N	ACTIVE	2026-01-28 08:00:00+07	2026-01-28 08:00:00+07	\N
+00000000-0000-0000-0000-000000000023	volunteer.phuc@tini.vn	0901000023	$2a$10$7EqJtq98hPqEX7fNZaFWoOHi6XW1DgYdExgkt1PyfuzMdGII4XESy	Đỗ Minh Phúc	\N	ACTIVE	2026-01-29 08:00:00+07	2026-01-29 08:00:00+07	\N
+00000000-0000-0000-0000-000000000024	volunteer.quynh@tini.vn	0901000024	$2a$10$7EqJtq98hPqEX7fNZaFWoOHi6XW1DgYdExgkt1PyfuzMdGII4XESy	Lâm Quỳnh Anh	\N	ACTIVE	2026-01-30 08:00:00+07	2026-01-30 08:00:00+07	\N
+00000000-0000-0000-0000-000000000025	volunteer.hung@tini.vn	0901000025	$2a$10$7EqJtq98hPqEX7fNZaFWoOHi6XW1DgYdExgkt1PyfuzMdGII4XESy	Đinh Quốc Hùng	\N	ACTIVE	2026-01-31 08:00:00+07	2026-01-31 08:00:00+07	\N
+00000000-0000-0000-0000-000000000026	volunteer.mai@tini.vn	0901000026	$2a$10$7EqJtq98hPqEX7fNZaFWoOHi6XW1DgYdExgkt1PyfuzMdGII4XESy	Tạ Hoài Mai	\N	ACTIVE	2026-02-01 08:00:00+07	2026-02-01 08:00:00+07	\N
+301ca1a2-b667-44d6-862c-ebe926f86cf9	quachtinhit04@gmail.com	0981747104	$2a$10$6T9k03KuAiQMKzMI4Hh4suI5RXPacXLpUlONk9m0kPxb6OXqyyPam	test	\N	ACTIVE	2026-03-27 16:00:07.034417+07	2026-03-27 17:07:17.533363+07	\N
+\.
+
+
+--
+-- TOC entry 6517 (class 0 OID 30343)
+-- Dependencies: 228
+-- Data for Name: vat_pham; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.vat_pham (id, code, name, kind_default, unit_default, tracking, default_estimated_value, is_active) FROM stdin;
+30000000-0000-0000-0000-000000000001	GAO_25KG	Gạo tẻ	ITEM	kg	BULK	18000.00	t
+30000000-0000-0000-0000-000000000002	MI_THUNG	Mì tôm thùng 30 gói	ITEM	thùng	BULK	95000.00	t
+30000000-0000-0000-0000-000000000003	THUYEN_COMPOSITE	Thuyền composite 5 chỗ	ASSET	chiếc	SERIAL	45000000.00	t
+30000000-0000-0000-0000-000000000004	CHUYEN_XE_TAI	Chuyến xe tải 1.5 tấn	SERVICE	chuyến	BULK	2500000.00	t
+30000000-0000-0000-0000-000000000005	TNV_HO_TRO	Ca tình nguyện viên	HUMAN	ca	BULK	0.00	t
+30000000-0000-0000-0000-000000000006	NUOC_SACH	Nước sạch đóng bình	ITEM	bình	BULK	45000.00	t
+30000000-0000-0000-0000-000000000007	AO_PHAO	Áo phao cứu sinh	ITEM	chiếc	BULK	220000.00	t
+30000000-0000-0000-0000-000000000008	CHAN_MONG	Chăn mỏng	ITEM	cái	BULK	180000.00	t
+30000000-0000-0000-0000-000000000009	THUOC_CO_BAN	Túi thuốc cơ bản	ITEM	túi	BULK	120000.00	t
+30000000-0000-0000-0000-000000000010	MAY_PHAT_DIEN	Máy phát điện mini	ASSET	chiếc	SERIAL	12000000.00	t
+\.
+
+
+--
+-- TOC entry 6513 (class 0 OID 30258)
+-- Dependencies: 224
+-- Data for Name: volunteer_profile; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.volunteer_profile (user_id, dob, address_text, cccd_number, driver_license_no, emergency_name, emergency_phone, skills_note, area_note, available_status, verified_status, updated_at) FROM stdin;
+00000000-0000-0000-0000-000000000006	1995-01-01	Huế	046199900000	\N	Người liên hệ 1	0900000090	Tiếp nhận hàng, kiểm đếm, báo cáo hiện trường	Huế	AVAILABLE	VERIFIED	2026-02-01 08:00:00+07
+00000000-0000-0000-0000-000000000007	1996-02-02	Đà Nẵng	046199900001	B2-4601234511	Người liên hệ 2	0900000091	Lái xe tải nhẹ, vận chuyển, bàn giao tài sản	Đà Nẵng	AVAILABLE	VERIFIED	2026-02-02 08:00:00+07
+00000000-0000-0000-0000-000000000015	1997-03-03	Quảng Trị	046199900002	\N	Người liên hệ 3	0900000092	Điều phối đội hình, lập biên bản hiện trường	Quảng Trị	AVAILABLE	VERIFIED	2026-02-03 08:00:00+07
+00000000-0000-0000-0000-000000000016	1998-04-04	Quảng Nam	046199900003	B2-4601234513	Người liên hệ 4	0900000093	Sơ cứu cơ bản, hỗ trợ y tế cộng đồng	Quảng Nam	AVAILABLE	VERIFIED	2026-02-04 08:00:00+07
+00000000-0000-0000-0000-000000000017	1999-05-05	Quảng Ngãi	046199900004	\N	Người liên hệ 5	0900000094	Vận hành thuyền nhỏ trong vùng ngập	Quảng Ngãi	AVAILABLE	VERIFIED	2026-02-05 08:00:00+07
+00000000-0000-0000-0000-000000000022	1995-06-06	Quảng Bình	046199900005	B2-4601234515	Người liên hệ 6	0900000095	Điều phối kho và giao nhận	Quảng Bình	AVAILABLE	VERIFIED	2026-02-06 08:00:00+07
+00000000-0000-0000-0000-000000000023	1996-07-07	Phú Yên	046199900006	\N	Người liên hệ 7	0900000096	Nấu ăn tập trung, chuẩn bị suất ăn nóng	Phú Yên	AVAILABLE	VERIFIED	2026-02-07 08:00:00+07
+00000000-0000-0000-0000-000000000024	1997-08-08	Huế	046199900007	B2-4601234517	Người liên hệ 8	0900000097	Liên lạc hiện trường và cập nhật trạng thái	Huế	AVAILABLE	VERIFIED	2026-02-08 08:00:00+07
+00000000-0000-0000-0000-000000000025	1998-09-09	Quảng Trị	046199900008	\N	Người liên hệ 9	0900000098	Kiểm kê vật tư và nhập kho	Quảng Trị	AVAILABLE	VERIFIED	2026-02-09 08:00:00+07
+00000000-0000-0000-0000-000000000026	1999-10-10	Quảng Nam	046199900009	B2-4601234519	Người liên hệ 10	0900000099	Hỗ trợ khảo sát thực địa và xác minh	Quảng Nam	AVAILABLE	VERIFIED	2026-02-10 08:00:00+07
+\.
+
+
+--
+-- TOC entry 6516 (class 0 OID 30312)
+-- Dependencies: 227
+-- Data for Name: yeu_cau; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.yeu_cau (id, requester_user_id, created_by_user_id, title, description, severity, status, contact_name, contact_phone, address_text, lat, lng, affected_people, vulnerable_json, created_at, updated_at, geom, geo, verified_by_admin, verified_at, support_status, support_status_updated_at, is_sos, normalized_address, location_hash, duplicate_of_id, merged_at, merge_note) FROM stdin;
+20000000-0000-0000-0000-000000000002	00000000-0000-0000-0000-000000000003	00000000-0000-0000-0000-000000000003	Hỗ trợ 35 hộ dân bị sạt lở tại Trà Leng, Nam Trà My	Sau mưa lớn, một số điểm sạt lở làm chia cắt đường đi, người dân cần nhu yếu phẩm, áo ấm và hỗ trợ vận chuyển.	HIGH	CONVERTED_TO_CAMPAIGN	Trần Văn Đức	0901000003	Thôn 1, Trà Leng, Nam Trà My, Quảng Nam	15.3398700	108.0901500	128	{"ghi_chu": "Cần theo dõi các hộ ở khu vực sạt lở", "nhom_uu_tien": ["phụ_nữ_mang_thai", "trẻ_em"]}	2026-02-03 08:00:00+07	2026-02-06 08:00:00+07	0101000020E6100000006F8104C5055B4075C8CD7003AE2E40	0101000020E6100000006F8104C5055B4075C8CD7003AE2E40	00000000-0000-0000-0000-000000000001	2026-02-08 08:00:00+07	TEAM_EN_ROUTE	2026-03-29 10:40:14.06589+07	f	thôn 1, trà leng, nam trà my, quảng nam	f98ce6c4050a1951b3a94afd19f37de83cf8613c429ec4f92ecc14de12b5f9ca	\N	\N	\N
+20000000-0000-0000-0000-000000000003	00000000-0000-0000-0000-000000000008	00000000-0000-0000-0000-000000000008	Hỗ trợ nước sạch và thực phẩm cho xã Gio Hải	Nước lũ rút chậm, nguồn nước sinh hoạt bị nhiễm bẩn, nhiều hộ dân thiếu nước sạch và gạo.	HIGH	CONVERTED_TO_CAMPAIGN	Hoàng Thị Bích Ngọc	0901000008	Xã Gio Hải, Gio Linh, Quảng Trị	16.9324100	107.1523300	186	{"ghi_chu": "Ưu tiên nước sạch và thuốc cơ bản", "nhom_uu_tien": ["người_già"]}	2026-02-04 08:00:00+07	2026-02-07 08:00:00+07	0101000020E6100000C80C54C6BFC95A409F76F86BB2EE3040	0101000020E6100000C80C54C6BFC95A409F76F86BB2EE3040	00000000-0000-0000-0000-000000000001	2026-02-09 08:00:00+07	TEAM_EN_ROUTE	2026-03-29 10:40:14.06589+07	f	xã gio hải, gio linh, quảng trị	c9391047ed869d830a38d581ca7b35c6934b432af2deea27985e6e61226a13a7	\N	\N	\N
+20000000-0000-0000-0000-000000000004	00000000-0000-0000-0000-000000000009	00000000-0000-0000-0000-000000000009	Hỗ trợ khẩn cấp cho 60 hộ dân xã Minh Long	Khu vực miền núi bị cô lập do mưa lớn, đường tạm bị sạt, người dân cần mì, thuốc cơ bản và chuyến xe trung chuyển.	HIGH	CONVERTED_TO_CAMPAIGN	Phạm Văn Khoa	0901000009	Xã Long Môn, Minh Long, Quảng Ngãi	14.9543100	108.6961100	233	{"ghi_chu": "Cần hàng khô dễ bảo quản", "nhom_uu_tien": ["trẻ_em"]}	2026-02-05 08:00:00+07	2026-02-08 08:00:00+07	0101000020E6100000CA1AF5108D2C5B40D47D00529BE82D40	0101000020E6100000CA1AF5108D2C5B40D47D00529BE82D40	00000000-0000-0000-0000-000000000001	2026-02-10 08:00:00+07	TEAM_EN_ROUTE	2026-03-29 10:40:14.06589+07	f	xã long môn, minh long, quảng ngãi	47368b014e477563b2d25021cc151dec8cbafbd775ca490f064a722308966654	\N	\N	\N
+20000000-0000-0000-0000-000000000005	00000000-0000-0000-0000-000000000010	00000000-0000-0000-0000-000000000010	Hỗ trợ 90 hộ dân huyện Lệ Thủy sau mưa trái mùa	Mưa lớn gây ngập cục bộ, nhiều hộ dân cần gạo, chăn mỏng và hỗ trợ vận chuyển vào vùng trũng.	MEDIUM	CONVERTED_TO_CAMPAIGN	Nguyễn Thị Thu Huyền	0901000010	Xã An Thủy, Lệ Thủy, Quảng Bình	17.0857600	106.7053400	305	{"ghi_chu": "Bố trí giao tận nơi khi cần", "nhom_uu_tien": ["người_khuyết_tật"]}	2026-02-06 08:00:00+07	2026-02-09 08:00:00+07	0101000020E6100000E223624A24AD5A40124E0B5EF4153140	0101000020E6100000E223624A24AD5A40124E0B5EF4153140	00000000-0000-0000-0000-000000000001	2026-02-11 08:00:00+07	TEAM_EN_ROUTE	2026-03-29 10:40:14.06589+07	f	xã an thủy, lệ thủy, quảng bình	540cda3dfbbe5a51f258a947d326996b585babc651fafdc41af40dada5e94a41	\N	\N	\N
+20000000-0000-0000-0000-000000000006	00000000-0000-0000-0000-000000000011	00000000-0000-0000-0000-000000000011	Hỗ trợ ngư dân xã An Ninh Đông sau áp thấp nhiệt đới	Một số hộ dân ven biển bị tốc mái nhà tạm, cần lương thực, nước uống đóng chai và nhân lực dọn dẹp.	HIGH	CONVERTED_TO_CAMPAIGN	Trần Quốc Bảo	0901000011	Xã An Ninh Đông, Tuy An, Phú Yên	13.2711100	109.3012200	142	{"ghi_chu": "Cần thêm dụng cụ vệ sinh và nước uống", "nhom_uu_tien": ["ngư_dân"]}	2026-02-07 08:00:00+07	2026-02-10 08:00:00+07	0101000020E6100000AC39403047535B40B43C0FEECE8A2A40	0101000020E6100000AC39403047535B40B43C0FEECE8A2A40	00000000-0000-0000-0000-000000000001	2026-02-12 08:00:00+07	TEAM_EN_ROUTE	2026-03-29 10:40:14.06589+07	f	xã an ninh đông, tuy an, phú yên	aa1f8320491be5ad1d5214deed6a4556794c170cf5e582b519ce2d68de0dab4d	\N	\N	\N
+20000000-0000-0000-0000-000000000007	00000000-0000-0000-0000-000000000018	00000000-0000-0000-0000-000000000018	Hỗ trợ 45 hộ dân xã Hòa Bắc bị chia cắt	Nước suối dâng cao làm cô lập thôn vùng núi, cần ca nô nhỏ, nước sạch và thực phẩm khô.	HIGH	CONVERTED_TO_CAMPAIGN	Bùi Thị Ngọc Hà	0901000018	Xã Hòa Bắc, Hòa Vang, Đà Nẵng	16.1955500	107.9928700	171	{"ghi_chu": "Khu vực tiếp cận khó, cần thuyền nhỏ", "nhom_uu_tien": ["trẻ_em", "người_già"]}	2026-02-08 08:00:00+07	2026-02-11 08:00:00+07	0101000020E61000007DCB9C2E8BFF5A4099BB96900F323040	0101000020E61000007DCB9C2E8BFF5A4099BB96900F323040	00000000-0000-0000-0000-000000000001	2026-02-13 08:00:00+07	TEAM_EN_ROUTE	2026-03-29 10:40:14.06589+07	f	xã hòa bắc, hòa vang, đà nẵng	9158fbfeadb3b3e831c05d3985ba05e65725aa594159fbca3b9c2ecc988a9d98	\N	\N	\N
+20000000-0000-0000-0000-000000000008	00000000-0000-0000-0000-000000000019	00000000-0000-0000-0000-000000000019	Hỗ trợ khu tái định cư vùng ngập Hải Lăng	Nhiều hộ dân mới di dời thiếu nhu yếu phẩm và dụng cụ vệ sinh sau đợt mưa kéo dài.	MEDIUM	CONVERTED_TO_CAMPAIGN	Ngô Văn Thành	0901000019	Xã Hải Trường, Hải Lăng, Quảng Trị	16.7011100	107.1967300	210	{"ghi_chu": "Cần hỗ trợ nhiều nhóm nhu yếu phẩm", "nhom_uu_tien": ["hộ_tái_định_cư"]}	2026-02-09 08:00:00+07	2026-02-12 08:00:00+07	0101000020E610000018096D3997CC5A4008E6E8F17BB33040	0101000020E610000018096D3997CC5A4008E6E8F17BB33040	00000000-0000-0000-0000-000000000001	2026-02-14 08:00:00+07	TEAM_EN_ROUTE	2026-03-29 10:40:14.06589+07	f	xã hải trường, hải lăng, quảng trị	a4482784c530e91299a3b27a74a6160c52c4162922e33aa60719fad4a2d2059a	\N	\N	\N
+20000000-0000-0000-0000-000000000009	00000000-0000-0000-0000-000000000020	00000000-0000-0000-0000-000000000020	Hỗ trợ 70 hộ dân Phú Mậu sau triều cường	Triều cường làm ngập nhà dân ven sông Hương, cần gạo, nước sạch và thuyền trung chuyển ngắn hạn.	HIGH	CONVERTED_TO_CAMPAIGN	Đặng Thị Mỹ Linh	0901000020	Xã Phú Mậu, Phú Vang, TP Huế	16.5032100	107.6489100	248	{"ghi_chu": "Ưu tiên hộ sống ven sông và nhà thấp", "nhom_uu_tien": ["người_già"]}	2026-02-10 08:00:00+07	2026-02-13 08:00:00+07	0101000020E61000000803CFBD87E95A402905DD5ED2803040	0101000020E61000000803CFBD87E95A402905DD5ED2803040	00000000-0000-0000-0000-000000000001	2026-02-15 08:00:00+07	TEAM_EN_ROUTE	2026-03-29 10:40:14.06589+07	f	xã phú mậu, phú vang, tp huế	8a71ea915cd5e924698e5dead43ecc5a22d7e6c9160e4a7c65bc99fd5cfb7782	\N	\N	\N
+20000000-0000-0000-0000-000000000010	00000000-0000-0000-0000-000000000021	00000000-0000-0000-0000-000000000021	Hỗ trợ 50 hộ dân xã Phước Sơn bị cô lập	Đường vào xã bị sạt lở cục bộ, cần gói nhu yếu phẩm, xe tải nhẹ và nhóm tình nguyện viên hiện trường.	HIGH	CONVERTED_TO_CAMPAIGN	Lương Văn Hải	0901000021	Xã Phước Thành, Phước Sơn, Quảng Nam	15.3918200	107.8732500	190	{"ghi_chu": "Cần nhóm tình nguyện viên hỗ trợ trực tiếp", "nhom_uu_tien": ["trẻ_em", "người_khuyết_tật"]}	2026-02-11 08:00:00+07	2026-02-14 08:00:00+07	0101000020E6100000D9CEF753E3F75A4062D68BA19CC82E40	0101000020E6100000D9CEF753E3F75A4062D68BA19CC82E40	00000000-0000-0000-0000-000000000001	2026-02-16 08:00:00+07	TEAM_EN_ROUTE	2026-03-29 10:40:14.06589+07	f	xã phước thành, phước sơn, quảng nam	ee3ecfeb2b0a4b3f84ffd50949cb41cffa608cf0ba857fbadd8d18ec6936a84b	\N	\N	\N
+20000000-0000-0000-0000-000000000001	00000000-0000-0000-0000-000000000002	00000000-0000-0000-0000-000000000002	Hỗ trợ khẩn cấp cho 120 hộ dân phường Thuận An, TP Huế sau lũ	Khu vực ven phá Tam Giang bị ngập sâu sau mưa lớn, nhiều hộ gia đình thiếu lương thực và phương tiện di chuyển tạm thời.	CRITICAL	CONVERTED_TO_CAMPAIGN	Lê Thị Thanh Hà	0901000002	Phường Thuận An, quận Thuận Hóa, TP Huế	16.5701200	107.6375100	420	{"ghi_chu": "Ưu tiên các hộ có trẻ nhỏ và người cao tuổi", "nhom_uu_tien": ["trẻ_em", "người_già"]}	2026-02-02 08:00:00+07	2026-02-05 08:00:00+07	0101000020E6100000DF37BEF6CCE85A40A7CB6262F3913040	0101000020E6100000DF37BEF6CCE85A40A7CB6262F3913040	00000000-0000-0000-0000-000000000001	2026-02-07 08:00:00+07	TEAM_EN_ROUTE	2026-03-29 10:40:14.06589+07	t	phường thuận an, quận thuận hóa, tp huế	0d1259cfd1198b03ab9ff0dddd9c32742f7158a02ede5700eb7619f47223e912	\N	\N	\N
+\.
+
+
+--
+-- TOC entry 6546 (class 0 OID 32741)
+-- Dependencies: 262
+-- Data for Name: yeu_cau_danh_muc; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.yeu_cau_danh_muc (yeu_cau_id, danh_muc_id, is_primary, created_at) FROM stdin;
+20000000-0000-0000-0000-000000000002	f3b98bed-4df6-4e1b-b1c4-dfd58eb21052	t	2026-03-29 10:40:14.06589+07
+20000000-0000-0000-0000-000000000003	f3b98bed-4df6-4e1b-b1c4-dfd58eb21052	t	2026-03-29 10:40:14.06589+07
+20000000-0000-0000-0000-000000000004	f3b98bed-4df6-4e1b-b1c4-dfd58eb21052	t	2026-03-29 10:40:14.06589+07
+20000000-0000-0000-0000-000000000005	f3b98bed-4df6-4e1b-b1c4-dfd58eb21052	t	2026-03-29 10:40:14.06589+07
+20000000-0000-0000-0000-000000000006	f3b98bed-4df6-4e1b-b1c4-dfd58eb21052	t	2026-03-29 10:40:14.06589+07
+20000000-0000-0000-0000-000000000007	f3b98bed-4df6-4e1b-b1c4-dfd58eb21052	t	2026-03-29 10:40:14.06589+07
+20000000-0000-0000-0000-000000000008	f3b98bed-4df6-4e1b-b1c4-dfd58eb21052	t	2026-03-29 10:40:14.06589+07
+20000000-0000-0000-0000-000000000009	f3b98bed-4df6-4e1b-b1c4-dfd58eb21052	t	2026-03-29 10:40:14.06589+07
+20000000-0000-0000-0000-000000000010	f3b98bed-4df6-4e1b-b1c4-dfd58eb21052	t	2026-03-29 10:40:14.06589+07
+20000000-0000-0000-0000-000000000001	f3b98bed-4df6-4e1b-b1c4-dfd58eb21052	t	2026-03-29 10:40:14.06589+07
+20000000-0000-0000-0000-000000000003	53567045-ae95-4c28-bd67-604a3ab01243	f	2026-03-29 10:40:14.06589+07
+20000000-0000-0000-0000-000000000006	53567045-ae95-4c28-bd67-604a3ab01243	f	2026-03-29 10:40:14.06589+07
+20000000-0000-0000-0000-000000000007	53567045-ae95-4c28-bd67-604a3ab01243	f	2026-03-29 10:40:14.06589+07
+20000000-0000-0000-0000-000000000009	53567045-ae95-4c28-bd67-604a3ab01243	f	2026-03-29 10:40:14.06589+07
+20000000-0000-0000-0000-000000000004	fc7be0c3-9fb3-4591-9336-c7e0d3234e2e	f	2026-03-29 10:40:14.06589+07
+20000000-0000-0000-0000-000000000006	9c3b958f-9c9a-4b4f-8ee7-0a030a4b72e3	f	2026-03-29 10:40:14.06589+07
+\.
+
+
+--
+-- TOC entry 6536 (class 0 OID 30864)
+-- Dependencies: 247
+-- Data for Name: yeu_cau_hoan_tra; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.yeu_cau_hoan_tra (id, chien_dich_id, owner_user_id, method, requested_at, status, note, approved_by_admin, approved_at, scheduled_at, location_note) FROM stdin;
+c0000000-0000-0000-0000-000000000001	60000000-0000-0000-0000-000000000001	00000000-0000-0000-0000-000000000005	PICKUP	2026-03-18 11:00:00+07	CLOSED	Đề nghị nhận lại tài sản sau khi chiến dịch kết thúc	00000000-0000-0000-0000-000000000001	2026-03-18 12:00:00+07	2026-03-19 11:00:00+07	Điểm tập kết chiến dịch
+c0000000-0000-0000-0000-000000000002	60000000-0000-0000-0000-000000000003	00000000-0000-0000-0000-000000000005	PICKUP	2026-03-20 11:00:00+07	CLOSED	Đề nghị nhận lại tài sản sau khi chiến dịch kết thúc	00000000-0000-0000-0000-000000000001	2026-03-20 12:00:00+07	2026-03-21 11:00:00+07	Điểm tập kết chiến dịch
+c0000000-0000-0000-0000-000000000003	60000000-0000-0000-0000-000000000005	00000000-0000-0000-0000-000000000005	PICKUP	2026-03-22 11:00:00+07	CLOSED	Đề nghị nhận lại tài sản sau khi chiến dịch kết thúc	00000000-0000-0000-0000-000000000001	2026-03-22 12:00:00+07	2026-03-23 11:00:00+07	Điểm tập kết chiến dịch
+c0000000-0000-0000-0000-000000000004	60000000-0000-0000-0000-000000000007	00000000-0000-0000-0000-000000000005	PICKUP	2026-03-24 11:00:00+07	CLOSED	Đề nghị nhận lại tài sản sau khi chiến dịch kết thúc	00000000-0000-0000-0000-000000000001	2026-03-24 12:00:00+07	2026-03-25 11:00:00+07	Điểm tập kết chiến dịch
+c0000000-0000-0000-0000-000000000005	60000000-0000-0000-0000-000000000009	00000000-0000-0000-0000-000000000005	PICKUP	2026-03-26 11:00:00+07	CLOSED	Đề nghị nhận lại tài sản sau khi chiến dịch kết thúc	00000000-0000-0000-0000-000000000001	2026-03-26 12:00:00+07	2026-03-27 11:00:00+07	Điểm tập kết chiến dịch
+\.
+
+
+--
+-- TOC entry 6537 (class 0 OID 30898)
+-- Dependencies: 248
+-- Data for Name: yeu_cau_hoan_tra_item; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.yeu_cau_hoan_tra_item (id, return_request_id, tai_san_id) FROM stdin;
+c1000000-0000-0000-0000-000000000001	c0000000-0000-0000-0000-000000000001	b0000000-0000-0000-0000-000000000001
+c1000000-0000-0000-0000-000000000002	c0000000-0000-0000-0000-000000000002	b0000000-0000-0000-0000-000000000002
+c1000000-0000-0000-0000-000000000003	c0000000-0000-0000-0000-000000000003	b0000000-0000-0000-0000-000000000003
+c1000000-0000-0000-0000-000000000004	c0000000-0000-0000-0000-000000000004	b0000000-0000-0000-0000-000000000004
+c1000000-0000-0000-0000-000000000005	c0000000-0000-0000-0000-000000000005	b0000000-0000-0000-0000-000000000005
+\.
+
+
+--
+-- TOC entry 6518 (class 0 OID 30360)
+-- Dependencies: 229
+-- Data for Name: yeu_cau_nhu_cau; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.yeu_cau_nhu_cau (id, yeu_cau_id, kind, vat_pham_id, ten_tu_do, unit, qty, amount, note) FROM stdin;
+40000000-0000-0000-0000-000000000001	20000000-0000-0000-0000-000000000001	CASH	\N	Quỹ mua nhu yếu phẩm khẩn cấp	\N	\N	58000000.00	Phục vụ mua hàng hóa thiết yếu tại địa phương
+40000000-0000-0000-0000-000000000002	20000000-0000-0000-0000-000000000001	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	920.000	\N	Gạo cấp phát cho các hộ dân bị ảnh hưởng
+40000000-0000-0000-0000-000000000003	20000000-0000-0000-0000-000000000001	ASSET	30000000-0000-0000-0000-000000000003	\N	chiếc	2.000	\N	Hỗ trợ tiếp cận và trung chuyển hàng cứu trợ
+40000000-0000-0000-0000-000000000004	20000000-0000-0000-0000-000000000002	CASH	\N	Quỹ mua nhu yếu phẩm khẩn cấp	\N	\N	66000000.00	Phục vụ mua hàng hóa thiết yếu tại địa phương
+40000000-0000-0000-0000-000000000005	20000000-0000-0000-0000-000000000002	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	1040.000	\N	Gạo cấp phát cho các hộ dân bị ảnh hưởng
+40000000-0000-0000-0000-000000000006	20000000-0000-0000-0000-000000000002	SERVICE	30000000-0000-0000-0000-000000000004	\N	chuyến	3.000	\N	Hỗ trợ tiếp cận và trung chuyển hàng cứu trợ
+40000000-0000-0000-0000-000000000007	20000000-0000-0000-0000-000000000003	CASH	\N	Quỹ mua nhu yếu phẩm khẩn cấp	\N	\N	74000000.00	Phục vụ mua hàng hóa thiết yếu tại địa phương
+40000000-0000-0000-0000-000000000008	20000000-0000-0000-0000-000000000003	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	1160.000	\N	Gạo cấp phát cho các hộ dân bị ảnh hưởng
+40000000-0000-0000-0000-000000000009	20000000-0000-0000-0000-000000000003	ASSET	30000000-0000-0000-0000-000000000003	\N	chiếc	1.000	\N	Hỗ trợ tiếp cận và trung chuyển hàng cứu trợ
+40000000-0000-0000-0000-000000000010	20000000-0000-0000-0000-000000000004	CASH	\N	Quỹ mua nhu yếu phẩm khẩn cấp	\N	\N	82000000.00	Phục vụ mua hàng hóa thiết yếu tại địa phương
+40000000-0000-0000-0000-000000000011	20000000-0000-0000-0000-000000000004	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	1280.000	\N	Gạo cấp phát cho các hộ dân bị ảnh hưởng
+40000000-0000-0000-0000-000000000012	20000000-0000-0000-0000-000000000004	SERVICE	30000000-0000-0000-0000-000000000004	\N	chuyến	2.000	\N	Hỗ trợ tiếp cận và trung chuyển hàng cứu trợ
+40000000-0000-0000-0000-000000000013	20000000-0000-0000-0000-000000000005	CASH	\N	Quỹ mua nhu yếu phẩm khẩn cấp	\N	\N	90000000.00	Phục vụ mua hàng hóa thiết yếu tại địa phương
+40000000-0000-0000-0000-000000000014	20000000-0000-0000-0000-000000000005	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	1400.000	\N	Gạo cấp phát cho các hộ dân bị ảnh hưởng
+40000000-0000-0000-0000-000000000015	20000000-0000-0000-0000-000000000005	ASSET	30000000-0000-0000-0000-000000000003	\N	chiếc	3.000	\N	Hỗ trợ tiếp cận và trung chuyển hàng cứu trợ
+40000000-0000-0000-0000-000000000016	20000000-0000-0000-0000-000000000006	CASH	\N	Quỹ mua nhu yếu phẩm khẩn cấp	\N	\N	98000000.00	Phục vụ mua hàng hóa thiết yếu tại địa phương
+40000000-0000-0000-0000-000000000017	20000000-0000-0000-0000-000000000006	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	1520.000	\N	Gạo cấp phát cho các hộ dân bị ảnh hưởng
+40000000-0000-0000-0000-000000000018	20000000-0000-0000-0000-000000000006	SERVICE	30000000-0000-0000-0000-000000000004	\N	chuyến	1.000	\N	Hỗ trợ tiếp cận và trung chuyển hàng cứu trợ
+40000000-0000-0000-0000-000000000019	20000000-0000-0000-0000-000000000007	CASH	\N	Quỹ mua nhu yếu phẩm khẩn cấp	\N	\N	106000000.00	Phục vụ mua hàng hóa thiết yếu tại địa phương
+40000000-0000-0000-0000-000000000020	20000000-0000-0000-0000-000000000007	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	1640.000	\N	Gạo cấp phát cho các hộ dân bị ảnh hưởng
+40000000-0000-0000-0000-000000000021	20000000-0000-0000-0000-000000000007	ASSET	30000000-0000-0000-0000-000000000003	\N	chiếc	2.000	\N	Hỗ trợ tiếp cận và trung chuyển hàng cứu trợ
+40000000-0000-0000-0000-000000000022	20000000-0000-0000-0000-000000000008	CASH	\N	Quỹ mua nhu yếu phẩm khẩn cấp	\N	\N	114000000.00	Phục vụ mua hàng hóa thiết yếu tại địa phương
+40000000-0000-0000-0000-000000000023	20000000-0000-0000-0000-000000000008	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	1760.000	\N	Gạo cấp phát cho các hộ dân bị ảnh hưởng
+40000000-0000-0000-0000-000000000024	20000000-0000-0000-0000-000000000008	SERVICE	30000000-0000-0000-0000-000000000004	\N	chuyến	3.000	\N	Hỗ trợ tiếp cận và trung chuyển hàng cứu trợ
+40000000-0000-0000-0000-000000000025	20000000-0000-0000-0000-000000000009	CASH	\N	Quỹ mua nhu yếu phẩm khẩn cấp	\N	\N	122000000.00	Phục vụ mua hàng hóa thiết yếu tại địa phương
+40000000-0000-0000-0000-000000000026	20000000-0000-0000-0000-000000000009	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	1880.000	\N	Gạo cấp phát cho các hộ dân bị ảnh hưởng
+40000000-0000-0000-0000-000000000027	20000000-0000-0000-0000-000000000009	ASSET	30000000-0000-0000-0000-000000000003	\N	chiếc	1.000	\N	Hỗ trợ tiếp cận và trung chuyển hàng cứu trợ
+40000000-0000-0000-0000-000000000028	20000000-0000-0000-0000-000000000010	CASH	\N	Quỹ mua nhu yếu phẩm khẩn cấp	\N	\N	130000000.00	Phục vụ mua hàng hóa thiết yếu tại địa phương
+40000000-0000-0000-0000-000000000029	20000000-0000-0000-0000-000000000010	ITEM	30000000-0000-0000-0000-000000000001	\N	kg	2000.000	\N	Gạo cấp phát cho các hộ dân bị ảnh hưởng
+40000000-0000-0000-0000-000000000030	20000000-0000-0000-0000-000000000010	SERVICE	30000000-0000-0000-0000-000000000004	\N	chuyến	2.000	\N	Hỗ trợ tiếp cận và trung chuyển hàng cứu trợ
+\.
+
+
+--
+-- TOC entry 6139 (class 2606 OID 30286)
+-- Name: attachment attachment_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.attachment
+    ADD CONSTRAINT attachment_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 6247 (class 2606 OID 31043)
+-- Name: audit_log audit_log_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.audit_log
+    ADD CONSTRAINT audit_log_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 6244 (class 2606 OID 31013)
+-- Name: bao_cao_hien_truong bao_cao_hien_truong_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.bao_cao_hien_truong
+    ADD CONSTRAINT bao_cao_hien_truong_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 6183 (class 2606 OID 30485)
+-- Name: campaign_role campaign_role_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.campaign_role
+    ADD CONSTRAINT campaign_role_pkey PRIMARY KEY (code);
+
+
+--
+-- TOC entry 6270 (class 2606 OID 32772)
+-- Name: chien_dich_danh_muc chien_dich_danh_muc_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.chien_dich_danh_muc
+    ADD CONSTRAINT chien_dich_danh_muc_pkey PRIMARY KEY (chien_dich_id, danh_muc_id);
+
+
+--
+-- TOC entry 6165 (class 2606 OID 30429)
+-- Name: chien_dich chien_dich_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.chien_dich
+    ADD CONSTRAINT chien_dich_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 6167 (class 2606 OID 30431)
+-- Name: chien_dich chien_dich_public_slug_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.chien_dich
+    ADD CONSTRAINT chien_dich_public_slug_key UNIQUE (public_slug);
+
+
+--
+-- TOC entry 6185 (class 2606 OID 30495)
+-- Name: chien_dich_user_role chien_dich_user_role_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.chien_dich_user_role
+    ADD CONSTRAINT chien_dich_user_role_pkey PRIMARY KEY (chien_dich_id, user_id, role_code);
+
+
+--
+-- TOC entry 6263 (class 2606 OID 32740)
+-- Name: danh_muc danh_muc_code_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.danh_muc
+    ADD CONSTRAINT danh_muc_code_key UNIQUE (code);
+
+
+--
+-- TOC entry 6265 (class 2606 OID 32738)
+-- Name: danh_muc danh_muc_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.danh_muc
+    ADD CONSTRAINT danh_muc_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 6173 (class 2606 OID 30453)
+-- Name: diem_cuu_tro diem_cuu_tro_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.diem_cuu_tro
+    ADD CONSTRAINT diem_cuu_tro_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 6178 (class 2606 OID 30470)
+-- Name: diem_tap_ket diem_tap_ket_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.diem_tap_ket
+    ADD CONSTRAINT diem_tap_ket_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 6273 (class 2606 OID 32797)
+-- Name: dieu_phoi_nhat_ky dieu_phoi_nhat_ky_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.dieu_phoi_nhat_ky
+    ADD CONSTRAINT dieu_phoi_nhat_ky_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 6195 (class 2606 OID 30598)
+-- Name: dong_gop_item dong_gop_item_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.dong_gop_item
+    ADD CONSTRAINT dong_gop_item_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 6191 (class 2606 OID 30570)
+-- Name: dong_gop dong_gop_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.dong_gop
+    ADD CONSTRAINT dong_gop_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 6141 (class 2606 OID 30305)
+-- Name: entity_attachment entity_attachment_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.entity_attachment
+    ADD CONSTRAINT entity_attachment_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 6199 (class 2606 OID 30629)
+-- Name: giao_dich_tien giao_dich_tien_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.giao_dich_tien
+    ADD CONSTRAINT giao_dich_tien_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 6242 (class 2606 OID 30989)
+-- Name: hoat_dong hoat_dong_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.hoat_dong
+    ADD CONSTRAINT hoat_dong_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 6216 (class 2606 OID 30775)
+-- Name: kho_giao_dich kho_giao_dich_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.kho_giao_dich
+    ADD CONSTRAINT kho_giao_dich_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 6210 (class 2606 OID 30724)
+-- Name: kho kho_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.kho
+    ADD CONSTRAINT kho_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 6257 (class 2606 OID 31587)
+-- Name: lich_su_bien_dong_tk lich_su_bien_dong_tk_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.lich_su_bien_dong_tk
+    ADD CONSTRAINT lich_su_bien_dong_tk_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 6189 (class 2606 OID 30543)
+-- Name: nhu_cau nhu_cau_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.nhu_cau
+    ADD CONSTRAINT nhu_cau_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 6237 (class 2606 OID 30931)
+-- Name: phieu_hoan_tra phieu_hoan_tra_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.phieu_hoan_tra
+    ADD CONSTRAINT phieu_hoan_tra_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 6252 (class 2606 OID 31065)
+-- Name: public_share public_share_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.public_share
+    ADD CONSTRAINT public_share_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 6254 (class 2606 OID 31067)
+-- Name: public_share public_share_token_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.public_share
+    ADD CONSTRAINT public_share_token_key UNIQUE (token);
+
+
+--
+-- TOC entry 6240 (class 2606 OID 30958)
+-- Name: su_co_tai_san su_co_tai_san_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.su_co_tai_san
+    ADD CONSTRAINT su_co_tai_san_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 6220 (class 2606 OID 30808)
+-- Name: tai_san tai_san_asset_tag_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tai_san
+    ADD CONSTRAINT tai_san_asset_tag_key UNIQUE (asset_tag);
+
+
+--
+-- TOC entry 6225 (class 2606 OID 30842)
+-- Name: tai_san_di_chuyen tai_san_di_chuyen_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tai_san_di_chuyen
+    ADD CONSTRAINT tai_san_di_chuyen_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 6222 (class 2606 OID 30806)
+-- Name: tai_san tai_san_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tai_san
+    ADD CONSTRAINT tai_san_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 6163 (class 2606 OID 30397)
+-- Name: tien_tram tien_tram_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tien_tram
+    ADD CONSTRAINT tien_tram_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 6207 (class 2606 OID 30696)
+-- Name: tiep_nhan_item tiep_nhan_item_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tiep_nhan_item
+    ADD CONSTRAINT tiep_nhan_item_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 6204 (class 2606 OID 30660)
+-- Name: tiep_nhan tiep_nhan_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tiep_nhan
+    ADD CONSTRAINT tiep_nhan_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 6212 (class 2606 OID 30752)
+-- Name: ton_kho ton_kho_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.ton_kho
+    ADD CONSTRAINT ton_kho_pkey PRIMARY KEY (kho_id, vat_pham_id);
+
+
+--
+-- TOC entry 6259 (class 2606 OID 31589)
+-- Name: lich_su_bien_dong_tk uq_lich_su_ma_stk; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.lich_su_bien_dong_tk
+    ADD CONSTRAINT uq_lich_su_ma_stk UNIQUE (ma_gd_ngoai, so_tai_khoan);
+
+
+--
+-- TOC entry 6232 (class 2606 OID 30908)
+-- Name: yeu_cau_hoan_tra_item uq_return_asset_once; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.yeu_cau_hoan_tra_item
+    ADD CONSTRAINT uq_return_asset_once UNIQUE (return_request_id, tai_san_id);
+
+
+--
+-- TOC entry 6135 (class 2606 OID 30252)
+-- Name: user_account_role user_account_role_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.user_account_role
+    ADD CONSTRAINT user_account_role_pkey PRIMARY KEY (user_id);
+
+
+--
+-- TOC entry 6129 (class 2606 OID 30242)
+-- Name: users users_email_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.users
+    ADD CONSTRAINT users_email_key UNIQUE (email);
+
+
+--
+-- TOC entry 6131 (class 2606 OID 30244)
+-- Name: users users_phone_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.users
+    ADD CONSTRAINT users_phone_key UNIQUE (phone);
+
+
+--
+-- TOC entry 6133 (class 2606 OID 30240)
+-- Name: users users_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.users
+    ADD CONSTRAINT users_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 6155 (class 2606 OID 30359)
+-- Name: vat_pham vat_pham_code_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.vat_pham
+    ADD CONSTRAINT vat_pham_code_key UNIQUE (code);
+
+
+--
+-- TOC entry 6157 (class 2606 OID 30357)
+-- Name: vat_pham vat_pham_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.vat_pham
+    ADD CONSTRAINT vat_pham_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 6137 (class 2606 OID 30267)
+-- Name: volunteer_profile volunteer_profile_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.volunteer_profile
+    ADD CONSTRAINT volunteer_profile_pkey PRIMARY KEY (user_id);
+
+
+--
+-- TOC entry 6268 (class 2606 OID 32751)
+-- Name: yeu_cau_danh_muc yeu_cau_danh_muc_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.yeu_cau_danh_muc
+    ADD CONSTRAINT yeu_cau_danh_muc_pkey PRIMARY KEY (yeu_cau_id, danh_muc_id);
+
+
+--
+-- TOC entry 6234 (class 2606 OID 30906)
+-- Name: yeu_cau_hoan_tra_item yeu_cau_hoan_tra_item_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.yeu_cau_hoan_tra_item
+    ADD CONSTRAINT yeu_cau_hoan_tra_item_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 6229 (class 2606 OID 30880)
+-- Name: yeu_cau_hoan_tra yeu_cau_hoan_tra_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.yeu_cau_hoan_tra
+    ADD CONSTRAINT yeu_cau_hoan_tra_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 6160 (class 2606 OID 30372)
+-- Name: yeu_cau_nhu_cau yeu_cau_nhu_cau_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.yeu_cau_nhu_cau
+    ADD CONSTRAINT yeu_cau_nhu_cau_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 6153 (class 2606 OID 30330)
+-- Name: yeu_cau yeu_cau_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.yeu_cau
+    ADD CONSTRAINT yeu_cau_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 6223 (class 1259 OID 30863)
+-- Name: idx_asset_move_asset; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_asset_move_asset ON public.tai_san_di_chuyen USING btree (tai_san_id, moved_at DESC);
+
+
+--
+-- TOC entry 6248 (class 1259 OID 31049)
+-- Name: idx_audit_entity; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_audit_entity ON public.audit_log USING btree (entity_type, entity_id, at_time DESC);
+
+
+--
+-- TOC entry 6249 (class 1259 OID 31050)
+-- Name: idx_audit_time; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_audit_time ON public.audit_log USING btree (at_time DESC);
+
+
+--
+-- TOC entry 6245 (class 1259 OID 31029)
+-- Name: idx_bao_cao_hd; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_bao_cao_hd ON public.bao_cao_hien_truong USING btree (hoat_dong_id, status, submitted_at DESC);
+
+
+--
+-- TOC entry 6186 (class 1259 OID 30516)
+-- Name: idx_cd_user_role_user; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_cd_user_role_user ON public.chien_dich_user_role USING btree (user_id);
+
+
+--
+-- TOC entry 6271 (class 1259 OID 32824)
+-- Name: idx_chien_dich_danh_muc_dm; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_chien_dich_danh_muc_dm ON public.chien_dich_danh_muc USING btree (danh_muc_id, chien_dich_id);
+
+
+--
+-- TOC entry 6168 (class 1259 OID 32822)
+-- Name: idx_chien_dich_is_sos; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_chien_dich_is_sos ON public.chien_dich USING btree (support_status_updated_at DESC) WHERE (is_sos = true);
+
+
+--
+-- TOC entry 6169 (class 1259 OID 30442)
+-- Name: idx_chien_dich_status; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_chien_dich_status ON public.chien_dich USING btree (status, fundraising_end_at);
+
+
+--
+-- TOC entry 6170 (class 1259 OID 32821)
+-- Name: idx_chien_dich_support_status; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_chien_dich_support_status ON public.chien_dich USING btree (support_status, support_status_updated_at DESC);
+
+
+--
+-- TOC entry 6171 (class 1259 OID 32820)
+-- Name: idx_chien_dich_verified_at; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_chien_dich_verified_at ON public.chien_dich USING btree (verified_at DESC) WHERE (verified_at IS NOT NULL);
+
+
+--
+-- TOC entry 6174 (class 1259 OID 30459)
+-- Name: idx_diem_cuu_tro_cd; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_diem_cuu_tro_cd ON public.diem_cuu_tro USING btree (chien_dich_id);
+
+
+--
+-- TOC entry 6175 (class 1259 OID 32817)
+-- Name: idx_diem_cuu_tro_geo_gix; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_diem_cuu_tro_geo_gix ON public.diem_cuu_tro USING gist (geo);
+
+
+--
+-- TOC entry 6176 (class 1259 OID 32816)
+-- Name: idx_diem_cuu_tro_geom_gix; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_diem_cuu_tro_geom_gix ON public.diem_cuu_tro USING gist (geom);
+
+
+--
+-- TOC entry 6179 (class 1259 OID 30476)
+-- Name: idx_diem_tap_ket_cd; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_diem_tap_ket_cd ON public.diem_tap_ket USING btree (chien_dich_id);
+
+
+--
+-- TOC entry 6180 (class 1259 OID 32819)
+-- Name: idx_diem_tap_ket_geo_gix; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_diem_tap_ket_geo_gix ON public.diem_tap_ket USING gist (geo);
+
+
+--
+-- TOC entry 6181 (class 1259 OID 32818)
+-- Name: idx_diem_tap_ket_geom_gix; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_diem_tap_ket_geom_gix ON public.diem_tap_ket USING gist (geom);
+
+
+--
+-- TOC entry 6274 (class 1259 OID 32803)
+-- Name: idx_dieu_phoi_nhat_ky_entity; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_dieu_phoi_nhat_ky_entity ON public.dieu_phoi_nhat_ky USING btree (entity_type, entity_id, created_at DESC);
+
+
+--
+-- TOC entry 6192 (class 1259 OID 30581)
+-- Name: idx_dong_gop_cd_status; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_dong_gop_cd_status ON public.dong_gop USING btree (chien_dich_id, status, created_at DESC);
+
+
+--
+-- TOC entry 6196 (class 1259 OID 30614)
+-- Name: idx_dong_gop_item_dg; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_dong_gop_item_dg ON public.dong_gop_item USING btree (dong_gop_id);
+
+
+--
+-- TOC entry 6197 (class 1259 OID 30615)
+-- Name: idx_dong_gop_item_need; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_dong_gop_item_need ON public.dong_gop_item USING btree (nhu_cau_id);
+
+
+--
+-- TOC entry 6193 (class 1259 OID 30582)
+-- Name: idx_dong_gop_user; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_dong_gop_user ON public.dong_gop USING btree (user_id, created_at DESC);
+
+
+--
+-- TOC entry 6142 (class 1259 OID 30311)
+-- Name: idx_entity_attachment_entity; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_entity_attachment_entity ON public.entity_attachment USING btree (entity_type, entity_id);
+
+
+--
+-- TOC entry 6200 (class 1259 OID 30645)
+-- Name: idx_giao_dich_tien_dg; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_giao_dich_tien_dg ON public.giao_dich_tien USING btree (dong_gop_id, status);
+
+
+--
+-- TOC entry 6238 (class 1259 OID 30974)
+-- Name: idx_issue_asset_status; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_issue_asset_status ON public.su_co_tai_san USING btree (tai_san_id, status);
+
+
+--
+-- TOC entry 6208 (class 1259 OID 30740)
+-- Name: idx_kho_cd; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_kho_cd ON public.kho USING btree (chien_dich_id, kho_type);
+
+
+--
+-- TOC entry 6213 (class 1259 OID 30791)
+-- Name: idx_kho_tx_kho_time; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_kho_tx_kho_time ON public.kho_giao_dich USING btree (kho_id, created_at DESC);
+
+
+--
+-- TOC entry 6214 (class 1259 OID 30792)
+-- Name: idx_kho_tx_ref; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_kho_tx_ref ON public.kho_giao_dich USING btree (ref_type, ref_id);
+
+
+--
+-- TOC entry 6255 (class 1259 OID 31590)
+-- Name: idx_lich_su_stk_time; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_lich_su_stk_time ON public.lich_su_bien_dong_tk USING btree (so_tai_khoan, thoi_diem DESC);
+
+
+--
+-- TOC entry 6187 (class 1259 OID 30554)
+-- Name: idx_nhu_cau_cd; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_nhu_cau_cd ON public.nhu_cau USING btree (chien_dich_id, status, priority);
+
+
+--
+-- TOC entry 6235 (class 1259 OID 30942)
+-- Name: idx_phieu_hoan_tra_req; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_phieu_hoan_tra_req ON public.phieu_hoan_tra USING btree (return_request_id);
+
+
+--
+-- TOC entry 6250 (class 1259 OID 31078)
+-- Name: idx_public_share_cd; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_public_share_cd ON public.public_share USING btree (chien_dich_id, revoked_at);
+
+
+--
+-- TOC entry 6230 (class 1259 OID 30919)
+-- Name: idx_return_item_req; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_return_item_req ON public.yeu_cau_hoan_tra_item USING btree (return_request_id);
+
+
+--
+-- TOC entry 6226 (class 1259 OID 30896)
+-- Name: idx_return_req_cd; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_return_req_cd ON public.yeu_cau_hoan_tra USING btree (chien_dich_id, status, requested_at DESC);
+
+
+--
+-- TOC entry 6227 (class 1259 OID 30897)
+-- Name: idx_return_req_owner; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_return_req_owner ON public.yeu_cau_hoan_tra USING btree (owner_user_id, requested_at DESC);
+
+
+--
+-- TOC entry 6217 (class 1259 OID 30830)
+-- Name: idx_tai_san_kho; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_tai_san_kho ON public.tai_san USING btree (current_kho_id);
+
+
+--
+-- TOC entry 6218 (class 1259 OID 30829)
+-- Name: idx_tai_san_owner; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_tai_san_owner ON public.tai_san USING btree (owner_user_id, status);
+
+
+--
+-- TOC entry 6161 (class 1259 OID 30413)
+-- Name: idx_tien_tram_yc; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_tien_tram_yc ON public.tien_tram USING btree (yeu_cau_id, created_at DESC);
+
+
+--
+-- TOC entry 6201 (class 1259 OID 30681)
+-- Name: idx_tiep_nhan_cd; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_tiep_nhan_cd ON public.tiep_nhan USING btree (chien_dich_id, received_at DESC);
+
+
+--
+-- TOC entry 6202 (class 1259 OID 30682)
+-- Name: idx_tiep_nhan_dtk; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_tiep_nhan_dtk ON public.tiep_nhan USING btree (diem_tap_ket_id, received_at DESC);
+
+
+--
+-- TOC entry 6205 (class 1259 OID 30712)
+-- Name: idx_tiep_nhan_item_tn; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_tiep_nhan_item_tn ON public.tiep_nhan_item USING btree (tiep_nhan_id);
+
+
+--
+-- TOC entry 6158 (class 1259 OID 30383)
+-- Name: idx_yc_need_yc; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_yc_need_yc ON public.yeu_cau_nhu_cau USING btree (yeu_cau_id);
+
+
+--
+-- TOC entry 6266 (class 1259 OID 32823)
+-- Name: idx_yeu_cau_danh_muc_dm; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_yeu_cau_danh_muc_dm ON public.yeu_cau_danh_muc USING btree (danh_muc_id, yeu_cau_id);
+
+
+--
+-- TOC entry 6143 (class 1259 OID 32815)
+-- Name: idx_yeu_cau_duplicate_of_id; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_yeu_cau_duplicate_of_id ON public.yeu_cau USING btree (duplicate_of_id);
+
+
+--
+-- TOC entry 6144 (class 1259 OID 32810)
+-- Name: idx_yeu_cau_geo_gix; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_yeu_cau_geo_gix ON public.yeu_cau USING gist (geo);
+
+
+--
+-- TOC entry 6145 (class 1259 OID 32809)
+-- Name: idx_yeu_cau_geom_gix; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_yeu_cau_geom_gix ON public.yeu_cau USING gist (geom);
+
+
+--
+-- TOC entry 6146 (class 1259 OID 32813)
+-- Name: idx_yeu_cau_is_sos; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_yeu_cau_is_sos ON public.yeu_cau USING btree (support_status_updated_at DESC) WHERE (is_sos = true);
+
+
+--
+-- TOC entry 6147 (class 1259 OID 32814)
+-- Name: idx_yeu_cau_location_hash; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_yeu_cau_location_hash ON public.yeu_cau USING btree (location_hash);
+
+
+--
+-- TOC entry 6148 (class 1259 OID 30342)
+-- Name: idx_yeu_cau_severity_created; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_yeu_cau_severity_created ON public.yeu_cau USING btree (severity, created_at DESC);
+
+
+--
+-- TOC entry 6149 (class 1259 OID 30341)
+-- Name: idx_yeu_cau_status_created; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_yeu_cau_status_created ON public.yeu_cau USING btree (status, created_at DESC);
+
+
+--
+-- TOC entry 6150 (class 1259 OID 32812)
+-- Name: idx_yeu_cau_support_status; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_yeu_cau_support_status ON public.yeu_cau USING btree (support_status, support_status_updated_at DESC);
+
+
+--
+-- TOC entry 6151 (class 1259 OID 32811)
+-- Name: idx_yeu_cau_verified_at; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_yeu_cau_verified_at ON public.yeu_cau USING btree (verified_at DESC) WHERE (verified_at IS NOT NULL);
+
+
+--
+-- TOC entry 6355 (class 2620 OID 32808)
+-- Name: chien_dich trg_chien_dich_support_status_log; Type: TRIGGER; Schema: public; Owner: postgres
+--
+
+CREATE TRIGGER trg_chien_dich_support_status_log AFTER UPDATE OF support_status ON public.chien_dich FOR EACH ROW EXECUTE FUNCTION public.log_support_status_change('chien_dich');
+
+
+--
+-- TOC entry 6356 (class 2620 OID 32805)
+-- Name: diem_cuu_tro trg_diem_cuu_tro_sync_point; Type: TRIGGER; Schema: public; Owner: postgres
+--
+
+CREATE TRIGGER trg_diem_cuu_tro_sync_point BEFORE INSERT OR UPDATE OF lat, lng ON public.diem_cuu_tro FOR EACH ROW EXECUTE FUNCTION public.sync_point_cols();
+
+
+--
+-- TOC entry 6357 (class 2620 OID 32806)
+-- Name: diem_tap_ket trg_diem_tap_ket_sync_point; Type: TRIGGER; Schema: public; Owner: postgres
+--
+
+CREATE TRIGGER trg_diem_tap_ket_sync_point BEFORE INSERT OR UPDATE OF lat, lng ON public.diem_tap_ket FOR EACH ROW EXECUTE FUNCTION public.sync_point_cols();
+
+
+--
+-- TOC entry 6353 (class 2620 OID 32807)
+-- Name: yeu_cau trg_yeu_cau_support_status_log; Type: TRIGGER; Schema: public; Owner: postgres
+--
+
+CREATE TRIGGER trg_yeu_cau_support_status_log AFTER UPDATE OF support_status ON public.yeu_cau FOR EACH ROW EXECUTE FUNCTION public.log_support_status_change('yeu_cau');
+
+
+--
+-- TOC entry 6354 (class 2620 OID 32804)
+-- Name: yeu_cau trg_yeu_cau_sync_map_fields; Type: TRIGGER; Schema: public; Owner: postgres
+--
+
+CREATE TRIGGER trg_yeu_cau_sync_map_fields BEFORE INSERT OR UPDATE OF lat, lng, address_text ON public.yeu_cau FOR EACH ROW EXECUTE FUNCTION public.sync_yeu_cau_map_fields();
+
+
+--
+-- TOC entry 6277 (class 2606 OID 30287)
+-- Name: attachment attachment_uploader_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.attachment
+    ADD CONSTRAINT attachment_uploader_user_id_fkey FOREIGN KEY (uploader_user_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6345 (class 2606 OID 31044)
+-- Name: audit_log audit_log_actor_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.audit_log
+    ADD CONSTRAINT audit_log_actor_user_id_fkey FOREIGN KEY (actor_user_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6342 (class 2606 OID 31024)
+-- Name: bao_cao_hien_truong bao_cao_hien_truong_approved_by_admin_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.bao_cao_hien_truong
+    ADD CONSTRAINT bao_cao_hien_truong_approved_by_admin_fkey FOREIGN KEY (approved_by_admin) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6343 (class 2606 OID 31014)
+-- Name: bao_cao_hien_truong bao_cao_hien_truong_hoat_dong_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.bao_cao_hien_truong
+    ADD CONSTRAINT bao_cao_hien_truong_hoat_dong_id_fkey FOREIGN KEY (hoat_dong_id) REFERENCES public.hoat_dong(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6344 (class 2606 OID 31019)
+-- Name: bao_cao_hien_truong bao_cao_hien_truong_submitted_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.bao_cao_hien_truong
+    ADD CONSTRAINT bao_cao_hien_truong_submitted_by_fkey FOREIGN KEY (submitted_by) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6288 (class 2606 OID 30437)
+-- Name: chien_dich chien_dich_created_by_admin_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.chien_dich
+    ADD CONSTRAINT chien_dich_created_by_admin_fkey FOREIGN KEY (created_by_admin) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6350 (class 2606 OID 32773)
+-- Name: chien_dich_danh_muc chien_dich_danh_muc_chien_dich_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.chien_dich_danh_muc
+    ADD CONSTRAINT chien_dich_danh_muc_chien_dich_id_fkey FOREIGN KEY (chien_dich_id) REFERENCES public.chien_dich(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6351 (class 2606 OID 32778)
+-- Name: chien_dich_danh_muc chien_dich_danh_muc_danh_muc_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.chien_dich_danh_muc
+    ADD CONSTRAINT chien_dich_danh_muc_danh_muc_id_fkey FOREIGN KEY (danh_muc_id) REFERENCES public.danh_muc(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6293 (class 2606 OID 30511)
+-- Name: chien_dich_user_role chien_dich_user_role_assigned_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.chien_dich_user_role
+    ADD CONSTRAINT chien_dich_user_role_assigned_by_fkey FOREIGN KEY (assigned_by) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6294 (class 2606 OID 30496)
+-- Name: chien_dich_user_role chien_dich_user_role_chien_dich_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.chien_dich_user_role
+    ADD CONSTRAINT chien_dich_user_role_chien_dich_id_fkey FOREIGN KEY (chien_dich_id) REFERENCES public.chien_dich(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6295 (class 2606 OID 30506)
+-- Name: chien_dich_user_role chien_dich_user_role_role_code_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.chien_dich_user_role
+    ADD CONSTRAINT chien_dich_user_role_role_code_fkey FOREIGN KEY (role_code) REFERENCES public.campaign_role(code) ON DELETE RESTRICT;
+
+
+--
+-- TOC entry 6296 (class 2606 OID 30501)
+-- Name: chien_dich_user_role chien_dich_user_role_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.chien_dich_user_role
+    ADD CONSTRAINT chien_dich_user_role_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6289 (class 2606 OID 32717)
+-- Name: chien_dich chien_dich_verified_by_admin_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.chien_dich
+    ADD CONSTRAINT chien_dich_verified_by_admin_fkey FOREIGN KEY (verified_by_admin) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6290 (class 2606 OID 30432)
+-- Name: chien_dich chien_dich_yeu_cau_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.chien_dich
+    ADD CONSTRAINT chien_dich_yeu_cau_id_fkey FOREIGN KEY (yeu_cau_id) REFERENCES public.yeu_cau(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6291 (class 2606 OID 30454)
+-- Name: diem_cuu_tro diem_cuu_tro_chien_dich_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.diem_cuu_tro
+    ADD CONSTRAINT diem_cuu_tro_chien_dich_id_fkey FOREIGN KEY (chien_dich_id) REFERENCES public.chien_dich(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6292 (class 2606 OID 30471)
+-- Name: diem_tap_ket diem_tap_ket_chien_dich_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.diem_tap_ket
+    ADD CONSTRAINT diem_tap_ket_chien_dich_id_fkey FOREIGN KEY (chien_dich_id) REFERENCES public.chien_dich(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6352 (class 2606 OID 32798)
+-- Name: dieu_phoi_nhat_ky dieu_phoi_nhat_ky_actor_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.dieu_phoi_nhat_ky
+    ADD CONSTRAINT dieu_phoi_nhat_ky_actor_user_id_fkey FOREIGN KEY (actor_user_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6299 (class 2606 OID 30571)
+-- Name: dong_gop dong_gop_chien_dich_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.dong_gop
+    ADD CONSTRAINT dong_gop_chien_dich_id_fkey FOREIGN KEY (chien_dich_id) REFERENCES public.chien_dich(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6301 (class 2606 OID 30599)
+-- Name: dong_gop_item dong_gop_item_dong_gop_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.dong_gop_item
+    ADD CONSTRAINT dong_gop_item_dong_gop_id_fkey FOREIGN KEY (dong_gop_id) REFERENCES public.dong_gop(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6302 (class 2606 OID 30604)
+-- Name: dong_gop_item dong_gop_item_nhu_cau_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.dong_gop_item
+    ADD CONSTRAINT dong_gop_item_nhu_cau_id_fkey FOREIGN KEY (nhu_cau_id) REFERENCES public.nhu_cau(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6303 (class 2606 OID 30609)
+-- Name: dong_gop_item dong_gop_item_vat_pham_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.dong_gop_item
+    ADD CONSTRAINT dong_gop_item_vat_pham_id_fkey FOREIGN KEY (vat_pham_id) REFERENCES public.vat_pham(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6300 (class 2606 OID 30576)
+-- Name: dong_gop dong_gop_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.dong_gop
+    ADD CONSTRAINT dong_gop_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6278 (class 2606 OID 30306)
+-- Name: entity_attachment entity_attachment_attachment_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.entity_attachment
+    ADD CONSTRAINT entity_attachment_attachment_id_fkey FOREIGN KEY (attachment_id) REFERENCES public.attachment(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6304 (class 2606 OID 30630)
+-- Name: giao_dich_tien giao_dich_tien_dong_gop_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.giao_dich_tien
+    ADD CONSTRAINT giao_dich_tien_dong_gop_id_fkey FOREIGN KEY (dong_gop_id) REFERENCES public.dong_gop(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6305 (class 2606 OID 30635)
+-- Name: giao_dich_tien giao_dich_tien_evidence_attachment_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.giao_dich_tien
+    ADD CONSTRAINT giao_dich_tien_evidence_attachment_id_fkey FOREIGN KEY (evidence_attachment_id) REFERENCES public.attachment(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6306 (class 2606 OID 30640)
+-- Name: giao_dich_tien giao_dich_tien_verified_by_admin_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.giao_dich_tien
+    ADD CONSTRAINT giao_dich_tien_verified_by_admin_fkey FOREIGN KEY (verified_by_admin) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6340 (class 2606 OID 30990)
+-- Name: hoat_dong hoat_dong_chien_dich_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.hoat_dong
+    ADD CONSTRAINT hoat_dong_chien_dich_id_fkey FOREIGN KEY (chien_dich_id) REFERENCES public.chien_dich(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6341 (class 2606 OID 30995)
+-- Name: hoat_dong hoat_dong_created_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.hoat_dong
+    ADD CONSTRAINT hoat_dong_created_by_fkey FOREIGN KEY (created_by) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6314 (class 2606 OID 30725)
+-- Name: kho kho_chien_dich_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.kho
+    ADD CONSTRAINT kho_chien_dich_id_fkey FOREIGN KEY (chien_dich_id) REFERENCES public.chien_dich(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6315 (class 2606 OID 30735)
+-- Name: kho kho_diem_cuu_tro_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.kho
+    ADD CONSTRAINT kho_diem_cuu_tro_id_fkey FOREIGN KEY (diem_cuu_tro_id) REFERENCES public.diem_cuu_tro(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6316 (class 2606 OID 30730)
+-- Name: kho kho_diem_tap_ket_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.kho
+    ADD CONSTRAINT kho_diem_tap_ket_id_fkey FOREIGN KEY (diem_tap_ket_id) REFERENCES public.diem_tap_ket(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6319 (class 2606 OID 30786)
+-- Name: kho_giao_dich kho_giao_dich_created_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.kho_giao_dich
+    ADD CONSTRAINT kho_giao_dich_created_by_fkey FOREIGN KEY (created_by) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6320 (class 2606 OID 30776)
+-- Name: kho_giao_dich kho_giao_dich_kho_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.kho_giao_dich
+    ADD CONSTRAINT kho_giao_dich_kho_id_fkey FOREIGN KEY (kho_id) REFERENCES public.kho(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6321 (class 2606 OID 30781)
+-- Name: kho_giao_dich kho_giao_dich_vat_pham_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.kho_giao_dich
+    ADD CONSTRAINT kho_giao_dich_vat_pham_id_fkey FOREIGN KEY (vat_pham_id) REFERENCES public.vat_pham(id) ON DELETE RESTRICT;
+
+
+--
+-- TOC entry 6297 (class 2606 OID 30544)
+-- Name: nhu_cau nhu_cau_chien_dich_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.nhu_cau
+    ADD CONSTRAINT nhu_cau_chien_dich_id_fkey FOREIGN KEY (chien_dich_id) REFERENCES public.chien_dich(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6298 (class 2606 OID 30549)
+-- Name: nhu_cau nhu_cau_vat_pham_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.nhu_cau
+    ADD CONSTRAINT nhu_cau_vat_pham_id_fkey FOREIGN KEY (vat_pham_id) REFERENCES public.vat_pham(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6335 (class 2606 OID 30937)
+-- Name: phieu_hoan_tra phieu_hoan_tra_processed_by_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.phieu_hoan_tra
+    ADD CONSTRAINT phieu_hoan_tra_processed_by_user_id_fkey FOREIGN KEY (processed_by_user_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6336 (class 2606 OID 30932)
+-- Name: phieu_hoan_tra phieu_hoan_tra_return_request_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.phieu_hoan_tra
+    ADD CONSTRAINT phieu_hoan_tra_return_request_id_fkey FOREIGN KEY (return_request_id) REFERENCES public.yeu_cau_hoan_tra(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6346 (class 2606 OID 31068)
+-- Name: public_share public_share_chien_dich_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.public_share
+    ADD CONSTRAINT public_share_chien_dich_id_fkey FOREIGN KEY (chien_dich_id) REFERENCES public.chien_dich(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6347 (class 2606 OID 31073)
+-- Name: public_share public_share_created_by_admin_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.public_share
+    ADD CONSTRAINT public_share_created_by_admin_fkey FOREIGN KEY (created_by_admin) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6337 (class 2606 OID 30959)
+-- Name: su_co_tai_san su_co_tai_san_chien_dich_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.su_co_tai_san
+    ADD CONSTRAINT su_co_tai_san_chien_dich_id_fkey FOREIGN KEY (chien_dich_id) REFERENCES public.chien_dich(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6338 (class 2606 OID 30969)
+-- Name: su_co_tai_san su_co_tai_san_resolved_by_admin_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.su_co_tai_san
+    ADD CONSTRAINT su_co_tai_san_resolved_by_admin_fkey FOREIGN KEY (resolved_by_admin) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6339 (class 2606 OID 30964)
+-- Name: su_co_tai_san su_co_tai_san_tai_san_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.su_co_tai_san
+    ADD CONSTRAINT su_co_tai_san_tai_san_id_fkey FOREIGN KEY (tai_san_id) REFERENCES public.tai_san(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6322 (class 2606 OID 30824)
+-- Name: tai_san tai_san_current_kho_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tai_san
+    ADD CONSTRAINT tai_san_current_kho_id_fkey FOREIGN KEY (current_kho_id) REFERENCES public.kho(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6326 (class 2606 OID 30848)
+-- Name: tai_san_di_chuyen tai_san_di_chuyen_from_kho_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tai_san_di_chuyen
+    ADD CONSTRAINT tai_san_di_chuyen_from_kho_id_fkey FOREIGN KEY (from_kho_id) REFERENCES public.kho(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6327 (class 2606 OID 30858)
+-- Name: tai_san_di_chuyen tai_san_di_chuyen_moved_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tai_san_di_chuyen
+    ADD CONSTRAINT tai_san_di_chuyen_moved_by_fkey FOREIGN KEY (moved_by) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6328 (class 2606 OID 30843)
+-- Name: tai_san_di_chuyen tai_san_di_chuyen_tai_san_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tai_san_di_chuyen
+    ADD CONSTRAINT tai_san_di_chuyen_tai_san_id_fkey FOREIGN KEY (tai_san_id) REFERENCES public.tai_san(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6329 (class 2606 OID 30853)
+-- Name: tai_san_di_chuyen tai_san_di_chuyen_to_kho_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tai_san_di_chuyen
+    ADD CONSTRAINT tai_san_di_chuyen_to_kho_id_fkey FOREIGN KEY (to_kho_id) REFERENCES public.kho(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6323 (class 2606 OID 30819)
+-- Name: tai_san tai_san_dong_gop_item_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tai_san
+    ADD CONSTRAINT tai_san_dong_gop_item_id_fkey FOREIGN KEY (dong_gop_item_id) REFERENCES public.dong_gop_item(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6324 (class 2606 OID 30814)
+-- Name: tai_san tai_san_owner_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tai_san
+    ADD CONSTRAINT tai_san_owner_user_id_fkey FOREIGN KEY (owner_user_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6325 (class 2606 OID 30809)
+-- Name: tai_san tai_san_vat_pham_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tai_san
+    ADD CONSTRAINT tai_san_vat_pham_id_fkey FOREIGN KEY (vat_pham_id) REFERENCES public.vat_pham(id) ON DELETE RESTRICT;
+
+
+--
+-- TOC entry 6285 (class 2606 OID 30403)
+-- Name: tien_tram tien_tram_assigned_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tien_tram
+    ADD CONSTRAINT tien_tram_assigned_user_id_fkey FOREIGN KEY (assigned_user_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6286 (class 2606 OID 30408)
+-- Name: tien_tram tien_tram_verified_by_admin_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tien_tram
+    ADD CONSTRAINT tien_tram_verified_by_admin_fkey FOREIGN KEY (verified_by_admin) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6287 (class 2606 OID 30398)
+-- Name: tien_tram tien_tram_yeu_cau_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tien_tram
+    ADD CONSTRAINT tien_tram_yeu_cau_id_fkey FOREIGN KEY (yeu_cau_id) REFERENCES public.yeu_cau(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6307 (class 2606 OID 30676)
+-- Name: tiep_nhan tiep_nhan_admin_confirmed_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tiep_nhan
+    ADD CONSTRAINT tiep_nhan_admin_confirmed_by_fkey FOREIGN KEY (admin_confirmed_by) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6308 (class 2606 OID 30661)
+-- Name: tiep_nhan tiep_nhan_chien_dich_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tiep_nhan
+    ADD CONSTRAINT tiep_nhan_chien_dich_id_fkey FOREIGN KEY (chien_dich_id) REFERENCES public.chien_dich(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6309 (class 2606 OID 30666)
+-- Name: tiep_nhan tiep_nhan_diem_tap_ket_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tiep_nhan
+    ADD CONSTRAINT tiep_nhan_diem_tap_ket_id_fkey FOREIGN KEY (diem_tap_ket_id) REFERENCES public.diem_tap_ket(id) ON DELETE RESTRICT;
+
+
+--
+-- TOC entry 6311 (class 2606 OID 30702)
+-- Name: tiep_nhan_item tiep_nhan_item_dong_gop_item_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tiep_nhan_item
+    ADD CONSTRAINT tiep_nhan_item_dong_gop_item_id_fkey FOREIGN KEY (dong_gop_item_id) REFERENCES public.dong_gop_item(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6312 (class 2606 OID 30697)
+-- Name: tiep_nhan_item tiep_nhan_item_tiep_nhan_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tiep_nhan_item
+    ADD CONSTRAINT tiep_nhan_item_tiep_nhan_id_fkey FOREIGN KEY (tiep_nhan_id) REFERENCES public.tiep_nhan(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6313 (class 2606 OID 30707)
+-- Name: tiep_nhan_item tiep_nhan_item_vat_pham_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tiep_nhan_item
+    ADD CONSTRAINT tiep_nhan_item_vat_pham_id_fkey FOREIGN KEY (vat_pham_id) REFERENCES public.vat_pham(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6310 (class 2606 OID 30671)
+-- Name: tiep_nhan tiep_nhan_received_by_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tiep_nhan
+    ADD CONSTRAINT tiep_nhan_received_by_user_id_fkey FOREIGN KEY (received_by_user_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6317 (class 2606 OID 30753)
+-- Name: ton_kho ton_kho_kho_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.ton_kho
+    ADD CONSTRAINT ton_kho_kho_id_fkey FOREIGN KEY (kho_id) REFERENCES public.kho(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6318 (class 2606 OID 30758)
+-- Name: ton_kho ton_kho_vat_pham_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.ton_kho
+    ADD CONSTRAINT ton_kho_vat_pham_id_fkey FOREIGN KEY (vat_pham_id) REFERENCES public.vat_pham(id) ON DELETE RESTRICT;
+
+
+--
+-- TOC entry 6275 (class 2606 OID 30253)
+-- Name: user_account_role user_account_role_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.user_account_role
+    ADD CONSTRAINT user_account_role_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6276 (class 2606 OID 30268)
+-- Name: volunteer_profile volunteer_profile_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.volunteer_profile
+    ADD CONSTRAINT volunteer_profile_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6279 (class 2606 OID 30336)
+-- Name: yeu_cau yeu_cau_created_by_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.yeu_cau
+    ADD CONSTRAINT yeu_cau_created_by_user_id_fkey FOREIGN KEY (created_by_user_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6348 (class 2606 OID 32757)
+-- Name: yeu_cau_danh_muc yeu_cau_danh_muc_danh_muc_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.yeu_cau_danh_muc
+    ADD CONSTRAINT yeu_cau_danh_muc_danh_muc_id_fkey FOREIGN KEY (danh_muc_id) REFERENCES public.danh_muc(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6349 (class 2606 OID 32752)
+-- Name: yeu_cau_danh_muc yeu_cau_danh_muc_yeu_cau_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.yeu_cau_danh_muc
+    ADD CONSTRAINT yeu_cau_danh_muc_yeu_cau_id_fkey FOREIGN KEY (yeu_cau_id) REFERENCES public.yeu_cau(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6280 (class 2606 OID 32706)
+-- Name: yeu_cau yeu_cau_duplicate_of_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.yeu_cau
+    ADD CONSTRAINT yeu_cau_duplicate_of_id_fkey FOREIGN KEY (duplicate_of_id) REFERENCES public.yeu_cau(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6330 (class 2606 OID 30891)
+-- Name: yeu_cau_hoan_tra yeu_cau_hoan_tra_approved_by_admin_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.yeu_cau_hoan_tra
+    ADD CONSTRAINT yeu_cau_hoan_tra_approved_by_admin_fkey FOREIGN KEY (approved_by_admin) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6331 (class 2606 OID 30881)
+-- Name: yeu_cau_hoan_tra yeu_cau_hoan_tra_chien_dich_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.yeu_cau_hoan_tra
+    ADD CONSTRAINT yeu_cau_hoan_tra_chien_dich_id_fkey FOREIGN KEY (chien_dich_id) REFERENCES public.chien_dich(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6333 (class 2606 OID 30909)
+-- Name: yeu_cau_hoan_tra_item yeu_cau_hoan_tra_item_return_request_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.yeu_cau_hoan_tra_item
+    ADD CONSTRAINT yeu_cau_hoan_tra_item_return_request_id_fkey FOREIGN KEY (return_request_id) REFERENCES public.yeu_cau_hoan_tra(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6334 (class 2606 OID 30914)
+-- Name: yeu_cau_hoan_tra_item yeu_cau_hoan_tra_item_tai_san_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.yeu_cau_hoan_tra_item
+    ADD CONSTRAINT yeu_cau_hoan_tra_item_tai_san_id_fkey FOREIGN KEY (tai_san_id) REFERENCES public.tai_san(id) ON DELETE RESTRICT;
+
+
+--
+-- TOC entry 6332 (class 2606 OID 30886)
+-- Name: yeu_cau_hoan_tra yeu_cau_hoan_tra_owner_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.yeu_cau_hoan_tra
+    ADD CONSTRAINT yeu_cau_hoan_tra_owner_user_id_fkey FOREIGN KEY (owner_user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6283 (class 2606 OID 30378)
+-- Name: yeu_cau_nhu_cau yeu_cau_nhu_cau_vat_pham_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.yeu_cau_nhu_cau
+    ADD CONSTRAINT yeu_cau_nhu_cau_vat_pham_id_fkey FOREIGN KEY (vat_pham_id) REFERENCES public.vat_pham(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6284 (class 2606 OID 30373)
+-- Name: yeu_cau_nhu_cau yeu_cau_nhu_cau_yeu_cau_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.yeu_cau_nhu_cau
+    ADD CONSTRAINT yeu_cau_nhu_cau_yeu_cau_id_fkey FOREIGN KEY (yeu_cau_id) REFERENCES public.yeu_cau(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 6281 (class 2606 OID 30331)
+-- Name: yeu_cau yeu_cau_requester_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.yeu_cau
+    ADD CONSTRAINT yeu_cau_requester_user_id_fkey FOREIGN KEY (requester_user_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6282 (class 2606 OID 32701)
+-- Name: yeu_cau yeu_cau_verified_by_admin_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.yeu_cau
+    ADD CONSTRAINT yeu_cau_verified_by_admin_fkey FOREIGN KEY (verified_by_admin) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- TOC entry 6554 (class 0 OID 0)
+-- Dependencies: 8
+-- Name: SCHEMA public; Type: ACL; Schema: -; Owner: pg_database_owner
+--
+
+GRANT ALL ON SCHEMA public TO cuutro_user;
+
+
+--
+-- TOC entry 6558 (class 0 OID 0)
+-- Dependencies: 225
+-- Name: TABLE attachment; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.attachment TO cuutro_user;
+
+
+--
+-- TOC entry 6559 (class 0 OID 0)
+-- Dependencies: 253
+-- Name: TABLE audit_log; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.audit_log TO cuutro_user;
+
+
+--
+-- TOC entry 6560 (class 0 OID 0)
+-- Dependencies: 252
+-- Name: TABLE bao_cao_hien_truong; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.bao_cao_hien_truong TO cuutro_user;
+
+
+--
+-- TOC entry 6561 (class 0 OID 0)
+-- Dependencies: 234
+-- Name: TABLE campaign_role; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.campaign_role TO cuutro_user;
+
+
+--
+-- TOC entry 6562 (class 0 OID 0)
+-- Dependencies: 231
+-- Name: TABLE chien_dich; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.chien_dich TO cuutro_user;
+
+
+--
+-- TOC entry 6563 (class 0 OID 0)
+-- Dependencies: 263
+-- Name: TABLE chien_dich_danh_muc; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.chien_dich_danh_muc TO cuutro_user;
+
+
+--
+-- TOC entry 6564 (class 0 OID 0)
+-- Dependencies: 235
+-- Name: TABLE chien_dich_user_role; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.chien_dich_user_role TO cuutro_user;
+
+
+--
+-- TOC entry 6565 (class 0 OID 0)
+-- Dependencies: 261
+-- Name: TABLE danh_muc; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.danh_muc TO cuutro_user;
+
+
+--
+-- TOC entry 6566 (class 0 OID 0)
+-- Dependencies: 232
+-- Name: TABLE diem_cuu_tro; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.diem_cuu_tro TO cuutro_user;
+
+
+--
+-- TOC entry 6567 (class 0 OID 0)
+-- Dependencies: 233
+-- Name: TABLE diem_tap_ket; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.diem_tap_ket TO cuutro_user;
+
+
+--
+-- TOC entry 6568 (class 0 OID 0)
+-- Dependencies: 264
+-- Name: TABLE dieu_phoi_nhat_ky; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.dieu_phoi_nhat_ky TO cuutro_user;
+
+
+--
+-- TOC entry 6570 (class 0 OID 0)
+-- Dependencies: 237
+-- Name: TABLE dong_gop; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.dong_gop TO cuutro_user;
+
+
+--
+-- TOC entry 6571 (class 0 OID 0)
+-- Dependencies: 238
+-- Name: TABLE dong_gop_item; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.dong_gop_item TO cuutro_user;
+
+
+--
+-- TOC entry 6572 (class 0 OID 0)
+-- Dependencies: 226
+-- Name: TABLE entity_attachment; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.entity_attachment TO cuutro_user;
+
+
+--
+-- TOC entry 6574 (class 0 OID 0)
+-- Dependencies: 239
+-- Name: TABLE giao_dich_tien; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.giao_dich_tien TO cuutro_user;
+
+
+--
+-- TOC entry 6575 (class 0 OID 0)
+-- Dependencies: 251
+-- Name: TABLE hoat_dong; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.hoat_dong TO cuutro_user;
+
+
+--
+-- TOC entry 6576 (class 0 OID 0)
+-- Dependencies: 242
+-- Name: TABLE kho; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.kho TO cuutro_user;
+
+
+--
+-- TOC entry 6577 (class 0 OID 0)
+-- Dependencies: 244
+-- Name: TABLE kho_giao_dich; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.kho_giao_dich TO cuutro_user;
+
+
+--
+-- TOC entry 6578 (class 0 OID 0)
+-- Dependencies: 255
+-- Name: TABLE lich_su_bien_dong_tk; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.lich_su_bien_dong_tk TO cuutro_user;
+
+
+--
+-- TOC entry 6579 (class 0 OID 0)
+-- Dependencies: 236
+-- Name: TABLE nhu_cau; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.nhu_cau TO cuutro_user;
+
+
+--
+-- TOC entry 6580 (class 0 OID 0)
+-- Dependencies: 249
+-- Name: TABLE phieu_hoan_tra; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.phieu_hoan_tra TO cuutro_user;
+
+
+--
+-- TOC entry 6581 (class 0 OID 0)
+-- Dependencies: 254
+-- Name: TABLE public_share; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.public_share TO cuutro_user;
+
+
+--
+-- TOC entry 6582 (class 0 OID 0)
+-- Dependencies: 250
+-- Name: TABLE su_co_tai_san; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.su_co_tai_san TO cuutro_user;
+
+
+--
+-- TOC entry 6583 (class 0 OID 0)
+-- Dependencies: 245
+-- Name: TABLE tai_san; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.tai_san TO cuutro_user;
+
+
+--
+-- TOC entry 6584 (class 0 OID 0)
+-- Dependencies: 246
+-- Name: TABLE tai_san_di_chuyen; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.tai_san_di_chuyen TO cuutro_user;
+
+
+--
+-- TOC entry 6585 (class 0 OID 0)
+-- Dependencies: 230
+-- Name: TABLE tien_tram; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.tien_tram TO cuutro_user;
+
+
+--
+-- TOC entry 6586 (class 0 OID 0)
+-- Dependencies: 240
+-- Name: TABLE tiep_nhan; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.tiep_nhan TO cuutro_user;
+
+
+--
+-- TOC entry 6587 (class 0 OID 0)
+-- Dependencies: 241
+-- Name: TABLE tiep_nhan_item; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.tiep_nhan_item TO cuutro_user;
+
+
+--
+-- TOC entry 6588 (class 0 OID 0)
+-- Dependencies: 243
+-- Name: TABLE ton_kho; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.ton_kho TO cuutro_user;
+
+
+--
+-- TOC entry 6589 (class 0 OID 0)
+-- Dependencies: 223
+-- Name: TABLE user_account_role; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.user_account_role TO cuutro_user;
+
+
+--
+-- TOC entry 6590 (class 0 OID 0)
+-- Dependencies: 222
+-- Name: TABLE users; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.users TO cuutro_user;
+
+
+--
+-- TOC entry 6591 (class 0 OID 0)
+-- Dependencies: 227
+-- Name: TABLE yeu_cau; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.yeu_cau TO cuutro_user;
+
+
+--
+-- TOC entry 6592 (class 0 OID 0)
+-- Dependencies: 262
+-- Name: TABLE yeu_cau_danh_muc; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.yeu_cau_danh_muc TO cuutro_user;
+
+
+--
+-- TOC entry 6593 (class 0 OID 0)
+-- Dependencies: 265
+-- Name: TABLE v_map_items; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.v_map_items TO cuutro_user;
+
+
+--
+-- TOC entry 6594 (class 0 OID 0)
+-- Dependencies: 228
+-- Name: TABLE vat_pham; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.vat_pham TO cuutro_user;
+
+
+--
+-- TOC entry 6595 (class 0 OID 0)
+-- Dependencies: 224
+-- Name: TABLE volunteer_profile; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.volunteer_profile TO cuutro_user;
+
+
+--
+-- TOC entry 6596 (class 0 OID 0)
+-- Dependencies: 247
+-- Name: TABLE yeu_cau_hoan_tra; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.yeu_cau_hoan_tra TO cuutro_user;
+
+
+--
+-- TOC entry 6597 (class 0 OID 0)
+-- Dependencies: 248
+-- Name: TABLE yeu_cau_hoan_tra_item; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.yeu_cau_hoan_tra_item TO cuutro_user;
+
+
+--
+-- TOC entry 6598 (class 0 OID 0)
+-- Dependencies: 229
+-- Name: TABLE yeu_cau_nhu_cau; Type: ACL; Schema: public; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.yeu_cau_nhu_cau TO cuutro_user;
+
+
+--
+-- TOC entry 3273 (class 826 OID 31081)
+-- Name: DEFAULT PRIVILEGES FOR TABLES; Type: DEFAULT ACL; Schema: public; Owner: postgres
+--
+
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT SELECT,INSERT,DELETE,UPDATE ON TABLES TO cuutro_user;
+
+
+-- Completed on 2026-03-29 10:49:31
+
+--
+-- PostgreSQL database dump complete
+--
+
+\unrestrict 2u2hZUv5SDKCtTIao9AV2jTRmV52QxhjQFGLjdI8tlcA3FJnnJ79lF88hRmeMh1
+

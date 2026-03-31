@@ -1,0 +1,69 @@
+.t3-cta-banner {
+  background-color: var(--dark-bg);
+  border-radius: 40px;
+  display: flex;
+  margin: 0 auto -100px;
+  max-width: var(--container-width);
+  color: var(--text-light);
+  align-items: center;
+  position: relative;
+  z-index: 10;
+  box-shadow: 0 20px 50px rgba(6, 6, 32, 0.22);
+  overflow: hidden;
+}
+
+.t3-cta-text {
+  padding: 60px;
+  width: 50%;
+}
+
+.t3-cta-text h4 {
+  color: var(--primary-orange);
+  font-size: 13px;
+  margin-bottom: 20px;
+  letter-spacing: 2px;
+}
+
+.t3-cta-text h2 {
+  font-size: 40px;
+  font-family: var(--font-heading);
+  line-height: 1.2;
+}
+
+.t3-cta-img {
+  width: 50%;
+  position: relative;
+  height: 350px;
+}
+
+.t3-cta-img img {
+  object-fit: cover;
+  height: 100%;
+  width: 100%;
+}
+
+.t3-cta-btn-wrap {
+  position: absolute;
+  right: 60px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.t3-cta-btn {
+  padding: 15px 35px;
+  font-size: 16px;
+}
+
+@media (max-width: 900px) {
+  .t3-cta-banner {
+    flex-direction: column;
+  }
+  .t3-cta-text,
+  .t3-cta-img {
+    width: 100%;
+  }
+  .t3-cta-img {
+    height: 320px;
+  }
+}
+

@@ -1,0 +1,607 @@
+-- =========================
+-- 0) EXTENSIONS
+-- =========================
+create extension if not exists pgcrypto;   -- gen_random_uuid()
+create extension if not exists citext;     -- case-insensitive email
+-- create extension if not exists postgis; -- (optional) GIS
+
+-- =========================
+-- 1) ENUM TYPES (RANG BUOC CHAT)
+-- =========================
+do $$ begin
+  create type user_status as enum ('ACTIVE','SUSPENDED','DELETED');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type account_role as enum ('ADMIN','USER','VOLUNTEER');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type yeu_cau_status as enum (
+    'DRAFT','SUBMITTED','NEED_MORE_INFO','TRIAGE_PENDING','FIELD_VERIFYING',
+    'VERIFIED','REJECTED','CONVERTED_TO_CAMPAIGN','CLOSED'
+  );
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type severity_level as enum ('LOW','MEDIUM','HIGH','CRITICAL');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type chien_dich_status as enum (
+    'DRAFT','READY','FUNDRAISING_OPEN','FUNDRAISING_CLOSED','OPERATING','CLOSED','ARCHIVED'
+  );
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type need_kind as enum ('CASH','ITEM','SERVICE','ASSET','HUMAN');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type need_status as enum ('OPEN','PARTIAL','FULFILLED','CLOSED');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type tracking_method as enum ('BULK','SERIAL');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type dong_gop_status as enum (
+    'PLEDGED','SCHEDULED','PAID_PENDING_CONFIRM','RECEIVED_PENDING_CONFIRM',
+    'CONFIRMED','NEED_MORE_INFO','REJECTED','CANCELLED'
+  );
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type donation_mode as enum ('DONATE','LOAN');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type payment_method as enum ('BANK_TRANSFER','CASH');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type payment_status as enum ('PENDING','VERIFIED','REJECTED');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type kho_type as enum ('TAP_KET','CUU_TRO');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type kho_tx_type as enum ('IN','OUT','TRANSFER_IN','TRANSFER_OUT','DISTRIBUTE','RETURN','ADJUST');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type asset_status as enum ('ACTIVE_LOAN','RETURN_PENDING','RETURNED','DAMAGED','LOST');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type return_request_status as enum ('REQUESTED','APPROVED','SCHEDULED','RETURNED_PENDING_CONFIRM','CLOSED','REJECTED','ISSUE_OPEN');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type return_method as enum ('DROPOFF','PICKUP','SHIP');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type issue_type as enum ('DAMAGED','LOST','MISSING_PART','LATE_RETURN','OTHER');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type issue_status as enum ('OPEN','RESOLVED');
+exception when duplicate_object then null; end $$;
+
+-- =========================
+-- 2) USERS + ROLES (3 ROLE)
+-- =========================
+create table if not exists users (
+  id               uuid primary key default gen_random_uuid(),
+  email            citext unique,
+  phone            varchar(20) unique,
+  password_hash    text not null,
+  full_name        text not null,
+  avatar_url       text,
+  status           user_status not null default 'ACTIVE',
+  created_at       timestamptz not null default now(),
+  updated_at       timestamptz not null default now(),
+  constraint ck_users_contact check (email is not null or phone is not null)
+);
+
+create table if not exists user_account_role (
+  user_id    uuid primary key references users(id) on delete cascade,
+  role       account_role not null default 'USER'
+);
+
+-- Thong tin rieng cho volunteer (tuong lai mo rong)
+create table if not exists volunteer_profile (
+  user_id              uuid primary key references users(id) on delete cascade,
+  dob                  date,
+  address_text         text,
+  cccd_number          varchar(20),
+  driver_license_no    varchar(30),
+  emergency_name       text,
+  emergency_phone      varchar(20),
+  skills_note          text,
+  area_note            text,
+  available_status     text,
+  verified_status      text,
+  updated_at           timestamptz not null default now()
+);
+
+-- =========================
+-- 3) FILES/ATTACHMENTS + LINK (TAI LIEU, ANH, CHUNG TU)
+-- =========================
+create table if not exists attachment (
+  id              uuid primary key default gen_random_uuid(),
+  uploader_user_id uuid references users(id) on delete set null,
+  file_url        text not null,
+  mime_type       text,
+  file_size       bigint,
+  checksum        text,
+  is_public       boolean not null default false,
+  created_at      timestamptz not null default now()
+);
+
+create table if not exists entity_attachment (
+  id             uuid primary key default gen_random_uuid(),
+  entity_type    text not null,         -- vd: 'yeu_cau','dong_gop','tiep_nhan','return_request',...
+  entity_id      uuid not null,
+  attachment_id  uuid not null references attachment(id) on delete cascade,
+  created_at     timestamptz not null default now()
+);
+create index if not exists idx_entity_attachment_entity on entity_attachment(entity_type, entity_id);
+
+-- =========================
+-- 4) YEU CAU (REQUEST INTAKE) + TIEN TRAM/XAC MINH
+-- =========================
+create table if not exists yeu_cau (
+  id                uuid primary key default gen_random_uuid(),
+  requester_user_id uuid references users(id) on delete set null,
+  created_by_user_id uuid references users(id) on delete set null,
+  title             text not null,
+  description       text not null,
+  severity          severity_level not null default 'MEDIUM',
+  status            yeu_cau_status not null default 'SUBMITTED',
+  contact_name      text,
+  contact_phone     varchar(20),
+  address_text      text,
+  lat               numeric(10,7),
+  lng               numeric(10,7),
+  affected_people   integer,
+  vulnerable_json   jsonb, -- nhom de ton thuong, ghi chu
+  created_at        timestamptz not null default now(),
+  updated_at        timestamptz not null default now()
+);
+create index if not exists idx_yeu_cau_status_created on yeu_cau(status, created_at desc);
+create index if not exists idx_yeu_cau_severity_created on yeu_cau(severity, created_at desc);
+
+-- Danh muc vat pham/dich vu/tai san (dung chung cho nhu_cau va dong_gop)
+create table if not exists vat_pham (
+  id                     uuid primary key default gen_random_uuid(),
+  code                   varchar(50) unique,
+  name                   text not null,
+  kind_default           need_kind not null,               -- ITEM/SERVICE/ASSET/HUMAN/CASH (CASH thuong khong can catalog)
+  unit_default           text,                             -- kg, tan, chiec, nguoi, gio...
+  tracking               tracking_method not null default 'BULK',
+  default_estimated_value numeric(18,2),
+  is_active              boolean not null default true
+);
+
+-- Nhu cau khai bao tren yeu_cau (truoc khi thanh chien dich)
+create table if not exists yeu_cau_nhu_cau (
+  id           uuid primary key default gen_random_uuid(),
+  yeu_cau_id   uuid not null references yeu_cau(id) on delete cascade,
+  kind         need_kind not null,
+  vat_pham_id  uuid references vat_pham(id) on delete set null,
+  ten_tu_do    text,             -- neu khong chon catalog
+  unit         text,
+  qty          numeric(18,3),
+  amount       numeric(18,2),
+  note         text,
+  constraint ck_yc_need_name check (vat_pham_id is not null or ten_tu_do is not null),
+  constraint ck_yc_need_cash check (
+    (kind = 'CASH' and amount is not null and qty is null)
+    or (kind <> 'CASH' and (qty is not null or amount is not null))
+  )
+);
+create index if not exists idx_yc_need_yc on yeu_cau_nhu_cau(yeu_cau_id);
+
+-- Ket qua tien tram / xac minh (co the do volunteer/field inspector thuc hien)
+create table if not exists tien_tram (
+  id                 uuid primary key default gen_random_uuid(),
+  yeu_cau_id          uuid not null references yeu_cau(id) on delete cascade,
+  assigned_user_id    uuid references users(id) on delete set null,
+  authority_contact   text,         -- thong tin can bo phuong/xa
+  result_json         jsonb,        -- muc do thiet hai, ghi chu, bang chung...
+  status              text not null default 'SUBMITTED',
+  created_at          timestamptz not null default now(),
+  verified_by_admin   uuid references users(id) on delete set null,
+  verified_at         timestamptz
+);
+create index if not exists idx_tien_tram_yc on tien_tram(yeu_cau_id, created_at desc);
+
+-- =========================
+-- 5) CHIEN DICH + DIA DIEM (CUU TRO / TAP KET)
+-- =========================
+create table if not exists chien_dich (
+  id              uuid primary key default gen_random_uuid(),
+  yeu_cau_id       uuid references yeu_cau(id) on delete set null,
+  name            text not null,
+  description     text,
+  public_slug     varchar(120) unique,
+  fundraising_start_at timestamptz,
+  fundraising_end_at   timestamptz,
+  status          chien_dich_status not null default 'DRAFT',
+  created_by_admin uuid references users(id) on delete set null,
+  created_at      timestamptz not null default now(),
+  updated_at      timestamptz not null default now()
+);
+create index if not exists idx_chien_dich_status on chien_dich(status, fundraising_end_at);
+
+-- diem cuu tro
+create table if not exists diem_cuu_tro (
+  id            uuid primary key default gen_random_uuid(),
+  chien_dich_id uuid not null references chien_dich(id) on delete cascade,
+  name          text not null,
+  address_text  text,
+  lat           numeric(10,7),
+  lng           numeric(10,7),
+  contact_name  text,
+  contact_phone varchar(20)
+);
+create index if not exists idx_diem_cuu_tro_cd on diem_cuu_tro(chien_dich_id);
+
+-- diem tap ket
+create table if not exists diem_tap_ket (
+  id            uuid primary key default gen_random_uuid(),
+  chien_dich_id uuid not null references chien_dich(id) on delete cascade,
+  name          text not null,
+  address_text  text,
+  lat           numeric(10,7),
+  lng           numeric(10,7),
+  contact_name  text,
+  contact_phone varchar(20),
+  capacity_json jsonb
+);
+create index if not exists idx_diem_tap_ket_cd on diem_tap_ket(chien_dich_id);
+
+-- Campaign roles (theo chien dich) - mo rong linh hoat
+create table if not exists campaign_role (
+  code varchar(50) primary key,     -- warehouse_keeper, field_inspector, driver, team_lead...
+  name text not null
+);
+
+create table if not exists chien_dich_user_role (
+  chien_dich_id uuid not null references chien_dich(id) on delete cascade,
+  user_id       uuid not null references users(id) on delete cascade,
+  role_code     varchar(50) not null references campaign_role(code) on delete restrict,
+  assigned_by   uuid references users(id) on delete set null,
+  assigned_at   timestamptz not null default now(),
+  primary key (chien_dich_id, user_id, role_code)
+);
+create index if not exists idx_cd_user_role_user on chien_dich_user_role(user_id);
+
+-- =========================
+-- 6) NHU CAU (NEED LINE) TRONG CHIEN DICH
+-- =========================
+create table if not exists nhu_cau (
+  id              uuid primary key default gen_random_uuid(),
+  chien_dich_id   uuid not null references chien_dich(id) on delete cascade,
+  kind            need_kind not null,
+  vat_pham_id     uuid references vat_pham(id) on delete set null,
+  ten_tu_do       text,
+  unit            text,
+  required_qty    numeric(18,3),
+  required_amount numeric(18,2),
+  estimated_unit_value numeric(18,2),
+  allow_partial   boolean not null default true,
+  allow_cash_equivalent boolean not null default false,
+  allow_substitution boolean not null default false,
+  return_required boolean not null default false, -- neu la ASSET va muon hoan tra
+  priority        integer not null default 3,
+  status          need_status not null default 'OPEN',
+  created_at      timestamptz not null default now(),
+  constraint ck_need_name check (vat_pham_id is not null or ten_tu_do is not null),
+  constraint ck_need_cash check (
+    (kind='CASH' and required_amount is not null and required_qty is null)
+    or (kind<>'CASH' and (required_qty is not null or required_amount is not null))
+  )
+);
+create index if not exists idx_nhu_cau_cd on nhu_cau(chien_dich_id, status, priority);
+
+-- =========================
+-- 7) DONG GOP (PLEDGE -> CONFIRM) + PAYMENT / RECEIVING
+-- =========================
+create table if not exists dong_gop (
+  id            uuid primary key default gen_random_uuid(),
+  chien_dich_id uuid not null references chien_dich(id) on delete cascade,
+  user_id       uuid references users(id) on delete set null,  -- donor persona
+  is_anonymous  boolean not null default false,
+  message       text,
+  status        dong_gop_status not null default 'PLEDGED',
+  created_at    timestamptz not null default now()
+);
+create index if not exists idx_dong_gop_cd_status on dong_gop(chien_dich_id, status, created_at desc);
+create index if not exists idx_dong_gop_user on dong_gop(user_id, created_at desc);
+
+create table if not exists dong_gop_item (
+  id            uuid primary key default gen_random_uuid(),
+  dong_gop_id   uuid not null references dong_gop(id) on delete cascade,
+  nhu_cau_id    uuid references nhu_cau(id) on delete set null,
+  kind          need_kind not null,
+  vat_pham_id   uuid references vat_pham(id) on delete set null,
+  ten_tu_do     text,
+  unit          text,
+  mode          donation_mode not null default 'DONATE', -- DONATE/LOAN
+  pledged_qty   numeric(18,3),
+  pledged_amount numeric(18,2),
+  expected_return_at timestamptz,
+  note          text,
+  constraint ck_dg_item_name check (vat_pham_id is not null or ten_tu_do is not null or kind='CASH'),
+  constraint ck_dg_item_cash check (
+    (kind='CASH' and pledged_amount is not null and pledged_qty is null)
+    or (kind<>'CASH' and (pledged_qty is not null or pledged_amount is not null))
+  ),
+  constraint ck_dg_item_loan check (
+    (mode='LOAN' and kind='ASSET')
+    or (mode='DONATE')
+  )
+);
+create index if not exists idx_dong_gop_item_dg on dong_gop_item(dong_gop_id);
+create index if not exists idx_dong_gop_item_need on dong_gop_item(nhu_cau_id);
+
+-- Payment (tien)
+create table if not exists giao_dich_tien (
+  id              uuid primary key default gen_random_uuid(),
+  dong_gop_id     uuid not null references dong_gop(id) on delete cascade,
+  amount          numeric(18,2) not null,
+  method          payment_method not null,
+  bank_ref        text,                  -- ma giao dich / noi dung chuyen khoan
+  evidence_attachment_id uuid references attachment(id) on delete set null,
+  status          payment_status not null default 'PENDING',
+  paid_at         timestamptz,
+  verified_by_admin uuid references users(id) on delete set null,
+  verified_at     timestamptz
+);
+create index if not exists idx_giao_dich_tien_dg on giao_dich_tien(dong_gop_id, status);
+
+-- Receiving (hien vat/dich vu/tai san) tai diem tap ket
+create table if not exists tiep_nhan (
+  id               uuid primary key default gen_random_uuid(),
+  chien_dich_id    uuid not null references chien_dich(id) on delete cascade,
+  diem_tap_ket_id  uuid not null references diem_tap_ket(id) on delete restrict,
+  received_by_user_id uuid references users(id) on delete set null, -- volunteer
+  received_at      timestamptz not null default now(),
+  admin_confirmed_by uuid references users(id) on delete set null,
+  admin_confirmed_at timestamptz,
+  status           text not null default 'RECEIVED_PENDING_CONFIRM',
+  note             text
+);
+create index if not exists idx_tiep_nhan_cd on tiep_nhan(chien_dich_id, received_at desc);
+create index if not exists idx_tiep_nhan_dtk on tiep_nhan(diem_tap_ket_id, received_at desc);
+
+create table if not exists tiep_nhan_item (
+  id              uuid primary key default gen_random_uuid(),
+  tiep_nhan_id    uuid not null references tiep_nhan(id) on delete cascade,
+  dong_gop_item_id uuid references dong_gop_item(id) on delete set null,
+  kind            need_kind not null,
+  vat_pham_id     uuid references vat_pham(id) on delete set null,
+  ten_tu_do       text,
+  unit            text,
+  received_qty    numeric(18,3),
+  condition_note  text,
+  mode            donation_mode not null default 'DONATE',
+  expected_return_at timestamptz,
+  constraint ck_tn_item_name check (vat_pham_id is not null or ten_tu_do is not null or kind='CASH')
+);
+create index if not exists idx_tiep_nhan_item_tn on tiep_nhan_item(tiep_nhan_id);
+
+-- =========================
+-- 8) KHO + TON KHO (DE TINH TOAN/BAO CAO/DIU PHOI)
+-- =========================
+create table if not exists kho (
+  id              uuid primary key default gen_random_uuid(),
+  chien_dich_id   uuid not null references chien_dich(id) on delete cascade,
+  kho_type        kho_type not null,
+  diem_tap_ket_id uuid references diem_tap_ket(id) on delete cascade,
+  diem_cuu_tro_id uuid references diem_cuu_tro(id) on delete cascade,
+  created_at      timestamptz not null default now(),
+  constraint ck_kho_exactly_one_ref check (
+    (diem_tap_ket_id is not null and diem_cuu_tro_id is null)
+    or (diem_tap_ket_id is null and diem_cuu_tro_id is not null)
+  )
+);
+create index if not exists idx_kho_cd on kho(chien_dich_id, kho_type);
+
+create table if not exists ton_kho (
+  kho_id      uuid not null references kho(id) on delete cascade,
+  vat_pham_id uuid not null references vat_pham(id) on delete restrict,
+  qty         numeric(18,3) not null default 0,
+  updated_at  timestamptz not null default now(),
+  primary key (kho_id, vat_pham_id),
+  constraint ck_ton_kho_nonneg check (qty >= 0)
+);
+
+create table if not exists kho_giao_dich (
+  id            uuid primary key default gen_random_uuid(),
+  kho_id        uuid not null references kho(id) on delete cascade,
+  tx_type       kho_tx_type not null,
+  vat_pham_id   uuid references vat_pham(id) on delete restrict,
+  qty           numeric(18,3),
+  ref_type      text,   -- 'tiep_nhan','van_chuyen','cap_phat','hoan_tra'...
+  ref_id        uuid,
+  created_by    uuid references users(id) on delete set null,
+  created_at    timestamptz not null default now(),
+  note          text
+);
+create index if not exists idx_kho_tx_kho_time on kho_giao_dich(kho_id, created_at desc);
+create index if not exists idx_kho_tx_ref on kho_giao_dich(ref_type, ref_id);
+
+-- =========================
+-- 9) ASSET (TAI SAN MUON) + DI CHUYEN
+-- =========================
+create table if not exists tai_san (
+  id              uuid primary key default gen_random_uuid(),
+  vat_pham_id     uuid not null references vat_pham(id) on delete restrict,
+  owner_user_id   uuid references users(id) on delete set null, -- chu so huu (donor)
+  dong_gop_item_id uuid references dong_gop_item(id) on delete set null,
+  asset_tag       varchar(80) unique,  -- QR/ma tai san
+  serial_no       text,
+  status          asset_status not null default 'ACTIVE_LOAN',
+  condition_note  text,
+  current_kho_id  uuid references kho(id) on delete set null,
+  created_at      timestamptz not null default now()
+);
+create index if not exists idx_tai_san_owner on tai_san(owner_user_id, status);
+create index if not exists idx_tai_san_kho on tai_san(current_kho_id);
+
+create table if not exists tai_san_di_chuyen (
+  id            uuid primary key default gen_random_uuid(),
+  tai_san_id    uuid not null references tai_san(id) on delete cascade,
+  from_kho_id   uuid references kho(id) on delete set null,
+  to_kho_id     uuid references kho(id) on delete set null,
+  moved_by      uuid references users(id) on delete set null,
+  moved_at      timestamptz not null default now(),
+  note          text
+);
+create index if not exists idx_asset_move_asset on tai_san_di_chuyen(tai_san_id, moved_at desc);
+
+-- =========================
+-- 10) RETURN FLOW (USER -> ADMIN -> VOLUNTEER -> ADMIN)
+-- =========================
+create table if not exists yeu_cau_hoan_tra (
+  id              uuid primary key default gen_random_uuid(),
+  chien_dich_id   uuid not null references chien_dich(id) on delete cascade,
+  owner_user_id   uuid not null references users(id) on delete cascade,
+  method          return_method not null default 'DROPOFF',
+  requested_at    timestamptz not null default now(),
+  status          return_request_status not null default 'REQUESTED',
+  note            text,
+  approved_by_admin uuid references users(id) on delete set null,
+  approved_at     timestamptz,
+  scheduled_at    timestamptz,
+  location_note   text
+);
+create index if not exists idx_return_req_cd on yeu_cau_hoan_tra(chien_dich_id, status, requested_at desc);
+create index if not exists idx_return_req_owner on yeu_cau_hoan_tra(owner_user_id, requested_at desc);
+
+create table if not exists yeu_cau_hoan_tra_item (
+  id              uuid primary key default gen_random_uuid(),
+  return_request_id uuid not null references yeu_cau_hoan_tra(id) on delete cascade,
+  tai_san_id       uuid not null references tai_san(id) on delete restrict,
+  constraint uq_return_asset_once unique (return_request_id, tai_san_id)
+);
+create index if not exists idx_return_item_req on yeu_cau_hoan_tra_item(return_request_id);
+
+create table if not exists phieu_hoan_tra (
+  id                 uuid primary key default gen_random_uuid(),
+  return_request_id  uuid not null references yeu_cau_hoan_tra(id) on delete cascade,
+  processed_by_user_id uuid references users(id) on delete set null, -- volunteer
+  returned_at         timestamptz,
+  status              text not null default 'RETURNED_PENDING_CONFIRM',
+  note                text
+);
+create index if not exists idx_phieu_hoan_tra_req on phieu_hoan_tra(return_request_id);
+
+-- Su co tai san (hu hong/mat/thieu/tre han...)
+create table if not exists su_co_tai_san (
+  id            uuid primary key default gen_random_uuid(),
+  chien_dich_id uuid references chien_dich(id) on delete set null,
+  tai_san_id    uuid not null references tai_san(id) on delete cascade,
+  issue_type    issue_type not null,
+  description   text not null,
+  status        issue_status not null default 'OPEN',
+  created_at    timestamptz not null default now(),
+  resolved_by_admin uuid references users(id) on delete set null,
+  resolved_at   timestamptz,
+  resolution_note text
+);
+create index if not exists idx_issue_asset_status on su_co_tai_san(tai_san_id, status);
+
+-- =========================
+-- 11) BAO CAO/THONG KE (TOI THIEU) + FIELD REPORT
+-- =========================
+create table if not exists hoat_dong (
+  id            uuid primary key default gen_random_uuid(),
+  chien_dich_id uuid not null references chien_dich(id) on delete cascade,
+  title         text not null,
+  description   text,
+  start_at      timestamptz,
+  end_at        timestamptz,
+  status        text not null default 'OPEN',
+  created_by    uuid references users(id) on delete set null,
+  created_at    timestamptz not null default now()
+);
+
+create table if not exists bao_cao_hien_truong (
+  id            uuid primary key default gen_random_uuid(),
+  hoat_dong_id  uuid not null references hoat_dong(id) on delete cascade,
+  submitted_by  uuid references users(id) on delete set null, -- volunteer
+  submitted_at  timestamptz not null default now(),
+  lat           numeric(10,7),
+  lng           numeric(10,7),
+  content       text,
+  status        text not null default 'SUBMITTED',
+  approved_by_admin uuid references users(id) on delete set null,
+  approved_at   timestamptz
+);
+create index if not exists idx_bao_cao_hd on bao_cao_hien_truong(hoat_dong_id, status, submitted_at desc);
+
+-- =========================
+-- 12) AUDIT LOG (MINH BACH/TRUY VET)
+-- =========================
+create table if not exists audit_log (
+  id            uuid primary key default gen_random_uuid(),
+  entity_type   text not null,
+  entity_id     uuid not null,
+  action        text not null,             -- CREATE/UPDATE/STATUS_CHANGE/APPROVE/REJECT...
+  actor_user_id uuid references users(id) on delete set null,
+  at_time       timestamptz not null default now(),
+  before_json   jsonb,
+  after_json    jsonb
+);
+create index if not exists idx_audit_entity on audit_log(entity_type, entity_id, at_time desc);
+create index if not exists idx_audit_time on audit_log(at_time desc);
+
+-- =========================
+-- 13) PUBLIC SHARE (LEDGER/PAGE) - PHUC VU MINH BACH
+-- =========================
+create table if not exists public_share (
+  id            uuid primary key default gen_random_uuid(),
+  chien_dich_id uuid not null references chien_dich(id) on delete cascade,
+  token         varchar(80) unique not null,
+  content_type  text not null default 'LEDGER', -- LEDGER/REPORT/PAGE
+  expires_at    timestamptz,
+  revoked_at    timestamptz,
+  created_by_admin uuid references users(id) on delete set null,
+  created_at    timestamptz not null default now()
+);
+create index if not exists idx_public_share_cd on public_share(chien_dich_id, revoked_at);
+
+-- =========================
+-- 14) LICH SU BIEN DONG TAI KHOAN (sao ke nhan tien, khac giao_dich_tien)
+-- =========================
+-- File migration tach: doc/migration_lich_su_bien_dong_tk.sql
+create table if not exists lich_su_bien_dong_tk (
+  id              uuid primary key default gen_random_uuid(),
+  ma_gd_ngoai     text not null,
+  so_tai_khoan    text not null,
+  mo_ta           text,
+  so_tien         numeric(18, 2) not null,
+  thoi_diem       timestamptz not null,
+  nguon_sync      text not null default 'GOOGLE_APPS_SCRIPT',
+  created_at      timestamptz not null default now(),
+  updated_at      timestamptz not null default now(),
+  constraint uq_lich_su_ma_stk unique (ma_gd_ngoai, so_tai_khoan)
+);
+create index if not exists idx_lich_su_stk_time on lich_su_bien_dong_tk (so_tai_khoan, thoi_diem desc);
+
+-- =========================
+-- 15) SEED (OPTIONAL): 3 CAMPAIGN ROLES CO BAN
+-- =========================
+insert into campaign_role(code, name) values
+  ('warehouse_keeper','Phu trach diem tap ket'),
+  ('field_inspector','Tien tram/xac minh thuc dia'),
+  ('driver','Van chuyen')
+on conflict do nothing;

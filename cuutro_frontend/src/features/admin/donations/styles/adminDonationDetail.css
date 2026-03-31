@@ -1,0 +1,53 @@
+.add-page { display: grid; gap: 14px; }
+.add-topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.add-topbar h1 { margin: 0; font-size: 30px; }
+.add-topbar p { margin: 6px 0 0; color: #64748b; }
+.add-btn { border: 1px solid #dbe2ec; background: #fff; border-radius: 12px; padding: 10px 14px; font-weight: 700; cursor: pointer; }
+.add-btn--ok { background: #16a34a; border-color: #16a34a; color: #fff; }
+
+.add-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 14px; }
+.add-card { border: 1px solid #e7edf4; border-radius: 20px; background: #fff; padding: 16px; }
+.add-card--full { grid-column: 1 / -1; }
+.add-card h3 { margin: 0 0 12px; font-size: 21px; }
+.add-note { margin-top: 10px; color: #475569; }
+
+.add-info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.add-info > div { border: 1px solid #e8eef5; border-radius: 10px; padding: 10px; background: #f8fafc; }
+.add-info span { display: block; font-size: 12px; color: #64748b; margin-bottom: 4px; }
+.add-info strong { font-size: 14px; color: #0f172a; }
+
+.add-stepper { display: grid; gap: 8px; }
+.add-stepper .step { display: grid; grid-template-columns: 24px 1fr; align-items: center; gap: 8px; color: #64748b; }
+.add-stepper .step i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #cbd5e1; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; }
+.add-stepper .step.done i { background: #16a34a; border-color: #16a34a; }
+.add-stepper .step.active i { border-color: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,.2); }
+
+.add-items-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+.add-items { display: grid; gap: 10px; }
+.add-item { border: 1px solid #e8eef5; border-radius: 14px; padding: 12px; background: #fbfdff; }
+.add-item-top h4 { margin: 0; font-size: 18px; }
+.add-item-top p { margin: 4px 0 0; color: #64748b; font-size: 13px; }
+
+.add-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.add-metric { border: 1px solid #e8eef5; border-radius: 10px; padding: 10px; background: #fff; }
+.add-metric label { display: block; font-size: 12px; color: #64748b; margin-bottom: 5px; }
+.add-metric strong { font-size: 19px; color: #0f172a; }
+.add-metric .warn { color: #b45309; }
+.add-metric--editable input { width: 84px; font-size: 18px; font-weight: 700; border: 1px solid #dbe2ec; border-radius: 6px; padding: 2px 4px; text-align: right; }
+.add-metric--editable span { margin-left: 5px; color: #475569; font-weight: 700; }
+.add-link { margin-top: 6px; border: 0; background: transparent; color: #ea580c; font-size: 12px; font-weight: 700; cursor: pointer; padding: 0; }
+
+.add-progress { margin-top: 10px; }
+.add-progress > div:first-child { display: flex; justify-content: space-between; font-size: 12px; color: #475569; margin-bottom: 6px; }
+.add-progress .bar { height: 10px; border-radius: 999px; background: #e9eef4; overflow: hidden; }
+.add-progress .bar span { display: block; height: 100%; background: linear-gradient(90deg, #22c55e, #16a34a); }
+
+.add-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.add-actions button { border: 0; border-radius: 10px; height: 36px; padding: 0 12px; color: #fff; font-weight: 700; cursor: pointer; }
+.add-actions .ok { background: #16a34a; }
+.add-actions .no { background: #dc2626; }
+
+@media (max-width: 1100px) {
+  .add-grid { grid-template-columns: 1fr; }
+  .add-metrics { grid-template-columns: 1fr; }
+}

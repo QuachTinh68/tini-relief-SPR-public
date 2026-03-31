@@ -1,0 +1,257 @@
+.mdp-page {
+  background: #fff;
+}
+
+.mdp-main {
+  background: #fff;
+}
+
+.mdp-container {
+  width: min(1120px, 94vw);
+  margin: 22px auto 40px;
+}
+
+.mdp-crumb {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.84rem;
+  margin-bottom: 12px;
+  color: #4a635a;
+}
+
+.mdp-crumb a {
+  color: #1c5e45;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.mdp-hero {
+  border: 1px solid #dfe9e5;
+  border-radius: 14px;
+  background: #fff;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+.mdp-hero h1 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+}
+
+.mdp-hero p {
+  margin: 0;
+  color: #5f6368;
+  font-size: 0.9rem;
+}
+
+.mdp-asset-card {
+  border: 1px solid #dfe9e5;
+  border-radius: 14px;
+  background: #fff;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.mdp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.mdp-title {
+  font-size: 1rem;
+  font-weight: 760;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.mdp-chip {
+  border-radius: 999px;
+  padding: 5px 9px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.mdp-chip.success {
+  background: #e6f4ea;
+  color: #185f32;
+  border-color: #b8ddc1;
+}
+
+.mdp-chip.gray {
+  background: #eef2f5;
+  color: #55616a;
+  border-color: #d5dee5;
+}
+
+.mdp-chip.danger {
+  background: #fdecec;
+  color: #9f1c1c;
+  border-color: #f4b5b5;
+}
+
+.mdp-meta {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 0.84rem;
+  color: #38524a;
+}
+
+.mdp-stepper {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mdp-stepper li {
+  position: relative;
+  text-align: center;
+  font-size: 0.77rem;
+  color: #9aa4ab;
+  font-weight: 600;
+  padding: 0 5px;
+}
+
+.mdp-stepper li::before {
+  content: '';
+  width: 32px;
+  height: 32px;
+  border: 2px solid #cbd5d9;
+  border-radius: 50%;
+  display: block;
+  margin: 0 auto 7px;
+  background: #fff;
+  position: relative;
+  z-index: 2;
+}
+
+.mdp-stepper li::after {
+  content: '';
+  position: absolute;
+  left: -50%;
+  top: 15px;
+  width: 100%;
+  height: 3px;
+  background: #d4dce0;
+  z-index: 1;
+}
+
+.mdp-stepper li:first-child::after {
+  content: none;
+}
+
+.mdp-stepper li.done {
+  color: #1e8e3e;
+}
+
+.mdp-stepper li.done::before {
+  border-color: #1e8e3e;
+  background: #1e8e3e;
+}
+
+.mdp-stepper li.done::after {
+  background: #1e8e3e;
+}
+
+.mdp-stepper li.current {
+  color: #155a2f;
+  font-weight: 700;
+}
+
+.mdp-stepper li.current::before {
+  border-color: #1e8e3e;
+  background: #dff2e6;
+  box-shadow: 0 0 0 4px rgba(30, 142, 62, 0.12);
+}
+
+.mdp-step-icon {
+  width: 14px;
+  height: 14px;
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.mdp-stepper li.current .mdp-step-icon {
+  color: #1e8e3e;
+}
+
+.mdp-stepper li.pending .mdp-step-icon {
+  color: #9aa4ab;
+}
+
+.mdp-hint {
+  margin-top: 8px;
+  font-size: 0.82rem;
+  color: #405851;
+}
+
+.mdp-actions {
+  margin-top: 10px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mdp-btn {
+  border: 1px solid #c9d8d3;
+  border-radius: 10px;
+  background: #fff;
+  color: #22453b;
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 8px 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.mdp-btn.primary {
+  background: #1e8e3e;
+  border-color: #1e8e3e;
+  color: #fff;
+}
+
+.mdp-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 860px) {
+  .mdp-meta {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .mdp-stepper {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .mdp-stepper li::after {
+    content: none;
+  }
+}

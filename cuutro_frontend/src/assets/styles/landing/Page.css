@@ -1,0 +1,60 @@
+.t3-page {
+  font-family: var(--font-body);
+  background-color: var(--light-bg);
+  color: var(--text-dark);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+.t3-page a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.t3-container {
+  max-width: var(--container-width);
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.t3-btn {
+  display: inline-block;
+  padding: 12px 28px;
+  border-radius: 30px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  border: none;
+}
+
+.t3-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 20px var(--shadow);
+}
+
+.t3-btn-orange {
+  background-color: var(--primary-orange);
+  color: var(--text-light);
+}
+
+.t3-btn-green {
+  background-color: var(--primary-green);
+  color: var(--text-light);
+}
+
+.t3-btn-black {
+  background-color: var(--dark-bg);
+  color: var(--text-light);
+}
+
+.t3-heading-serif {
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+
+.t3-main {
+  display: block;
+}
+

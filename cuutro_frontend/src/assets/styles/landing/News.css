@@ -1,0 +1,137 @@
+.t3-news-sec {
+  padding: 80px 0;
+}
+
+.t3-news-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 1fr;
+  gap: 30px;
+  margin-top: 50px;
+}
+
+.t3-news-left {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.t3-news-card {
+  background: var(--light-bg);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px var(--shadow);
+  cursor: pointer;
+  border: 1px solid rgba(6, 6, 32, 0.06);
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+    box-shadow 0.4s ease;
+}
+
+.t3-news-card:hover {
+  transform: translateY(-12px);
+  box-shadow: 0 20px 40px var(--shadow);
+}
+
+.t3-news-card img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  transition: transform 0.5s;
+}
+
+.t3-news-card:hover img {
+  transform: scale(1.05);
+}
+
+.t3-news-card-content {
+  padding: 25px;
+}
+
+.t3-news-date {
+  font-size: 13px;
+  color: var(--primary-orange);
+  font-weight: bold;
+  margin-bottom: 15px;
+}
+
+.t3-news-card h3 {
+  font-size: 22px;
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
+
+.t3-news-main-img {
+  height: 350px !important;
+}
+
+.t3-news-main-title {
+  font-size: 28px;
+}
+
+.t3-news-main-desc {
+  color: var(--text-gray);
+  font-size: 15px;
+  margin-bottom: 25px;
+  line-height: 1.6;
+}
+
+.t3-news-author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--text-dark);
+}
+
+.t3-news-author i {
+  font-size: 28px;
+  color: var(--primary-green);
+}
+
+.t3-news-list {
+  background: var(--light-bg);
+  padding: 40px 30px;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px var(--shadow);
+  border: 1px solid rgba(6, 6, 32, 0.06);
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+    box-shadow 0.4s ease;
+}
+
+.t3-news-list:hover {
+  transform: translateY(-12px);
+  box-shadow: 0 20px 40px var(--shadow);
+}
+
+.t3-news-list-item {
+  border-bottom: 1px solid var(--border-light);
+  padding: 20px 0;
+  cursor: pointer;
+  transition: padding-left 0.3s;
+}
+
+.t3-news-list-item:last-child {
+  border: none;
+}
+
+.t3-news-list-item:hover {
+  padding-left: 10px;
+}
+
+.t3-news-list-item:hover h4 {
+  color: var(--primary-green);
+}
+
+.t3-news-list-item h4 {
+  font-size: 19px;
+  margin-top: 8px;
+  transition: color 0.3s;
+}
+
+@media (max-width: 900px) {
+  .t3-news-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+

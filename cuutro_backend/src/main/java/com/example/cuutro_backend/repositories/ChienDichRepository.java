@@ -1,0 +1,398 @@
+package com.example.cuutro_backend.repositories;
+
+import java.util.UUID;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import com.example.cuutro_backend.entities.ChienDich;
+import com.example.cuutro_backend.repositories.projections.CampaignActivityProjection;
+import com.example.cuutro_backend.repositories.projections.CampaignDetailProjection;
+import com.example.cuutro_backend.repositories.projections.CampaignDonorFeedProjection;
+import com.example.cuutro_backend.repositories.projections.CampaignDonorLedgerProjection;
+import com.example.cuutro_backend.repositories.projections.CampaignListItemProjection;
+import com.example.cuutro_backend.repositories.projections.CampaignNeedProjection;
+
+public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
+    @Query(value = """
+            select
+              c.id as id,
+              c.name as name,
+              c.description as description,
+              cover.file_url as imageUrl,
+              c.status as status,
+              c.public_slug as publicSlug,
+              c.fundraising_end_at as fundraisingEndAt,
+              c.created_at as createdAt,
+              coalesce((
+                select sum(coalesce(n.required_amount, n.required_qty * n.estimated_unit_value, 0))
+                from nhu_cau n
+                where n.chien_dich_id = c.id
+              ), 0) as requestedAmount,
+              coalesce((
+                select sum(t.amount)
+                from giao_dich_tien t
+                join dong_gop d on d.id = t.dong_gop_id
+                where d.chien_dich_id = c.id
+                  and t.status = 'VERIFIED'
+              ), 0) +
+              coalesce((
+                select sum(coalesce(ti.received_qty, 0) * coalesce(n.estimated_unit_value, 0))
+                from tiep_nhan_item ti
+                join dong_gop_item di on di.id = ti.dong_gop_item_id
+                join tiep_nhan tn on tn.id = ti.tiep_nhan_id
+                left join nhu_cau n on n.id = di.nhu_cau_id
+                where tn.chien_dich_id = c.id
+              ), 0) as receivedAmount,
+              coalesce((
+                select count(distinct d.user_id)
+                from dong_gop d
+                where d.chien_dich_id = c.id
+                  and d.user_id is not null
+              ), 0) as donorCount
+            from chien_dich c
+            left join lateral (
+              select a.file_url
+              from entity_attachment ea
+              join attachment a on a.id = ea.attachment_id
+              where ea.entity_type = 'yeu_cau'
+                and ea.entity_id = c.yeu_cau_id
+              order by ea.created_at desc
+              limit 1
+            ) cover on true
+            where c.id = :campaignId
+              and c.status <> 'DRAFT'
+            """, nativeQuery = true)
+    CampaignDetailProjection findCampaignDetailById(@Param("campaignId") UUID campaignId);
+
+    @Query(value = """
+            select
+              n.id as id,
+              cast(n.kind as text) as kind,
+              coalesce(v.name, n.ten_tu_do, 'Nhu cầu') as name,
+              n.unit as unit,
+              n.required_qty as requiredQty,
+              n.required_amount as requiredAmount,
+              n.estimated_unit_value as estimatedUnitValue,
+              coalesce((
+                select sum(di.pledged_qty)
+                from dong_gop_item di
+                join dong_gop d on d.id = di.dong_gop_id
+                where di.nhu_cau_id = n.id
+                  and di.pledged_qty is not null
+              ), 0) as registeredQty,
+              coalesce((
+                select sum(ti.received_qty)
+                from tiep_nhan_item ti
+                join dong_gop_item di on di.id = ti.dong_gop_item_id
+                where di.nhu_cau_id = n.id
+                  and ti.received_qty is not null
+              ), 0) as receivedQty,
+              coalesce((
+                select sum(t.amount)
+                from giao_dich_tien t
+                join dong_gop d on d.id = t.dong_gop_id
+                join dong_gop_item di on di.dong_gop_id = d.id
+                where di.nhu_cau_id = n.id
+                  and t.status = 'VERIFIED'
+              ), 0) as receivedAmount
+            from nhu_cau n
+            left join vat_pham v on v.id = n.vat_pham_id
+            where n.chien_dich_id = :campaignId
+              and n.status = 'OPEN'
+            order by n.priority asc, n.created_at asc
+            """, nativeQuery = true)
+    java.util.List<CampaignNeedProjection> findCampaignNeedsByCampaignId(@Param("campaignId") UUID campaignId);
+
+    @Query(value = """
+            select
+              h.id as id,
+              h.title as title,
+              h.description as description,
+              h.created_at as created_at,
+              h.start_at as start_at
+            from hoat_dong h
+            where h.chien_dich_id = :campaignId
+            order by coalesce(h.start_at, h.created_at) desc nulls last
+            limit 30
+            """, nativeQuery = true)
+    java.util.List<CampaignActivityProjection> findCampaignActivitiesByCampaignId(@Param("campaignId") UUID campaignId);
+
+    @Query(value = """
+            select
+              d.id as id,
+              d.created_at as created_at,
+              case when d.is_anonymous then 'Ẩn danh' else coalesce(u.full_name, 'Người ủng hộ') end as donor_name,
+              coalesce((
+                select sum(t.amount)
+                from giao_dich_tien t
+                where t.dong_gop_id = d.id
+                  and t.status = 'VERIFIED'
+              ), 0) as verified_cash,
+              (
+                select cast(di.kind as text)
+                from dong_gop_item di
+                where di.dong_gop_id = d.id
+                order by di.id
+                limit 1
+              ) as first_item_kind,
+              (
+                select di.pledged_qty
+                from dong_gop_item di
+                where di.dong_gop_id = d.id
+                order by di.id
+                limit 1
+              ) as first_item_qty,
+              (
+                select di.unit
+                from dong_gop_item di
+                where di.dong_gop_id = d.id
+                order by di.id
+                limit 1
+              ) as first_item_unit,
+              (
+                select coalesce(vp.name, di.ten_tu_do, nc.ten_tu_do, 'Đóng góp')
+                from dong_gop_item di
+                left join nhu_cau nc on nc.id = di.nhu_cau_id
+                left join vat_pham vp on vp.id = coalesce(di.vat_pham_id, nc.vat_pham_id)
+                where di.dong_gop_id = d.id
+                order by di.id
+                limit 1
+              ) as first_need_label,
+              (
+                select coalesce(
+                  di.pledged_qty,
+                  case when cast(di.kind as text) <> 'CASH' then 1 else 0 end
+                )
+                from dong_gop_item di
+                where di.dong_gop_id = d.id
+                order by di.id
+                limit 1
+              ) as first_pledged_qty,
+              (
+                select coalesce(
+                  di.unit,
+                  nc.unit,
+                  case
+                    when cast(di.kind as text) = 'ASSET' then 'chiếc'
+                    when cast(di.kind as text) = 'ITEM' then 'đơn vị'
+                    else ''
+                  end
+                )
+                from dong_gop_item di
+                left join nhu_cau nc on nc.id = di.nhu_cau_id
+                where di.dong_gop_id = d.id
+                order by di.id
+                limit 1
+              ) as first_unit,
+              (
+                select coalesce(di.pledged_amount, 0)
+                from dong_gop_item di
+                where di.dong_gop_id = d.id
+                order by di.id
+                limit 1
+              ) as first_pledged_amount
+            from dong_gop d
+            left join users u on u.id = d.user_id
+            where d.chien_dich_id = :campaignId
+            order by d.created_at desc
+            limit 20
+            """, nativeQuery = true)
+    java.util.List<CampaignDonorFeedProjection> findRecentDonationsByCampaignId(@Param("campaignId") UUID campaignId);
+
+    @Query(value = """
+            select
+              d.id as donation_id,
+              d.created_at as created_at,
+              case
+                when d.is_anonymous then 'Người ủng hộ ẩn danh'
+                else coalesce(
+                  (select max(t.counterparty_name) from giao_dich_tien t
+                   where t.dong_gop_id = d.id and t.counterparty_name is not null and trim(t.counterparty_name) <> ''),
+                  u.full_name,
+                  d.donor_display_name,
+                  'Người ủng hộ'
+                )
+              end as donor_name,
+              coalesce((
+                select sum(t.amount)
+                from giao_dich_tien t
+                where t.dong_gop_id = d.id
+                  and cast(t.status as text) = 'VERIFIED'
+              ), 0) as display_cash,
+              (
+                select cast(t.status as text)
+                from giao_dich_tien t
+                where t.dong_gop_id = d.id
+                order by t.id
+                limit 1
+              ) as cash_payment_status,
+              (
+                select t.paid_at
+                from giao_dich_tien t
+                where t.dong_gop_id = d.id
+                order by t.id
+                limit 1
+              ) as cash_paid_at,
+              cast(di.kind as text) as first_item_kind,
+              di.nhu_cau_id as first_need_id,
+              coalesce(vp.name, di.ten_tu_do, nc.ten_tu_do, 'Đóng góp') as first_need_label,
+              coalesce(
+                di.pledged_qty,
+                case when cast(di.kind as text) <> 'CASH' then 1 else 0 end
+              ) as first_pledged_qty,
+              coalesce(
+                di.unit,
+                nc.unit,
+                case
+                  when cast(di.kind as text) = 'ASSET' then 'chiếc'
+                  when cast(di.kind as text) = 'ITEM' then 'đơn vị'
+                  else ''
+                end
+              ) as first_unit,
+              coalesce(di.pledged_amount, 0) as first_pledged_amount
+            from dong_gop d
+            left join users u on u.id = d.user_id
+            join dong_gop_item di on di.dong_gop_id = d.id
+            left join nhu_cau nc on nc.id = di.nhu_cau_id
+            left join vat_pham vp on vp.id = coalesce(di.vat_pham_id, nc.vat_pham_id)
+            where d.chien_dich_id = :campaignId
+              and lower(coalesce(di.unit, '')) not in ('liên hệ', 'lien he', 'tệp', 'tep')
+              and (
+                cast(di.kind as text) <> 'CASH'
+                or exists (
+                  select 1
+                  from giao_dich_tien tv
+                  where tv.dong_gop_id = d.id
+                    and cast(tv.status as text) = 'VERIFIED'
+                )
+              )
+              and (:q is null or :q = '' or (
+                (case when d.is_anonymous then 'Nguoi ung ho an danh' else coalesce(u.full_name, d.donor_display_name, '') end) ilike concat('%', :q, '%')
+                or exists (
+                  select 1 from giao_dich_tien tq
+                  where tq.dong_gop_id = d.id
+                    and coalesce(tq.counterparty_name, '') ilike concat('%', :q, '%')
+                )
+              ))
+              and (:kind is null or :kind = '' or cast(di.kind as text) = :kind)
+              and (:needId is null or di.nhu_cau_id = :needId)
+            order by d.created_at desc, di.id
+            limit 200
+            """, nativeQuery = true)
+    java.util.List<CampaignDonorLedgerProjection> findDonationLedgerByCampaignId(
+            @Param("campaignId") UUID campaignId,
+            @Param("q") String q,
+            @Param("kind") String kind,
+            @Param("needId") UUID needId
+    );
+
+    @Query(value = """
+            select
+              c.id as id,
+              c.name as name,
+              c.description as description,
+              cast(c.status as text) as status,
+              cast(c.support_status as text) as supportStatus,
+              c.is_sos as isSos,
+              c.verified_at as verifiedAt,
+              coalesce(y.normalized_address, y.address_text, 'Chưa cập nhật địa điểm') as location,
+              coalesce(dm_primary.name, 'Chưa phân loại') as categoryName,
+              cover.file_url as imageUrl,
+              c.fundraising_end_at as fundraisingEndAt,
+              c.created_at as createdAt,
+              coalesce((
+                select sum(n.required_amount)
+                from nhu_cau n
+                where n.chien_dich_id = c.id
+                  and n.required_amount is not null
+              ), 0) as requestedAmount,
+              coalesce((
+                select sum(t.amount)
+                from giao_dich_tien t
+                join dong_gop d on d.id = t.dong_gop_id
+                where d.chien_dich_id = c.id
+                  and t.status = 'VERIFIED'
+              ), 0) as receivedAmount,
+              coalesce((
+                select count(distinct d.user_id)
+                from dong_gop d
+                where d.chien_dich_id = c.id
+                  and d.user_id is not null
+              ), 0) as donorCount
+            from chien_dich c
+            left join yeu_cau y on y.id = c.yeu_cau_id
+            left join lateral (
+              select dm.name
+              from chien_dich_danh_muc cdm
+              join danh_muc dm on dm.id = cdm.danh_muc_id
+              where cdm.chien_dich_id = c.id
+              order by cdm.is_primary desc, cdm.created_at asc
+              limit 1
+            ) dm_primary on true
+            left join lateral (
+              select a.file_url
+              from entity_attachment ea
+              join attachment a on a.id = ea.attachment_id
+              where ea.entity_type = 'yeu_cau'
+                and ea.entity_id = c.yeu_cau_id
+              order by ea.created_at desc
+              limit 1
+            ) cover on true
+            where c.status <> 'DRAFT'
+              and (:status is null or :status = '' or c.status = cast(:status as chien_dich_status))
+              and (
+                :search is null or :search = ''
+                or c.name ilike concat('%', :search, '%')
+                or coalesce(c.description, '') ilike concat('%', :search, '%')
+              )
+              and (
+                :category is null or :category = ''
+                or exists (
+                  select 1
+                  from chien_dich_danh_muc cdm2
+                  join danh_muc dm2 on dm2.id = cdm2.danh_muc_id
+                  where cdm2.chien_dich_id = c.id
+                    and (
+                      dm2.code ilike concat('%', :category, '%')
+                      or dm2.name ilike concat('%', :category, '%')
+                    )
+                )
+              )
+            order by c.created_at desc
+            """,
+            countQuery = """
+            select count(*)
+            from chien_dich c
+            where c.status <> 'DRAFT'
+              and (:status is null or :status = '' or c.status = cast(:status as chien_dich_status))
+              and (
+                :search is null or :search = ''
+                or c.name ilike concat('%', :search, '%')
+                or coalesce(c.description, '') ilike concat('%', :search, '%')
+              )
+              and (
+                :category is null or :category = ''
+                or exists (
+                  select 1
+                  from chien_dich_danh_muc cdm2
+                  join danh_muc dm2 on dm2.id = cdm2.danh_muc_id
+                  where cdm2.chien_dich_id = c.id
+                    and (
+                      dm2.code ilike concat('%', :category, '%')
+                      or dm2.name ilike concat('%', :category, '%')
+                    )
+                )
+              )
+            """,
+            nativeQuery = true)
+    Page<CampaignListItemProjection> findCampaignListItems(
+            @Param("status") String status,
+            @Param("category") String category,
+            @Param("search") String search,
+            Pageable pageable
+    );
+}

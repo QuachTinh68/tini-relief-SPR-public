@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: cuutro_backend
+  profiles:
+    active: local

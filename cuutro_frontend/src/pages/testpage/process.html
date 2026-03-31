@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quy trình thanh toán</title>
+  <style>
+    .container {
+    width: 100%;
+    margin: 50px auto;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  
+  .progressbar {
+    counter-reset: step;
+    display: flex;
+    justify-content: space-between;
+    list-style: none;
+    padding: 0;
+  }
+  
+  .progressbar li {
+    position: relative;
+    text-align: center;
+    flex: 1;
+    color: #bdc3c7; /* Màu chữ bước chưa tới */
+    font-size: 14px;
+    font-weight: 500;
+  }
+  
+  /* Tạo vòng tròn số */
+  .progressbar li:before {
+    content: counter(step);
+    counter-increment: step;
+    width: 35px;
+    height: 35px;
+    line-height: 35px;
+    border: 2px solid #bdc3c7;
+    display: block;
+    text-align: center;
+    margin: 0 auto 10px auto;
+    border-radius: 50%;
+    background-color: white;
+    transition: all 0.3s ease;
+    position: relative;
+    z-index: 2;
+  }
+  
+  /* Tạo đường nối giữa các bước */
+  .progressbar li:after {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 3px;
+    background-color: #bdc3c7;
+    top: 18px; /* Giữa vòng tròn */
+    left: -50%; /* Nối từ giữa bước trước */
+    z-index: 1;
+    transition: all 0.3s ease;
+  }
+  
+  /* Loại bỏ đường nối của bước đầu tiên */
+  .progressbar li:first-child:after {
+    content: none;
+  }
+
+  /* Màu theo từng trạng thái */
+  .progressbar li.state-registered { color: #F9A825; }
+  .progressbar li.state-approved { color: #E67E22; }
+  .progressbar li.state-shipping { color: #2980B9; }
+  .progressbar li.state-delivered { color: #27AE60; }
+
+  .progressbar li.state-registered:before { border-color: #F9A825; }
+  .progressbar li.state-approved:before { border-color: #E67E22; }
+  .progressbar li.state-shipping:before { border-color: #2980B9; }
+  .progressbar li.state-delivered:before { border-color: #27AE60; }
+
+  /* Bước đã hoàn thành */
+  .progressbar li.active.state-registered:before,
+  .progressbar li.active.state-approved:before,
+  .progressbar li.active.state-delivered:before {
+    color: white;
+    content: "✓";
+  }
+
+  .progressbar li.active.state-registered:before { background-color: #F9A825; }
+  .progressbar li.active.state-approved:before { background-color: #E67E22; }
+  .progressbar li.active.state-delivered:before { background-color: #27AE60; }
+
+  /* Bước hiện tại */
+  .progressbar li.current.state-shipping:before {
+    background-color: #2980B9;
+    color: white;
+    content: "●";
+    font-size: 13px;
+  }
+
+  /* Màu đường nối theo tiến trình */
+  .progressbar li.active.state-registered + li:after { background-color: #F9A825; }
+  .progressbar li.active.state-approved + li:after { background-color: #E67E22; }
+  .progressbar li.current.state-shipping + li:after { background-color: #2980B9; }
+</style>
+</head>
+<body>
+  <div class="container">
+    <ul class="progressbar">
+      <li class="active state-registered">Đã đăng ký</li>
+      <li class="active state-approved">Đã duyệt</li>
+      <li class="current state-shipping">Đang vận chuyển</li>
+      <li class="state-delivered">Đã giao</li>
+    </ul>
+  </div>

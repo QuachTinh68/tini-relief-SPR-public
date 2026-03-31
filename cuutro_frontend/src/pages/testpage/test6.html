@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chi tiết chiến dịch cứu trợ</title>
+  <style>
+    :root {
+      --green: #0c8c5c;
+      --green-dark: #086b47;
+      --orange: #ff9800;
+      --orange-dark: #e68900;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --soft: #f5f7f8;
+      --card: #ffffff;
+      --line: #e5e7eb;
+      --danger: #dc2626;
+      --warn: #d97706;
+      --ok: #059669;
+      --shadow: 0 14px 34px rgba(15, 23, 42, 0.06);
+      --radius: 22px;
+      --container: 1160px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--soft);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    img { max-width: 100%; display: block; }
+    button, input, select, textarea { font: inherit; }
+    a { text-decoration: none; color: inherit; }
+
+    .container {
+      width: min(var(--container), calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255,255,255,.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      min-height: 72px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--green), #1db57a);
+      color: #fff;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-primary {
+      background: var(--orange);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(255,152,0,.22);
+    }
+
+    .btn-primary:hover { background: var(--orange-dark); }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--green);
+      border: 1px solid rgba(12,140,92,.18);
+    }
+
+    .btn-soft {
+      background: rgba(12,140,92,.08);
+      color: var(--green);
+    }
+
+    .btn-block { width: 100%; }
+
+    .hero {
+      padding: 24px 0 18px;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, #11382d 0%, var(--green) 58%, #16a56d 100%);
+      color: #fff;
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.12fr .88fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: .82rem;
+      font-weight: 700;
+      background: rgba(255,255,255,.14);
+      color: #fff;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.9rem, 4vw, 3rem);
+      line-height: 1.08;
+      font-family: Georgia, "Times New Roman", serif;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      color: rgba(255,255,255,.9);
+      margin-bottom: 18px;
+      max-width: 760px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hero-cover {
+      border-radius: 22px;
+      overflow: hidden;
+      position: relative;
+      min-height: 280px;
+      background: #dbe7e1;
+    }
+
+    .hero-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .hero-mini {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      background: rgba(255,255,255,.94);
+      color: var(--text);
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-mini small {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .hero-mini strong {
+      font-size: .96rem;
+      line-height: 1.3;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) 390px;
+      gap: 24px;
+      align-items: start;
+      padding-bottom: 70px;
+    }
+
+    .main {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .aside {
+      position: sticky;
+      top: 92px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(15, 23, 42, 0.04);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      line-height: 1.2;
+      font-family: Georgia, "Times New Roman", serif;
+      margin-bottom: 10px;
+    }
+
+    .section-desc {
+      color: var(--muted);
+      font-size: .98rem;
+    }
+
+    .overview-grid {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fafbfc;
+      padding: 16px;
+    }
+
+    .metric small {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .metric strong {
+      font-size: 1.16rem;
+    }
+
+    .campaign-progress {
+      margin-top: 16px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      background: linear-gradient(180deg, #fff 0%, #fafbfc 100%);
+    }
+
+    .campaign-progress .top {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .campaign-progress .amount {
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: var(--green);
+    }
+
+    .bar {
+      width: 100%;
+      height: 11px;
+      border-radius: 999px;
+      background: #eceff3;
+      overflow: hidden;
+    }
+
+    .bar > span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--orange), #ffbf4d);
+    }
+
+    .progress-note {
+      color: var(--muted);
+      margin-top: 10px;
+      font-size: .92rem;
+    }
+
+    .needs-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .need-row {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      background: #fff;
+    }
+
+    .need-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .need-title {
+      font-weight: 800;
+      font-size: 1rem;
+      margin-bottom: 2px;
+    }
+
+    .need-sub {
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .need-percent {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(12,140,92,.08);
+      color: var(--green);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: .86rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .need-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: .8rem;
+      font-weight: 800;
+      border: 1px solid var(--line);
+    }
+
+    .pill.total {
+      background: rgba(12,140,92,.06);
+      color: var(--green-dark);
+      border-color: rgba(12,140,92,.14);
+    }
+
+    .pill.actual {
+      background: rgba(16,185,129,.08);
+      color: var(--ok);
+      border-color: rgba(16,185,129,.18);
+    }
+
+    .pill.registered {
+      background: rgba(255,152,0,.10);
+      color: #a96400;
+      border-color: rgba(255,152,0,.18);
+    }
+
+    .pill.remaining {
+      background: rgba(220,38,38,.06);
+      color: var(--danger);
+      border-color: rgba(220,38,38,.12);
+    }
+
+    .need-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .tabs-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .tabs-header {
+      display: flex;
+      align-items: center;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .tab-btn {
+      position: relative;
+      border: none;
+      background: transparent;
+      padding: 18px 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #7a8490;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      color: var(--orange);
+    }
+
+    .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      width: 100%;
+      height: 3px;
+      background: var(--orange);
+    }
+
+    .tabs-body {
+      padding: 20px;
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .story-text {
+      font-size: 1rem;
+      line-height: 1.8;
+    }
+
+    .story-text p { margin-bottom: 18px; }
+
+    .story-text.collapsed {
+      max-height: 260px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .story-text.collapsed::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 80px;
+      background: linear-gradient(to bottom, rgba(255,255,255,0), #fff 82%);
+    }
+
+    .see-more {
+      border: none;
+      background: transparent;
+      color: var(--orange);
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .list-item {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fafbfc;
+      padding: 16px;
+    }
+
+    .list-item small {
+      display: block;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .donation-card h3 {
+      font-size: 1.28rem;
+      margin-bottom: 4px;
+    }
+
+    .mode-tabs {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: #f0f3f6;
+      padding: 6px;
+      border-radius: 16px;
+    }
+
+    .mode-btn {
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      padding: 10px 8px;
+      font-size: .86rem;
+      font-weight: 800;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: #fff;
+      color: var(--green);
+      box-shadow: 0 4px 12px rgba(0,0,0,.05);
+    }
+
+    .panel { display: none; margin-top: 16px; }
+    .panel.active { display: block; }
+
+    .hint {
+      border: 1px solid var(--line);
+      background: linear-gradient(135deg, rgba(12,140,92,.07), rgba(255,152,0,.07));
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .hint strong { display: block; margin-bottom: 4px; }
+    .hint span { color: var(--muted); font-size: .92rem; }
+
+    .field {
+      margin-top: 12px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: .9rem;
+      font-weight: 800;
+    }
+
+    .input,
+    .select,
+    .textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px 14px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    .textarea {
+      min-height: 88px;
+      resize: vertical;
+    }
+
+    .input:focus,
+    .select:focus,
+    .textarea:focus {
+      border-color: rgba(12,140,92,.35);
+      box-shadow: 0 0 0 4px rgba(12,140,92,.08);
+    }
+
+    .amount-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .amount-btn {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      background: #fff;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .amount-btn.active,
+    .amount-btn:hover {
+      background: rgba(255,152,0,.08);
+      border-color: rgba(255,152,0,.35);
+      color: #a35c00;
+    }
+
+    .resource-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .resource-card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      background: #fff;
+    }
+
+    .resource-card.selected {
+      border-color: rgba(12,140,92,.35);
+      box-shadow: 0 0 0 4px rgba(12,140,92,.06);
+    }
+
+    .resource-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .resource-top h4 {
+      font-size: .98rem;
+      margin-bottom: 2px;
+    }
+
+    .resource-top small {
+      color: var(--muted);
+    }
+
+    .pick {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-size: .82rem;
+      font-weight: 700;
+      background: #f9fbfc;
+      white-space: nowrap;
+    }
+
+    .pick input { accent-color: var(--green); }
+
+    .resource-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .resource-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .resource-note {
+      color: var(--muted);
+      font-size: .84rem;
+      margin-top: 8px;
+    }
+
+    .summary {
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      background: #fafbfc;
+    }
+
+    .summary h4 {
+      font-size: .98rem;
+      margin-bottom: 8px;
+    }
+
+    .summary ul {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      font-size: .92rem;
+    }
+
+    .summary li {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .summary li span { flex: 1; }
+
+    .summary-total {
+      padding-top: 8px;
+      margin-top: 6px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .summary-mode {
+      color: var(--muted);
+      font-size: .82rem;
+      margin-left: 8px;
+    }
+
+    .qr-box {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px;
+      text-align: center;
+      background: linear-gradient(180deg, #fff 0%, #fafbfc 100%);
+      margin-top: 16px;
+    }
+
+    .bank-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .bank-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 12px;
+      background: #fff;
+      font-weight: 800;
+    }
+
+    .bank-chip img {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+    }
+
+    .qr-box img.qr {
+      width: 100%;
+      max-width: 270px;
+      aspect-ratio: 1;
+      margin: 0 auto 12px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 10px;
+      background: #fff;
+    }
+
+    .info-grid {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+      text-align: left;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 11px 12px;
+      background: #fff;
+      font-size: .92rem;
+    }
+
+    .info-row span { color: var(--muted); }
+    .info-row strong { text-align: right; }
+
+    .organizer {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .avatar {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--orange), #ffc347);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      flex: 0 0 auto;
+    }
+
+    .sticky-mobile {
+      display: none;
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      z-index: 30;
+      background: rgba(255,255,255,.94);
+      border: 1px solid rgba(15,23,42,.06);
+      border-radius: 18px;
+      box-shadow: 0 18px 40px rgba(0,0,0,.12);
+      padding: 10px;
+      gap: 10px;
+      backdrop-filter: blur(10px);
+    }
+
+    @media (max-width: 1120px) {
+      .layout { grid-template-columns: 1fr; }
+      .aside { position: static; }
+      .hero-grid { grid-template-columns: 1fr; }
+      .overview-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 820px) {
+      .overview-grid,
+      .hero-mini,
+      .resource-controls,
+      .amount-grid,
+      .mode-tabs,
+      .top-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-card, .card { padding: 18px; }
+      .tabs-body { padding: 18px; }
+      .tabs-header .tab-btn { padding: 16px 16px; }
+      .sticky-mobile {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      body { padding-bottom: 90px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">❤</div>
+        <span>Gây Quỹ Việt</span>
+      </div>
+      <div class="top-actions">
+        <a class="btn btn-secondary" href="#campaign-tabs">Câu chuyện</a>
+        <a class="btn btn-primary" href="#donate-box">Ủng hộ ngay</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-card">
+          <div class="hero-grid">
+            <div>
+              <div class="hero-badges">
+                <span class="badge">Khẩn cấp</span>
+                <span class="badge">Tiền + hiện vật + phương tiện</span>
+                <span class="badge">VietQR</span>
+              </div>
+
+              <h1>Cứu trợ vùng ngập sâu: hỗ trợ thuyền, gạo, nước sạch và nhu yếu phẩm đến đúng nơi đang thiếu</h1>
+
+              <p>
+                Trang này được rút gọn để người xem thấy ngay điều quan trọng nhất: chiến dịch đang thiếu gì, tiến độ từng nhu cầu ra sao và có thể ủng hộ theo đúng hình thức phù hợp nhất.
+              </p>
+
+              <div class="hero-actions">
+                <a class="btn btn-primary" href="#donate-box">Ủng hộ ngay</a>
+                <a class="btn btn-secondary" href="#needs-section">Xem nhu cầu</a>
+              </div>
+            </div>
+
+            <div class="hero-cover">
+              <img src="https://images.unsplash.com/photo-1527631746610-bca00a040d60?auto=format&fit=crop&w=1200&q=80" alt="Hoạt động cứu trợ cộng đồng" />
+              <div class="hero-mini">
+                <div>
+                  <small>Đơn vị tiếp nhận</small>
+                  <strong>Ban điều phối cứu trợ miền Trung</strong>
+                </div>
+                <div>
+                  <small>Khu vực ưu tiên</small>
+                  <strong>Huế · Quảng Trị · Quảng Bình</strong>
+                </div>
+                <div>
+                  <small>Hotline</small>
+                  <strong>078 268 5555</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="container layout">
+      <div class="main">
+        <section class="card">
+          <h2 class="section-title">Tổng quan chiến dịch</h2>
+          <p class="section-desc">
+            Chỉ giữ những thông tin cần để ra quyết định nhanh: mục tiêu, đã đạt, thời gian còn lại và lượt ủng hộ.
+          </p>
+
+          <div class="overview-grid">
+            <div class="metric">
+              <small>Mục tiêu quy đổi tổng</small>
+              <strong>850.000.000 đ</strong>
+            </div>
+            <div class="metric">
+              <small>Đã huy động</small>
+              <strong>356.500.000 đ</strong>
+            </div>
+            <div class="metric">
+              <small>Lượt ủng hộ</small>
+              <strong>1.284</strong>
+            </div>
+            <div class="metric">
+              <small>Thời gian còn lại</small>
+              <strong>18 ngày</strong>
+            </div>
+          </div>
+
+          <div class="campaign-progress">
+            <div class="top">
+              <div>
+                <div class="amount">41,9%</div>
+                <div class="section-desc">Tỷ lệ hoàn thành theo tổng nhu cầu quy đổi</div>
+              </div>
+              <strong>356.500.000 / 850.000.000 đ</strong>
+            </div>
+            <div class="bar"><span style="width:41.9%"></span></div>
+            <div class="progress-note">Ưu tiên hiện tại là hoàn tất nhóm nhu cầu khẩn cấp để hàng và phương tiện vào được vùng ngập sâu.</div>
+          </div>
+        </section>
+
+        <section class="card" id="needs-section">
+          <h2 class="section-title">Nhu cầu chính</h2>
+          <p class="section-desc">
+            Thu gọn còn 4 nhóm nhu cầu quan trọng nhất, mỗi nhóm đều có tổng nhu cầu, thực nhận, đã đăng ký, còn mở và % tiến độ.
+          </p>
+
+          <div class="needs-list">
+            <article class="need-row">
+              <div class="need-head">
+                <div>
+                  <div class="need-title">Thuyền máy cứu trợ</div>
+                  <div class="need-sub">Tổng nhu cầu: 8 chiếc · tiếp cận vùng cô lập và vận chuyển đợt đầu</div>
+                </div>
+                <span class="need-percent">37,5%</span>
+              </div>
+              <div class="bar"><span style="width:37.5%; background:linear-gradient(90deg, var(--green), #39c28d);"></span></div>
+              <div class="need-stats">
+                <span class="pill total">Tổng: 8 chiếc</span>
+                <span class="pill actual">Thực nhận: 2 chiếc</span>
+                <span class="pill registered">Đã đăng ký: 1 chiếc</span>
+                <span class="pill remaining">Còn mở: 5 chiếc</span>
+              </div>
+              <div class="need-actions">
+                <button class="btn btn-soft" onclick="openNeedDonate('vehicle','Thuyen may')">Đóng góp thuyền</button>
+                <button class="btn btn-secondary" onclick="openNeedDonate('cash','Thue thuyen va nhien lieu')">Tài trợ tiền thuê</button>
+              </div>
+            </article>
+
+            <article class="need-row">
+              <div class="need-head">
+                <div>
+                  <div class="need-title">Gạo cứu trợ</div>
+                  <div class="need-sub">Tổng nhu cầu: 12.000 kg · phát theo suất hộ gia đình</div>
+                </div>
+                <span class="need-percent">45%</span>
+              </div>
+              <div class="bar"><span style="width:45%; background:linear-gradient(90deg, var(--green), #39c28d);"></span></div>
+              <div class="need-stats">
+                <span class="pill total">Tổng: 12.000 kg</span>
+                <span class="pill actual">Thực nhận: 5.400 kg</span>
+                <span class="pill registered">Đã đăng ký: 800 kg</span>
+                <span class="pill remaining">Còn mở: 5.800 kg</span>
+              </div>
+              <div class="need-actions">
+                <button class="btn btn-soft" onclick="openNeedDonate('goods','Gao')">Đóng góp gạo</button>
+                <button class="btn btn-secondary" onclick="openNeedDonate('cash','Mua gao nuoc sach')">Ủng hộ tiền mua gạo</button>
+              </div>
+            </article>
+
+            <article class="need-row">
+              <div class="need-head">
+                <div>
+                  <div class="need-title">Nước sạch</div>
+                  <div class="need-sub">Tổng nhu cầu: 1.000 thùng · cho khu sơ tán và vùng ngập kéo dài</div>
+                </div>
+                <span class="need-percent">42%</span>
+              </div>
+              <div class="bar"><span style="width:42%; background:linear-gradient(90deg, var(--green), #39c28d);"></span></div>
+              <div class="need-stats">
+                <span class="pill total">Tổng: 1.000 thùng</span>
+                <span class="pill actual">Thực nhận: 420 thùng</span>
+                <span class="pill registered">Đã đăng ký: 120 thùng</span>
+                <span class="pill remaining">Còn mở: 460 thùng</span>
+              </div>
+              <div class="need-actions">
+                <button class="btn btn-soft" onclick="openNeedDonate('goods','Nuoc sach')">Đóng góp nước sạch</button>
+                <button class="btn btn-secondary" onclick="openNeedDonate('cash','Mua gao nuoc sach')">Ủng hộ tiền</button>
+              </div>
+            </article>
+
+            <article class="need-row">
+              <div class="need-head">
+                <div>
+                  <div class="need-title">Nguồn lực hậu cần</div>
+                  <div class="need-sub">Tổng nhu cầu: 20 ca/người · kho bãi, vận chuyển, bốc xếp</div>
+                </div>
+                <span class="need-percent">45%</span>
+              </div>
+              <div class="bar"><span style="width:45%; background:linear-gradient(90deg, var(--green), #39c28d);"></span></div>
+              <div class="need-stats">
+                <span class="pill total">Tổng: 20 ca/người</span>
+                <span class="pill actual">Thực nhận: 9 ca/người</span>
+                <span class="pill registered">Đã đăng ký: 5 ca/người</span>
+                <span class="pill remaining">Còn mở: 11 ca/người</span>
+              </div>
+              <div class="need-actions">
+                <button class="btn btn-soft" onclick="openNeedDonate('support','Van chuyen hang cuu tro')">Đăng ký hỗ trợ</button>
+                <button class="btn btn-secondary" onclick="openNeedDonate('vehicle','Tai tro nhien lieu')">Hỗ trợ phương tiện</button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="tabs-card" id="campaign-tabs">
+          <div class="tabs-header">
+            <button class="tab-btn active" data-tab="story">Câu chuyện</button>
+            <button class="tab-btn" data-tab="updates">Hoạt động</button>
+            <button class="tab-btn" data-tab="donors">Ủng hộ</button>
+          </div>
+
+          <div class="tabs-body">
+            <div class="tab-pane active" id="story">
+              <div class="story-text collapsed" id="storyText">
+                <p>
+                  Nhiều xã vùng trũng đang bị cô lập sau mưa lớn kéo dài. Có nơi nước ngập sâu, đường bộ chia cắt, người dân phải chờ hỗ trợ qua đường thủy. Nếu thiếu thuyền máy, ghe nhỏ và lực lượng vận chuyển phối hợp, hàng cứu trợ dù có sẵn cũng không thể đến đúng điểm cần.
+                </p>
+                <p>
+                  Vì vậy chiến dịch này không chỉ nhận tiền mặt mà còn tiếp nhận hiện vật, phương tiện và nguồn lực hỗ trợ. Mục tiêu là để người ủng hộ nhìn thấy chính xác chiến dịch đang thiếu gì ở thời điểm hiện tại và đóng góp đúng phần mình có thể hỗ trợ.
+                </p>
+              </div>
+              <button class="see-more" id="seeMoreBtn">Xem thêm</button>
+            </div>
+
+            <div class="tab-pane" id="updates">
+              <div class="list">
+                <div class="list-item">
+                  <strong>Hoàn thành 2 đợt phát hàng bằng đường thủy</strong>
+                  <small>08/10/2025 · 3 thuyền máy, 1 ghe nhỏ, 4 điểm dân cư</small>
+                </div>
+                <div class="list-item">
+                  <strong>Bổ sung 1 kho trung chuyển tại Huế</strong>
+                  <small>07/10/2025 · giảm ùn ứ và rút ngắn thời gian phân tuyến</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-pane" id="donors">
+              <div class="list">
+                <div class="list-item">
+                  <strong>Nguyễn Văn A · 1.000.000 đ</strong>
+                  <small>Ủng hộ tiền mua gạo</small>
+                </div>
+                <div class="list-item">
+                  <strong>Nhóm thiện nguyện B · hiện vật</strong>
+                  <small>Đăng ký 1 ghe nhỏ</small>
+                </div>
+                <div class="list-item">
+                  <strong>Doanh nghiệp D · nguồn lực</strong>
+                  <small>Hỗ trợ kho bãi 5 ngày</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="aside" id="donate-box">
+        <section class="card donation-card">
+          <h3>Ủng hộ chiến dịch</h3>
+          <p class="section-desc">Chọn đúng loại hỗ trợ. Phần nào cần thanh toán tiền mới dùng VietQR.</p>
+
+          <div class="mode-tabs">
+            <button class="mode-btn active" data-mode="cash">Tiền</button>
+            <button class="mode-btn" data-mode="goods">Hiện vật</button>
+            <button class="mode-btn" data-mode="vehicle">Phương tiện</button>
+            <button class="mode-btn" data-mode="support">Nguồn lực</button>
+          </div>
+
+          <div class="panel active" id="panel-cash">
+            <div class="hint">
+              <strong>Ủng hộ tiền mặt linh hoạt</strong>
+              <span>Phù hợp khi chiến dịch cần mua bổ sung nhanh hoặc thuê phương tiện.</span>
+            </div>
+
+            <div class="field">
+              <label>Ưu tiên sử dụng</label>
+              <select id="cashPurpose" class="select">
+                <option value="Ho tro khan cap">Hỗ trợ khẩn cấp</option>
+                <option value="Thue thuyen va nhien lieu">Thuê thuyền và nhiên liệu</option>
+                <option value="Mua gao nuoc sach">Mua gạo, nước sạch</option>
+                <option value="Mua nhu yeu pham">Mua nhu yếu phẩm</option>
+              </select>
+            </div>
+
+            <div class="amount-grid">
+              <button class="amount-btn" data-amount="200000">200.000 đ</button>
+              <button class="amount-btn active" data-amount="500000">500.000 đ</button>
+              <button class="amount-btn" data-amount="1000000">1.000.000 đ</button>
+              <button class="amount-btn" data-amount="2000000">2.000.000 đ</button>
+            </div>
+
+            <div class="field">
+              <label>Số tiền tùy chỉnh</label>
+              <input id="amountInput" class="input" type="number" min="10000" step="1000" value="500000" />
+            </div>
+
+            <div class="field">
+              <label>Lời nhắn</label>
+              <textarea id="messageInput" class="textarea">Ung ho cuu tro khan cap</textarea>
+            </div>
+
+            <button class="btn btn-primary btn-block" onclick="prepareCashQR()">Tạo VietQR</button>
+          </div>
+
+          <div class="panel" id="panel-goods">
+            <div class="hint">
+              <strong>Hiện vật theo từng phần</strong>
+              <span>Xem tổng nhu cầu, thực nhận, đã đăng ký, còn mở và chọn số lượng muốn góp.</span>
+            </div>
+
+            <div class="resource-list">
+              <article class="resource-card" data-group="goods" data-preset="Gao" data-label="Gạo cứu trợ" data-unit="kg" data-price="18000">
+                <div class="resource-top">
+                  <div>
+                    <h4>Gạo cứu trợ</h4>
+                    <small>Đơn vị: kg</small>
+                  </div>
+                  <label class="pick"><input type="checkbox" class="resource-check"> Chọn</label>
+                </div>
+                <div class="resource-stats">
+                  <span class="pill total">Tổng 12.000 kg</span>
+                  <span class="pill actual">Thực nhận 5.400 kg</span>
+                  <span class="pill registered">Đăng ký 800 kg</span>
+                  <span class="pill remaining">Còn mở 5.800 kg</span>
+                </div>
+                <div class="resource-controls">
+                  <div class="field">
+                    <label>Số lượng</label>
+                    <input type="number" class="input resource-qty" min="1" value="50">
+                  </div>
+                  <div class="field">
+                    <label>Hình thức</label>
+                    <select class="select resource-mode">
+                      <option value="money">Mua thay</option>
+                      <option value="physical">Gửi hiện vật</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="resource-note">18.000 đ / kg</div>
+              </article>
+
+              <article class="resource-card" data-group="goods" data-preset="Nuoc sach" data-label="Nước sạch" data-unit="thùng" data-price="45000">
+                <div class="resource-top">
+                  <div>
+                    <h4>Nước sạch</h4>
+                    <small>Đơn vị: thùng</small>
+                  </div>
+                  <label class="pick"><input type="checkbox" class="resource-check"> Chọn</label>
+                </div>
+                <div class="resource-stats">
+                  <span class="pill total">Tổng 1.000 thùng</span>
+                  <span class="pill actual">Thực nhận 420 thùng</span>
+                  <span class="pill registered">Đăng ký 120 thùng</span>
+                  <span class="pill remaining">Còn mở 460 thùng</span>
+                </div>
+                <div class="resource-controls">
+                  <div class="field">
+                    <label>Số lượng</label>
+                    <input type="number" class="input resource-qty" min="1" value="10">
+                  </div>
+                  <div class="field">
+                    <label>Hình thức</label>
+                    <select class="select resource-mode">
+                      <option value="money">Mua thay</option>
+                      <option value="physical">Gửi hiện vật</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="resource-note">45.000 đ / thùng</div>
+              </article>
+
+              <article class="resource-card" data-group="goods" data-preset="Ao phao" data-label="Áo phao" data-unit="cái" data-price="70000">
+                <div class="resource-top">
+                  <div>
+                    <h4>Áo phao</h4>
+                    <small>Đơn vị: cái</small>
+                  </div>
+                  <label class="pick"><input type="checkbox" class="resource-check"> Chọn</label>
+                </div>
+                <div class="resource-stats">
+                  <span class="pill total">Tổng 400 cái</span>
+                  <span class="pill actual">Thực nhận 130 cái</span>
+                  <span class="pill registered">Đăng ký 60 cái</span>
+                  <span class="pill remaining">Còn mở 210 cái</span>
+                </div>
+                <div class="resource-controls">
+                  <div class="field">
+                    <label>Số lượng</label>
+                    <input type="number" class="input resource-qty" min="1" value="20">
+                  </div>
+                  <div class="field">
+                    <label>Hình thức</label>
+                    <select class="select resource-mode">
+                      <option value="money">Mua thay</option>
+                      <option value="physical">Gửi hiện vật</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="resource-note">70.000 đ / cái</div>
+              </article>
+            </div>
+
+            <div class="field">
+              <label>Hiện vật khác</label>
+              <textarea id="goodsCustom" class="textarea" placeholder="Ví dụ: 30 thùng mì, 15 thùng sữa..."></textarea>
+            </div>
+
+            <div class="summary">
+              <h4>Tóm tắt đóng góp hiện vật</h4>
+              <ul id="goodsSummaryList">
+                <li><span>Chưa chọn hạng mục</span><strong>0 đ</strong></li>
+              </ul>
+            </div>
+
+            <div class="need-actions">
+              <button class="btn btn-primary" onclick="prepareGoodsQR()">Tạo VietQR phần mua thay</button>
+              <button class="btn btn-secondary" onclick="registerGoodsContribution()">Đăng ký gửi hiện vật</button>
+            </div>
+          </div>
+
+          <div class="panel" id="panel-vehicle">
+            <div class="hint">
+              <strong>Phương tiện theo từng đơn vị</strong>
+              <span>Đăng ký trực tiếp thuyền, ghe, nhiên liệu hoặc tài trợ tiền thuê.</span>
+            </div>
+
+            <div class="resource-list">
+              <article class="resource-card" data-group="vehicle" data-preset="Thuyen may" data-label="Thuyền máy" data-unit="chiếc" data-price="3000000">
+                <div class="resource-top">
+                  <div>
+                    <h4>Thuyền máy</h4>
+                    <small>Đơn vị: chiếc</small>
+                  </div>
+                  <label class="pick"><input type="checkbox" class="resource-check"> Chọn</label>
+                </div>
+                <div class="resource-stats">
+                  <span class="pill total">Tổng 8 chiếc</span>
+                  <span class="pill actual">Thực nhận 2 chiếc</span>
+                  <span class="pill registered">Đăng ký 1 chiếc</span>
+                  <span class="pill remaining">Còn mở 5 chiếc</span>
+                </div>
+                <div class="resource-controls">
+                  <div class="field">
+                    <label>Số lượng</label>
+                    <input type="number" class="input resource-qty" min="1" value="1">
+                  </div>
+                  <div class="field">
+                    <label>Hình thức</label>
+                    <select class="select resource-mode">
+                      <option value="register">Đăng ký trực tiếp</option>
+                      <option value="fund">Tài trợ tiền thuê</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="resource-note">Quy đổi thuê: 3.000.000 đ / lượt</div>
+              </article>
+
+              <article class="resource-card" data-group="vehicle" data-preset="Tai tro nhien lieu" data-label="Nhiên liệu cứu trợ" data-unit="lít" data-price="25000">
+                <div class="resource-top">
+                  <div>
+                    <h4>Nhiên liệu</h4>
+                    <small>Đơn vị: lít</small>
+                  </div>
+                  <label class="pick"><input type="checkbox" class="resource-check"> Chọn</label>
+                </div>
+                <div class="resource-stats">
+                  <span class="pill total">Tổng 1.000 lít</span>
+                  <span class="pill actual">Thực nhận 350 lít</span>
+                  <span class="pill registered">Đăng ký 150 lít</span>
+                  <span class="pill remaining">Còn mở 500 lít</span>
+                </div>
+                <div class="resource-controls">
+                  <div class="field">
+                    <label>Số lượng</label>
+                    <input type="number" class="input resource-qty" min="1" value="100">
+                  </div>
+                  <div class="field">
+                    <label>Hình thức</label>
+                    <select class="select resource-mode">
+                      <option value="fund">Tài trợ tiền</option>
+                      <option value="register">Hỗ trợ trực tiếp</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="resource-note">25.000 đ / lít</div>
+              </article>
+            </div>
+
+            <div class="field">
+              <label>Khu vực có thể hỗ trợ</label>
+              <input id="vehicleArea" class="input" type="text" placeholder="Ví dụ: Huế, Quảng Trị..." />
+            </div>
+
+            <div class="field">
+              <label>Thông tin liên hệ</label>
+              <input id="vehicleContact" class="input" type="text" placeholder="Số điện thoại / Zalo / Email" />
+            </div>
+
+            <div class="summary">
+              <h4>Tóm tắt đăng ký phương tiện</h4>
+              <ul id="vehicleSummaryList">
+                <li><span>Chưa chọn hạng mục</span><strong>0 đ</strong></li>
+              </ul>
+            </div>
+
+            <div class="need-actions">
+              <button class="btn btn-primary" onclick="registerVehicleContribution()">Đăng ký phương tiện</button>
+              <button class="btn btn-secondary" onclick="prepareVehicleFundQR()">Tài trợ tiền thuê / nhiên liệu</button>
+            </div>
+          </div>
+
+          <div class="panel" id="panel-support">
+            <div class="hint">
+              <strong>Nguồn lực hỗ trợ</strong>
+              <span>Đăng ký theo số ca, số người hoặc số điểm hỗ trợ.</span>
+            </div>
+
+            <div class="resource-list">
+              <article class="resource-card" data-group="support" data-preset="Van chuyen hang cuu tro" data-label="Vận chuyển hàng cứu trợ" data-unit="ca">
+                <div class="resource-top">
+                  <div>
+                    <h4>Vận chuyển hàng</h4>
+                    <small>Đơn vị: ca</small>
+                  </div>
+                  <label class="pick"><input type="checkbox" class="resource-check"> Chọn</label>
+                </div>
+                <div class="resource-stats">
+                  <span class="pill total">Tổng 12 ca</span>
+                  <span class="pill actual">Thực nhận 4 ca</span>
+                  <span class="pill registered">Đăng ký 2 ca</span>
+                  <span class="pill remaining">Còn mở 6 ca</span>
+                </div>
+                <div class="resource-controls">
+                  <div class="field">
+                    <label>Số lượng</label>
+                    <input type="number" class="input resource-qty" min="1" value="1">
+                  </div>
+                  <div class="field">
+                    <label>Đơn vị</label>
+                    <input type="text" class="input resource-unit-text" value="ca">
+                  </div>
+                </div>
+              </article>
+
+              <article class="resource-card" data-group="support" data-preset="Tinh nguyen vien boc xep" data-label="Tình nguyện viên bốc xếp" data-unit="người">
+                <div class="resource-top">
+                  <div>
+                    <h4>Tình nguyện viên bốc xếp</h4>
+                    <small>Đơn vị: người</small>
+                  </div>
+                  <label class="pick"><input type="checkbox" class="resource-check"> Chọn</label>
+                </div>
+                <div class="resource-stats">
+                  <span class="pill total">Tổng 30 người</span>
+                  <span class="pill actual">Thực nhận 9 người</span>
+                  <span class="pill registered">Đăng ký 5 người</span>
+                  <span class="pill remaining">Còn mở 16 người</span>
+                </div>
+                <div class="resource-controls">
+                  <div class="field">
+                    <label>Số lượng</label>
+                    <input type="number" class="input resource-qty" min="1" value="1">
+                  </div>
+                  <div class="field">
+                    <label>Đơn vị</label>
+                    <input type="text" class="input resource-unit-text" value="người">
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="field">
+              <label>Chi tiết hỗ trợ</label>
+              <textarea id="supportDetail" class="textarea" placeholder="Ví dụ: hỗ trợ 2 ca/ngày trong 3 ngày"></textarea>
+            </div>
+
+            <div class="field">
+              <label>Thông tin liên hệ</label>
+              <input id="supportContact" class="input" type="text" placeholder="Số điện thoại / Email / Zalo" />
+            </div>
+
+            <div class="summary">
+              <h4>Tóm tắt nguồn lực đăng ký</h4>
+              <ul id="supportSummaryList">
+                <li><span>Chưa chọn hạng mục</span><strong>Chưa có</strong></li>
+              </ul>
+            </div>
+
+            <button class="btn btn-primary btn-block" onclick="registerSupportContribution()">Gửi đăng ký hỗ trợ</button>
+          </div>
+
+          <div class="qr-box">
+            <div class="bank-row">
+              <span class="bank-chip">
+                <img src="https://api.vietqr.io/img/MB.png" alt="MB">
+                MBBank
+              </span>
+            </div>
+
+            <img id="qrImage" class="qr" src="" alt="Mã VietQR" />
+            <strong id="qrTitle" style="display:block; margin-bottom:4px;">Quét mã để ủng hộ</strong>
+            <p class="section-desc" id="qrDesc">Mã QR đang chờ thông tin khoản ủng hộ.</p>
+
+            <div class="info-grid">
+              <div class="info-row"><span>Ngân hàng</span><strong>MBBank</strong></div>
+              <div class="info-row"><span>Số tài khoản</span><strong id="accountNoText">5909123688888</strong></div>
+              <div class="info-row"><span>Chủ tài khoản</span><strong id="accountNameText">TEN CHU TAI KHOAN MB</strong></div>
+              <div class="info-row"><span>Nội dung</span><strong id="transferContentText">UNGHO CUUTRO</strong></div>
+            </div>
+          </div>
+
+          <div class="organizer">
+            <div class="avatar">CT</div>
+            <div>
+              <strong style="display:block; margin-bottom:4px;">Ban điều phối cứu trợ miền Trung</strong>
+              <div class="section-desc">Tiếp nhận tiền mặt, hiện vật, phương tiện và nguồn lực hỗ trợ</div>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <div class="sticky-mobile">
+    <a class="btn btn-secondary" href="#needs-section">Nhu cầu</a>
+    <a class="btn btn-primary" href="#donate-box">Ủng hộ</a>
+  </div>
+
+  <script>
+    const config = {
+      bankId: "mbbank",
+      accountNo: "5909123688888",
+      accountName: "TEN CHU TAI KHOAN MB",
+      template: "compact2"
+    };
+
+    const modeButtons = document.querySelectorAll(".mode-btn");
+    const panels = document.querySelectorAll(".panel");
+    const amountButtons = document.querySelectorAll(".amount-btn");
+    const amountInput = document.getElementById("amountInput");
+    const messageInput = document.getElementById("messageInput");
+    const cashPurpose = document.getElementById("cashPurpose");
+    const qrImage = document.getElementById("qrImage");
+    const qrTitle = document.getElementById("qrTitle");
+    const qrDesc = document.getElementById("qrDesc");
+    const transferContentText = document.getElementById("transferContentText");
+    const accountNoText = document.getElementById("accountNoText");
+    const accountNameText = document.getElementById("accountNameText");
+
+    const goodsSummaryList = document.getElementById("goodsSummaryList");
+    const vehicleSummaryList = document.getElementById("vehicleSummaryList");
+    const supportSummaryList = document.getElementById("supportSummaryList");
+    const goodsCustom = document.getElementById("goodsCustom");
+
+    const tabButtons = document.querySelectorAll(".tab-btn");
+    const tabPanes = document.querySelectorAll(".tab-pane");
+    const storyText = document.getElementById("storyText");
+    const seeMoreBtn = document.getElementById("seeMoreBtn");
+
+    accountNoText.textContent = config.accountNo;
+    accountNameText.textContent = config.accountName;
+
+    function sanitizeTransferText(text) {
+      return (text || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-zA-Z0-9 ]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 55);
+    }
+
+    function formatMoney(value) {
+      return Number(value || 0).toLocaleString("vi-VN") + " đ";
+    }
+
+    function buildQRUrl(amount, addInfo) {
+      const params = new URLSearchParams({
+        amount: String(amount || 0),
+        addInfo,
+        accountName: config.accountName
+      });
+      return `https://img.vietqr.io/image/${config.bankId}-${config.accountNo}-${config.template}.png?${params.toString()}`;
+    }
+
+    function updateQR(amount, message) {
+      const cleanAmount = Number(amount || 0);
+      const addInfo = sanitizeTransferText(message) || "UNGHO CUUTRO";
+      qrImage.src = buildQRUrl(cleanAmount, addInfo);
+      qrTitle.textContent = `Quét mã để ủng hộ ${cleanAmount.toLocaleString("vi-VN")} đ`;
+      qrDesc.textContent = "Số tiền và nội dung chuyển khoản đã được gắn theo đúng mục bạn vừa chọn.";
+      transferContentText.textContent = addInfo;
+    }
+
+    function switchMode(mode) {
+      modeButtons.forEach(btn => btn.classList.toggle("active", btn.dataset.mode === mode));
+      panels.forEach(panel => panel.classList.toggle("active", panel.id === `panel-${mode}`));
+      document.getElementById("donate-box").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    modeButtons.forEach(btn => {
+      btn.addEventListener("click", () => switchMode(btn.dataset.mode));
+    });
+
+    amountButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        amountButtons.forEach(item => item.classList.remove("active"));
+        btn.classList.add("active");
+        amountInput.value = btn.dataset.amount;
+        updateQR(amountInput.value, messageInput.value);
+      });
+    });
+
+    amountInput.addEventListener("input", () => updateQR(amountInput.value, messageInput.value));
+    messageInput.addEventListener("input", () => updateQR(amountInput.value, messageInput.value));
+    cashPurpose.addEventListener("change", () => updateQR(amountInput.value, `${cashPurpose.value} ${messageInput.value}`));
+
+    function prepareCashQR() {
+      const message = `${cashPurpose.value} ${messageInput.value || ""}`.trim();
+      updateQR(amountInput.value, message);
+    }
+
+    function collectResources(group) {
+      const cards = Array.from(document.querySelectorAll(`.resource-card[data-group="${group}"]`));
+      return cards.map(card => {
+        const check = card.querySelector(".resource-check");
+        const qtyInput = card.querySelector(".resource-qty");
+        const modeSelect = card.querySelector(".resource-mode");
+        const unitTextInput = card.querySelector(".resource-unit-text");
+
+        return {
+          card,
+          checked: check ? check.checked : false,
+          label: card.dataset.label || "",
+          preset: card.dataset.preset || "",
+          qty: Number(qtyInput ? qtyInput.value : 0),
+          unit: unitTextInput ? unitTextInput.value : (card.dataset.unit || ""),
+          price: Number(card.dataset.price || 0),
+          mode: modeSelect ? modeSelect.value : "register"
+        };
+      }).filter(item => item.checked && item.qty > 0);
+    }
+
+    function updateSelectedCards() {
+      document.querySelectorAll(".resource-card").forEach(card => {
+        const check = card.querySelector(".resource-check");
+        card.classList.toggle("selected", !!check && check.checked);
+      });
+    }
+
+    function renderGoodsSummary() {
+      const items = collectResources("goods");
+      const custom = goodsCustom ? goodsCustom.value.trim() : "";
+
+      if (!items.length && !custom) {
+        goodsSummaryList.innerHTML = '<li><span>Chưa chọn hạng mục</span><strong>0 đ</strong></li>';
+        return;
+      }
+
+      let total = 0;
+      let html = "";
+
+      items.forEach(item => {
+        const amount = item.mode === "money" ? item.qty * item.price : 0;
+        if (item.mode === "money") total += amount;
+
+        html += `
+          <li>
+            <span>${item.label} - ${item.qty} ${item.unit}<span class="summary-mode">(${item.mode === "money" ? "mua thay" : "hiện vật"})</span></span>
+            <strong>${item.mode === "money" ? formatMoney(amount) : "Đăng ký hiện vật"}</strong>
+          </li>
+        `;
+      });
+
+      if (custom) {
+        html += `<li><span>${custom}</span><strong>Hiện vật khác</strong></li>`;
+      }
+
+      html += `
+        <li class="summary-total">
+          <span><strong>Tổng phần cần QR</strong></span>
+          <strong>${formatMoney(total)}</strong>
+        </li>
+      `;
+
+      goodsSummaryList.innerHTML = html;
+    }
+
+    function renderVehicleSummary() {
+      const items = collectResources("vehicle");
+
+      if (!items.length) {
+        vehicleSummaryList.innerHTML = '<li><span>Chưa chọn hạng mục</span><strong>0 đ</strong></li>';
+        return;
+      }
+
+      let total = 0;
+      let html = "";
+
+      items.forEach(item => {
+        const amount = item.mode === "fund" ? item.qty * item.price : 0;
+        if (item.mode === "fund") total += amount;
+
+        html += `
+          <li>
+            <span>${item.label} - ${item.qty} ${item.unit}<span class="summary-mode">(${item.mode === "fund" ? "tài trợ tiền" : "đăng ký trực tiếp"})</span></span>
+            <strong>${item.mode === "fund" ? formatMoney(amount) : "Đăng ký"}</strong>
+          </li>
+        `;
+      });
+
+      html += `
+        <li class="summary-total">
+          <span><strong>Tổng phần cần QR</strong></span>
+          <strong>${formatMoney(total)}</strong>
+        </li>
+      `;
+
+      vehicleSummaryList.innerHTML = html;
+    }
+
+    function renderSupportSummary() {
+      const items = collectResources("support");
+      if (!items.length) {
+        supportSummaryList.innerHTML = '<li><span>Chưa chọn hạng mục</span><strong>Chưa có</strong></li>';
+        return;
+      }
+
+      supportSummaryList.innerHTML = items.map(item => `
+        <li>
+          <span>${item.label} - ${item.qty} ${item.unit}</span>
+          <strong>Đăng ký hỗ trợ</strong>
+        </li>
+      `).join("");
+    }
+
+    function refreshAll() {
+      updateSelectedCards();
+      renderGoodsSummary();
+      renderVehicleSummary();
+      renderSupportSummary();
+    }
+
+    function bindResourceEvents() {
+      document.querySelectorAll(".resource-card").forEach(card => {
+        const fields = card.querySelectorAll(".resource-check, .resource-qty, .resource-mode, .resource-unit-text");
+        fields.forEach(field => {
+          field.addEventListener("input", refreshAll);
+          field.addEventListener("change", refreshAll);
+        });
+      });
+
+      if (goodsCustom) goodsCustom.addEventListener("input", refreshAll);
+    }
+
+    function prepareGoodsQR() {
+      const items = collectResources("goods").filter(item => item.mode === "money");
+      if (!items.length) {
+        alert('Bạn chưa chọn mục hiện vật nào ở chế độ "Mua thay".');
+        return;
+      }
+
+      const amount = items.reduce((sum, item) => sum + (item.qty * item.price), 0);
+      const content = "Mua " + items.map(item => `${item.label} ${item.qty}${item.unit}`).join(", ");
+      amountInput.value = amount;
+      messageInput.value = content;
+      updateQR(amount, content);
+    }
+
+    function registerGoodsContribution() {
+      const items = collectResources("goods").filter(item => item.mode === "physical");
+      const custom = goodsCustom ? goodsCustom.value.trim() : "";
+
+      if (!items.length && !custom) {
+        alert("Bạn chưa chọn phần hiện vật thật cần đăng ký.");
+        return;
+      }
+
+      const summary = items.map(item => `- ${item.label}: ${item.qty} ${item.unit}`).join("\n");
+      alert(`Mô phỏng gửi đăng ký hiện vật:\n${summary}${custom ? `\n- Khác: ${custom}` : ""}`);
+    }
+
+    function prepareVehicleFundQR() {
+      const items = collectResources("vehicle").filter(item => item.mode === "fund");
+      if (!items.length) {
+        alert("Bạn chưa chọn mục phương tiện nào ở chế độ tài trợ tiền.");
+        return;
+      }
+
+      const amount = items.reduce((sum, item) => sum + (item.qty * item.price), 0);
+      const content = "Tai tro " + items.map(item => `${item.label} ${item.qty}${item.unit}`).join(", ");
+      amountInput.value = amount;
+      messageInput.value = content;
+      updateQR(amount, content);
+    }
+
+    function registerVehicleContribution() {
+      const items = collectResources("vehicle").filter(item => item.mode === "register");
+      const area = document.getElementById("vehicleArea")?.value?.trim() || "";
+      const contact = document.getElementById("vehicleContact")?.value?.trim() || "";
+
+      if (!items.length) {
+        alert("Bạn chưa chọn phương tiện / nhiên liệu để đăng ký trực tiếp.");
+        return;
+      }
+
+      const summary = items.map(item => `- ${item.label}: ${item.qty} ${item.unit}`).join("\n");
+      alert(`Mô phỏng gửi đăng ký phương tiện:\n${summary}${area ? `\nKhu vực: ${area}` : ""}${contact ? `\nLiên hệ: ${contact}` : ""}`);
+    }
+
+    function registerSupportContribution() {
+      const items = collectResources("support");
+      const detail = document.getElementById("supportDetail")?.value?.trim() || "";
+      const contact = document.getElementById("supportContact")?.value?.trim() || "";
+
+      if (!items.length) {
+        alert("Bạn chưa chọn nguồn lực nào để đăng ký.");
+        return;
+      }
+
+      const summary = items.map(item => `- ${item.label}: ${item.qty} ${item.unit}`).join("\n");
+      alert(`Mô phỏng gửi đăng ký hỗ trợ:\n${summary}${detail ? `\nChi tiết: ${detail}` : ""}${contact ? `\nLiên hệ: ${contact}` : ""}`);
+    }
+
+    function openNeedDonate(mode, preset) {
+      switchMode(mode);
+
+      if (mode === "cash") {
+        if (cashPurpose) cashPurpose.value = preset;
+        return;
+      }
+
+      const group = mode === "goods" ? "goods" : mode === "vehicle" ? "vehicle" : "support";
+      const cards = document.querySelectorAll(`.resource-card[data-group="${group}"]`);
+
+      cards.forEach(card => {
+        const check = card.querySelector(".resource-check");
+        const key = (card.dataset.preset || "").toLowerCase();
+        const req = (preset || "").toLowerCase();
+        const matched = key.includes(req) || req.includes(key);
+
+        if (check) check.checked = matched;
+        card.classList.toggle("selected", matched);
+      });
+
+      refreshAll();
+    }
+
+    tabButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        const target = button.dataset.tab;
+        tabButtons.forEach(btn => btn.classList.remove("active"));
+        tabPanes.forEach(pane => pane.classList.remove("active"));
+        button.classList.add("active");
+        document.getElementById(target).classList.add("active");
+      });
+    });
+
+    seeMoreBtn.addEventListener("click", () => {
+      storyText.classList.toggle("collapsed");
+      seeMoreBtn.textContent = storyText.classList.contains("collapsed") ? "Xem thêm" : "Thu gọn";
+    });
+
+    bindResourceEvents();
+    refreshAll();
+    updateQR(amountInput.value, messageInput.value);
+
+    window.prepareCashQR = prepareCashQR;
+    window.prepareGoodsQR = prepareGoodsQR;
+    window.registerGoodsContribution = registerGoodsContribution;
+    window.prepareVehicleFundQR = prepareVehicleFundQR;
+    window.registerVehicleContribution = registerVehicleContribution;
+    window.registerSupportContribution = registerSupportContribution;
+    window.openNeedDonate = openNeedDonate;
+  </script>
+</body>
+</html>

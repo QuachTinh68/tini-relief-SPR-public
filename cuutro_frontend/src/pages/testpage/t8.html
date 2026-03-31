@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="../../assets/styles/variables.css" />
+  <link rel="stylesheet" href="../../assets/styles/global.css" />
+  <link
+    rel="stylesheet"
+    href="../../../node_modules/@fortawesome/fontawesome-free/css/all.min.css"
+  />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <style>
+    :root {
+      --primary-color: #20B970; /* Xanh lá chủ đạo */
+      --primary-light-bg: rgba(32, 185, 112, 0.15);
+      --warning-custom: #FF7B38; /* Màu cam */
+      --warning-light-bg: rgba(255, 123, 56, 0.15); /* Nền cam nhạt */
+      --text-dark: #333333;
+      --text-gray: #6c757d;
+      --text-muted: #8898aa;
+      --bg-light: #f4f6f9;
+      --sidebar-width: 240px;
+      --header-height: 90px;
+
+      /* Font đồng bộ theo global.css */
+      --font-heading: 'Segoe UI', sans-serif;
+      --font-body: 'Segoe UI', sans-serif;
+
+      /* Map cho admin page (đồng bộ toàn trang) */
+      --admin-bg: var(--bg-light);
+      --admin-surface: #ffffff;
+      --admin-text: var(--text-dark);
+      --admin-muted: var(--text-gray);
+      --admin-border: rgba(51, 51, 51, 0.12);
+      --admin-shadow: 0 10px 26px rgba(51, 51, 51, 0.06);
+
+      /* Menu nền trắng mềm (như ảnh) */
+      --admin-menu-bg: rgba(255, 255, 255, 0.92);
+      --admin-menu-text: var(--admin-text);
+      --admin-menu-muted: rgba(51, 51, 51, 0.62);
+      --admin-menu-active-bg: var(--primary-light-bg);
+      --admin-menu-active-text: var(--primary-color);
+      --admin-menu-border: rgba(51, 51, 51, 0.08);
+
+      /* Accent */
+      --admin-accent: var(--warning-custom);
+      --admin-brand: var(--primary-color);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      height: 100%;
+    }
+
+    body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background: var(--admin-bg);
+      color: var(--admin-text);
+      overflow: hidden;
+      font-family: var(--font-body);
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      font-family: var(--font-heading);
+    }
+
+    .app-header {
+      height: var(--header-height);
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid var(--admin-border);
+      display: flex;
+      align-items: center;
+      padding: 0 18px;
+      gap: 16px;
+    }
+
+    .hamburger-btn {
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--admin-border);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--admin-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+      flex: 0 0 auto;
+    }
+
+    .hamburger-btn:hover {
+      background: rgba(32, 185, 112, 0.12);
+      border-color: rgba(32, 185, 112, 0.34);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 260px;
+    }
+
+    .brand img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+    }
+
+    .brand-name {
+      font-weight: 800;
+      color: var(--primary-color);
+      letter-spacing: 0.01em;
+    }
+
+    .header-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .header-meta {
+      font-size: 12px;
+      color: var(--admin-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-greeting {
+      font-size: 13px;
+      color: var(--admin-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--admin-border);
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .avatar-mini .pic {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--primary-light-bg);
+      color: var(--primary-color);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+
+    .avatar-mini .who {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .avatar-mini .name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--admin-text);
+      max-width: 170px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .avatar-mini .role {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--admin-muted);
+    }
+
+    .dashboard {
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      height: 100vh;
+      height: 100dvh;
+      display: grid;
+      grid-template-columns: var(--sidebar-width) 1fr;
+      grid-template-rows: 1fr;
+      background: var(--admin-bg);
+      overflow: hidden;
+      transition: grid-template-columns .26s ease;
+    }
+
+    .sidebar {
+      background: var(--admin-menu-bg);
+      color: var(--admin-menu-text);
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      height: 100%;
+      border-right: 1px solid var(--admin-menu-border);
+      transition: opacity .2s ease, padding .2s ease;
+    }
+
+    .dashboard.sidebar-collapsed {
+      grid-template-columns: 74px 1fr;
+    }
+
+    .menu-tools {
+      margin-bottom: 12px;
+    }
+
+    .menu-tools .hamburger-btn {
+      width: 100%;
+      border-radius: 14px;
+      justify-content: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--admin-menu-muted);
+    }
+
+    .menu-tools .hamburger-btn i {
+      font-size: 16px;
+    }
+
+    .menu-text {
+      white-space: nowrap;
+    }
+
+    .profile {
+      background: rgba(255, 255, 255, 0.65);
+      border-radius: 18px;
+      padding: 18px 14px;
+      text-align: center;
+      margin-bottom: 22px;
+      border: 1px solid var(--admin-border);
+    }
+
+    .avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      background: rgba(32, 185, 112, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--admin-menu-active-text);
+      border: 3px solid rgba(32, 185, 112, 0.28);
+    }
+
+    .profile h3 {
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+
+    .profile p {
+      font-size: 12px;
+      opacity: 0.8;
+      word-break: break-all;
+    }
+
+    .menu {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .menu li a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--admin-menu-muted);
+      padding: 12px 14px;
+      border-radius: 14px;
+      transition: 0.25s ease;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .menu li a:hover,
+    .menu li a.active {
+      background: var(--admin-menu-active-bg);
+      color: var(--admin-menu-active-text);
+      transform: translateX(4px);
+    }
+
+    .menu li a i {
+      width: 1.25rem;
+      text-align: center;
+      opacity: 0.95;
+    }
+
+    .menu li a:hover i,
+    .menu li a.active i {
+      opacity: 1;
+    }
+
+    .dashboard.sidebar-collapsed .sidebar {
+      padding-left: 10px;
+      padding-right: 10px;
+    }
+
+    .dashboard.sidebar-collapsed .menu-tools .hamburger-btn {
+      width: 54px;
+      height: 42px;
+      margin: 0 auto;
+      padding: 0;
+    }
+
+    .dashboard.sidebar-collapsed .menu-tools .hamburger-btn .menu-text {
+      display: none;
+    }
+
+    .dashboard.sidebar-collapsed .menu li a {
+      justify-content: center;
+      padding: 12px 0;
+      transform: none;
+      font-weight: 700;
+    }
+
+    .dashboard.sidebar-collapsed .menu li a .menu-text {
+      display: none;
+    }
+
+    .dashboard.sidebar-collapsed .menu li a i {
+      width: auto;
+      font-size: 1.05rem;
+      opacity: 1;
+    }
+
+    .dashboard.sidebar-collapsed .menu li a.active,
+    .dashboard.sidebar-collapsed .menu li a:hover {
+      transform: none;
+      font-weight: 800;
+      box-shadow: inset 0 0 0 1px rgba(32, 185, 112, 0.22);
+    }
+
+    .logout {
+      margin-top: auto;
+    }
+
+    .menu li.logout-item {
+      margin-top: 0;
+    }
+
+    .menu li.logout-item a {
+      color: #dc2626;
+    }
+
+    .menu li.logout-item a:hover {
+      background: rgba(220, 38, 38, 0.12);
+      color: #dc2626;
+    }
+
+    .content {
+      padding: 20px;
+      background: var(--admin-bg);
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .shell {
+      height: calc(100vh - var(--header-height));
+      height: calc(100dvh - var(--header-height));
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+      background: var(--admin-surface);
+      border-radius: 16px;
+      padding: 16px 18px;
+      border: 1px solid var(--admin-border);
+      box-shadow: var(--admin-shadow);
+    }
+
+    .topbar h2 {
+      font-size: 28px;
+      color: var(--admin-text);
+    }
+
+    .topbar p {
+      font-size: 14px;
+      color: var(--admin-muted);
+      margin-top: 4px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+    }
+
+    .search-box i {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    .search-box input {
+      width: 260px;
+      padding: 12px 16px 12px 40px;
+      border-radius: 999px;
+      border: 1px solid var(--admin-border);
+      outline: none;
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(6, 6, 32, 0.04);
+      color: var(--admin-text);
+      font-size: 1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn:hover {
+      background: rgba(32, 185, 112, 0.14);
+    }
+
+    .icon-btn i {
+      pointer-events: none;
+    }
+
+    .aid-dashboard {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-bottom: 18px;
+    }
+
+    .aid-row {
+      display: grid;
+      gap: 16px;
+    }
+
+    .aid-row.kpi {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .aid-row.two-col-8-4 {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .aid-row.two-col-7-5 {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .aid-row.two-col-6-6 {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .aid-col-8 { grid-column: span 8; }
+    .aid-col-7 { grid-column: span 7; }
+    .aid-col-6 { grid-column: span 6; }
+    .aid-col-5 { grid-column: span 5; }
+    .aid-col-4 { grid-column: span 4; }
+    .aid-col-12 { grid-column: span 12; }
+
+    .aid-card {
+      background: #fff;
+      border: 1px solid var(--admin-border);
+      border-radius: 18px;
+      box-shadow: var(--admin-shadow);
+      padding: 16px;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .aid-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.09);
+    }
+
+    .aid-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .aid-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--admin-text);
+    }
+
+    .aid-filter-tabs {
+      display: inline-flex;
+      gap: 6px;
+      border: 1px solid var(--admin-border);
+      border-radius: 999px;
+      padding: 3px;
+      background: #fff;
+    }
+
+    .aid-filter-tabs button {
+      border: none;
+      background: transparent;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--admin-muted);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .aid-filter-tabs button.active {
+      background: rgba(32, 185, 112, 0.16);
+      color: #0f7c4c;
+    }
+
+    .kpi-card {
+      border-radius: 18px;
+      padding: 14px;
+      color: #fff;
+      min-height: 156px;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 8px;
+      justify-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card i {
+      position: absolute;
+      right: 12px;
+      top: 12px;
+      font-size: 17px;
+      opacity: .85;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 700;
+      opacity: .95;
+      width: 100%;
+      padding: 0 34px 0 8px;
+      text-align: center;
+      align-self: start;
+    }
+
+    .kpi-value {
+      font-size: clamp(2rem, 3vw, 2.55rem);
+      font-weight: 900;
+      line-height: 1;
+      width: 100%;
+      text-align: center;
+      letter-spacing: .01em;
+      align-self: center;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      opacity: .95;
+      font-weight: 600;
+    }
+
+    .kpi-breakdown {
+      display: grid;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .kpi-impact { background: linear-gradient(145deg, #ef4444, #f97316); }
+    .kpi-critical { background: linear-gradient(145deg, #f97316, #fb923c); }
+    .kpi-bottleneck { background: linear-gradient(145deg, #f59e0b, #facc15); }
+    .kpi-logistics { background: linear-gradient(145deg, #22c55e, #16a34a); }
+    .kpi-assets { background: linear-gradient(145deg, #0ea5e9, #2563eb); }
+    .kpi-active { background: linear-gradient(145deg, #4f46e5, #7c3aed); cursor: pointer; }
+
+    .line-chart {
+      border: 1px dashed rgba(15, 23, 42, .15);
+      border-radius: 14px;
+      height: 280px;
+      padding: 10px 10px 30px;
+      background:
+        repeating-linear-gradient(
+          to top,
+          rgba(15, 23, 42, .06) 0,
+          rgba(15, 23, 42, .06) 1px,
+          transparent 1px,
+          transparent 48px
+        );
+      position: relative;
+    }
+
+    .line-chart svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 14px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--admin-muted);
+      font-weight: 700;
+      flex-wrap: wrap;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    .donut-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .donut {
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: conic-gradient(#22c55e 0 50%, #f59e0b 50% 70%, #9ca3af 70% 100%);
+      position: relative;
+      flex: 0 0 auto;
+    }
+
+    .donut::after {
+      content: "10\A Campaign";
+      white-space: pre;
+      position: absolute;
+      inset: 30px;
+      background: #fff;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      line-height: 1.3;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--admin-text);
+    }
+
+    .pie-chart {
+      box-shadow: 0 8px 18px rgba(15, 23, 42, .16);
+      border: 1px solid rgba(15, 23, 42, .08);
+    }
+
+    .pie-chart::after {
+      content: none;
+      display: none;
+    }
+
+    .legend {
+      display: grid;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--admin-muted);
+      width: min(280px, 100%);
+      margin: 0 auto;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .map-canvas {
+      border: 1px dashed rgba(15, 23, 42, .14);
+      border-radius: 14px;
+      min-height: 290px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .map-filter {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .map-filter button {
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--admin-border);
+      background: #fff;
+      color: var(--admin-muted);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .map-filter button.active {
+      background: rgba(32, 185, 112, 0.14);
+      border-color: rgba(32, 185, 112, 0.34);
+      color: #0f7c4c;
+    }
+
+    .map-filter button.inactive {
+      opacity: .45;
+    }
+
+    .custom-map-marker {
+      background: transparent;
+      border: none;
+    }
+
+    .custom-map-marker span {
+      display: block;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, .24);
+    }
+
+    .map-popup {
+      font-size: 12px;
+      line-height: 1.4;
+      color: #1f2937;
+    }
+
+    .map-popup strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .map-tooltip-card {
+      margin-top: 10px;
+      border: 1px solid rgba(15, 23, 42, .1);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .9);
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--admin-muted);
+    }
+
+    .status-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .status-table th,
+    .status-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid rgba(15, 23, 42, .08);
+      text-align: left;
+    }
+
+    .status-table tbody tr:hover {
+      background: rgba(32, 185, 112, .06);
+    }
+
+    .severity {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .sev-high { background: rgba(239, 68, 68, .16); color: #b91c1c; }
+    .sev-mid { background: rgba(245, 158, 11, .16); color: #b45309; }
+    .sev-low { background: rgba(34, 197, 94, .16); color: #15803d; }
+
+    .mini-bar-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .mini-bar-item {
+      display: grid;
+      grid-template-columns: 120px 1fr 88px;
+      gap: 10px;
+      align-items: center;
+      font-size: 13px;
+      color: var(--admin-muted);
+    }
+
+    .mini-bar-track {
+      height: 10px;
+      background: rgba(15, 23, 42, .08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .mini-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22c55e, #16a34a);
+    }
+
+    .stacked-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .stacked-item {
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--admin-muted);
+    }
+
+    .stacked-track {
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(15, 23, 42, .08);
+      display: flex;
+    }
+
+    .stk-in { background: #22c55e; }
+    .stk-out { background: #3b82f6; }
+    .stk-left { background: #f59e0b; }
+
+    .task-list {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .task-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, .04);
+      font-size: 13px;
+      color: var(--admin-text);
+      font-weight: 700;
+    }
+
+    .task-item span {
+      color: var(--admin-muted);
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .cta-btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      color: #fff;
+      background: linear-gradient(90deg, #16a34a, #22c55e);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .activity-feed {
+      display: grid;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .feed-item {
+      display: grid;
+      grid-template-columns: 60px 1fr;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--admin-text);
+    }
+
+    .feed-time {
+      color: var(--admin-muted);
+      font-weight: 700;
+    }
+
+    .activity-table th:nth-child(1),
+    .activity-table td:nth-child(1) {
+      width: 74px;
+      font-weight: 700;
+      color: #4b5563;
+      white-space: nowrap;
+    }
+
+    .activity-table th:nth-child(3),
+    .activity-table td:nth-child(3) {
+      width: 122px;
+      white-space: nowrap;
+    }
+
+    .quarter-chart {
+      border: 1px dashed rgba(15, 23, 42, .14);
+      border-radius: 14px;
+      padding: 14px 12px 10px;
+      background: linear-gradient(180deg, #f8fbff, #ffffff);
+    }
+
+    .quarter-layout {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .quarter-y-axis {
+      height: 240px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-size: 11px;
+      color: var(--admin-muted);
+      font-weight: 700;
+      padding: 2px 0 18px;
+    }
+
+    .quarter-plot {
+      display: grid;
+      gap: 6px;
+    }
+
+    .quarter-bars {
+      height: 240px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      align-items: end;
+      padding: 10px 6px 8px 12px;
+      background:
+        repeating-linear-gradient(
+          to top,
+          rgba(15, 23, 42, .06) 0,
+          rgba(15, 23, 42, .06) 1px,
+          transparent 1px,
+          transparent 46px
+        );
+      border-radius: 10px;
+      border-left: 2px solid rgba(15, 23, 42, .28);
+      border-bottom: 2px solid rgba(15, 23, 42, .28);
+    }
+
+    .quarter-col {
+      text-align: center;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .quarter-pill {
+      width: 52px;
+      border-radius: 10px 10px 6px 6px;
+      background: linear-gradient(180deg, #3b82f6, #2563eb);
+      position: relative;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, .25);
+      min-height: 22px;
+    }
+
+    .quarter-pill::after {
+      content: attr(data-val);
+      position: absolute;
+      top: -24px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 12px;
+      font-weight: 800;
+      color: #1e3a8a;
+    }
+
+    .quarter-label {
+      font-size: 12px;
+      color: var(--admin-muted);
+      font-weight: 700;
+    }
+
+    .quarter-axis-x {
+      text-align: center;
+      font-size: 11px;
+      color: var(--admin-muted);
+      font-weight: 800;
+      letter-spacing: .02em;
+      text-transform: uppercase;
+    }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #fff;
+      background: #16a34a;
+    }
+
+    .donor-type {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, .12);
+      color: #1d4ed8;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    @media (max-width: 1100px) {
+      body {
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+
+      .dashboard {
+        grid-template-columns: 1fr;
+        height: auto;
+        min-height: 100dvh;
+      }
+
+      .sidebar {
+        min-height: auto;
+        height: auto;
+      }
+
+      .dashboard.sidebar-collapsed .sidebar {
+        display: none;
+      }
+
+      .content {
+        overflow-y: visible;
+      }
+
+      .aid-row.kpi {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .aid-col-8,
+      .aid-col-7,
+      .aid-col-6,
+      .aid-col-5,
+      .aid-col-4,
+      .aid-col-12 {
+        grid-column: span 12;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .app-header {
+        height: auto;
+        padding: 10px 12px;
+        flex-wrap: wrap;
+      }
+
+      .brand {
+        min-width: auto;
+      }
+
+      .avatar-mini .who {
+        display: none;
+      }
+
+      .aid-row.kpi {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .search-box input {
+        width: 100%;
+      }
+
+      .toolbar {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <img src="../../assets/images/logos/logo_KL_tn.png" alt="Love Connection" />
+      <div class="brand-name">TiNi Relief</div>
+    </div>
+
+    <div class="header-center">
+      <div class="header-meta">Thu, 27/01/2026</div>
+      <div class="header-greeting">Chào mừng quay trở lại, hãy cùng nhau lan toả yêu thương</div>
+    </div>
+
+    <div class="header-right">
+      <button type="button" class="icon-btn" aria-label="Thông báo">
+        <i class="fa-solid fa-bell" aria-hidden="true"></i>
+      </button>
+
+      <button type="button" class="icon-btn" aria-label="Cài đặt nhanh">
+        <i class="fa-solid fa-gear" aria-hidden="true"></i>
+      </button>
+
+      <button type="button" class="avatar-mini" aria-label="Tài khoản">
+        <span class="pic">T</span>
+        <span class="who">
+          <span class="name">Trương Ngọc Ý Nhi</span>
+          <span class="role">ADMIN</span>
+        </span>
+        <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+      </button>
+    </div>
+  </header>
+
+  <div class="dashboard shell" id="dashboardShell">
+    <aside class="sidebar" id="dashboardSidebar">
+      <div class="menu-tools">
+        <button
+          type="button"
+          class="hamburger-btn"
+          id="sidebarToggleBtn"
+          aria-label="Toggle menu"
+          aria-expanded="true"
+          aria-controls="dashboardSidebar"
+        >
+          <i class="fa-solid fa-bars" aria-hidden="true"></i>
+          <span class="menu-text">Menu</span>
+        </button>
+      </div>
+
+      <ul class="menu">
+        <li>
+          <a href="#" class="active">
+            <i class="fa-solid fa-gauge-high fa-fw" aria-hidden="true"></i>
+            <span class="menu-text">Tổng quan</span>
+          </a>
+        </li>
+        <li>
+          <a href="#">
+            <i class="fa-solid fa-hand-holding-heart fa-fw" aria-hidden="true"></i>
+            <span class="menu-text">Yêu cầu cứu trợ</span>
+          </a>
+        </li>
+        <li>
+          <a href="#">
+            <i class="fa-solid fa-rocket fa-fw" aria-hidden="true"></i>
+            <span class="menu-text">Chiến dịch</span>
+          </a>
+        </li>
+        <li>
+          <a href="#">
+            <i class="fa-solid fa-warehouse fa-fw" aria-hidden="true"></i>
+            <span class="menu-text">Điều phối &amp; kho</span>
+          </a>
+        </li>
+        <li>
+          <a href="#">
+            <i class="fa-solid fa-circle-dollar-to-slot fa-fw" aria-hidden="true"></i>
+            <span class="menu-text">Đóng góp</span>
+          </a>
+        </li>
+        <li>
+          <a href="#">
+            <i class="fa-solid fa-user-group fa-fw" aria-hidden="true"></i>
+            <span class="menu-text">Người dùng</span>
+          </a>
+        </li>
+        <li>
+          <a href="#">
+            <i class="fa-solid fa-chart-line fa-fw" aria-hidden="true"></i>
+            <span class="menu-text">Báo cáo</span>
+          </a>
+        </li>
+        <li>
+          <a href="#">
+            <i class="fa-solid fa-gear fa-fw" aria-hidden="true"></i>
+            <span class="menu-text">Cài đặt</span>
+          </a>
+        </li>
+        <li class="logout-item">
+          <a href="#">
+            <i class="fa-solid fa-right-from-bracket fa-fw" aria-hidden="true"></i>
+            <span class="menu-text">Đăng xuất</span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <main class="content">
+      <div class="aid-dashboard">
+        <section class="aid-row kpi">
+          <article class="kpi-card kpi-impact">
+            <i class="fa-solid fa-sack-dollar" aria-hidden="true"></i>
+            <div class="kpi-label">Tổng giá trị đã hỗ trợ</div>
+            <div class="kpi-value">2.4 tỷ</div>
+          </article>
+          <article class="kpi-card kpi-critical">
+            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+            <div class="kpi-label">Yêu cầu chờ xử lý</div>
+            <div class="kpi-value">12</div>
+          </article>
+          <article class="kpi-card kpi-bottleneck">
+            <i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>
+            <div class="kpi-label">Đóng góp tiền đã ghi nhận</div>
+            <div class="kpi-value">23</div>
+          </article>
+          <article class="kpi-card kpi-logistics">
+            <i class="fa-solid fa-truck-fast" aria-hidden="true"></i>
+            <div class="kpi-label">Hàng đang vận chuyển</div>
+            <div class="kpi-value">15 lô</div>
+          </article>
+          <article class="kpi-card kpi-assets">
+            <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+            <div class="kpi-label">Tài sản cần hoàn trả</div>
+            <div class="kpi-value">6</div>
+          </article>
+          <article class="kpi-card kpi-active" title="Click để lọc Campaign">
+            <i class="fa-solid fa-bullhorn" aria-hidden="true"></i>
+            <div class="kpi-label">Chiến dịch đang hoạt động</div>
+            <div class="kpi-value">8</div>
+          </article>
+        </section>
+
+        <section class="aid-row two-col-8-4">
+          <article class="aid-card aid-col-8">
+            <div class="aid-card-header">
+              <div class="aid-title">Hỗ trợ theo thời gian</div>
+              <div class="aid-filter-tabs">
+                <button class="active" type="button">7 ngày</button>
+                <button type="button">30 ngày</button>
+                <button type="button">Theo campaign</button>
+              </div>
+            </div>
+            <div class="line-chart">
+              <svg viewBox="0 0 1000 260" preserveAspectRatio="none" aria-label="Biểu đồ cột và đường">
+                <rect x="0" y="0" width="1000" height="260" fill="#ffffff" />
+
+                <!-- Grid lines -->
+                <line x1="90" y1="30" x2="900" y2="30" stroke="#d7dee8" stroke-width="1" />
+                <line x1="90" y1="60" x2="900" y2="60" stroke="#d7dee8" stroke-width="1" />
+                <line x1="90" y1="90" x2="900" y2="90" stroke="#d7dee8" stroke-width="1" />
+                <line x1="90" y1="120" x2="900" y2="120" stroke="#d7dee8" stroke-width="1" />
+                <line x1="90" y1="150" x2="900" y2="150" stroke="#d7dee8" stroke-width="1" />
+                <line x1="90" y1="180" x2="900" y2="180" stroke="#d7dee8" stroke-width="1" />
+                <line x1="90" y1="210" x2="900" y2="210" stroke="#d7dee8" stroke-width="1" />
+
+                <!-- Left axis labels -->
+                <text x="72" y="214" font-size="12" fill="#6b7280" text-anchor="end">0</text>
+                <text x="72" y="184" font-size="12" fill="#6b7280" text-anchor="end">20</text>
+                <text x="72" y="154" font-size="12" fill="#6b7280" text-anchor="end">40</text>
+                <text x="72" y="124" font-size="12" fill="#6b7280" text-anchor="end">60</text>
+                <text x="72" y="94" font-size="12" fill="#6b7280" text-anchor="end">80</text>
+                <text x="72" y="64" font-size="12" fill="#6b7280" text-anchor="end">100</text>
+                <text x="72" y="34" font-size="12" fill="#6b7280" text-anchor="end">120</text>
+
+                <!-- Right axis labels (VND) -->
+                <text x="922" y="214" font-size="12" fill="#6b7280">0đ</text>
+                <text x="922" y="184" font-size="12" fill="#6b7280">50tr</text>
+                <text x="922" y="154" font-size="12" fill="#6b7280">100tr</text>
+                <text x="922" y="124" font-size="12" fill="#6b7280">150tr</text>
+                <text x="922" y="94" font-size="12" fill="#6b7280">200tr</text>
+                <text x="922" y="64" font-size="12" fill="#6b7280">250tr</text>
+                <text x="922" y="34" font-size="12" fill="#6b7280">300tr</text>
+
+                <!-- Bars -->
+                <rect x="138" y="160" width="42" height="50" fill="#4472c4" />
+                <rect x="266" y="110" width="42" height="100" fill="#4472c4" />
+                <rect x="394" y="180" width="42" height="30" fill="#4472c4" />
+                <rect x="522" y="108" width="42" height="102" fill="#4472c4" />
+                <rect x="650" y="124" width="42" height="86" fill="#4472c4" />
+                <rect x="778" y="60" width="42" height="150" fill="#4472c4" />
+
+                <!-- Line -->
+                <polyline fill="none" stroke="#ed7d31" stroke-width="5" points="159,180 287,150 415,175 543,70 671,110 799,58" />
+
+                <!-- X labels -->
+                <text x="159" y="236" font-size="12" fill="#6b7280" text-anchor="middle">Jan</text>
+                <text x="287" y="236" font-size="12" fill="#6b7280" text-anchor="middle">Feb</text>
+                <text x="415" y="236" font-size="12" fill="#6b7280" text-anchor="middle">Mar</text>
+                <text x="543" y="236" font-size="12" fill="#6b7280" text-anchor="middle">Apr</text>
+                <text x="671" y="236" font-size="12" fill="#6b7280" text-anchor="middle">May</text>
+                <text x="799" y="236" font-size="12" fill="#6b7280" text-anchor="middle">Jun</text>
+              </svg>
+            </div>
+            <div class="chart-legend">
+              <span><i class="legend-dot" style="background:#4472c4"></i>Số lượng đóng góp (số đơn)</span>
+              <span><i class="legend-dot" style="background:#ed7d31"></i>Giá trị đóng góp (VND: tiền + quy đổi hiện vật)</span>
+            </div>
+          </article>
+
+          <article class="aid-card aid-col-4">
+            <div class="aid-card-header">
+              <div class="aid-title">Trạng thái chiến dịch</div>
+              <small style="color:var(--admin-muted);font-size:12px;">Giai đoạn hệ thống</small>
+            </div>
+            <div class="donut-wrap">
+              <div class="donut pie-chart"></div>
+              <div class="legend">
+                <div class="legend-row"><span><i class="legend-dot" style="background:#22c55e"></i>Đang gây quỹ</span><strong>5 (50%)</strong></div>
+                <div class="legend-row"><span><i class="legend-dot" style="background:#f59e0b"></i>Đang triển khai</span><strong>2 (20%)</strong></div>
+                <div class="legend-row"><span><i class="legend-dot" style="background:#9ca3af"></i>Đã đóng</span><strong>3 (30%)</strong></div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section class="aid-row two-col-7-5">
+          <article class="aid-card aid-col-7">
+            <div class="aid-card-header">
+              <div class="aid-title">Bản đồ điều phối</div>
+              <small style="color:var(--admin-muted);font-size:12px;">Não điều phối realtime</small>
+            </div>
+            <div class="map-canvas" id="reliefMap"></div>
+            <div class="map-filter">
+              <button type="button" class="active" data-layer="request">Yêu cầu</button>
+              <button type="button" class="active" data-layer="campaign">Chiến dịch</button>
+              <button type="button" class="active" data-layer="warehouse">Kho</button>
+              <button type="button" class="active" data-layer="volunteer">TNV</button>
+            </div>
+            <div id="mapInfoCard" class="map-tooltip-card">
+              Chọn một marker để xem chi tiết điều phối (tên, số hộ ảnh hưởng, nhu cầu chính).
+            </div>
+          </article>
+
+          <article class="aid-card aid-col-5">
+            <div class="aid-card-header">
+              <div class="aid-title">Số lượng chiến dịch theo quý</div>
+              <small style="color:var(--admin-muted);font-size:12px;">Năm 2026</small>
+            </div>
+            <div class="quarter-chart">
+              <div class="quarter-layout">
+                <div class="quarter-y-axis" aria-hidden="true">
+                  <span>16</span>
+                  <span>12</span>
+                  <span>8</span>
+                  <span>4</span>
+                  <span>0</span>
+                </div>
+                <div class="quarter-plot">
+                  <div class="quarter-bars">
+                    <div class="quarter-col">
+                      <div class="quarter-pill" style="height: 38%;" data-val="6"></div>
+                      <div class="quarter-label">Q1</div>
+                    </div>
+                    <div class="quarter-col">
+                      <div class="quarter-pill" style="height: 64%;" data-val="10"></div>
+                      <div class="quarter-label">Q2</div>
+                    </div>
+                    <div class="quarter-col">
+                      <div class="quarter-pill" style="height: 86%;" data-val="14"></div>
+                      <div class="quarter-label">Q3</div>
+                    </div>
+                    <div class="quarter-col">
+                      <div class="quarter-pill" style="height: 52%;" data-val="8"></div>
+                      <div class="quarter-label">Q4</div>
+                    </div>
+                  </div>
+                  <div class="quarter-axis-x">Trục hoành: Quý</div>
+                </div>
+              </div>
+              <div style="margin-top:10px;font-size:12px;color:var(--admin-muted);font-weight:700;">
+                Tổng năm 2026: <strong style="color:#1e3a8a;">38 chiến dịch</strong> (Mở mới 26, Kết thúc 12)
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section class="aid-row two-col-6-6">
+          <article class="aid-card aid-col-6">
+            <div class="aid-card-header"><div class="aid-title">Top nhu cầu còn thiếu</div></div>
+            <div class="mini-bar-list">
+              <div class="mini-bar-item"><span>Gạo</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:42%"></div></div><strong>Thiếu 1200kg</strong></div>
+              <div class="mini-bar-item"><span>Nước sạch</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:58%"></div></div><strong>Thiếu 500 bình</strong></div>
+              <div class="mini-bar-item"><span>Áo phao</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:72%"></div></div><strong>Thiếu 80</strong></div>
+              <div class="mini-bar-item"><span>Thuốc y tế</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:36%"></div></div><strong>Thiếu 320 hộp</strong></div>
+              <div class="mini-bar-item"><span>Chăn ấm</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:64%"></div></div><strong>Thiếu 240 cái</strong></div>
+            </div>
+          </article>
+
+          <article class="aid-card aid-col-6">
+            <div class="aid-card-header"><div class="aid-title">Cơ cấu đóng góp</div></div>
+            <div class="donut-wrap">
+              <div class="donut pie-chart" style="background:conic-gradient(#16a34a 0 50%, #3b82f6 50% 85%, #f59e0b 85% 95%, #9ca3af 95% 100%);"></div>
+              <div class="legend">
+                <div class="legend-row"><span><i class="legend-dot" style="background:#16a34a"></i>Tiền</span><strong>50%</strong></div>
+                <div class="legend-row"><span><i class="legend-dot" style="background:#3b82f6"></i>Hiện vật</span><strong>35%</strong></div>
+                <div class="legend-row"><span><i class="legend-dot" style="background:#f59e0b"></i>Tài sản</span><strong>10%</strong></div>
+                <div class="legend-row"><span><i class="legend-dot" style="background:#9ca3af"></i>Dịch vụ</span><strong>5%</strong></div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section class="aid-row two-col-6-6">
+          <article class="aid-card aid-col-6">
+            <div class="aid-card-header"><div class="aid-title">Kho &amp; tồn kho</div></div>
+            <div class="stacked-list">
+              <div class="stacked-item">
+                <strong>Kho Huế</strong>
+                <div class="stacked-track"><span class="stk-in" style="width:40%"></span><span class="stk-out" style="width:30%"></span><span class="stk-left" style="width:10%"></span></div>
+                <small>Nhập 2000kg - Xuất 1500kg - Tồn 500kg</small>
+              </div>
+              <div class="stacked-item">
+                <strong>Kho Quảng Trị</strong>
+                <div class="stacked-track"><span class="stk-in" style="width:32%"></span><span class="stk-out" style="width:26%"></span><span class="stk-left" style="width:18%"></span></div>
+                <small>Nhập 1200kg - Xuất 900kg - Tồn 650kg</small>
+              </div>
+              <div class="stacked-item">
+                <strong>Kho Đà Nẵng</strong>
+                <div class="stacked-track"><span class="stk-in" style="width:36%"></span><span class="stk-out" style="width:28%"></span><span class="stk-left" style="width:12%"></span></div>
+                <small>Nhập 1500kg - Xuất 980kg - Tồn 520kg</small>
+              </div>
+            </div>
+          </article>
+
+          <article class="aid-card aid-col-6">
+            <div class="aid-card-header"><div class="aid-title">Tài sản mượn &amp; hoàn trả</div></div>
+            <div class="donut-wrap" style="margin-bottom:10px;">
+              <div class="donut pie-chart" style="width:140px;height:140px;background:conic-gradient(#16a34a 0 29%, #f59e0b 29% 47%, #3b82f6 47% 94%, #ef4444 94% 100%);"></div>
+              <div class="legend">
+                <div class="legend-row"><span>Đang dùng</span><strong>5</strong></div>
+                <div class="legend-row"><span>Sắp trả</span><strong>3</strong></div>
+                <div class="legend-row"><span>Đã trả</span><strong>8</strong></div>
+                <div class="legend-row"><span>Hỏng</span><strong>1</strong></div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section class="aid-row two-col-6-6">
+          <article class="aid-card aid-col-6">
+            <div class="aid-card-header"><div class="aid-title">Việc cần xử lý hôm nay</div></div>
+            <div class="task-list">
+              <div class="task-item">12 yêu cầu chưa duyệt <span>Ưu tiên cao</span></div>
+              <div class="task-item">23 khoản tiền đã ghi nhận <span>Chuyển khoản thành công</span></div>
+              <div class="task-item">3 lô hàng chưa tiếp nhận <span>Kho trung tâm</span></div>
+              <div class="task-item">2 tài sản cần hoàn trả <span>Sắp quá hạn</span></div>
+              <div class="task-item">4 yêu cầu cần điều phối TNV <span>Khu vực Huế</span></div>
+              <div class="task-item">2 điểm tập kết quá tải >85% <span>Cần chuyển kho</span></div>
+            </div>
+            <button class="cta-btn" type="button">Xử lý ngay</button>
+          </article>
+
+          <article class="aid-card aid-col-6">
+            <div class="aid-card-header">
+              <div class="aid-title">Activity feed</div>
+              <small style="color:var(--admin-muted);font-size:12px;">Mới nhất trước</small>
+            </div>
+            <table class="status-table activity-table">
+              <thead>
+                <tr>
+                  <th>Giờ</th>
+                  <th>Hoạt động</th>
+                  <th>Nhóm</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>14:05</td><td>Ghi nhận chuyển khoản #DG31 - 20.000.000đ</td><td>Tài chính</td></tr>
+                <tr><td>13:20</td><td>Tiếp nhận 120 hộp thuốc từ doanh nghiệp ANP</td><td>Kho</td></tr>
+                <tr><td>11:35</td><td>Bàn giao thuyền #TS05 tại Quảng Điền</td><td>Tài sản</td></tr>
+                <tr><td>11:00</td><td>Cấp phát đợt 1</td><td>Điều phối</td></tr>
+                <tr><td>10:15</td><td>Nhận 300kg gạo</td><td>Kho</td></tr>
+                <tr><td>09:30</td><td>Minh chuyển 5.000.000đ</td><td>Đóng góp</td></tr>
+                <tr><td>09:10</td><td>Lan xác minh yêu cầu #YC01</td><td>Yêu cầu</td></tr>
+              </tbody>
+            </table>
+          </article>
+        </section>
+
+        <section class="aid-row two-col-6-6">
+          <article class="aid-card aid-col-12">
+            <div class="aid-card-header">
+              <div class="aid-title">Top người ủng hộ</div>
+              <small style="color:var(--admin-muted);font-size:12px;">Theo tổng giá trị quy đổi</small>
+            </div>
+            <table class="status-table">
+              <thead>
+                <tr>
+                  <th>Hạng</th>
+                  <th>Người ủng hộ</th>
+                  <th>Loại đóng góp chính</th>
+                  <th>Số lượt</th>
+                  <th>Tổng giá trị</th>
+                  <th>Lần gần nhất</th>
+                  <th>Chi tiết</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="rank-badge">1</span></td>
+                  <td>Nguyễn Văn Minh</td>
+                  <td><span class="donor-type">Tiền + hiện vật</span></td>
+                  <td>12</td>
+                  <td><strong>385.000.000đ</strong></td>
+                  <td>10:20 - Hôm nay</td>
+                  <td>Xem hồ sơ</td>
+                </tr>
+                <tr>
+                  <td><span class="rank-badge" style="background:#2563eb;">2</span></td>
+                  <td>Công ty An Phúc</td>
+                  <td><span class="donor-type">Hiện vật</span></td>
+                  <td>8</td>
+                  <td><strong>250.000.000đ</strong></td>
+                  <td>08:45 - Hôm nay</td>
+                  <td>Xem hồ sơ</td>
+                </tr>
+                <tr>
+                  <td><span class="rank-badge" style="background:#f59e0b;">3</span></td>
+                  <td>Lê Thị Mai</td>
+                  <td><span class="donor-type">Tiền</span></td>
+                  <td>9</td>
+                  <td><strong>198.500.000đ</strong></td>
+                  <td>Hôm qua</td>
+                  <td>Xem hồ sơ</td>
+                </tr>
+                <tr>
+                  <td><span class="rank-badge" style="background:#6b7280;">4</span></td>
+                  <td>Đội TNV Miền Trung</td>
+                  <td><span class="donor-type">Phương tiện</span></td>
+                  <td>5</td>
+                  <td><strong>165.000.000đ</strong></td>
+                  <td>2 ngày trước</td>
+                  <td>Xem hồ sơ</td>
+                </tr>
+                <tr>
+                  <td><span class="rank-badge" style="background:#6b7280;">5</span></td>
+                  <td>Phạm Quốc Huy</td>
+                  <td><span class="donor-type">Tiền + dịch vụ</span></td>
+                  <td>6</td>
+                  <td><strong>122.000.000đ</strong></td>
+                  <td>3 ngày trước</td>
+                  <td>Xem hồ sơ</td>
+                </tr>
+                <tr>
+                  <td><span class="rank-badge" style="background:#6b7280;">6</span></td>
+                  <td>Ngô Bảo Trân</td>
+                  <td><span class="donor-type">Hiện vật + dịch vụ</span></td>
+                  <td>7</td>
+                  <td><strong>96.000.000đ</strong></td>
+                  <td>4 ngày trước</td>
+                  <td>Xem hồ sơ</td>
+                </tr>
+                <tr>
+                  <td><span class="rank-badge" style="background:#6b7280;">7</span></td>
+                  <td>Tập đoàn Trường Hải</td>
+                  <td><span class="donor-type">Phương tiện</span></td>
+                  <td>3</td>
+                  <td><strong>82.000.000đ</strong></td>
+                  <td>5 ngày trước</td>
+                  <td>Xem hồ sơ</td>
+                </tr>
+                <tr>
+                  <td><span class="rank-badge" style="background:#6b7280;">8</span></td>
+                  <td>CLB Tình Nguyện Xanh</td>
+                  <td><span class="donor-type">Hiện vật</span></td>
+                  <td>10</td>
+                  <td><strong>74.500.000đ</strong></td>
+                  <td>6 ngày trước</td>
+                  <td>Xem hồ sơ</td>
+                </tr>
+              </tbody>
+            </table>
+          </article>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script>
+    (function () {
+      const shell = document.getElementById('dashboardShell')
+      const btn = document.getElementById('sidebarToggleBtn')
+      if (shell && btn) {
+        btn.addEventListener('click', function () {
+          const collapsed = shell.classList.toggle('sidebar-collapsed')
+          btn.setAttribute('aria-expanded', String(!collapsed))
+        })
+      }
+
+      const mapEl = document.getElementById('reliefMap')
+      if (!mapEl || !window.L) return
+
+      const map = L.map(mapEl, {
+        zoomControl: true,
+        scrollWheelZoom: true,
+      }).setView([16.44, 107.58], 8)
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+      }).addTo(map)
+
+      const layerGroups = {
+        request: L.layerGroup().addTo(map),
+        campaign: L.layerGroup().addTo(map),
+        warehouse: L.layerGroup().addTo(map),
+        volunteer: L.layerGroup().addTo(map),
+      }
+
+      const markerColors = {
+        request: '#ef4444',
+        campaign: '#22c55e',
+        warehouse: '#3b82f6',
+        volunteer: '#f59e0b',
+      }
+
+      function makeIcon(type) {
+        return L.divIcon({
+          className: 'custom-map-marker',
+          html: '<span style="background:' + markerColors[type] + '"></span>',
+          iconSize: [14, 14],
+          iconAnchor: [7, 7],
+          popupAnchor: [0, -10],
+        })
+      }
+
+      const points = [
+        { type: 'request', name: 'Yêu cầu YC-101', lat: 16.4637, lng: 107.5909, households: 120, need: 'Nước sạch, lương khô' },
+        { type: 'request', name: 'Yêu cầu YC-118', lat: 16.5275, lng: 107.5828, households: 86, need: 'Áo phao, thuốc' },
+        { type: 'campaign', name: 'Chiến dịch QT-03', lat: 16.7548, lng: 107.1855, households: 240, need: 'Gạo, nhu yếu phẩm' },
+        { type: 'campaign', name: 'Chiến dịch HB-02', lat: 16.2009, lng: 107.9292, households: 150, need: 'Nước, thuốc y tế' },
+        { type: 'warehouse', name: 'Kho Huế', lat: 16.4632, lng: 107.5905, households: 0, need: 'Điểm tập kết trung tâm' },
+        { type: 'warehouse', name: 'Kho Đông Hà', lat: 16.8163, lng: 107.1003, households: 0, need: 'Kho vệ tinh' },
+        { type: 'volunteer', name: 'Điểm TNV Quảng Điền', lat: 16.5737, lng: 107.4798, households: 65, need: 'Hỗ trợ vận chuyển' },
+        { type: 'volunteer', name: 'Điểm TNV Hải Lăng', lat: 16.6895, lng: 107.2438, households: 54, need: 'Điều phối hiện trường' },
+      ]
+
+      const bounds = []
+      const infoCard = document.getElementById('mapInfoCard')
+
+      points.forEach((point) => {
+        const marker = L.marker([point.lat, point.lng], { icon: makeIcon(point.type) })
+        marker.bindTooltip(point.name, { direction: 'top', offset: [0, -8] })
+        marker.bindPopup(
+          '<div class="map-popup">' +
+            '<strong>' + point.name + '</strong>' +
+            'Số hộ ảnh hưởng: ' + point.households + '<br>' +
+            'Nhu cầu chính: ' + point.need +
+          '</div>',
+        )
+        marker.on('click', () => {
+          if (!infoCard) return
+          infoCard.innerHTML =
+            '<strong>' + point.name + '</strong><br>' +
+            'Số hộ ảnh hưởng: ' + point.households + '<br>' +
+            'Nhu cầu chính: ' + point.need
+        })
+        marker.addTo(layerGroups[point.type])
+        bounds.push([point.lat, point.lng])
+      })
+
+      if (bounds.length) map.fitBounds(bounds, { padding: [20, 20] })
+
+      const filterButtons = document.querySelectorAll('.map-filter button[data-layer]')
+      filterButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+          const layer = button.getAttribute('data-layer')
+          if (!layer || !layerGroups[layer]) return
+          const isActive = button.classList.contains('active')
+          if (isActive) {
+            map.removeLayer(layerGroups[layer])
+            button.classList.remove('active')
+            button.classList.add('inactive')
+          } else {
+            map.addLayer(layerGroups[layer])
+            button.classList.add('active')
+            button.classList.remove('inactive')
+          }
+        })
+      })
+    })()
+  </script>
+</body>
+</html>
