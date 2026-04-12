@@ -12,6 +12,9 @@ import com.example.cuutro_backend.dtos.chiendich.CampaignDetailResponse;
 import com.example.cuutro_backend.dtos.chiendich.CampaignDonorLedgerRowResponse;
 import com.example.cuutro_backend.dtos.chiendich.CampaignListFilterRequest;
 import com.example.cuutro_backend.dtos.chiendich.CampaignListItemResponse;
+import com.example.cuutro_backend.dtos.chiendich.CampaignMapFilterRequest;
+import com.example.cuutro_backend.dtos.chiendich.CampaignMapItemResponse;
+import com.example.cuutro_backend.dtos.chiendich.CampaignMapSummaryResponse;
 import com.example.cuutro_backend.dtos.common.PageResponse;
 import com.example.cuutro_backend.mappers.CampaignDetailMapper;
 import com.example.cuutro_backend.mappers.CampaignListItemMapper;
@@ -22,6 +25,8 @@ import com.example.cuutro_backend.repositories.projections.CampaignDetailProject
 import com.example.cuutro_backend.repositories.projections.CampaignDonorFeedProjection;
 import com.example.cuutro_backend.repositories.projections.CampaignDonorLedgerProjection;
 import com.example.cuutro_backend.repositories.projections.CampaignListItemProjection;
+import com.example.cuutro_backend.repositories.projections.CampaignMapItemProjection;
+import com.example.cuutro_backend.repositories.projections.CampaignMapSummaryProjection;
 import com.example.cuutro_backend.repositories.projections.CampaignNeedProjection;
 
 import lombok.RequiredArgsConstructor;
@@ -60,6 +65,33 @@ public class ChienDichService {
         return campaignDetailMapper.toResponse(campaign, needs, activities, donorRows);
     }
 
+    public java.util.List<CampaignMapItemResponse> findCampaignMapItems(CampaignMapFilterRequest filter) {
+        java.util.List<CampaignMapItemProjection> rows = chienDichRepository.findCampaignMapItems(
+                filter.normalizedStatus(),
+                filter.normalizedCategory(),
+                filter.normalizedQ(),
+                filter.normalizedMinLat(),
+                filter.normalizedMaxLat(),
+                filter.normalizedMinLng(),
+                filter.normalizedMaxLng(),
+                filter.normalizedLimit()
+        );
+        return rows.stream().map(this::toMapItem).toList();
+    }
+
+    public CampaignMapSummaryResponse findCampaignMapSummary() {
+        CampaignMapSummaryProjection row = chienDichRepository.findCampaignMapSummary();
+        if (row == null) {
+            return new CampaignMapSummaryResponse(0, 0, 0, 0);
+        }
+        return new CampaignMapSummaryResponse(
+                row.getTotalCampaigns() == null ? 0 : row.getTotalCampaigns(),
+                row.getActiveCampaigns() == null ? 0 : row.getActiveCampaigns(),
+                row.getTargetReachedCampaigns() == null ? 0 : row.getTargetReachedCampaigns(),
+                row.getClosedCampaigns() == null ? 0 : row.getClosedCampaigns()
+        );
+    }
+
     public java.util.List<CampaignDonorLedgerRowResponse> findCampaignDonationLedger(
             UUID campaignId,
             String q,
@@ -86,6 +118,32 @@ public class ChienDichService {
                 row.getFirstUnit(),
                 row.getFirstPledgedAmount(),
                 row.getCreatedAt()
+        );
+    }
+
+    private CampaignMapItemResponse toMapItem(CampaignMapItemProjection row) {
+        java.util.List<String> categoryCodes = java.util.Arrays.stream(String.valueOf(row.getCategoryCodes()).split(","))
+                .map(String::trim)
+                .filter(v -> !v.isEmpty() && !"null".equalsIgnoreCase(v))
+                .toList();
+
+        return new CampaignMapItemResponse(
+                row.getId(),
+                row.getName(),
+                row.getStatus(),
+                row.getSupportStatus(),
+                row.getLocation(),
+                row.getAddressText(),
+                row.getLat(),
+                row.getLng(),
+                row.getCategoryName(),
+                categoryCodes,
+                row.getImageUrl(),
+                row.getRequestedAmount() == null ? java.math.BigDecimal.ZERO : row.getRequestedAmount(),
+                row.getReceivedAmount() == null ? java.math.BigDecimal.ZERO : row.getReceivedAmount(),
+                row.getDonorCount() == null ? 0L : row.getDonorCount(),
+                row.getFundraisingEndAt(),
+                row.getUpdatedAt()
         );
     }
 }

@@ -201,6 +201,7 @@
   transition:
     background-color 0.24s ease,
     color 0.24s ease,
+    font-weight 0.2s ease,
     transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.24s ease;
 }
@@ -219,6 +220,10 @@
   color: var(--primary-color, #20b970);
   transform: translateX(4px);
   box-shadow: 0 4px 14px rgba(32, 185, 112, 0.14);
+}
+
+.ad-menu li a.active {
+  font-weight: 800;
 }
 
 .ad-menu li a:hover i,
@@ -301,6 +306,23 @@
 .ad-main {
   padding: 18px;
   overflow: auto;
+  background: #fff;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+/* Trang admin dùng Inter; ghi đè global.css (Playfair cho h1–h6) */
+.ad-main h1 {
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 800;
+}
+
+.ad-main h2,
+.ad-main h3,
+.ad-main h4,
+.ad-main h5,
+.ad-main h6 {
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 700;
 }
 
 @media (max-width: 980px) {

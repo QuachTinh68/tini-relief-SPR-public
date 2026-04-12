@@ -3,6 +3,35 @@ import {
   STATUS_LABELS,
 } from '../data/campaignListData'
 
+function normalizeSearchText(value) {
+  return String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+export function matchesCampaignRelativeSearch(campaign, rawQuery) {
+  const normalizedQuery = normalizeSearchText(rawQuery)
+  if (!normalizedQuery) return true
+
+  const haystack = normalizeSearchText([
+    campaign?.title,
+    campaign?.story,
+    campaign?.location,
+    campaign?.category,
+    campaign?.urgency,
+    campaign?.status,
+  ].join(' '))
+  if (!haystack) return false
+
+  const compactHaystack = haystack.replace(/\s+/g, '')
+  const tokens = normalizedQuery.split(' ').filter(Boolean)
+  return tokens.every((token) => haystack.includes(token) || compactHaystack.includes(token))
+}
+
 export function formatDate(value, fallbackDate) {
   if (!value) return fallbackDate
 

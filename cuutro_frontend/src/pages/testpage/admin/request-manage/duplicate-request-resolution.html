@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TiNi Relief - Xu ly yeu cau trung / cung mot khu vuc</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--card:#fff;--line:#d7e9de;--text:#132238;--muted:#5e6f89;--primary:#16a34a;--primary-soft:#e7f8ed;--success:#15803d;--warn:#d97706;--danger:#dc2626;--blue:#2563eb}
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;font-family:Inter,system-ui,sans-serif;background:#fff;color:var(--text)}
+    button,input,select,textarea{font:inherit}
+    .page-shell{max-width:1420px;margin:0 auto;padding:22px 18px 30px}
+    .topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+    .eyebrow{color:var(--primary);font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+    .topbar h1{margin:0 0 8px;font-size:32px;line-height:1.1}
+    .topbar p{margin:0;color:var(--muted);max-width:920px;line-height:1.6}
+    .topbar-actions{display:flex;gap:10px;flex-wrap:wrap}
+    .btn{border:0;border-radius:12px;padding:10px 14px;font-weight:800;cursor:pointer;transition:.18s ease}
+    .btn:hover{transform:translateY(-1px)}
+    .btn-primary{background:linear-gradient(90deg,#16a34a,#15803d);color:#fff}
+    .btn-light{background:#fff;border:1px solid var(--line);color:#334155}
+    .summary-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:14px}
+    .summary-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 10px 22px rgba(22,163,74,.08)}
+    .summary-card.red{border-left:4px solid var(--danger)}
+    .summary-card.amber{border-left:4px solid var(--warn)}
+    .summary-card.green{border-left:4px solid var(--success)}
+    .summary-card.blue{border-left:4px solid var(--blue)}
+    .summary-label{font-size:13px;color:var(--muted);margin-bottom:8px}
+    .summary-value{font-size:28px;font-weight:800;line-height:1;margin-bottom:6px;color:#1e3a2b}
+    .summary-meta{font-size:12px;color:#64748b}
+    .layout{display:grid;grid-template-columns:360px 1fr 360px;gap:16px}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 10px 22px rgba(22,163,74,.08)}
+    .section-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}
+    .section-head h2{margin:0 0 4px;font-size:21px}
+    .section-head p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+    .toolbar{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:12px}
+    .toolbar input,.toolbar select,.field input,.field select,.field textarea{border:1px solid var(--line);background:#fbfefc;border-radius:10px;padding:10px 11px;color:#334155;outline:none;width:100%}
+    .list{display:grid;gap:10px}
+    .case-item{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fbfefc;cursor:pointer;transition:.18s ease}
+    .case-item:hover{transform:translateY(-1px)}
+    .case-item.active{border-color:#aad8ba;background:#f6fcf8}
+    .case-item strong{display:block;margin-bottom:4px}
+    .small-note{font-size:12px;color:var(--muted)}
+    .inline{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .badge{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800}
+    .badge.status.submitted{background:#edf5ff;color:#1d4ed8}
+    .badge.status.verifying{background:#eef7f1;color:#1f6f46}
+    .badge.status.accepted{background:#eaf8ef;color:var(--success)}
+    .badge.urgency.critical{background:#feeeee;color:var(--danger)}
+    .badge.urgency.high{background:#fff4e8;color:var(--warn)}
+    .badge.urgency.medium{background:#e7f8ed;color:#1f6f46}
+    .badge.urgency.low{background:#eaf8ef;color:var(--success)}
+    .badge.score.red{background:#feeeee;color:var(--danger)}
+    .badge.score.amber{background:#fff4e8;color:var(--warn)}
+    .badge.score.green{background:#eaf8ef;color:var(--success)}
+    .badge.reason{background:#f5fbf7;color:#24513a}
+    .compare-header{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}
+    .compare-grid{display:grid;grid-template-columns:1fr;gap:12px;align-items:start}
+    .vs{width:100%;border-radius:10px;background:var(--primary-soft);color:var(--success);display:flex;align-items:center;justify-content:center;font-weight:800;border:1px solid #cfe6d7;padding:8px 0}
+    .review-block{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fff}
+    .review-block h3{margin:0 0 12px;font-size:17px}
+    .review-line{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #e2e8f0;font-size:14px;border-radius:10px}
+    .review-line:last-child{border-bottom:none}
+    .review-line span{color:var(--muted);flex-shrink:0;margin-right:12px}
+    .review-line strong{text-align:right;word-break:break-word}
+    /* Giống duli.html: nền đỏ nhạt, chữ đỏ đậm */
+    .review-line strong.highlight{background:#fee2e2;color:#991b1b;padding:2px 6px;border-radius:4px;font-size:12px;font-weight:700}
+    .need-line-match{background:rgba(250,204,21,.18);border-radius:8px;padding:6px 8px;margin-bottom:6px;border:1px solid rgba(202,138,4,.35)}
+    .need-item,.evidence-item,.timeline-item,.reason-box{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fbfefc;margin-bottom:10px}
+    .need-item strong,.evidence-item strong,.timeline-item strong,.reason-box strong{display:block;margin-bottom:4px}
+    .field{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+    label{font-size:12px;font-weight:700;color:#47627f}
+    textarea{min-height:92px;resize:vertical}
+    .notice{padding:12px 14px;border-radius:12px;background:#fff8e8;border:1px solid #f3dfae;color:#8a5a00}
+    .notice.good{background:#eefcf4;border-color:#cde8d6;color:#1d5d35}
+    .notice.bad{background:#feeeee;border-color:#f3c5c5;color:#a61b1b}
+    @media (max-width:1200px){.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">TiNi Relief · Admin</div>
+        <h1>Xử lý yêu cầu trùng / cùng một khu vực</h1>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-light" id="resetBtn">Reset demo</button>
+        <button class="btn btn-light" id="useSuggestionBtn">Áp dụng gợi ý</button>
+        <button class="btn btn-primary" id="commitBtn">Lưu quyết định xử lý trùng</button>
+      </div>
+    </header>
+
+    <section class="summary-grid">
+      <article class="summary-card red"><div class="summary-label">Cụm nghi trùng</div><div class="summary-value">1</div></article>
+      <article class="summary-card"><div class="summary-label">Số yêu cầu trong cụm</div><div class="summary-value" id="requestCount"></div></article>
+      <article class="summary-card amber"><div class="summary-label">Trùng cao (>=80%)</div><div class="summary-value" id="highCount"></div></article>
+      <article class="summary-card blue"><div class="summary-label">Cần admin rà soát (55-79%)</div><div class="summary-value" id="reviewCount"></div></article>
+    </section>
+
+    <section class="layout">
+      <aside class="panel">
+        <div class="section-head">
+          <div>
+            <h2>Cụm yêu cầu nghi trùng</h2>
+          </div>
+        </div>
+        <div class="toolbar">
+          <input id="searchInput" placeholder="Tìm theo mã, tiêu đề, địa chỉ..." />
+        </div>
+        <div class="list" id="caseList"></div>
+      </aside>
+
+      <main class="panel">
+        <div class="compare-header">
+          <div>
+            <h2 style="margin:0 0 4px">So sánh hồ sơ</h2>
+          </div>
+          <div class="inline" id="similarityWrap"></div>
+        </div>
+
+        <div class="compare-grid">
+          <div class="review-block"><h3>Hồ sơ gốc</h3><div id="masterCard"></div></div>
+          <div class="vs">VS</div>
+          <div class="review-block"><h3>Hồ sơ nghi trùng</h3><div id="candidateCard"></div></div>
+        </div>
+
+        <div class="review-block" style="margin-top:14px">
+          <h3>Timeline xử lý cụm trùng</h3>
+          <div id="timelineList"></div>
+        </div>
+      </main>
+
+      <aside class="panel">
+        <div class="section-head">
+          <div>
+            <h2>Quyết định xử lý</h2>
+          </div>
+        </div>
+        <div class="field"><label>Quyết định</label><select id="resolutionType"><option value="merge">Gộp vào hồ sơ gốc</option><option value="link">Liên kết là hồ sơ liên quan</option><option value="keep">Giữ riêng 2 hồ sơ</option><option value="reject">Từ chối hồ sơ trùng</option></select></div>
+        <div class="field"><label>Hồ sơ gốc</label><select id="masterSelect"></select></div>
+        <div class="field"><label>Hồ sơ nghi trùng đang xử lý</label><select id="candidateSelect"></select></div>
+        <div class="field"><label>Cách gộp nhu cầu</label><select id="mergeStrategy"><option value="append">Gộp bổ sung nhu cầu còn thiếu vào hồ sơ gốc</option><option value="replace">Lấy nhu cầu hồ sơ gốc làm chuẩn</option><option value="manual">Admin tự chọn thủ công sau</option></select></div>
+        <div class="field"><label>Thông báo gửi người dùng hồ sơ phụ</label><textarea id="adminNote">Hồ sơ của bạn trùng/cùng cụm với một yêu cầu đang được xử lý. Admin sẽ gộp hoặc liên kết để tránh trùng nguồn lực. Nếu có thông tin khác biệt, vui lòng bổ sung.</textarea></div>
+        <div class="field"><label>Audit nội bộ</label><textarea id="auditNote">Phát hiện nghi trùng theo SĐT (trùng/gần giống), GPS ≤100m, địa chỉ gần nhau. Quyết định xử lý ở cấp cụm.</textarea></div>
+        <div class="notice" id="resultNotice">Chưa áp dụng quyết định.</div>
+      </aside>
+    </section>
+  </div>
+
+  <script>
+    const INITIAL_DATA = [
+      {"id":"req-101","code":"YC-2026-101","title":"Thiếu nước sạch tại Phú Hậu sau ngập","incidentType":"Lũ lụt","severity":"HIGH","status":"SUBMITTED","sourceType":"Cá nhân","contactName":"Nguyễn Văn Hòa","contactPhone":"0905 111 222","area":"Huế","address":"Phường Phú Hậu, TP Huế","lat":16.4721,"lng":107.5933,"affectedPeople":120,"households":35,"createdAt":"2026-04-02 08:15","needs":[{"name":"Ngân sách mua nước sạch","value":"50.000.000 đ"},{"name":"Nước đóng chai","value":"1.500 chai"}],"evidence":["hue-ngap-1.jpg","xac-nhan-phuong.pdf"],"description":"Khu dân cư bị cô lập do ngập, thiếu nước sạch và thực phẩm cơ bản."},
+      {"id":"req-102","code":"YC-2026-102","title":"Cần nước sạch cho khu Phú Hậu","incidentType":"Lũ lụt","severity":"HIGH","status":"SUBMITTED","sourceType":"Tổ chức","contactName":"Trần Minh Đức","contactPhone":"0912 334 455","area":"Huế","address":"Phường Phú Hậu, thành phố Huế","lat":16.4722,"lng":107.5935,"affectedPeople":105,"households":30,"createdAt":"2026-04-02 09:10","needs":[{"name":"Nước đóng chai","value":"1.200 chai"},{"name":"Mì gói","value":"300 thùng"}],"evidence":["anh-hien-truong-2.jpg"],"description":"Nguồn nước sinh hoạt không dùng được, nhiều hộ dân đang thiếu nước uống."},
+      {"id":"req-103","code":"YC-2026-103","title":"Hỗ trợ gạo cho cụm hộ ngập nặng Kim Long","incidentType":"Lũ lụt","severity":"MEDIUM","status":"FIELD_VERIFYING","sourceType":"Cá nhân","contactName":"Lê Thu Hà","contactPhone":"0981 223 344","area":"Huế","address":"Phường Kim Long, TP Huế","lat":16.4660,"lng":107.5759,"affectedPeople":54,"households":15,"createdAt":"2026-04-01 14:00","needs":[{"name":"Gạo","value":"1.000 kg"}],"evidence":["kimlong-1.jpg"],"description":"Một số hộ dân ở khu vực Kim Long thiếu lương thực trong 3 ngày tới."},
+      {"id":"req-104","code":"YC-2026-104","title":"Bổ sung nước uống và mì ăn liền cho Phú Hậu","incidentType":"Lũ lụt","severity":"HIGH","status":"SUBMITTED","sourceType":"Cá nhân","contactName":"Phạm Quốc Việt","contactPhone":"0905 111 222","area":"Huế","address":"Tổ 4, Phường Phú Hậu, TP Huế","lat":16.4720,"lng":107.5932,"affectedPeople":112,"households":32,"createdAt":"2026-04-02 10:25","needs":[{"name":"Nước đóng chai","value":"1.000 chai"},{"name":"Mì ăn liền","value":"250 thùng"}],"evidence":["phu-hau-04.jpg"],"description":"Khu dân cư đang cần bổ sung nước uống và đồ ăn nhanh do nước ngập chưa rút."},
+      {"id":"req-105","code":"YC-2026-105","title":"Đề nghị hỗ trợ nước sạch cụm dân cư Phú Hậu","incidentType":"Lũ lụt","severity":"MEDIUM","status":"SUBMITTED","sourceType":"Tổ chức","contactName":"Đỗ Mỹ Linh","contactPhone":"0901 988 123","area":"Huế","address":"Tổ 4, Phường Phú Hậu, Huế","lat":16.4723,"lng":107.5934,"affectedPeople":98,"households":28,"createdAt":"2026-04-02 11:40","needs":[{"name":"Nước đóng chai","value":"900 chai"}],"evidence":["xac-nhan-to-4.pdf"],"description":"Khu vực tổ 4 Phú Hậu thiếu nước sinh hoạt, ưu tiên hỗ trợ trong ngày."}
+    ];
+
+    const STORAGE_KEY = "tini_duplicate_request_resolution_demo_v2";
+    function readStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_DATA));
+          return JSON.parse(JSON.stringify(INITIAL_DATA));
+        }
+        return JSON.parse(raw);
+      } catch (e) {
+        return JSON.parse(JSON.stringify(INITIAL_DATA));
+      }
+    }
+
+    let items = readStore();
+    let state = { masterId: items[0].id, candidateId: items[1].id, query: "" };
+
+    function norm(v){return String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();}
+    function phoneDigits(p){return String(p||"").replace(/\D/g,"");}
+    function normalizePhoneVN(p){
+      let d=phoneDigits(p);
+      if(d.startsWith("84")&&d.length>=10)d="0"+d.slice(2);
+      return d;
+    }
+    function phonesExact(a,b){
+      const A=normalizePhoneVN(a),B=normalizePhoneVN(b);
+      return A.length>=9&&B.length>=9&&A===B;
+    }
+    function phonesNear(a,b){
+      if(phonesExact(a,b))return false;
+      const A=normalizePhoneVN(a),B=normalizePhoneVN(b);
+      if(!A||!B||A.length<9||B.length<9)return false;
+      return A.slice(-9)===B.slice(-9);
+    }
+    function distance(a,b){const dx=(Number(a.lat)-Number(b.lat))*111000;const dy=(Number(a.lng)-Number(b.lng))*111000;return Math.sqrt(dx*dx+dy*dy);}
+
+    function metaSeverity(v){const map={CRITICAL:["Đặc biệt khẩn","critical"],HIGH:["Cao","high"],MEDIUM:["Vừa","medium"],LOW:["Thấp","low"]};return map[v]||[v||"—","low"];}
+    function metaStatus(v){const map={SUBMITTED:["Đã gửi","submitted"],FIELD_VERIFYING:["Đang xác minh","verifying"],VERIFIED:["Đã hợp lệ","accepted"]};return map[v]||[v||"—","submitted"];}
+
+    function similarity(master,candidate){
+      let score = 0;
+      const reasons = [];
+      const d = distance(master,candidate);
+      const dm = Math.round(d);
+
+      if(phonesExact(master.contactPhone,candidate.contactPhone)){
+        score += 38;
+        reasons.push("Số điện thoại trùng (sau chuẩn hóa) (+38)");
+      }else if(phonesNear(master.contactPhone,candidate.contactPhone)){
+        score += 26;
+        reasons.push("Số điện thoại gần giống (cùng 9 số cuối / định dạng khác) (+26)");
+      }
+
+      if(d <= 100){
+        score += 36;
+        reasons.push(`Tọa độ GPS cách nhau ≤100m (${dm}m) (+36)`);
+      }
+
+      const am = norm(master.address), ac = norm(candidate.address);
+      if(am && ac && am === ac){
+        score += 26;
+        reasons.push("Địa chỉ trùng sau chuẩn hóa (+26)");
+      }else if(am && ac && (am.includes(ac) || ac.includes(am))){
+        score += 16;
+        reasons.push("Địa chỉ gần nhau (một chuỗi chứa chuỗi kia) (+16)");
+      }
+
+      score = Math.min(100, score);
+      let level = "green";
+      let recommendation = "Không đủ tín hiệu SĐT / GPS ≤100m / địa chỉ gần — xem xét giữ riêng.";
+      if(score >= 80){level = "red";recommendation = "Nhiều tín hiệu trùng/gần (SĐT, GPS, địa chỉ): ưu tiên gộp hoặc từ chối hồ sơ phụ nếu không thêm giá trị.";}
+      else if(score >= 55){level = "amber";recommendation = "Một phần tín hiệu khớp: nên liên kết cụm và admin rà soát trước khi gộp.";}
+      return {score, level, reasons, recommendation, distance:dm};
+    }
+
+    function renderCaseItem(item, master, active){
+      const u = metaSeverity(item.severity), s = metaStatus(item.status);
+      const sim = item.id === master.id ? null : similarity(master,item);
+      return `<div class="case-item ${active?"active":""}" data-id="${item.id}">
+        <strong>${item.code}${item.id===master.id?" · hồ sơ gốc":""}</strong>
+        <div class="small-note">${item.title}</div>
+        <div class="small-note">${item.address}</div>
+        <div class="inline" style="margin-top:8px">
+          <span class="badge urgency ${u[1]}">${u[0]}</span>
+          <span class="badge status ${s[1]}">${s[0]}</span>
+          ${sim ? `<span class="badge score ${sim.level}">Tương tự ${sim.score}%</span>` : ""}
+        </div>
+      </div>`;
+    }
+
+    function buildDetailCard(item, other){
+      const u=metaSeverity(item.severity),s=metaStatus(item.status);
+      const hasOther = Boolean(other);
+      const am = norm(item.address), ao = hasOther ? norm(other.address) : "";
+      const addrExact = hasOther && am && ao && am === ao;
+      const addrNear = hasOther && am && ao && !addrExact && (am.includes(ao) || ao.includes(am));
+
+      let hlPhone = false;
+      if(hasOther && (phonesExact(item.contactPhone, other.contactPhone) || phonesNear(item.contactPhone, other.contactPhone))) hlPhone = true;
+      let hlAddr = false;
+      if(hasOther && (addrExact || addrNear)) hlAddr = true;
+      const dMeters = hasOther ? distance(item, other) : 999999;
+      const hlGps = hasOther && dMeters <= 100;
+
+      const row = (label, value, highlight)=>`<div class="review-line"><span>${label}</span><strong${highlight?' class="highlight"':""}>${value}</strong></div>`;
+
+      const needsHtml = (item.needs||[]).map(n=>`<div class="small-note">• ${n.name}: ${n.value}</div>`).join("");
+
+      const gpsLine = hasOther
+        ? row("Khoảng cách GPS (so với hồ sơ đối chiếu)", `${Math.round(dMeters)} m${dMeters<=100?" — trong bán kính 100m":""}`, hlGps)
+        : "";
+
+      return [
+        row("Mã hồ sơ", item.code, ""),
+        row("Tiêu đề", item.title, ""),
+        row("Người gửi", `${item.contactName} · ${item.sourceType}`, ""),
+        row("Số điện thoại", item.contactPhone, hlPhone),
+        row("Địa chỉ", item.address, hlAddr),
+        gpsLine,
+        row("Sự cố", item.incidentType||"—", ""),
+        row("Quy mô", `${item.affectedPeople} người / ${item.households} hộ`, ""),
+        `<div class="review-line"><span>Trạng thái</span><strong><span class="badge status ${s[1]}">${s[0]}</span></strong></div>`,
+        `<div class="review-line"><span>Khẩn cấp</span><strong><span class="badge urgency ${u[1]}">${u[0]}</span></strong></div>`,
+        `<div class="review-line"><span>Tạo lúc</span><strong>${item.createdAt}</strong></div>`,
+        `<div class="need-item" style="margin-top:12px"><strong>Nhu cầu</strong>${needsHtml}</div>`,
+        `<div class="evidence-item"><strong>Minh chứng</strong><div class="small-note">${item.evidence.length?item.evidence.join(", "):"Không có"}</div></div>`
+      ].filter(Boolean).join("");
+    }
+
+    function renderTimeline(){
+      const html = [
+        {title:"1) Hệ thống phát hiện cụm nghi trùng",note:"Chỉ dựa trên: SĐT trùng/gần giống; GPS ≤100m; địa chỉ trùng hoặc gần nhau."},
+        {title:"2) Admin chọn hồ sơ gốc",note:"Chọn 1 hồ sơ làm nguồn chuẩn, hồ sơ còn lại là candidate để xử lý tập trung."},
+        {title:"3) Admin ra quyết định cụm",note:"Gộp / Liên kết / Giữ riêng / Từ chối do trùng. Luôn ghi chú user và audit nội bộ."},
+        {title:"4) Trả hồ sơ về flow chính",note:"Hồ sơ sau xử lý quay về luồng tiếp nhận-xác minh-kết luận hoặc đóng cụm trùng."}
+      ].map(x=>`<div class="timeline-item"><strong>${x.title}</strong><div class="small-note">${x.note}</div></div>`).join("");
+      document.getElementById("timelineList").innerHTML = html;
+    }
+
+    function render(){
+      const master = items.find(x=>x.id===state.masterId) || items[0];
+      let candidates = items.filter(x=>x.id!==state.masterId);
+      if(state.query){
+        const q = norm(state.query);
+        candidates = candidates.filter(x=>norm([x.code,x.title,x.address,x.contactPhone].join(" ")).includes(q));
+      }
+      const enriched = candidates.map(c=>({item:c,sim:similarity(master,c)}));
+      if(!enriched.find(x=>x.item.id===state.candidateId) && enriched[0]) state.candidateId = enriched[0].item.id;
+      const candidate = items.find(x=>x.id===state.candidateId) || (enriched[0]&&enriched[0].item) || items[1];
+      const sim = candidate ? similarity(master,candidate) : {score:0,level:"green",reasons:[],recommendation:"—",distance:0};
+
+      const allScores = items.filter(x=>x.id!==master.id).map(x=>similarity(master,x).score);
+      const highCount = allScores.filter(x=>x>=80).length;
+      const reviewCount = allScores.filter(x=>x>=55&&x<80).length;
+      document.getElementById("requestCount").textContent = String(items.length);
+      document.getElementById("highCount").textContent = String(highCount);
+      document.getElementById("reviewCount").textContent = String(reviewCount);
+
+      document.getElementById("caseList").innerHTML = items.map(item=>renderCaseItem(item,master,item.id===state.candidateId||item.id===master.id)).join("");
+      document.querySelectorAll(".case-item").forEach(el=>{
+        el.onclick=()=>{
+          const id = el.dataset.id;
+          if(id===state.masterId) return;
+          state.candidateId = id;
+          render();
+        };
+      });
+
+      document.getElementById("masterCard").innerHTML = buildDetailCard(master, candidate);
+      document.getElementById("candidateCard").innerHTML = candidate ? buildDetailCard(candidate, master) : '<div class="notice">Không có hồ sơ nghi trùng phù hợp.</div>';
+      document.getElementById("similarityWrap").innerHTML = candidate ? `<span class="badge score ${sim.level}">Độ tương tự: ${sim.score}%</span><span class="badge reason">Khoảng cách: ${sim.distance}m</span>` : "";
+      renderTimeline();
+
+      const masterSelect = document.getElementById("masterSelect");
+      const candidateSelect = document.getElementById("candidateSelect");
+      masterSelect.innerHTML = items.map(x=>`<option value="${x.id}" ${x.id===state.masterId?"selected":""}>${x.code} - ${x.title}</option>`).join("");
+      candidateSelect.innerHTML = items.filter(x=>x.id!==state.masterId).map(x=>`<option value="${x.id}" ${x.id===state.candidateId?"selected":""}>${x.code} - ${x.title}</option>`).join("");
+    }
+
+    function commitResolution(){
+      const masterId=document.getElementById("masterSelect").value;
+      const candidateId=document.getElementById("candidateSelect").value;
+      const resolutionType=document.getElementById("resolutionType").value;
+      const mergeStrategy=document.getElementById("mergeStrategy").value;
+      const adminNote=document.getElementById("adminNote").value.trim();
+      const auditNote=document.getElementById("auditNote").value.trim();
+      const master=items.find(x=>x.id===masterId),candidate=items.find(x=>x.id===candidateId);
+      if(!master||!candidate) return;
+
+      let result="";
+      if(resolutionType==="merge") result=`Đã gộp ${candidate.code} vào ${master.code}; hồ sơ phụ chuyển LINKED_DUPLICATE và giữ toàn bộ minh chứng/audit.`;
+      else if(resolutionType==="link") result=`Đã liên kết ${candidate.code} với ${master.code}; hai hồ sơ thuộc cùng cụm điều phối.`;
+      else if(resolutionType==="keep") result=`Đã giữ riêng ${master.code} và ${candidate.code} vì khác nhóm thụ hưởng hoặc nhu cầu lõi.`;
+      else result=`Đã từ chối ${candidate.code} do trùng, không bổ sung giá trị mới so với ${master.code}.`;
+
+      const rn=document.getElementById("resultNotice");
+      rn.className=resolutionType==="reject"?"notice bad":"notice good";
+      rn.textContent=result+" | Merge strategy: "+mergeStrategy+" | User note: "+adminNote+" | Audit: "+auditNote;
+    }
+
+    document.getElementById("searchInput").oninput=e=>{state.query=e.target.value;render();};
+    document.getElementById("masterSelect").onchange=e=>{state.masterId=e.target.value;render();};
+    document.getElementById("candidateSelect").onchange=e=>{state.candidateId=e.target.value;render();};
+    document.getElementById("useSuggestionBtn").onclick=()=>{
+      const master=items.find(x=>x.id===state.masterId),candidate=items.find(x=>x.id===state.candidateId),sim=similarity(master,candidate);
+      document.getElementById("resolutionType").value=sim.score>=80?"merge":"link";
+      document.getElementById("mergeStrategy").value=sim.score>=80?"append":"manual";
+      document.getElementById("adminNote").value=sim.score>=80
+        ? "Hồ sơ của bạn trùng/cùng cụm với hồ sơ đang xử lý. Admin sẽ gộp để tránh trùng nguồn lực."
+        : "Hồ sơ của bạn cùng khu vực với một yêu cầu khác. Admin sẽ liên kết để điều phối thống nhất.";
+    };
+    document.getElementById("commitBtn").onclick=commitResolution;
+    document.getElementById("resetBtn").onclick=()=>{
+      localStorage.setItem(STORAGE_KEY,JSON.stringify(INITIAL_DATA));
+      items=readStore();
+      state.masterId=items[0].id;
+      state.candidateId=items[1].id;
+      state.query="";
+      render();
+    };
+
+    render();
+  </script>
+</body>
+</html>

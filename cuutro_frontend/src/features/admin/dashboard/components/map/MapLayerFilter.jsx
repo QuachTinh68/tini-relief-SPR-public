@@ -1,3 +1,5 @@
+import { getMarkerColor } from './MapMarkerFactory'
+
 const LABELS = {
   request: 'Yêu cầu',
   campaign: 'Chiến dịch',
@@ -12,9 +14,11 @@ export default function MapLayerFilter({ filters, onToggle }) {
         <button
           key={type}
           type="button"
-          className={active ? 'active' : 'inactive'}
+          className={`ad-map-filter-btn ${active ? 'active' : 'inactive'}`}
+          style={{ '--layer-color': getMarkerColor(type) }}
           onClick={() => onToggle(type)}
         >
+          <span className="ad-map-filter-dot" aria-hidden />
           {LABELS[type] || type}
         </button>
       ))}

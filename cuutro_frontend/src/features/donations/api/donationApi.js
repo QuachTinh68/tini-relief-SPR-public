@@ -28,6 +28,10 @@ export function fetchMyDonations() {
   return authFetchJson('/api/donations/my', { method: 'GET' })
 }
 
+export function fetchMyDonationSummary() {
+  return authFetchJson('/api/donations/my/summary', { method: 'GET' })
+}
+
 export function confirmMyDonationSent(donationId) {
   return authFetchJson(`/api/donations/${donationId}/confirm-sent`, { method: 'PATCH' })
 }

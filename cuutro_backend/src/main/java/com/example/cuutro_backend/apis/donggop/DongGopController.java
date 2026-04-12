@@ -17,6 +17,7 @@ import com.example.cuutro_backend.dtos.donggop.CashPaymentStatusResponse;
 import com.example.cuutro_backend.dtos.donggop.CreateCashDonationRequest;
 import com.example.cuutro_backend.dtos.donggop.CreateItemDonationRequest;
 import com.example.cuutro_backend.dtos.donggop.DonationResponse;
+import com.example.cuutro_backend.dtos.donggop.MyDonationSummaryResponse;
 import com.example.cuutro_backend.services.donggop.DongGopService;
 import com.example.cuutro_backend.services.payment.CashPaymentMatchingService;
 
@@ -67,6 +68,13 @@ public class DongGopController {
             @RequestHeader(value = "Authorization", required = false) String authorization
     ) {
         return dongGopService.findMyDonations(authorization);
+    }
+
+    @GetMapping("/my/summary")
+    public MyDonationSummaryResponse myDonationSummary(
+            @RequestHeader(value = "Authorization", required = false) String authorization
+    ) {
+        return dongGopService.findMyDonationSummary(authorization);
     }
 
     @PatchMapping("/{donationId}/confirm-sent")

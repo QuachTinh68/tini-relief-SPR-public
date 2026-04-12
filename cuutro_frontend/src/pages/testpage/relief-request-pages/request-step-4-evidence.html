@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tạo yêu cầu cứu trợ - Bước 4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+
+<style>
+:root{--bg:#eef8f2;--card:#fff;--line:#d7e9de;--text:#132238;--muted:#5e6f89;--primary:#16a34a;--primary-soft:#e7f8ed;--success:#15803d;--warn:#d97706;--danger:#dc2626;--radius:20px;--shadow:0 18px 40px rgba(22,163,74,.14)}
+*{box-sizing:border-box} html,body{margin:0;padding:0;font-family:Inter,system-ui,sans-serif;background:#fff;color:var(--text);height:100%}
+body{overflow:hidden}
+a{text-decoration:none;color:inherit} button,input,select,textarea{font:inherit}
+.shell{
+  max-width:1140px;
+  margin:0 auto;
+  padding:20px 16px 24px;
+  height:100vh;
+  overflow-y:auto;
+  scrollbar-width:none;
+}
+.shell::-webkit-scrollbar{width:0;height:0}
+.hero{display:block;margin-bottom:12px}
+.hero h1{margin:0 0 8px;font-size:32px;line-height:1.1}
+.hero p{margin:0;color:var(--muted);max-width:760px;line-height:1.6}
+.stepper{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:6px;
+  margin:4px 0 10px;
+}
+.step{
+  position:relative;
+  padding:0 6px;
+  text-align:center;
+}
+.step::after{
+  content:"";
+  position:absolute;
+  top:16px;
+  left:50%;
+  width:100%;
+  height:4px;
+  background:#d7e9de;
+  z-index:0;
+}
+.step:last-child::after{display:none}
+.step.done::after{background:#22a95a}
+.step-num{
+  width:28px;
+  height:28px;
+  border-radius:999px;
+  background:#fff;
+  border:2px solid #c8dbcf;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:800;
+  margin:0 auto 6px;
+  position:relative;
+  z-index:1;
+}
+.step.active .step-num{
+  background:#16a34a;
+  border-color:#16a34a;
+  color:#fff;
+  box-shadow:0 0 0 4px rgba(22,163,74,.14);
+}
+.step.done .step-num{
+  background:#22a95a;
+  border-color:#22a95a;
+  color:#fff;
+}
+.step-title{font-size:12px;font-weight:800;margin:0 0 2px;color:#1e3a2b}
+.step-desc{font-size:10px;color:var(--muted);line-height:1.3}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px}
+.card{background:var(--card);border:1px solid #d7e9de;border-radius:16px;padding:14px;box-shadow:0 10px 22px rgba(22,163,74,.08)}
+.layout > aside.card{position:sticky;top:16px;height:fit-content}
+.section-title{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}
+.section-title h2{margin:0;font-size:21px} .section-title p{margin:3px 0 0;color:var(--muted);line-height:1.4;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.field{display:flex;flex-direction:column;gap:6px} .field.full{grid-column:1/-1}
+.field label{font-size:14px;font-weight:700} .field .hint{font-size:12px;color:var(--muted)}
+input,select,textarea{width:100%;padding:10px 11px;border:1px solid #d0e4d7;border-radius:10px;background:#fbfefc;color:var(--text);outline:none;transition:.18s ease;box-shadow:0 1px 2px rgba(15,23,42,.02)}
+input:focus,select:focus,textarea:focus{border-color:#7cc594;box-shadow:0 0 0 3px rgba(22,163,74,.1)} textarea{min-height:88px;resize:vertical}
+.actions{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:12px}
+.btn{border:0;border-radius:12px;padding:10px 14px;font-weight:800;cursor:pointer;transition:.18s ease}
+.btn:hover{transform:translateY(-1px)} .btn-primary{background:linear-gradient(90deg,#16a34a,#15803d);color:#fff} .btn-light{background:#fff;border:1px solid var(--line);color:#334155}
+.btn i{margin-right:6px}
+.notice{display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:#fff8e8;border:1px solid #f3dfae;color:#8a5a00}
+.notice i{margin-top:2px}
+.subcards{display:grid;gap:14px}
+.need-card{border:1px solid var(--line);border-radius:18px;padding:16px;background:#fcfdff}
+.need-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}
+.need-head:last-child{margin-bottom:0}
+.file-actions{display:flex;align-items:center;gap:8px}
+.icon-remove{
+  width:28px;
+  height:28px;
+  border:0;
+  border-radius:999px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  background:#fee2e2;
+  color:#b91c1c;
+  cursor:pointer;
+}
+.icon-remove:hover{background:#fecaca}
+.badge{display:inline-flex;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800}
+.badge.blue{background:var(--primary-soft);color:var(--primary)} .badge.green{background:#eafaf0;color:var(--success)} .badge.amber{background:#fff4e6;color:var(--warn)}
+.upload-box{
+  border:1.5px dashed #bddbc8;
+  border-radius:12px;
+  padding:14px;
+  background:#fbfefc;
+}
+.upload-head{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:10px;
+  color:#1f5132;
+  font-weight:700;
+}
+.upload-head i{font-size:16px;color:#16a34a}
+.upload-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.upload-btn{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  border:1px solid #c6dfcf;
+  background:#eef9f2;
+  color:#165a35;
+  border-radius:10px;
+  padding:9px 12px;
+  font-weight:700;
+  cursor:pointer;
+}
+.upload-btn input[type="file"]{
+  position:absolute;
+  inset:0;
+  opacity:0;
+  cursor:pointer;
+}
+.upload-filename{
+  font-size:12px;
+  color:var(--muted);
+}
+.image-preview-grid{
+  margin-top:12px;
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(96px,1fr));
+  gap:10px;
+}
+.thumb-card{
+  position:relative;
+  border:1px solid #d7e9de;
+  border-radius:10px;
+  overflow:hidden;
+  background:#fff;
+}
+.thumb-remove{
+  position:absolute;
+  top:6px;
+  right:6px;
+  width:22px;
+  height:22px;
+  border:0;
+  border-radius:999px;
+  background:rgba(15,23,42,.74);
+  color:#fff;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  z-index:2;
+}
+.thumb-remove:hover{background:rgba(220,38,38,.9)}
+.thumb-btn{
+  border:0;
+  padding:0;
+  width:100%;
+  height:74px;
+  background:#f3f7f4;
+  cursor:pointer;
+}
+.thumb-btn img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+.thumb-caption{
+  padding:5px 6px;
+  font-size:11px;
+  color:#55657c;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.thumb-placeholder{
+  width:100%;
+  height:74px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  color:#6b7280;
+  font-size:11px;
+}
+.img-modal{
+  position:fixed;
+  inset:0;
+  background:rgba(2,6,23,.72);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:50;
+  padding:20px;
+}
+.img-modal.show{display:flex}
+.img-modal-inner{
+  position:relative;
+  width:min(92vw,980px);
+  max-height:90vh;
+  background:#fff;
+  border-radius:12px;
+  overflow:hidden;
+  box-shadow:0 22px 60px rgba(2,6,23,.4);
+}
+.img-modal-close{
+  position:absolute;
+  top:8px;
+  right:8px;
+  width:34px;
+  height:34px;
+  border:0;
+  border-radius:999px;
+  background:rgba(15,23,42,.72);
+  color:#fff;
+  cursor:pointer;
+  z-index:2;
+}
+.img-modal-image{
+  width:100%;
+  max-height:80vh;
+  object-fit:contain;
+  background:#111827;
+}
+.img-modal-name{
+  padding:10px 12px;
+  font-size:13px;
+  color:#334155;
+  border-top:1px solid #e2e8f0;
+}
+.review-block{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+.summary-list{display:grid;gap:8px}
+.summary-item{padding:10px 0;border-top:1px solid var(--line)} .summary-item:first-child{padding-top:0;border-top:0}
+.summary-item h4{margin:0 0 4px;font-size:14px} .summary-item p{margin:0;color:var(--muted);font-size:12px;line-height:1.38}
+.stat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.mini{background:#f8fbff;border:1px solid var(--line);border-radius:16px;padding:12px}
+.mini .k{font-size:12px;color:var(--muted);margin-bottom:4px} .mini .v{font-weight:800;font-size:18px}
+.small{font-size:12px;color:var(--muted)}
+@media (max-width:980px){.layout{grid-template-columns:1fr}.stepper{grid-template-columns:1fr 1fr}.step::after{display:none}.upload-row{align-items:flex-start}}
+@media (max-width:720px){.grid{grid-template-columns:1fr}.actions{flex-direction:column-reverse;align-items:stretch}.hero h1{font-size:28px}}
+</style>
+<script>
+const STORAGE_KEY='tini_relief_request_wizard_v1';
+function getData(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}')}catch(e){return {}}}
+function saveData(next){const current=getData();const merged={...current,...next};localStorage.setItem(STORAGE_KEY,JSON.stringify(merged));return merged;}
+function fill(id,value){const el=document.getElementById(id);if(el && value!==undefined && value!==null) el.value=value;}
+function text(id,value){const el=document.getElementById(id); if(el) el.textContent=(value===undefined||value===null||value==='')?'—':value;}
+</script>
+
+</head>
+<body>
+
+<div class="shell">
+<section class="hero">
+  <div><h1>Minh chứng và tệp đính kèm</h1><p>Thêm ảnh hiện trường, video, giấy xác nhận hoặc tài liệu liên quan để tăng độ tin cậy và rút ngắn thời gian xác minh.</p></div>
+</section>
+<section class="stepper">
+  <div class="step done"><div class="step-num">✓</div><div><div class="step-title">Liên hệ</div><div class="step-desc">Đã hoàn tất</div></div></div>
+  <div class="step done"><div class="step-num">✓</div><div><div class="step-title">Tình huống</div><div class="step-desc">Đã hoàn tất</div></div></div>
+  <div class="step done"><div class="step-num">✓</div><div><div class="step-title">Nhu cầu</div><div class="step-desc">Đã hoàn tất</div></div></div>
+  <div class="step active"><div class="step-num">4</div><div><div class="step-title">Minh chứng</div><div class="step-desc">Ảnh, video, tài liệu</div></div></div>
+  <div class="step"><div class="step-num">5</div><div><div class="step-title">Xem lại</div><div class="step-desc">Kiểm tra trước khi gửi</div></div></div>
+</section>
+<section class="layout">
+  <div class="card">
+    <div class="section-title"><div><h2>Đính kèm minh chứng</h2></div></div>
+    <div class="grid">
+      <div class="field full">
+        <label>Ảnh hiện trường</label>
+        <div class="upload-box">
+          <div class="upload-head"><i class="fa-solid fa-images"></i><span>Tải ảnh minh chứng</span></div>
+          <div class="upload-row">
+            <label class="upload-btn">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+              Chọn ảnh
+              <input id="imageFiles" type="file" accept="image/*" multiple />
+            </label>
+            <div class="upload-filename" id="imageCaption">Chưa chọn ảnh nào</div>
+          </div>
+          <div class="image-preview-grid" id="imagePreviewGrid"></div>
+          <div class="small" style="margin-top:10px">Khuyến nghị: ảnh hiện trạng, vị trí, số hộ bị ảnh hưởng, kho/điểm ngập.</div>
+        </div>
+      </div>
+      <div class="field full">
+        <label>Video / tài liệu bổ sung</label>
+        <div class="upload-box">
+          <div class="upload-head"><i class="fa-solid fa-file-circle-plus"></i><span>Tải video/tài liệu</span></div>
+          <div class="upload-row">
+            <label class="upload-btn">
+              <i class="fa-solid fa-folder-open"></i>
+              Chọn tệp
+              <input id="docFiles" type="file" multiple />
+            </label>
+            <div class="upload-filename" id="docCaption">Chưa chọn tệp nào</div>
+          </div>
+          <div class="small" style="margin-top:10px">Có thể là video ngắn, giấy xác nhận địa phương, biên bản, file PDF hoặc link báo chí.</div>
+        </div>
+      </div>
+      <div class="field full"><label for="proofNote">Ghi chú minh chứng</label><textarea id="proofNote" placeholder="Ví dụ: ảnh chụp lúc 8h sáng, khu vực ngập sâu 0.8m; video quay tại thôn 1; đính kèm giấy xác nhận nếu có..."></textarea></div>
+    </div>
+    <div class="review-block"><div class="section-title" style="margin-bottom:12px"><div><h2 style="font-size:22px">Tệp đã chọn</h2></div></div><div class="subcards" id="fileList"></div></div>
+    <div class="actions"><button class="btn btn-light" type="button" onclick="location.href='request-step-3-needs.html'"><i class="fa-solid fa-arrow-left"></i>Quay lại</button><button class="btn btn-primary" type="button" id="nextBtn"><i class="fa-solid fa-arrow-right"></i>Tiếp tục: Xem lại</button></div>
+  </div>
+  <aside class="card">
+    <div class="section-title"><div><h2>Minh chứng </h2><p>Càng rõ ràng, yêu cầu càng dễ được tiếp nhận và phân loại nhanh.</p></div></div>
+    <div class="summary-list">
+      <div class="summary-item"><h4>Nên có</h4><p>Ảnh tổng quan hiện trường, ảnh cận cảnh thiệt hại, clip ngắn và giấy xác nhận nếu có.</p></div>
+      <div class="summary-item"><h4>Nếu chưa có tài liệu</h4><p>Bạn vẫn có thể gửi yêu cầu, nhưng nên ghi chú rõ nguồn thông tin và người địa phương có thể xác minh.</p></div>
+    </div>
+    <div class="stat">
+      <div class="mini"><div class="k">Ảnh</div><div class="v" id="imgCount">0</div></div>
+      <div class="mini"><div class="k">Tài liệu khác</div><div class="v" id="docCount">0</div></div>
+    </div>
+  </aside>
+</section></div>
+<div class="img-modal" id="imgModal" aria-hidden="true">
+  <div class="img-modal-inner">
+    <button class="img-modal-close" type="button" id="imgModalClose" aria-label="Đóng xem ảnh"><i class="fa-solid fa-xmark"></i></button>
+    <img class="img-modal-image" id="imgModalImage" alt="Ảnh xem trước" />
+    <div class="img-modal-name" id="imgModalName">Ảnh minh chứng</div>
+  </div>
+</div>
+
+<script>
+
+const data = getData();
+let evidence = data.evidence || { images: [], docs: [], note: '' };
+const imagePreviewMap = {};
+
+function normalizeStoredFiles(arr, prefix){
+  if(!Array.isArray(arr)) return [];
+  return arr.map((item, index) => {
+    if(typeof item === 'string'){
+      return { id: `${prefix}-${Date.now()}-${index}`, name: item };
+    }
+    return item;
+  });
+}
+
+evidence.images = normalizeStoredFiles(evidence.images, 'img');
+evidence.docs = normalizeStoredFiles(evidence.docs, 'doc');
+fill('proofNote', evidence.note || '');
+
+function openImageModal(url, name){
+  if(!url) return;
+  const modal = document.getElementById('imgModal');
+  document.getElementById('imgModalImage').src = url;
+  document.getElementById('imgModalName').textContent = name || 'Ảnh minh chứng';
+  modal.classList.add('show');
+  modal.setAttribute('aria-hidden', 'false');
+}
+
+function closeImageModal(){
+  const modal = document.getElementById('imgModal');
+  modal.classList.remove('show');
+  modal.setAttribute('aria-hidden', 'true');
+}
+
+window.openImageModalById = function(fileId){
+  const image = evidence.images.find((item) => item.id === fileId);
+  if(!image) return;
+  openImageModal(imagePreviewMap[fileId], image.name);
+};
+window.removeImageById = function(fileId){
+  const idx = evidence.images.findIndex((item) => item.id === fileId);
+  if(idx === -1) return;
+  window.removeImage(idx);
+};
+
+function renderImagePreviewGrid(){
+  const wrap = document.getElementById('imagePreviewGrid');
+  if(!evidence.images.length){
+    wrap.innerHTML = '';
+    return;
+  }
+  wrap.innerHTML = evidence.images.map((file) => {
+    const previewUrl = imagePreviewMap[file.id];
+    if(previewUrl){
+      return `<div class="thumb-card"><button class="thumb-remove" type="button" title="Xóa ảnh" aria-label="Xóa ảnh" onclick="removeImageById('${file.id}')"><i class="fa-solid fa-xmark"></i></button><button class="thumb-btn" type="button" onclick="openImageModalById('${file.id}')"><img src="${previewUrl}" alt="${file.name}"></button><div class="thumb-caption">${file.name}</div></div>`;
+    }
+    return `<div class="thumb-card"><div class="thumb-placeholder"><i class="fa-regular fa-image"></i><span>Không có preview</span></div><div class="thumb-caption">${file.name}</div></div>`;
+  }).join('');
+}
+
+function renderFiles(){
+  const wrap = document.getElementById('fileList');
+  const rows = [];
+  evidence.images.forEach((f, idx) => rows.push(`<div class="need-card"><div class="need-head"><strong>${f.name}</strong><div class="file-actions"><span class="badge blue">Ảnh</span><button class="icon-remove" type="button" title="Xóa tệp" aria-label="Xóa tệp" onclick="removeImage(${idx})"><i class="fa-solid fa-xmark"></i></button></div></div></div>`));
+  evidence.docs.forEach((f, idx) => rows.push(`<div class="need-card"><div class="need-head"><strong>${f.name}</strong><div class="file-actions"><span class="badge green">Tài liệu</span><button class="icon-remove" type="button" title="Xóa tệp" aria-label="Xóa tệp" onclick="removeDoc(${idx})"><i class="fa-solid fa-xmark"></i></button></div></div></div>`));
+  wrap.innerHTML = rows.length ? rows.join('') : '<div class="notice"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><div>Chưa có tệp nào. Bạn vẫn có thể tiếp tục nhưng nên có ít nhất 1 ảnh minh chứng.</div></div>';
+  document.getElementById('imgCount').textContent = String(evidence.images.length);
+  document.getElementById('docCount').textContent = String(evidence.docs.length);
+  document.getElementById('imageCaption').textContent = evidence.images.length ? `Đã chọn ${evidence.images.length} ảnh` : 'Chưa chọn ảnh nào';
+  document.getElementById('docCaption').textContent = evidence.docs.length ? `Đã chọn ${evidence.docs.length} tệp` : 'Chưa chọn tệp nào';
+  renderImagePreviewGrid();
+  saveData({ evidence });
+}
+renderFiles();
+window.removeImage = function(idx){
+  const removed = evidence.images.splice(idx, 1)[0];
+  if(removed && imagePreviewMap[removed.id]){
+    URL.revokeObjectURL(imagePreviewMap[removed.id]);
+    delete imagePreviewMap[removed.id];
+  }
+  renderFiles();
+};
+window.removeDoc = function(idx){
+  evidence.docs.splice(idx, 1);
+  renderFiles();
+};
+document.getElementById('imageFiles').addEventListener('change', (e)=>{
+  const files = Array.from(e.target.files || []);
+  files.forEach((file, index) => {
+    const id = `img-${Date.now()}-${index}-${Math.random().toString(36).slice(2, 7)}`;
+    evidence.images.push({ id, name: file.name });
+    imagePreviewMap[id] = URL.createObjectURL(file);
+  });
+  e.target.value = '';
+  renderFiles();
+});
+document.getElementById('docFiles').addEventListener('change', (e)=>{
+  const files = Array.from(e.target.files || []);
+  files.forEach((file, index) => {
+    const id = `doc-${Date.now()}-${index}-${Math.random().toString(36).slice(2, 7)}`;
+    evidence.docs.push({ id, name: file.name });
+  });
+  e.target.value = '';
+  renderFiles();
+});
+document.getElementById('imgModalClose').addEventListener('click', closeImageModal);
+document.getElementById('imgModal').addEventListener('click', (event) => {
+  if(event.target.id === 'imgModal') closeImageModal();
+});
+document.addEventListener('keydown', (event) => {
+  if(event.key === 'Escape') closeImageModal();
+});
+window.addEventListener('beforeunload', () => {
+  Object.values(imagePreviewMap).forEach((url) => URL.revokeObjectURL(url));
+});
+document.getElementById('nextBtn').onclick = () => {
+  evidence.note = document.getElementById('proofNote').value;
+  saveData({ evidence });
+  location.href = 'request-step-5-review-submit.html';
+};
+
+</script>
+</body>
+</html>

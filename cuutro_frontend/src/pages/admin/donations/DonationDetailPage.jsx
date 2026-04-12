@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams } from 'react-router-dom'
 
@@ -7,6 +8,7 @@ import {
   updateAdminDonationStatus,
 } from '../../../features/admin/donations/api/adminDonationsApi'
 import { queryKeys } from '../../../features/common/queryKeys'
+import ToastMessage from '../../../components/shared/ToastMessage'
 
 import '../../../pages/testpage/admin-donation-detail.css'
 
@@ -48,6 +50,32 @@ export default function DonationDetailPage() {
   const { donationId } = useParams()
   const queryClient = useQueryClient()
 
+  const [toast, setToast] = useState({ open: false, title: '', message: '', variant: 'info' })
+  const [confirmDialog, setConfirmDialog] = useState(null)
+
+  function showToast(title, message, variant = 'info') {
+    setToast({ open: true, title, message, variant })
+  }
+
+  function closeToast() {
+    setToast((current) => ({ ...current, open: false }))
+  }
+
+  function openConfirm(config) {
+    setConfirmDialog(config)
+  }
+
+  function closeConfirm() {
+    setConfirmDialog(null)
+  }
+
+  function confirmAction() {
+    if (typeof confirmDialog?.onConfirm === 'function') {
+      confirmDialog.onConfirm()
+    }
+    closeConfirm()
+  }
+
   const {
     data: detail,
     isPending: loading,
@@ -76,12 +104,199 @@ export default function DonationDetailPage() {
     },
   })
 
-  function saveQty(itemId, pledgedQty) {
-    updateQtyMutation.mutate({ itemId, pledgedQty })
+  function saveQty(itemId, pledgedQty, successMessage) {
+    updateQtyMutation.mutate(
+      { itemId, pledgedQty },
+      {
+        onSuccess: () => {
+          if (successMessage) showToast('Thành công', successMessage, 'success')
+        },
+        onError: (err) => {
+          showToast('Không thể cập nhật', String(err?.message || 'Vui lòng thử lại.'), 'error')
+        },
+      },
+    )
+  }
+
+  const [qtyDrafts, setQtyDrafts] = useState({})
+  const [qtyErrors, setQtyErrors] = useState({})
+  const [itemLocalStates, setItemLocalStates] = useState({})
+  const donorQtyBaselineRef = useRef({})
+  const lastDetailDonationIdRef = useRef(null)
+
+  function getDonorRegisteredCeiling(item) {
+    const id = item?.itemId
+    const pledged = Number(item?.pledgedQty || 0)
+    const baseline = id ? donorQtyBaselineRef.current[id] : undefined
+    const cap = Math.max(Number.isFinite(baseline) ? baseline : 0, pledged)
+    return cap > 0 ? cap : pledged
+  }
+
+  /** Giá trị đang gõ trong ô (số thực) để so với mức đăng ký — không kẹp trần. */
+  function getParsedDraftQty(item) {
+    const raw = qtyDrafts[item.itemId]
+    if (raw === '' || raw == null) return Number(item?.pledgedQty || 0)
+    const n = Number(String(raw).trim())
+    return Number.isFinite(n) ? n : NaN
+  }
+
+  useEffect(() => {
+    const did = detail?.donationId
+    const items = Array.isArray(detail?.items) ? detail.items : []
+    if (!did) return
+
+    if (lastDetailDonationIdRef.current !== did) {
+      donorQtyBaselineRef.current = {}
+      lastDetailDonationIdRef.current = did
+    }
+
+    const nextDrafts = {}
+    const nextErrors = {}
+    items.forEach((item) => {
+      const id = item.itemId
+      const pledged = Number(item?.pledgedQty || 0)
+      donorQtyBaselineRef.current[id] = Math.max(donorQtyBaselineRef.current[id] ?? 0, pledged)
+      const ceiling = donorQtyBaselineRef.current[id]
+      nextDrafts[id] = String(Number.isFinite(pledged) ? pledged : 0)
+      if (!Number.isFinite(pledged) || pledged <= 0) {
+        nextErrors[id] = 'Số đăng ký hiện tại bằng 0, không thể chỉnh.'
+      } else {
+        const draftErr = validateQtyDraft(nextDrafts[id], ceiling)
+        if (draftErr) nextErrors[id] = draftErr
+      }
+    })
+    setQtyDrafts(nextDrafts)
+    setQtyErrors(nextErrors)
+  }, [detail?.donationId, detail?.items])
+
+  useEffect(() => {
+    setItemLocalStates({})
+  }, [detail?.donationId])
+
+  function validateQtyDraft(rawValue, ceilingQty) {
+    const safeCeiling = Number(ceilingQty || 0)
+    if (!Number.isFinite(safeCeiling) || safeCeiling <= 0) {
+      return 'Số đăng ký hiện tại bằng 0, không thể chỉnh.'
+    }
+    const normalizedRaw = String(rawValue ?? '').trim()
+    if (!normalizedRaw) return 'Vui lòng nhập số lượng.'
+    if (!/^\d+(\.\d+)?$/.test(normalizedRaw)) return 'Chỉ được nhập số hợp lệ.'
+    const qty = Number(normalizedRaw)
+    if (!Number.isFinite(qty)) return 'Giá trị không hợp lệ.'
+    if (qty <= 0) return 'Số lượng phải lớn hơn 0.'
+    if (qty > safeCeiling) return 'Tối đa bằng số lượng đăng ký'
+    return null
+  }
+
+  function updateQtyDraft(item, rawValue) {
+    const itemId = item.itemId
+    const ceiling = getDonorRegisteredCeiling(item)
+    setQtyDrafts((current) => ({ ...current, [itemId]: rawValue }))
+    const nextError = validateQtyDraft(rawValue, ceiling)
+    setQtyErrors((current) => ({ ...current, [itemId]: nextError }))
+  }
+
+  function getSafeDraftQty(item, fallbackToCurrent = true) {
+    const ceiling = getDonorRegisteredCeiling(item)
+    const currentApproved = Number(item?.pledgedQty || 0)
+    const draftedRaw = qtyDrafts[item.itemId]
+    if (draftedRaw === '' || draftedRaw == null) {
+      return fallbackToCurrent ? currentApproved : 0
+    }
+    const drafted = Number(draftedRaw)
+    if (!Number.isFinite(drafted)) return fallbackToCurrent ? currentApproved : 0
+    return Math.max(0, Math.min(drafted, ceiling))
+  }
+
+  function confirmAndSaveQty(item) {
+    const currentQty = Number(item?.pledgedQty || 0)
+    const ceiling = getDonorRegisteredCeiling(item)
+    const validationError = validateQtyDraft(qtyDrafts[item.itemId], ceiling)
+    if (validationError) {
+      setQtyErrors((current) => ({ ...current, [item.itemId]: validationError }))
+      showToast('Dữ liệu chưa hợp lệ', validationError, 'warning')
+      return
+    }
+    const nextQty = getSafeDraftQty(item, true)
+    if (nextQty === currentQty) {
+      showToast('Không có thay đổi', 'Số lượng chưa thay đổi.', 'info')
+      return
+    }
+    openConfirm({
+      title: 'Xác nhận thay đổi số lượng',
+      message: `Đổi số lượng đăng ký từ ${formatQty(currentQty)} xuống ${formatQty(nextQty)}?`,
+      confirmText: 'Xác nhận cập nhật',
+      onConfirm: () => saveQty(item.itemId, nextQty, 'Đã cập nhật số lượng hạng mục.'),
+    })
   }
 
   function updateStatus(statusCode) {
     updateStatusMutation.mutate(statusCode)
+  }
+
+  function getDefaultItemUiState(item) {
+    const qty = Number(item?.pledgedQty || 0)
+    if (qty <= 0) return 'REJECTED'
+    if (isCompletedStatus(detail?.statusCode)) return 'CONFIRMED'
+    if (isShippingStatus(detail?.statusCode)) return 'APPROVED'
+    if (isAwaitingUserConfirmSentStatus(detail?.statusCode)) return 'APPROVED'
+    return 'PENDING'
+  }
+
+  function getItemUiState(item) {
+    return itemLocalStates[item.itemId] || getDefaultItemUiState(item)
+  }
+
+  function handleItemPrimaryAction(item) {
+    const current = getItemUiState(item)
+    if (current === 'CONFIRMED' || current === 'REJECTED') return
+
+    if (current === 'PENDING') {
+      openConfirm({
+        title: 'Duyệt hạng mục',
+        message: `Xác nhận duyệt hạng mục "${item.itemName}"?`,
+        confirmText: 'Duyệt hạng mục',
+        onConfirm: () => {
+          if (isPendingApprovalStatus(detail?.statusCode)) {
+            updateStatusMutation.mutate('SCHEDULED')
+          }
+          setItemLocalStates((prev) => ({ ...prev, [item.itemId]: 'APPROVED' }))
+          showToast('Đã duyệt', 'Hạng mục đã được duyệt và trạng thái phiếu đã đồng bộ.', 'success')
+        },
+      })
+      return
+    }
+
+    if (current === 'APPROVED') {
+      if (!isShippingStatus(detail?.statusCode)) {
+        showToast('Chưa thể xác nhận', 'Vui lòng chờ người ủng hộ xác nhận gửi trước khi xác nhận hạng mục.', 'warning')
+        return
+      }
+      openConfirm({
+        title: 'Xác nhận đã nhận',
+        message: `Xác nhận hạng mục "${item.itemName}" đã tiếp nhận xong?`,
+        confirmText: 'Xác nhận đã nhận',
+        onConfirm: () => {
+          setItemLocalStates((prev) => ({ ...prev, [item.itemId]: 'CONFIRMED' }))
+          showToast('Hoàn tất hạng mục', 'Hạng mục đã được xác nhận tiếp nhận.', 'success')
+        },
+      })
+    }
+  }
+
+  function rejectSingleItem(item) {
+    const currentQty = Number(item?.pledgedQty || 0)
+    if (currentQty <= 0 || updateQtyMutation.isPending) return
+    openConfirm({
+      title: 'Xác nhận từ chối hạng mục',
+      message: `Bạn có chắc muốn từ chối "${item.itemName}"?`,
+      confirmText: 'Từ chối hạng mục',
+      tone: 'danger',
+      onConfirm: () => {
+        saveQty(item.itemId, 0, 'Đã từ chối hạng mục.')
+        setItemLocalStates((prev) => ({ ...prev, [item.itemId]: 'REJECTED' }))
+      },
+    })
   }
 
   if (loading) return <div className="ad-empty-state">Đang tải chi tiết phiếu...</div>
@@ -93,7 +308,7 @@ export default function DonationDetailPage() {
   const isShipping = isShippingStatus(detail.statusCode)
   const isCompleted = isCompletedStatus(detail.statusCode)
   const hasPrimaryAction = canApprove || isAwaitingUserConfirmSent || isShipping
-  const primaryActionLabel = canApprove ? '✔ Duyệt' : (isAwaitingUserConfirmSent || isShipping) ? '✔ Xác nhận' : '✔ Đã nhận'
+  const primaryActionLabel = canApprove ? '✔ Duyệt' : '✔ Đã nhận'
   const primaryActionStatus = canApprove ? 'SCHEDULED' : 'CONFIRMED'
   const isPrimaryActionDisabled = !hasPrimaryAction || isCompleted || updateStatusMutation.isPending
 
@@ -104,7 +319,7 @@ export default function DonationDetailPage() {
           <h1 className="title">Chi tiết phiếu xử lý</h1>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
-          <button type="button" className="btn back" onClick={() => navigate('/admin/donations')}>Quay lại danh sách</button>
+          <button type="button" className="btn back" onClick={() => navigate('/admin/donations')}>← Quay lại danh sách</button>
         </div>
       </header>
 
@@ -173,6 +388,22 @@ export default function DonationDetailPage() {
                 100,
                 Math.max(0, Number.isFinite(Number(item.progressPercent)) ? Math.round(Number(item.progressPercent)) : fallbackPercent),
               )
+              const currentQty = Number(item.pledgedQty || 0)
+              const donorRegisteredQty = getDonorRegisteredCeiling(item)
+              const parsedDraftQty = getParsedDraftQty(item)
+              const showOverRegisterHint =
+                donorRegisteredQty > 0
+                && Number.isFinite(parsedDraftQty)
+                && parsedDraftQty > donorRegisteredQty
+              const itemHasQtyError = Boolean(qtyErrors[item.itemId])
+              const isQtyInputDisabled = currentQty <= 0 || updateQtyMutation.isPending
+              const itemUiState = getItemUiState(item)
+              const isItemApproved = ['APPROVED', 'CONFIRMED'].includes(itemUiState)
+              const canItemConfirm = itemUiState === 'APPROVED' && isShipping
+              const isItemShipping = canItemConfirm && !isCompleted
+              const isItemConfirmed = itemUiState === 'CONFIRMED'
+              const isItemRejected = itemUiState === 'REJECTED'
+              const itemPrimaryLabel = itemUiState === 'PENDING' ? '✔ Duyệt' : '✔ Đã nhận'
               return (
                 <div className="item" key={item.itemId}>
                 <div className="item-top">
@@ -183,23 +414,65 @@ export default function DonationDetailPage() {
                   <span className="status pending">{statusText(detail.statusCode)}</span>
                 </div>
                 <div className="quantity-group">
-                  <div className="metrics">
-                    <div className="metric metric-editable">
-                      <div className="k metric-edit-label">Đăng ký</div>
-                      <div className="input-wrapper">
-                        <input
-                          type="number"
-                          className="qty-input"
-                          min="0"
-                          defaultValue={formatQty(item.pledgedQty)}
-                          onBlur={(e) => saveQty(item.itemId, Number(e.target.value || 0))}
-                        />
-                        <span className="unit">{item.unit || ''}</span>
-                      </div>
-                      <div className="metric-edit-hint">*Có thể cân đối lại</div>
+                  <div className="metrics metrics--kv">
+                    <div className="m-k">Đã tiếp nhận</div>
+                    <div className="m-k">Còn thiếu</div>
+                    <div className="m-k">Số lượng</div>
+                    <div className="m-v">
+                      <div className="v">{formatQty(item.receivedQty)}{item.unit ? ` ${item.unit}` : ''}</div>
                     </div>
-                    <div className="metric"><div className="k">Đã tiếp nhận</div><div className="v">{formatQty(item.receivedQty)}{item.unit ? ` ${item.unit}` : ''}</div></div>
-                    <div className="metric"><div className="k">Còn thiếu</div><div className="v warn">{formatQty(item.missingQty)}{item.unit ? ` ${item.unit}` : ''}</div></div>
+                    <div className="m-v">
+                      <div className="v warn">{formatQty(item.missingQty)}{item.unit ? ` ${item.unit}` : ''}</div>
+                    </div>
+                    <div className="m-v m-v--edit">
+                      <div className="metric-edit-dual">
+                        <div className="metric-edit-field metric-edit-field--readonly">
+                          <span className="metric-edit-sublabel">Người ủng hộ đăng ký</span>
+                          <div className="qty-inline-readonly" title="Chỉ hiển thị">
+                            <strong className="qty-inline-readonly__num">{formatQty(donorRegisteredQty)}</strong>
+                            {item.unit ? <span className="qty-inline-readonly__unit"> {item.unit}</span> : null}
+                          </div>
+                        </div>
+                        <div className="metric-edit-field metric-edit-field--approved">
+                          <span className="metric-edit-sublabel">Đã duyệt</span>
+                          <div className="qty-approved-row">
+                            <div className="qty-approved-input-group">
+                              <input
+                                type="number"
+                                className={`qty-input qty-input--compact ${itemHasQtyError ? 'is-error' : ''}`}
+                                min="1"
+                                max={Math.max(1, donorRegisteredQty)}
+                                value={qtyDrafts[item.itemId] ?? String(Number(item.pledgedQty || 0))}
+                                onChange={(e) => updateQtyDraft(item, e.target.value)}
+                                disabled={isQtyInputDisabled}
+                              />
+                              {showOverRegisterHint ? (
+                                <abbr
+                                  className="qty-over-cap-star"
+                                  title="Tối đa bằng số lượng đăng ký"
+                                >
+                                  *
+                                </abbr>
+                              ) : null}
+                              {item.unit ? <span className="unit">{item.unit}</span> : null}
+                            </div>
+                            <button
+                              type="button"
+                              className="qty-save-btn"
+                              onClick={() => confirmAndSaveQty(item)}
+                              disabled={
+                                updateQtyMutation.isPending
+                                || isQtyInputDisabled
+                                || itemHasQtyError
+                                || getSafeDraftQty(item, true) === Number(item.pledgedQty || 0)
+                              }
+                            >
+                              Lưu
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                   <div className="progress-wrap">
                     <div className="progress-label">
@@ -216,20 +489,32 @@ export default function DonationDetailPage() {
                     <div className="item-stepper-title">Tiến trình hạng mục</div>
                     <div className="item-stepper-track">
                       <div className="item-stepper-node done"><div className="item-stepper-dot" /><span>Đăng ký</span></div>
-                      <div className={`item-stepper-node ${canApprove ? '' : 'done'}`}><div className="item-stepper-dot" /><span>Duyệt</span></div>
-                      <div className={`item-stepper-node ${isShipping ? 'active' : isCompleted ? 'done' : ''}`}><div className="item-stepper-dot" /><span>Đang gửi</span></div>
-                      <div className={`item-stepper-node ${isCompleted ? 'done' : ''}`}><div className="item-stepper-dot" /><span>Đã nhận</span></div>
+                      <div className={`item-stepper-node ${isItemApproved ? 'done' : ''}`}><div className="item-stepper-dot" /><span>Duyệt</span></div>
+                      <div className={`item-stepper-node ${isItemShipping ? 'active' : isItemConfirmed ? 'done' : ''}`}><div className="item-stepper-dot" /><span>Đang gửi</span></div>
+                      <div className={`item-stepper-node ${isItemConfirmed ? 'done' : ''}`}><div className="item-stepper-dot" /><span>Đã nhận</span></div>
                     </div>
                   </div>
                   <div className="actions">
-                    <button className="action-btn no" type="button" onClick={() => updateStatus('REJECTED')} disabled={isCompleted || updateStatusMutation.isPending}>✖ Từ chối</button>
+                    <button
+                      className="action-btn no"
+                      type="button"
+                      onClick={() => rejectSingleItem(item)}
+                      disabled={isCompleted || updateQtyMutation.isPending || Number(item.pledgedQty || 0) <= 0 || isItemRejected || isItemConfirmed}
+                    >
+                      ✖ Từ chối
+                    </button>
                     <button
                       className="action-btn ok"
                       type="button"
-                      onClick={() => updateStatus(primaryActionStatus)}
-                      disabled={isPrimaryActionDisabled || isAwaitingUserConfirmSent}
+                      onClick={() => handleItemPrimaryAction(item)}
+                      disabled={
+                        updateQtyMutation.isPending
+                        || isItemRejected
+                        || isItemConfirmed
+                        || (itemUiState === 'APPROVED' && !isShipping)
+                      }
                     >
-                      {primaryActionLabel}
+                      {itemPrimaryLabel}
                     </button>
                   </div>
                 </div>
@@ -239,6 +524,33 @@ export default function DonationDetailPage() {
           </div>
         </article>
       </section>
+      <ToastMessage
+        open={toast.open}
+        title={toast.title}
+        message={toast.message}
+        variant={toast.variant}
+        durationMs={3000}
+        onClose={closeToast}
+        showCountdown={false}
+      />
+      {confirmDialog ? (
+        <div className="ad-confirm-backdrop" role="presentation">
+          <div className="ad-confirm-modal" role="dialog" aria-modal="true" aria-label={confirmDialog.title || 'Xác nhận thao tác'}>
+            <h3>{confirmDialog.title || 'Xác nhận thao tác'}</h3>
+            <p>{confirmDialog.message || 'Bạn có chắc chắn muốn tiếp tục?'}</p>
+            <div className="ad-confirm-actions">
+              <button type="button" className="btn back" onClick={closeConfirm}>Hủy</button>
+              <button
+                type="button"
+                className={`btn ${confirmDialog.tone === 'danger' ? 'danger' : 'primary'}`}
+                onClick={confirmAction}
+              >
+                {confirmDialog.confirmText || 'Xác nhận'}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }

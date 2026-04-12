@@ -8,7 +8,7 @@ import DonationFilters from '../features/my-donations/components/DonationFilters
 import CampaignDonationCard from '../features/my-donations/components/CampaignDonationCard'
 import DonationRecordsTable from '../features/my-donations/components/DonationRecordsTable'
 import { buildMyDonationsViewModel } from '../features/my-donations/utils/myDonationsMapper'
-import { useMyDonationsQuery } from '../features/donations/hooks/useMyDonationsQuery'
+import { useMyDonationsQuery, useMyDonationSummaryQuery } from '../features/donations/hooks/useMyDonationsQuery'
 import '../features/my-donations/styles/myDonations.css'
 
 export default function MyDonationsPage() {
@@ -31,6 +31,7 @@ export default function MyDonationsPage() {
     isError,
     error,
   } = useMyDonationsQuery()
+  const { data: summaryFromDb } = useMyDonationSummaryQuery()
 
   const viewModel = useMemo(() => buildMyDonationsViewModel(rows, filters), [rows, filters])
   const totalCampaignPages = useMemo(
@@ -97,7 +98,7 @@ export default function MyDonationsPage() {
 
           {!loading && !isError ? (
             <>
-              <DonationSummaryCards summary={viewModel.summary} />
+              <DonationSummaryCards summary={summaryFromDb || viewModel.summary} />
 
               <section className="md-controls">
                 <DonationFilters

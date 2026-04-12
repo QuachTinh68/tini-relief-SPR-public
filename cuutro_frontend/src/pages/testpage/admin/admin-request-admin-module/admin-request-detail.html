@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TiNi Relief - Admin xử lý yêu cầu cứu trợ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef8f2;--card:#fff;--line:#d7e9de;--text:#132238;--muted:#5e6f89;
+  --primary:#16a34a;--primary-soft:#e7f8ed;--success:#15803d;--warn:#d97706;--danger:#dc2626;
+  --blue:#2563eb;--blue-soft:#edf5ff;--radius:20px;--shadow:0 18px 40px rgba(22,163,74,.14)
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;font-family:Inter,system-ui,sans-serif;background:#fff;color:var(--text)}
+button,input,select,textarea{font:inherit}
+a{text-decoration:none;color:inherit}
+.page-shell{max-width:1140px;margin:0 auto;padding:20px 16px 24px}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.eyebrow{color:var(--primary);font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.topbar h1{margin:0 0 8px;font-size:32px;line-height:1.1}
+.topbar-actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:0;border-radius:12px;padding:10px 14px;font-weight:800;cursor:pointer;transition:.18s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:linear-gradient(90deg,#16a34a,#15803d);color:#fff}
+.btn-light{background:#fff;border:1px solid var(--line);color:#334155}
+.btn-danger{background:#fff;border:1px solid #f1c2c2;color:#c62828}
+.btn-warning{background:#fff;border:1px solid #f3dfae;color:#8a5a00}
+.summary-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.summary-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 10px 22px rgba(22,163,74,.08)}
+.summary-card.blue{border-left:4px solid var(--blue)} .summary-card.amber{border-left:4px solid var(--warn)} .summary-card.green{border-left:4px solid var(--success)} .summary-card.red{border-left:4px solid var(--danger)}
+.summary-label{font-size:13px;color:var(--muted);margin-bottom:8px}
+.summary-value{font-size:30px;font-weight:800;line-height:1;margin-bottom:6px;color:#1e3a2b}
+.summary-meta{font-size:12px;color:#64748b}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 10px 22px rgba(22,163,74,.08)}
+.toolbar{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.toolbar-grid{display:grid;grid-template-columns:220px 170px 170px 170px 170px 1fr;gap:10px;flex:1}
+.toolbar-grid input,.toolbar-grid select,.toolbar-grid textarea,.field input,.field select,.field textarea{border:1px solid var(--line);background:#fbfefc;border-radius:10px;padding:10px 11px;color:#334155;outline:none;width:100%}
+.toolbar-grid input:focus,.toolbar-grid select:focus,.toolbar-grid textarea:focus,.field input:focus,.field select:focus,.field textarea:focus{border-color:#9fd8b3;box-shadow:0 0 0 3px rgba(22,163,74,.12)}
+.tabs,.action-group,.inline{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+.quick-actions .btn{width:100%;display:inline-flex;align-items:center;justify-content:center}
+.decision-actions{display:grid;grid-template-columns:1fr;gap:10px;width:100%;margin-top:12px}
+.decision-actions .btn{width:100%;display:inline-flex;align-items:center;justify-content:center}
+.tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 12px;font-weight:700;color:#475569;cursor:pointer}
+.tab.active{background:var(--primary-soft);color:var(--success);border-color:#c8dbcf}
+.section-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}
+.section-head h2{margin:0 0 4px;font-size:22px}
+.section-head p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.badge{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800}
+.badge.status.submitted{background:#edf5ff;color:#1d4ed8}
+.badge.status.need-more{background:#fff4e8;color:var(--warn)}
+.badge.status.verifying{background:#eef7f1;color:#1f6f46}
+.badge.status.accepted{background:#eaf8ef;color:var(--success)}
+.badge.status.rejected{background:#feeeee;color:var(--danger)}
+.badge.status.converted{background:#ecfeff;color:#0f766e}
+.badge.status.closed{background:#f5f7fa;color:#475569}
+.badge.status.draft{background:#f8fafc;color:#64748b}
+.badge.status.triage{background:#edf5ff;color:#2563eb}
+.badge.urgency.critical{background:#feeeee;color:var(--danger)}
+.badge.urgency.high{background:#fff4e8;color:var(--warn)}
+.badge.urgency.medium{background:#e7f8ed;color:#1f6f46}
+.badge.urgency.low{background:#eaf8ef;color:var(--success)}
+.badge.dup.HIGH{background:#feeeee;color:var(--danger)}
+.badge.dup.MEDIUM{background:#fff4e8;color:var(--warn)}
+.badge.dup.LOW{background:#eaf8ef;color:var(--success)}
+.small-note{font-size:12px;color:var(--muted)}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:1180px}
+th,td{padding:13px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:14px;vertical-align:middle}
+th{font-size:12px;color:#6b7b8f;text-transform:uppercase;letter-spacing:.06em;background:#f7fcf8}
+tbody tr:hover{background:#f5fbf7}
+.td-ellipsis{display:block;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drawer-layout{display:grid;grid-template-columns:minmax(0,1.3fr) 380px;gap:16px}
+.review-block{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 8px 18px rgba(22,163,74,.06)}
+.review-block h3{margin:0 0 14px;font-size:18px}
+.review-line{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #e2e8f0;font-size:14px}
+.review-line:last-child{border-bottom:none}
+.review-line span{color:var(--muted);flex-shrink:0;margin-right:16px}
+.review-line strong{text-align:right;word-break:break-word}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grid-2{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px}
+.info-box{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fbfefc}
+.info-box span{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.info-box strong{font-size:15px}
+.notice{padding:12px 14px;border-radius:12px;background:#fff8e8;border:1px solid #f3dfae;color:#8a5a00}
+.notice.error{background:#feeeee;border-color:#f3c5c5;color:#a61b1b}
+.need-item,.timeline-item,.evidence-item,.candidate-item,.mini-card{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fbfefc;margin-bottom:10px}
+.timeline-item strong,.need-item strong,.evidence-item strong,.candidate-item strong,.mini-card strong{display:block;margin-bottom:4px}
+.muted{color:var(--muted)}
+.field{display:flex;flex-direction:column;gap:6px}
+label{font-size:12px;font-weight:700;color:#47627f}
+textarea{min-height:92px;resize:vertical}
+.hidden{display:none!important}
+.pager{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.map-shell{display:grid;grid-template-columns:360px 1fr;gap:16px;height:calc(100vh - 156px)}
+.map-panel,.map-canvas{min-height:700px}
+.map-canvas{border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 10px 22px rgba(22,163,74,.08)}
+.empty-state{min-height:320px;border:1px dashed #cfd8e3;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--muted)}
+.empty-icon{font-size:34px;margin-bottom:10px}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.audit-log-details.review-block{padding:0;overflow:hidden}
+.audit-log-summary{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px;cursor:pointer;list-style:none;font:inherit}
+.audit-log-summary::-webkit-details-marker{display:none}
+.audit-log-summary .audit-log-summary-text{flex:1;min-width:0;text-align:left}
+.audit-log-summary .audit-log-title{display:block;font-size:18px;font-weight:700;margin:0 0 4px}
+.audit-log-summary .audit-log-sub{display:block;font-size:13px;color:var(--muted);font-weight:500;line-height:1.45}
+.audit-log-chevron{flex-shrink:0;width:28px;height:28px;border-radius:10px;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);background:#fbfefc;transition:transform .2s ease}
+.audit-log-details[open] .audit-log-chevron{transform:rotate(180deg)}
+.audit-log-body{padding:0 16px 16px;border-top:1px solid var(--line)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px}
+.dot.red{background:var(--danger)} .dot.amber{background:var(--warn)} .dot.green{background:var(--success)} .dot.blue{background:var(--blue)}
+.quick-preview{position:sticky;top:20px}
+@media (max-width:1200px){.summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.toolbar-grid{grid-template-columns:1fr 1fr 1fr}.drawer-layout,.grid-2,.map-shell{grid-template-columns:1fr}}
+@media (max-width:800px){.summary-grid,.grid-3{grid-template-columns:1fr}.toolbar-grid{grid-template-columns:1fr}.page-shell{padding:16px}.quick-actions{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="page-shell">
+  <header class="topbar">
+    <div>
+      <div class="eyebrow">TiNi Relief · Admin</div>
+      <h1>Chi tiết xử lý yêu cầu cứu trợ</h1>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-light" onclick="location.href='admin-request-manager.html'">Quay lại danh sách</button>
+    </div>
+  </header>
+
+  <section class="grid-2">
+    <div>
+      <div class="review-block">
+        <div class="section-head">
+          <div>
+            <h2 id="titleText">—</h2>
+            <div class="small-note" id="codeText">—</div>
+          </div>
+          <div class="inline">
+            <span class="badge urgency" id="urgencyBadge">—</span>
+            <span class="badge status" id="statusBadge">—</span>
+            <span class="badge dup" id="dupBadge">—</span>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="info-box"><span>Người liên hệ</span><strong id="contactText">—</strong></div>
+          <div class="info-box"><span>Số điện thoại</span><strong id="phoneText">—</strong></div>
+          <div class="info-box"><span>Email</span><strong id="emailText">—</strong></div>
+          <div class="info-box"><span>Địa bàn</span><strong id="areaText">—</strong></div>
+          <div class="info-box"><span>Ảnh hưởng</span><strong id="affectedText">—</strong></div>
+          <div class="info-box"><span>Nguồn gửi</span><strong id="sourceText">—</strong></div>
+        </div>
+      </div>
+
+      <div class="review-block">
+        <h3>Mô tả tình huống</h3>
+        <div class="notice" id="descriptionText">—</div>
+      </div>
+
+      <div class="review-block">
+        <h3>Nhu cầu sơ bộ</h3>
+        <div id="needsWrap"></div>
+      </div>
+
+      <div class="review-block">
+        <h3>Minh chứng & hồ sơ đính kèm</h3>
+        <div id="evidenceWrap"></div>
+      </div>
+
+      <div class="review-block">
+        <h3>Kết quả xác minh</h3>
+        <div class="grid-3" style="margin-bottom:12px">
+          <div class="field"><label>Volunteer phụ trách</label><input id="assignedInput" placeholder="vol-01"></div>
+          <div class="field"><label>Đầu mối địa phương</label><input id="authorityInput" placeholder="Ông/Bà..., số điện thoại"></div>
+          <div class="field"><label>Trạng thái xác minh</label>
+            <select id="verifyStatusSelect">
+              <option value="NOT_STARTED">Chưa bắt đầu</option>
+              <option value="IN_FIELD">Đang đi hiện trường</option>
+              <option value="WAITING_MORE_INFO">Chờ bổ sung</option>
+              <option value="VERIFIED">Đã xác minh</option>
+              <option value="REJECTED">Không đạt</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Ghi chú xác minh</label>
+          <textarea id="verifyNoteInput" placeholder="Mô tả mức độ thiệt hại, số hộ, nguồn xác minh, kiến nghị hỗ trợ..."></textarea>
+        </div>
+        <div class="action-group" style="margin-top:12px">
+          <button class="btn btn-light" id="saveVerificationBtn">Lưu xác minh</button>
+          <button class="btn btn-light" id="markVerifyingBtn">Đặt đang xác minh</button>
+          <button class="btn btn-light" id="markVerifiedBtn">Đánh dấu đã xác minh</button>
+        </div>
+      </div>
+
+      <details class="review-block audit-log-details">
+        <summary class="audit-log-summary">
+          <span class="audit-log-summary-text">
+            <span class="audit-log-title">Lịch sử xử lý</span>
+            <span class="audit-log-sub">Audit log — bấm để mở / đóng danh sách sự kiện.</span>
+          </span>
+          <span class="audit-log-chevron" aria-hidden="true">▼</span>
+        </summary>
+        <div class="audit-log-body">
+          <div id="auditWrap"></div>
+        </div>
+      </details>
+    </div>
+
+    <div>
+      <div class="review-block">
+        <h3>Kết luận hồ sơ</h3>
+        <div class="field">
+          <label>Quyết định</label>
+          <select id="decisionSelect">
+            <option value="">Chọn quyết định</option>
+            <option value="VERIFIED">Chấp nhận hợp lệ</option>
+            <option value="NEED_MORE_INFO">Yêu cầu bổ sung</option>
+            <option value="REJECTED">Từ chối</option>
+            <option value="CLOSED">Đóng hồ sơ</option>
+          </select>
+        </div>
+        <div class="field" style="margin-top:10px">
+          <label>Lý do / ghi chú quyết định</label>
+          <textarea id="decisionNote" placeholder="Nội dung kết luận, yêu cầu bổ sung hoặc lý do từ chối..."></textarea>
+        </div>
+        <div class="field" style="margin-top:10px">
+          <label>Hạn bổ sung (nếu có)</label>
+          <input id="deadlineInput" type="date">
+        </div>
+        <div class="decision-actions">
+          <button class="btn btn-warning" id="applyDecisionBtn">Áp dụng kết luận</button>
+          <button class="btn btn-primary" id="convertBtn">Chuyển thành chiến dịch</button>
+        </div>
+      </div>
+
+      <div class="review-block">
+        <h3>Kiểm tra trùng lặp</h3>
+        <div class="review-line"><span>Normalized address</span><strong id="normAddressText">—</strong></div>
+        <div class="review-line"><span>Location hash</span><strong id="hashText">—</strong></div>
+        <div class="review-line"><span>Rủi ro</span><strong id="dupText">—</strong></div>
+        <div id="candidateWrap" style="margin-top:12px"></div>
+      </div>
+
+      <div class="review-block">
+        <h3>Tác vụ nhanh</h3>
+        <div class="action-group quick-actions">
+          <button class="btn btn-light" id="assignBtn">Phân công xác minh</button>
+          <button class="btn btn-light" id="requestMoreBtn">Yêu cầu bổ sung</button>
+          <button class="btn btn-light" id="closeBtn">Đóng hồ sơ</button>
+          <button class="btn btn-danger" id="rejectBtn">Từ chối</button>
+        </div>
+      </div>
+
+      <div class="review-block">
+        <h3>Thông tin vận hành</h3>
+        <div class="review-line"><span>Display level</span><strong id="displayText">—</strong></div>
+        <div class="review-line"><span>Loại tình huống</span><strong id="incidentText">—</strong></div>
+        <div class="review-line"><span>Deadline</span><strong id="deadlineText">—</strong></div>
+        <div class="review-line"><span>Cập nhật gần nhất</span><strong id="updatedText">—</strong></div>
+      </div>
+    </div>
+  </section>
+</div>
+<script>const SEED_DATA = [{"id": "req-001", "code": "YC-2026-001", "title": "Hỗ trợ nước sạch cho khu vực ngập sâu", "description": "Khu dân cư bị cô lập do ngập, thiếu nước sạch và thực phẩm cơ bản. Cần nguồn hỗ trợ trong 48 giờ đầu để ổn định sinh hoạt, ưu tiên hộ có trẻ em và người cao tuổi.", "severity": "HIGH", "status": "SUBMITTED", "supportStatus": "UNASSIGNED", "sourceType": "Cá nhân", "contactName": "Nguyễn Văn Hòa", "contactPhone": "0905 111 222", "contactEmail": "vanhoa@demo.vn", "displayLevel": "Công khai yêu cầu", "incidentType": "Lũ lụt", "addressText": "Phường Phú Hậu, TP Huế", "area": "Huế", "lat": 16.4721, "lng": 107.5933, "affectedPeople": 120, "households": 35, "isSOS": true, "duplicateRisk": "LOW", "evidenceCount": 2, "assignedVolunteer": "", "authorityContact": "", "verificationStatus": "NOT_STARTED", "verificationNote": "", "deadline": "2026-04-06", "updatedAt": "2026-04-02 09:30", "createdAt": "2026-04-01 16:20", "campaignId": "", "needs": [{"kind": "CASH", "name": "Ngân sách mua nước sạch", "amount": 50000000, "unit": "VNĐ", "note": "Ưu tiên 48h đầu"}, {"kind": "ITEM", "name": "Nước đóng chai", "qty": 1500, "unit": "chai", "note": "Có thể tiếp nhận từng phần"}], "evidence": [{"name": "hue-ngap-1.jpg", "type": "image"}, {"name": "xac-nhan-phuong.pdf", "type": "doc"}], "adminRequest": "", "audit": [{"time": "2026-04-01 16:20", "title": "Người dùng gửi yêu cầu", "note": "Yêu cầu được tạo thành công trên hệ thống."}, {"time": "2026-04-02 09:30", "title": "Đưa vào hàng chờ tiếp nhận", "note": "Admin chưa xử lý."}]}, {"id": "req-002", "code": "YC-2026-002", "title": "Khẩn cấp lương thực cho vùng sạt lở", "description": "Nhiều hộ dân bị cô lập sau sạt lở, cần gạo và phương tiện trung chuyển vào điểm tập kết. Đường vào khu vực nhỏ, cần xác minh đầu mối giao nhận rõ ràng.", "severity": "CRITICAL", "status": "NEED_MORE_INFO", "supportStatus": "PARTIAL", "sourceType": "Tổ chức", "contactName": "Trần Minh Đức", "contactPhone": "0912 334 455", "contactEmail": "minhduc@demo.vn", "displayLevel": "Giới hạn thông tin nhạy cảm", "incidentType": "Sạt lở", "addressText": "Huyện Hướng Hóa, Quảng Trị", "area": "Quảng Trị", "lat": 16.728, "lng": 106.6244, "affectedPeople": 86, "households": 22, "isSOS": true, "duplicateRisk": "MEDIUM", "evidenceCount": 2, "assignedVolunteer": "vol-02", "authorityContact": "Ông Lê Văn Trọng - UBND xã - 0909 888 999", "verificationStatus": "WAITING_MORE_INFO", "verificationNote": "Cần thêm danh sách hộ dân và điểm tập kết cụ thể.", "deadline": "2026-04-04", "updatedAt": "2026-04-02 11:10", "createdAt": "2026-03-31 10:15", "campaignId": "", "needs": [{"kind": "ITEM", "name": "Gạo", "qty": 3000, "unit": "kg", "note": "Đủ cho 1 tuần"}, {"kind": "SERVICE", "name": "Chuyến xe tải nhỏ", "qty": 2, "unit": "chuyến", "note": "Trung chuyển vào điểm tập kết"}], "evidence": [{"name": "sat-lo-01.jpg", "type": "image"}, {"name": "sat-lo-02.jpg", "type": "image"}], "adminRequest": "Vui lòng bổ sung danh sách hộ dân và vị trí điểm tập kết trước 05/04.", "audit": [{"time": "2026-03-31 10:15", "title": "Người dùng gửi yêu cầu", "note": "Hồ sơ được tiếp nhận."}, {"time": "2026-04-01 08:40", "title": "Phân loại khẩn", "note": "Gắn cờ SOS và đẩy ưu tiên cao."}, {"time": "2026-04-02 11:10", "title": "Yêu cầu bổ sung", "note": "Thiếu danh sách hộ và thông tin giao nhận."}]}, {"id": "req-003", "code": "YC-2026-003", "title": "Hỗ trợ y tế lưu động cho điểm sơ tán", "description": "Điểm sơ tán có nhiều người già và trẻ em. Cần đội y tế lưu động và thuốc cơ bản trong 3 ca trực, phối hợp với trạm y tế xã.", "severity": "MEDIUM", "status": "FIELD_VERIFYING", "supportStatus": "TEAM_EN_ROUTE", "sourceType": "Cá nhân", "contactName": "Lê Thu Hà", "contactPhone": "0981 223 344", "contactEmail": "lethuha@demo.vn", "displayLevel": "Riêng tư", "incidentType": "Y tế khẩn cấp", "addressText": "Thị xã Điện Bàn, Quảng Nam", "area": "Quảng Nam", "lat": 15.892, "lng": 108.2484, "affectedPeople": 54, "households": 15, "isSOS": false, "duplicateRisk": "LOW", "evidenceCount": 1, "assignedVolunteer": "vol-05", "authorityContact": "Bà Nguyễn Thị Mai - Trạm y tế - 0907 223 998", "verificationStatus": "IN_FIELD", "verificationNote": "Đã liên hệ đầu mối địa phương, chờ ảnh hiện trường bổ sung.", "deadline": "2026-04-03", "updatedAt": "2026-04-02 08:50", "createdAt": "2026-03-30 14:00", "campaignId": "", "needs": [{"kind": "SERVICE", "name": "Khám bệnh lưu động", "qty": 3, "unit": "ca", "note": "Mỗi ca 4 giờ"}, {"kind": "ITEM", "name": "Thuốc cơ bản", "qty": 40, "unit": "bộ", "note": "Phát cho hộ ưu tiên"}], "evidence": [{"name": "ds-benh-nhan.xlsx", "type": "doc"}], "adminRequest": "", "audit": [{"time": "2026-03-30 14:00", "title": "Người dùng gửi yêu cầu", "note": "Yêu cầu được ghi nhận."}, {"time": "2026-04-01 09:20", "title": "Phân công xác minh", "note": "Giao vol-05 phụ trách."}, {"time": "2026-04-02 08:50", "title": "Đang xác minh hiện trường", "note": "Chưa có kết luận cuối."}]}, {"id": "req-004", "code": "YC-2026-004", "title": "Nhu cầu chăn ấm và áo mưa cho người dân", "description": "Thời tiết mưa lạnh kéo dài, nhiều hộ khó khăn thiếu chăn ấm và áo mưa. Hồ sơ đã xác minh hợp lệ, có thể tạo chiến dịch.", "severity": "LOW", "status": "VERIFIED", "supportStatus": "SUFFICIENT", "sourceType": "Tổ chức", "contactName": "Phạm Quốc Việt", "contactPhone": "0977 556 668", "contactEmail": "vietpq@demo.vn", "displayLevel": "Công khai yêu cầu", "incidentType": "Mưa rét kéo dài", "addressText": "Tuy An, Phú Yên", "area": "Phú Yên", "lat": 13.0882, "lng": 109.0929, "affectedPeople": 200, "households": 64, "isSOS": false, "duplicateRisk": "LOW", "evidenceCount": 2, "assignedVolunteer": "vol-08", "authorityContact": "Ông Võ Công Hùng - Trưởng thôn - 0903 666 551", "verificationStatus": "VERIFIED", "verificationNote": "Xác minh hợp lệ. Có danh sách hộ, ảnh hiện trường và xác nhận thôn.", "deadline": "2026-04-07", "updatedAt": "2026-04-01 16:40", "createdAt": "2026-03-29 09:00", "campaignId": "", "needs": [{"kind": "ITEM", "name": "Chăn ấm", "qty": 250, "unit": "cái", "note": ""}, {"kind": "ITEM", "name": "Áo mưa", "qty": 250, "unit": "cái", "note": ""}], "evidence": [{"name": "chan-am.jpg", "type": "image"}, {"name": "bien-ban-thon.pdf", "type": "doc"}], "adminRequest": "", "audit": [{"time": "2026-03-29 09:00", "title": "Người dùng gửi yêu cầu", "note": "Tạo hồ sơ thành công."}, {"time": "2026-03-31 11:10", "title": "Hoàn tất xác minh", "note": "Đủ điều kiện kết luận hợp lệ."}, {"time": "2026-04-01 16:40", "title": "Chờ quyết định mở chiến dịch", "note": "Admin chưa tạo chiến dịch."}]}, {"id": "req-005", "code": "YC-2026-005", "title": "Hỗ trợ thuyền cứu hộ cho tuyến chia cắt", "description": "Một số thôn bị chia cắt, cần thuyền để trung chuyển người và hàng. Yêu cầu đã chuyển thành chiến dịch công khai.", "severity": "CRITICAL", "status": "CONVERTED_TO_CAMPAIGN", "supportStatus": "COMPLETED", "sourceType": "Cá nhân", "contactName": "Võ Thanh Bình", "contactPhone": "0949 111 777", "contactEmail": "thanhbinh@demo.vn", "displayLevel": "Công khai yêu cầu", "incidentType": "Lũ chia cắt", "addressText": "Nam Trà My, Quảng Nam", "area": "Quảng Nam", "lat": 15.5748, "lng": 108.0507, "affectedPeople": 67, "households": 18, "isSOS": true, "duplicateRisk": "LOW", "evidenceCount": 1, "assignedVolunteer": "vol-03", "authorityContact": "Ông Nguyễn Văn Bảy - UBND xã", "verificationStatus": "VERIFIED", "verificationNote": "Khu vực chia cắt thực sự, cần ưu tiên cao.", "deadline": "2026-03-30", "updatedAt": "2026-03-30 09:10", "createdAt": "2026-03-26 07:50", "campaignId": "cd-002", "campaignName": "Cứu trợ Nam Trà My 03/2026", "needs": [{"kind": "ASSET", "name": "Thuyền composite", "qty": 1, "unit": "chiếc", "note": "Đã chuyển thành chiến dịch"}, {"kind": "SERVICE", "name": "Chuyến xe tải nhỏ", "qty": 1, "unit": "chuyến", "note": "Chở áo phao"}], "evidence": [{"name": "thuyen-01.jpg", "type": "image"}], "adminRequest": "", "audit": [{"time": "2026-03-26 07:50", "title": "Người dùng gửi yêu cầu", "note": "Hồ sơ được tạo."}, {"time": "2026-03-28 10:10", "title": "Đã xác minh", "note": "Có xác nhận địa phương."}, {"time": "2026-03-30 09:10", "title": "Đã chuyển thành chiến dịch", "note": "Tạo campaign cd-002."}]}, {"id": "req-006", "code": "YC-2026-006", "title": "Yêu cầu trùng nội dung tại Phú Vang", "description": "Yêu cầu bị từ chối do trùng gần như hoàn toàn với hồ sơ khác cùng khu vực, cùng thời điểm và cùng người liên hệ.", "severity": "LOW", "status": "REJECTED", "supportStatus": "UNASSIGNED", "sourceType": "Cá nhân", "contactName": "Bùi Văn Khoa", "contactPhone": "0965 234 567", "contactEmail": "khoa@demo.vn", "displayLevel": "Công khai yêu cầu", "incidentType": "Khác", "addressText": "Phú Vang, Huế", "area": "Huế", "lat": 16.5004, "lng": 107.7012, "affectedPeople": 28, "households": 8, "isSOS": false, "duplicateRisk": "HIGH", "evidenceCount": 1, "assignedVolunteer": "", "authorityContact": "", "verificationStatus": "REJECTED", "verificationNote": "Hệ thống phát hiện trùng theo location_hash và nội dung tương tự 92%.", "deadline": "2026-03-20", "updatedAt": "2026-03-20 09:00", "createdAt": "2026-03-19 11:00", "campaignId": "", "needs": [{"kind": "ITEM", "name": "Bộ sơ cứu", "qty": 20, "unit": "bộ", "note": ""}], "evidence": [{"name": "de-nghi-truong.doc", "type": "doc"}], "adminRequest": "Hồ sơ trùng với YC-2026-004, vui lòng liên hệ admin nếu cần gộp hồ sơ.", "audit": [{"time": "2026-03-19 11:00", "title": "Người dùng gửi yêu cầu", "note": "Đã tạo hồ sơ."}, {"time": "2026-03-20 08:40", "title": "Kiểm tra trùng lặp", "note": "Phát hiện candidate trùng."}, {"time": "2026-03-20 09:00", "title": "Từ chối", "note": "Trùng hồ sơ đã có."}]}, {"id": "req-007", "code": "YC-2026-007", "title": "Nháp hỗ trợ sữa và đồ dùng trẻ em", "description": "Yêu cầu đang ở trạng thái nháp, chưa đủ thông tin để đưa vào hàng chờ tiếp nhận.", "severity": "MEDIUM", "status": "DRAFT", "supportStatus": "UNASSIGNED", "sourceType": "Cá nhân", "contactName": "Ngô Mai Lan", "contactPhone": "0898 442 113", "contactEmail": "mailan.demo@tinirelief.vn", "displayLevel": "Công khai yêu cầu", "incidentType": "Thiên tai", "addressText": "Đông Hà, Quảng Trị", "area": "Quảng Trị", "lat": 16.8163, "lng": 107.1003, "affectedPeople": 35, "households": 9, "isSOS": false, "duplicateRisk": "LOW", "evidenceCount": 0, "assignedVolunteer": "", "authorityContact": "", "verificationStatus": "NOT_STARTED", "verificationNote": "", "deadline": "2026-04-10", "updatedAt": "2026-04-02 07:30", "createdAt": "2026-04-02 07:30", "campaignId": "", "needs": [{"kind": "ITEM", "name": "Sữa bột", "qty": 90, "unit": "hộp", "note": ""}], "evidence": [], "adminRequest": "", "audit": [{"time": "2026-04-02 07:30", "title": "Lưu nháp", "note": "Chưa gửi chính thức."}]}, {"id": "req-008", "code": "YC-2026-008", "title": "Nhu cầu nước uống đóng chai khẩn", "description": "Nguồn nước máy gián đoạn tạm thời, cần nước uống đóng chai. Hồ sơ đã tiếp nhận và đang chờ phân loại ưu tiên.", "severity": "HIGH", "status": "TRIAGE_PENDING", "supportStatus": "UNASSIGNED", "sourceType": "Cá nhân", "contactName": "Đỗ Mỹ Linh", "contactPhone": "0901 988 123", "contactEmail": "mylinh@demo.vn", "displayLevel": "Công khai yêu cầu", "incidentType": "Thiếu nước sạch", "addressText": "Tam Kỳ, Quảng Nam", "area": "Quảng Nam", "lat": 15.5736, "lng": 108.474, "affectedPeople": 73, "households": 20, "isSOS": false, "duplicateRisk": "LOW", "evidenceCount": 1, "assignedVolunteer": "", "authorityContact": "", "verificationStatus": "NOT_STARTED", "verificationNote": "", "deadline": "2026-04-05", "updatedAt": "2026-04-02 12:05", "createdAt": "2026-04-02 06:55", "campaignId": "", "needs": [{"kind": "ITEM", "name": "Nước đóng chai", "qty": 1500, "unit": "chai", "note": ""}], "evidence": [{"name": "nuoc-chai.jpg", "type": "image"}], "adminRequest": "", "audit": [{"time": "2026-04-02 06:55", "title": "Người dùng gửi yêu cầu", "note": "Hồ sơ mới."}, {"time": "2026-04-02 12:05", "title": "Đưa vào chờ phân loại", "note": "Admin chưa gán ưu tiên cuối."}]}];
+
+const STORAGE_KEY='tini_admin_request_manager_v2';
+const DEMO_REQUESTS=SEED_DATA;
+const STATUS_META={DRAFT:{label:'Nháp',cls:'draft'},SUBMITTED:{label:'Đã gửi',cls:'submitted'},TRIAGE_PENDING:{label:'Chờ phân loại',cls:'triage'},NEED_MORE_INFO:{label:'Cần bổ sung',cls:'need-more'},FIELD_VERIFYING:{label:'Đang xác minh',cls:'verifying'},VERIFIED:{label:'Đã xác minh',cls:'accepted'},CONVERTED_TO_CAMPAIGN:{label:'Đã chuyển chiến dịch',cls:'converted'},REJECTED:{label:'Từ chối',cls:'rejected'},CLOSED:{label:'Đã đóng',cls:'closed'}};
+const URGENCY_META={CRITICAL:{label:'Đặc biệt khẩn',cls:'critical'},HIGH:{label:'Cao',cls:'high'},MEDIUM:{label:'Vừa',cls:'medium'},LOW:{label:'Thấp',cls:'low'}};
+function readStore(){try{const raw=localStorage.getItem(STORAGE_KEY);if(!raw){localStorage.setItem(STORAGE_KEY,JSON.stringify(DEMO_REQUESTS));return [...DEMO_REQUESTS]}return JSON.parse(raw)}catch(e){localStorage.setItem(STORAGE_KEY,JSON.stringify(DEMO_REQUESTS));return [...DEMO_REQUESTS]}}
+function writeStore(data){localStorage.setItem(STORAGE_KEY,JSON.stringify(data))}
+function statusMeta(v){return STATUS_META[v]||{label:v||'—',cls:'draft'}}
+function urgencyMeta(v){return URGENCY_META[v]||{label:v||'—',cls:'low'}}
+function money(v){return new Intl.NumberFormat('vi-VN').format(Number(v||0))+' đ'}
+function fmtDate(v){if(!v)return '—';const d=new Date(String(v).replace(' ','T'));return Number.isNaN(d.getTime())?v:d.toLocaleString('vi-VN')}
+function addAudit(item,title,note){item.audit=item.audit||[];item.audit.unshift({time:new Date().toISOString().slice(0,16).replace('T',' '),title,note})}
+function setCurrent(id){sessionStorage.setItem('tini_admin_request_current_v2',id)}
+function getCurrent(){return sessionStorage.getItem('tini_admin_request_current_v2')}
+function findRequest(id){return readStore().find(x=>x.id===id)}
+function saveRequest(updated){const data=readStore().map(x=>x.id===updated.id?updated:x);writeStore(data)}
+function normalizeText(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
+function locationHash(item){return btoa([normalizeText(item.addressText),String(Number(item.lat||0).toFixed(3)),String(Number(item.lng||0).toFixed(3))].join('|')).replace(/=/g,'').slice(0,18)}
+
+const currentId=getCurrent()||readStore()[0]?.id;
+let item=findRequest(currentId)||readStore()[0];
+const el={titleText:document.getElementById('titleText'),codeText:document.getElementById('codeText'),urgencyBadge:document.getElementById('urgencyBadge'),statusBadge:document.getElementById('statusBadge'),dupBadge:document.getElementById('dupBadge'),contactText:document.getElementById('contactText'),phoneText:document.getElementById('phoneText'),emailText:document.getElementById('emailText'),areaText:document.getElementById('areaText'),affectedText:document.getElementById('affectedText'),sourceText:document.getElementById('sourceText'),descriptionText:document.getElementById('descriptionText'),needsWrap:document.getElementById('needsWrap'),evidenceWrap:document.getElementById('evidenceWrap'),assignedInput:document.getElementById('assignedInput'),authorityInput:document.getElementById('authorityInput'),verifyStatusSelect:document.getElementById('verifyStatusSelect'),verifyNoteInput:document.getElementById('verifyNoteInput'),auditWrap:document.getElementById('auditWrap'),decisionSelect:document.getElementById('decisionSelect'),decisionNote:document.getElementById('decisionNote'),deadlineInput:document.getElementById('deadlineInput'),normAddressText:document.getElementById('normAddressText'),hashText:document.getElementById('hashText'),dupText:document.getElementById('dupText'),candidateWrap:document.getElementById('candidateWrap'),displayText:document.getElementById('displayText'),incidentText:document.getElementById('incidentText'),deadlineText:document.getElementById('deadlineText'),updatedText:document.getElementById('updatedText')};
+function candidateDuplicates(current){const baseHash=locationHash(current);const normAddr=normalizeText(current.addressText);return readStore().filter(x=>x.id!==current.id).map(x=>{let score=18;if(locationHash(x)===baseHash)score=96;else if(normalizeText(x.addressText)===normAddr)score=88;else if(x.area===current.area)score=52;return {...x,score}}).filter(x=>x.score>=50).sort((a,b)=>b.score-a.score).slice(0,3)}
+function render(){item=findRequest(currentId)||item;const sm=statusMeta(item.status),um=urgencyMeta(item.severity);el.titleText.textContent=item.title;el.codeText.textContent=item.code;el.urgencyBadge.className=`badge urgency ${um.cls}`;el.urgencyBadge.textContent=um.label;el.statusBadge.className=`badge status ${sm.cls}`;el.statusBadge.textContent=sm.label;el.dupBadge.className=`badge dup ${item.duplicateRisk}`;el.dupBadge.textContent='Trùng: '+item.duplicateRisk;el.contactText.textContent=item.contactName;el.phoneText.textContent=item.contactPhone;el.emailText.textContent=item.contactEmail||'—';el.areaText.textContent=item.addressText;el.affectedText.textContent=`${item.affectedPeople} người / ${item.households} hộ`;el.sourceText.textContent=item.sourceType;el.descriptionText.textContent=item.description;
+el.needsWrap.innerHTML=item.needs.map(n=>`<div class="need-item"><strong>${n.kind} · ${n.name}</strong><div class="muted">${n.kind==='CASH'?money(n.amount):`${n.qty} ${n.unit}`}</div><div class="small-note">${n.note||'Không có ghi chú'}</div></div>`).join('');
+el.evidenceWrap.innerHTML=item.evidence.length?item.evidence.map(f=>`<div class="evidence-item"><strong>${f.name}</strong><div class="small-note">Loại tệp: ${f.type}</div></div>`).join(''):'<div class="notice">Chưa có minh chứng đính kèm.</div>';
+el.assignedInput.value=item.assignedVolunteer||'';el.authorityInput.value=item.authorityContact||'';el.verifyStatusSelect.value=item.verificationStatus||'NOT_STARTED';el.verifyNoteInput.value=item.verificationNote||'';el.auditWrap.innerHTML=(item.audit||[]).map(a=>`<div class="timeline-item"><strong>${a.title}</strong><div class="small-note">${a.time}</div><div class="muted">${a.note}</div></div>`).join('');
+el.normAddressText.textContent=normalizeText(item.addressText);el.hashText.textContent=locationHash(item);el.dupText.textContent=item.duplicateRisk;
+const candidates=candidateDuplicates(item);el.candidateWrap.innerHTML=candidates.length?candidates.map(c=>`<div class="candidate-item"><strong>${c.code} · ${c.title}</strong><div class="muted">${c.addressText}</div><div class="small-note">Mức tương tự: ${c.score}%</div></div>`).join(''):'<div class="small-note">Không có ứng viên trùng đáng chú ý.</div>';
+el.displayText.textContent=item.displayLevel;el.incidentText.textContent=item.incidentType;el.deadlineText.textContent=item.deadline||'—';el.updatedText.textContent=item.updatedAt}
+function persistVerification(){item.assignedVolunteer=el.assignedInput.value.trim();item.authorityContact=el.authorityInput.value.trim();item.verificationStatus=el.verifyStatusSelect.value;item.verificationNote=el.verifyNoteInput.value.trim();item.deadline=el.deadlineInput.value||item.deadline;item.updatedAt=new Date().toISOString().slice(0,16).replace('T',' ');saveRequest(item)}
+function commitDecision(status,note){item.status=status;item.updatedAt=new Date().toISOString().slice(0,16).replace('T',' ');if(status==='NEED_MORE_INFO')item.adminRequest=note||'Vui lòng bổ sung thông tin theo yêu cầu admin.';addAudit(item,'Kết luận hồ sơ',note||('Chuyển trạng thái sang '+status));saveRequest(item);render()}
+document.getElementById('saveVerificationBtn').onclick=()=>{persistVerification();addAudit(item,'Lưu xác minh','Cập nhật đầu mối địa phương và ghi chú xác minh.');saveRequest(item);render();alert('Đã lưu xác minh.')};
+document.getElementById('markVerifyingBtn').onclick=()=>{persistVerification();item.status='FIELD_VERIFYING';item.verificationStatus='IN_FIELD';addAudit(item,'Đang xác minh hiện trường','Admin chuyển hồ sơ sang bước xác minh.');saveRequest(item);render()};
+document.getElementById('markVerifiedBtn').onclick=()=>{persistVerification();item.status='VERIFIED';item.verificationStatus='VERIFIED';addAudit(item,'Đã xác minh','Hồ sơ đủ căn cứ kết luận hợp lệ.');saveRequest(item);render()};
+document.getElementById('applyDecisionBtn').onclick=()=>{const decision=el.decisionSelect.value;const note=el.decisionNote.value.trim();if(!decision)return alert('Vui lòng chọn quyết định.');if((decision==='NEED_MORE_INFO'||decision==='REJECTED'||decision==='CLOSED')&&!note)return alert('Vui lòng nhập ghi chú hoặc lý do.');persistVerification();commitDecision(decision,note);alert('Đã áp dụng kết luận.')};
+document.getElementById('convertBtn').onclick=()=>{persistVerification();if(item.status!=='VERIFIED'&&!confirm('Hồ sơ chưa ở trạng thái VERIFIED. Bạn vẫn muốn chuyển thành chiến dịch?'))return;item.status='CONVERTED_TO_CAMPAIGN';item.campaignId=item.campaignId||('cd-'+item.id.slice(-3));item.campaignName=item.campaignName||('Chiến dịch từ '+item.code);item.updatedAt=new Date().toISOString().slice(0,16).replace('T',' ');addAudit(item,'Đã chuyển thành chiến dịch',`Tạo campaign ${item.campaignId}.`);saveRequest(item);render();alert('Đã chuyển thành chiến dịch.')};
+document.getElementById('requestMoreBtn').onclick=()=>{const note=prompt('Nhập nội dung cần bổ sung:',item.adminRequest||'Bổ sung minh chứng và đầu mối địa phương.');if(note===null)return;persistVerification();commitDecision('NEED_MORE_INFO',note)};
+document.getElementById('assignBtn').onclick=()=>{const v=prompt('Nhập volunteer phụ trách:',item.assignedVolunteer||'vol-09');if(v===null)return;item.assignedVolunteer=v;item.status='FIELD_VERIFYING';item.verificationStatus='IN_FIELD';item.updatedAt=new Date().toISOString().slice(0,16).replace('T',' ');addAudit(item,'Phân công xác minh',`Giao ${v} phụ trách xác minh.`);saveRequest(item);render()};
+document.getElementById('rejectBtn').onclick=()=>{const reason=prompt('Lý do từ chối:','Thiếu căn cứ xác minh hoặc trùng hồ sơ.');if(reason===null)return;persistVerification();commitDecision('REJECTED',reason)};
+document.getElementById('closeBtn').onclick=()=>{const reason=prompt('Lý do đóng hồ sơ:','Yêu cầu đã xử lý xong hoặc không còn hiệu lực.');if(reason===null)return;persistVerification();commitDecision('CLOSED',reason)};
+render();
+</script>
+</body>
+</html>

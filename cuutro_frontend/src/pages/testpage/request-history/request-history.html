@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TiNi Relief - Lịch sử yêu cầu cứu trợ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="request-history.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">TiNi Relief</div>
+        <h1>Lịch sử yêu cầu cứu trợ</h1>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-light" id="refreshBtn">Làm mới</button>
+        <button class="btn btn-primary" id="createRequestBtn">Tạo yêu cầu mới</button>
+      </div>
+    </header>
+
+    <section class="summary-grid" id="summaryGrid">
+      <article class="summary-card">
+        <div class="summary-label">Tổng yêu cầu</div>
+        <div class="summary-value" id="statTotal">0</div>
+      </article>
+      <article class="summary-card accent-blue">
+        <div class="summary-label">Đang xử lý</div>
+        <div class="summary-value" id="statProcessing">0</div>
+      </article>
+      <article class="summary-card accent-amber">
+        <div class="summary-label">Cần bổ sung</div>
+        <div class="summary-value" id="statNeedMore">0</div>
+      </article>
+      <article class="summary-card accent-green">
+        <div class="summary-label">Đã hợp lệ / đã chuyển</div>
+        <div class="summary-value" id="statAccepted">0</div>
+      </article>
+    </section>
+
+    <section class="content-single">
+      <article class="panel list-panel">
+        <div class="section-head">
+          <div>
+            <h2>Danh sách yêu cầu</h2>
+          </div>
+        </div>
+
+        <section class="toolbar toolbar-inline">
+          <div class="toolbar-left toolbar-field">
+            <label for="statusDropdown">Trạng thái</label>
+            <select id="statusDropdown">
+              <option value="ALL">Tất cả trạng thái</option>
+              <option value="DRAFT">Nháp</option>
+              <option value="IN_PROGRESS">Đang xử lý</option>
+              <option value="CAN_BO_SUNG">Cần bổ sung</option>
+              <option value="DONE">Đã xử lý</option>
+            </select>
+          </div>
+
+          <div class="toolbar-right">
+            <div class="toolbar-field">
+              <label for="filterUrgency">Mức độ khẩn</label>
+              <select id="filterUrgency">
+              <option value="">Mọi mức độ</option>
+              <option value="CRITICAL">Đặc biệt khẩn</option>
+              <option value="HIGH">Cao</option>
+              <option value="MEDIUM">Vừa</option>
+              <option value="LOW">Thấp</option>
+            </select>
+            </div>
+
+            <div class="toolbar-field">
+              <label for="filterArea">Địa bàn</label>
+              <select id="filterArea">
+              <option value="">Mọi địa bàn</option>
+              <option value="Huế">Huế</option>
+              <option value="Quảng Trị">Quảng Trị</option>
+              <option value="Quảng Nam">Quảng Nam</option>
+              <option value="Phú Yên">Phú Yên</option>
+            </select>
+            </div>
+
+            <div class="toolbar-field toolbar-field-search">
+              <label for="searchBox">Tìm kiếm</label>
+              <div class="search-wrap">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <input type="text" id="searchBox" placeholder="Mã yêu cầu, địa chỉ, tiêu đề..." />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div id="emptyState" class="empty-state hidden">
+          <div class="empty-icon">⌕</div>
+          <h3>Không có yêu cầu phù hợp</h3>
+          <p>Hãy thử bỏ bớt bộ lọc hoặc tìm bằng mã yêu cầu khác.</p>
+        </div>
+        <div id="loadingState" class="empty-state hidden">
+          <div class="empty-icon">…</div>
+          <h3>Đang tải dữ liệu</h3>
+          <p>Hệ thống đang đồng bộ lịch sử yêu cầu của bạn.</p>
+        </div>
+        <div id="errorState" class="empty-state hidden">
+          <div class="empty-icon">!</div>
+          <h3>Không thể tải dữ liệu</h3>
+          <p id="errorMessage">Vui lòng thử lại sau.</p>
+        </div>
+
+        <div id="tableWrap" class="table-wrap">
+          <table class="request-table">
+            <thead>
+              <tr>
+                <th>Mã</th>
+                <th>Yêu cầu</th>
+                <th>Địa bàn</th>
+                <th>Khẩn cấp</th>
+                <th>Trạng thái</th>
+                <th>Cập nhật</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination" id="paginationWrap">
+          <button class="tab" id="prevPageBtn" type="button">← Trước</button>
+          <span class="small-note" id="paginationLabel">Trang 1 / 1</span>
+          <button class="tab" id="nextPageBtn" type="button">Sau →</button>
+        </div>
+      </article>
+    </section>
+  </div>
+
+  <script src="request-history.js"></script>
+</body>
+</html>

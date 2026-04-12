@@ -21,7 +21,7 @@ button,input,select{font:inherit}
 .app-shell{display:grid;grid-template-columns:1fr;min-height:100vh}
 .main-content{padding:28px;background:#fff}
 .topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}
-.topbar h1{margin:0 0 6px;font-size:30px}
+.topbar h1{margin:0 0 6px;font-size:30px;font-weight:800}
 .topbar p{margin:0;color:var(--muted);line-height:1.5}
 .topbar-actions{display:flex;gap:10px;flex-wrap:wrap}
 .btn{border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer;transition:.2s ease}
@@ -91,7 +91,7 @@ button,input,select{font:inherit}
 .layout-grid{display:grid;grid-template-columns:1fr;gap:18px}
 .left-col{display:flex;flex-direction:column;gap:18px}
 .section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
-.section-head h2{margin:0;font-size:22px}
+.section-head h2{margin:0;font-size:22px;font-weight:700}
 .pill{display:inline-flex;align-items:center;padding:7px 11px;border-radius:999px;background:var(--amber-soft);color:var(--amber);font-size:12px;font-weight:700}
 .pill.soft{background:var(--primary-soft);color:var(--primary)}
 .process-table{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
@@ -140,8 +140,27 @@ button,input,select{font:inherit}
 .cash-amount{font-weight:800;font-size:14px;color:#0f172a}
 .cash-time{font-size:12px;color:#64748b;line-height:1.4}
 .muted{font-size:13px;color:var(--muted);margin-top:3px}
-.adn-page-nav{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:10px}
-.adn-page-nav span{font-size:13px;color:#475569}
+.adn-page-nav{
+  display:flex;
+  justify-content:flex-end;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:12px;
+  padding-top:14px;
+  border-top:1px solid var(--line);
+}
+.adn-page-nav span{
+  font-size:13px;
+  font-weight:700;
+  color:var(--muted);
+  white-space:nowrap;
+  padding:0 4px;
+}
+.adn-page-nav .mini-btn:disabled{
+  opacity:.45;
+  cursor:not-allowed;
+}
 @media (max-width:1280px){.app-shell{grid-template-columns:1fr}.layout-grid{grid-template-columns:1fr}}
 @media (max-width:900px){.stats-grid{grid-template-columns:repeat(2,1fr)}.toolbar,.topbar{flex-direction:column}}
 @media (max-width:640px){.main-content{padding:16px}.stats-grid,.money-grid{grid-template-columns:1fr}.list-item{flex-direction:column;align-items:flex-start}}

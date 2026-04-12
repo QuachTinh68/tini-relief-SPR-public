@@ -71,14 +71,6 @@ function FloatingNavbar({ brandLabel, brandLogoSrc }) {
         ],
       },
       {
-        label: 'Minh bạch',
-        dropdown: [
-          { label: 'Sổ công khai / Public Ledger', onClick: () => scrollToId('transparency') },
-          { label: 'Sao kê / Thu–chi', onClick: () => scrollToId('transparency') },
-          { label: 'Báo cáo hiện trường / hoạt động', onClick: () => scrollToId('transparency') },
-        ],
-      },
-      {
         label: 'Tham gia',
         dropdown: [
           { label: 'Trở thành tình nguyện viên', onClick: () => scrollToId('join') },
@@ -110,9 +102,9 @@ function FloatingNavbar({ brandLabel, brandLogoSrc }) {
   const userActions = useMemo(
     () => [
       { label: 'Xem trang cá nhân', onClick: () => navigate('/') },
-      { label: 'Chỉnh sửa thông tin cá nhân', onClick: () => navigate('/') },
       { label: 'Cài đặt tài khoản', onClick: () => navigate('/') },
       { label: 'Ủng hộ của tôi', onClick: () => navigate('/my-donations') },
+      { label: 'Lịch sử yêu cầu hỗ trợ', onClick: () => navigate('/relief-request/history') },
       { label: 'Đăng xuất', onClick: onLogout, tone: 'danger' },
     ],
     [navigate, onLogout],
@@ -178,7 +170,7 @@ function FloatingNavbar({ brandLabel, brandLogoSrc }) {
           <button
             className="nb-cta__secondary"
             type="button"
-            onClick={() => scrollToId('help')}
+            onClick={() => navigate('/relief-request/create?step=1')}
           >
             Gửi yêu cầu hỗ trợ
           </button>

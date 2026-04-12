@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TiNi Relief - Chi tiết yêu cầu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="request-detail.css" />
+</head>
+<body>
+  <div class="shell">
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <h1>Chi tiết yêu cầu cứu trợ</h1>
+        </div>
+        <div class="inline">
+          <button class="btn btn-light" id="backBtn"><i class="fa-solid fa-arrow-left"></i>Quay lại lịch sử</button>
+          <button class="btn btn-light" id="copyCodeBtn"><i class="fa-regular fa-copy"></i>Sao chép mã</button>
+          <button class="btn btn-primary" id="createRequestBtn"><i class="fa-solid fa-plus"></i>Tạo yêu cầu mới</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="layout grid-layout" id="detailWrap">
+      <div class="main-column">
+        <div class="review-block card">
+          <h3>Mô tả tình huống</h3>
+          <p class="detail-description" id="detailDescription">—</p>
+        </div>
+
+        <div class="review-block card">
+          <h3>Nhu cầu cứu trợ</h3>
+          <div id="detailNeeds"></div>
+        </div>
+
+        <div class="review-block card">
+          <h3>Minh chứng</h3>
+          <div class="review-line"><span>Ảnh</span><strong id="rImgs">—</strong></div>
+          <div class="review-line"><span>Tài liệu</span><strong id="rDocs">—</strong></div>
+          <div class="review-line"><span>Ghi chú</span><strong id="rProofNote">—</strong></div>
+        </div>
+
+        <div class="review-block card hidden" id="adminRequestBlock">
+          <h3>Yêu cầu từ hệ thống</h3>
+          <div class="notice" id="detailAdminRequest">—</div>
+        </div>
+      </div>
+
+      <div class="side-column">
+        <div class="review-block card">
+          <h3>Trạng thái & Mức độ</h3>
+          <div class="review-line"><span>Tiêu đề</span><strong id="detailTitle">—</strong></div>
+          <div class="review-line"><span>Trạng thái</span><strong id="rStatus">—</strong></div>
+          <div class="review-line"><span>Mức độ</span><strong id="rSeverity">—</strong></div>
+          <div class="review-line"><span>Mã YC</span><strong id="rCode">—</strong></div>
+          <div class="review-line"><span>Cập nhật</span><strong id="rUpdatedAt">—</strong></div>
+          <div class="inline">
+            <span class="badge urgency" id="detailUrgency">—</span>
+            <span class="badge status" id="detailStatus">—</span>
+          </div>
+        </div>
+
+        <div class="review-block card">
+          <h3>Người liên hệ</h3>
+          <div class="review-line"><span>Loại người gửi</span><strong id="rSenderType">—</strong></div>
+          <div class="review-line"><span>Họ tên</span><strong id="detailContact">—</strong></div>
+          <div class="review-line"><span>SĐT</span><strong id="detailPhone">—</strong></div>
+          <div class="review-line"><span>Email</span><strong id="rEmail">—</strong></div>
+          <div class="review-line"><span>Mức công khai</span><strong id="rDisplay">—</strong></div>
+        </div>
+
+        <div class="review-block card">
+          <h3>Vị trí</h3>
+          <div class="review-line"><span>Địa chỉ</span><strong id="detailArea">—</strong></div>
+          <div class="review-line"><span>Tọa độ</span><strong id="rLatLng">—</strong></div>
+          <div class="review-line"><span>Số người ảnh hưởng</span><strong id="detailAffected">—</strong></div>
+          <div class="review-line"><span>Loại tình huống</span><strong id="rIncident">—</strong></div>
+        </div>
+        
+        <div class="actions" id="detailActions"></div>
+      </div>
+    </section>
+
+    <section class="card map-card" id="mapSection">
+      <div class="section-title">
+        <div>
+          <h2>Bản đồ vị trí yêu cầu</h2>
+        </div>
+      </div>
+      <div class="map-frame-wrap" id="mapFrameWrap">
+        <iframe
+          id="detailMapFrame"
+          title="Bản đồ vị trí yêu cầu"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+        ></iframe>
+      </div>
+      <div class="notice hidden" id="mapEmptyNotice">Yêu cầu hiện chưa có tọa độ để hiển thị bản đồ.</div>
+    </section>
+  </div>
+
+  <script src="request-detail.js"></script>
+</body>
+</html>

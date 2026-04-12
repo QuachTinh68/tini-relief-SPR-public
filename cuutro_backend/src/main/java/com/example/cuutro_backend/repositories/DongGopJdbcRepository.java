@@ -16,6 +16,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.cuutro_backend.dtos.donggop.DonationResponse;
+import com.example.cuutro_backend.dtos.donggop.MyDonationSummaryResponse;
 
 import lombok.RequiredArgsConstructor;
 
@@ -179,6 +180,57 @@ public class DongGopJdbcRepository {
         }
 
         return agg.values().stream().map(DonationAggregate::toResponse).toList();
+    }
+
+    public MyDonationSummaryResponse findMyDonationSummary(UUID userId) {
+        String sql = """
+                with my_donations as (
+                  select
+                    d.id as donation_id,
+                    d.chien_dich_id as campaign_id,
+                    cast(d.status as text) as donation_status,
+                    coalesce((
+                      select sum(t.amount)
+                      from giao_dich_tien t
+                      where t.dong_gop_id = d.id
+                    ), 0) as cash_amount
+                  from dong_gop d
+                  where d.user_id = ?
+                ),
+                item_values as (
+                  select
+                    di.dong_gop_id as donation_id,
+                    coalesce(sum(coalesce(di.pledged_qty, 0) * coalesce(nc.estimated_unit_value, 0)), 0) as item_value
+                  from dong_gop_item di
+                  left join nhu_cau nc on nc.id = di.nhu_cau_id
+                  group by di.dong_gop_id
+                ),
+                campaign_completion as (
+                  select
+                    md.campaign_id,
+                    bool_and(md.donation_status in ('CONFIRMED', 'COMPLETED')) as campaign_completed
+                  from my_donations md
+                  where md.campaign_id is not null
+                  group by md.campaign_id
+                )
+                select
+                  coalesce(count(distinct md.campaign_id), 0) as total_campaigns,
+                  coalesce(count(md.donation_id), 0) as total_turns,
+                  coalesce(sum(case when md.donation_status in ('CONFIRMED', 'COMPLETED') then 0 else 1 end), 0) as processing_count,
+                  coalesce(count(distinct case when cc.campaign_completed then cc.campaign_id else null end), 0) as completed_campaigns,
+                  coalesce(sum(md.cash_amount + coalesce(iv.item_value, 0)), 0) as total_value
+                from my_donations md
+                left join item_values iv on iv.donation_id = md.donation_id
+                left join campaign_completion cc on cc.campaign_id = md.campaign_id
+                """;
+
+        return jdbcTemplate.queryForObject(sql, (rs, rowNum) -> new MyDonationSummaryResponse(
+                rs.getInt("total_campaigns"),
+                rs.getInt("total_turns"),
+                rs.getInt("processing_count"),
+                rs.getInt("completed_campaigns"),
+                rs.getBigDecimal("total_value")
+        ), userId);
     }
 
     public int markDonationAsSentByUser(UUID donationId, UUID userId) {

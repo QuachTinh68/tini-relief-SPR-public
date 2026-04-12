@@ -1,0 +1,589 @@
+import { useEffect, useMemo, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useMutation } from '@tanstack/react-query'
+
+import logo from '../assets/images/logos/logo_KL_tn.png'
+import FloatingNavbar from '../components/shared/FloatingNavbar'
+import Footer from '../components/landing/Footer'
+import { createReliefRequest } from '../features/relief-request/api/reliefRequestApi'
+import ReliefShell from '../features/relief-request/components/ReliefShell'
+import Step1Contact from '../features/relief-request/components/steps/Step1Contact'
+import Step2Situation from '../features/relief-request/components/steps/Step2Situation'
+import Step3Needs from '../features/relief-request/components/steps/Step3Needs'
+import Step4Evidence from '../features/relief-request/components/steps/Step4Evidence'
+import Step5Review from '../features/relief-request/components/steps/Step5Review'
+import { DEFAULT_DRAFT } from '../features/relief-request/constants/reliefRequestDefaults'
+import { clearReliefDraft, readReliefDraft, writeReliefDraft } from '../features/relief-request/utils/reliefDraftStorage'
+import { hasValidIncidentCoordinates } from '../features/relief-request/utils/mapCoordinates'
+import '../features/relief-request/styles/reliefRequest.css'
+
+function ensureStep(raw) {
+  const parsed = Number(raw || 1)
+  if (Number.isNaN(parsed) || parsed < 1) return 1
+  if (parsed > 5) return 5
+  return parsed
+}
+
+function formatCommaNumber(value) {
+  const digits = String(value || '').replace(/[^\d]/g, '')
+  if (!digits) return ''
+  return Number(digits).toLocaleString('en-US')
+}
+
+function normalizePhoneInput(value) {
+  const digits = String(value || '').replace(/[^\d]/g, '')
+  if (digits.startsWith('84')) return `0${digits.slice(2, 11)}`
+  return digits.slice(0, 10)
+}
+
+function isValidVietnamPhone(value) {
+  const normalized = normalizePhoneInput(value)
+  return /^(03|05|07|08|09)\d{8}$/.test(normalized)
+}
+
+export default function ReliefRequestPage() {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const navigate = useNavigate()
+  const [draft, setDraft] = useState(() => readReliefDraft())
+  const [otpState, setOtpState] = useState({ showHotline: false, showBox: false, code: '', message: 'Chưa xác minh', error: false })
+  const [step1Errors, setStep1Errors] = useState({
+    contactName: false,
+    contactPhone: false,
+    contactPhoneFormat: false,
+    contactAddress: false,
+    otpVerified: false,
+  })
+  const [step2Errors, setStep2Errors] = useState({
+    title: false,
+    incidentType: false,
+    description: false,
+    addressText: false,
+    location: false,
+  })
+  const [needForm, setNeedForm] = useState({ kind: 'CASH', name: '', qty: '', unit: 'VNĐ', note: '' })
+  const [needFormErrors, setNeedFormErrors] = useState({ qty: '' })
+  const [isQtyFocused, setIsQtyFocused] = useState(false)
+  const [editingNeedIndex, setEditingNeedIndex] = useState(-1)
+  const [imagePreviews, setImagePreviews] = useState([])
+  const [previewIndex, setPreviewIndex] = useState(-1)
+  const [submitState, setSubmitState] = useState({ loading: false, success: false, code: '', error: '' })
+  const [toast, setToast] = useState({ show: false, type: 'success', message: '' })
+  const [urgentModalOpen, setUrgentModalOpen] = useState(false)
+  const step = ensureStep(searchParams.get('step'))
+
+  const createMutation = useMutation({ mutationFn: createReliefRequest })
+
+  const validation = useMemo(() => ({
+    otp: Boolean(draft.otpVerified),
+    needs: draft.needs.length > 0,
+    location: Boolean(draft.addressText?.trim() && hasValidIncidentCoordinates(draft.lat, draft.lng)),
+  }), [draft])
+
+  const moneyHints = useMemo(() => {
+    const rawDigits = String(needForm.qty || '').replace(/[^\d]/g, '')
+    const base = Number(rawDigits || 0)
+    if (needForm.kind !== 'CASH' || base <= 0) return []
+    return [base * 10000, base * 100000, base * 1000000]
+  }, [needForm.kind, needForm.qty])
+
+  const qtyDisplayValue = useMemo(
+    () => (isQtyFocused ? String(needForm.qty || '') : formatCommaNumber(needForm.qty)),
+    [isQtyFocused, needForm.qty],
+  )
+
+  const moneyPreview = useMemo(() => {
+    const formatted = formatCommaNumber(needForm.qty)
+    if (!formatted) return needForm.kind === 'CASH' ? 'Giá trị nhập: —' : 'Số lượng nhập: —'
+    return needForm.kind === 'CASH'
+      ? `Giá trị nhập: ${formatted} VNĐ`
+      : `Số lượng nhập: ${formatted}`
+  }, [needForm.kind, needForm.qty])
+
+  const saveDraft = (next) => {
+    setDraft(next)
+    writeReliefDraft(next)
+  }
+
+  useEffect(() => {
+    if (!toast.show) return undefined
+    const timer = window.setTimeout(() => setToast((prev) => ({ ...prev, show: false })), 2600)
+    return () => window.clearTimeout(timer)
+  }, [toast.show])
+
+  const setField = (key, value) => {
+    if (key === 'otpCode') {
+      setOtpState((prev) => ({ ...prev, code: value.replace(/[^\d]/g, '') }))
+      return
+    }
+    if (key === 'contactPhone') {
+      const normalizedPhone = normalizePhoneInput(value)
+      setStep1Errors((prev) => ({ ...prev, contactPhone: false, contactPhoneFormat: false }))
+      saveDraft({ ...draft, contactPhone: normalizedPhone, otpVerified: false })
+      return
+    }
+    if (step === 1 && Object.prototype.hasOwnProperty.call(step1Errors, key)) {
+      setStep1Errors((prev) => ({ ...prev, [key]: false }))
+    }
+    if (step === 2) {
+      if (key === 'title') setStep2Errors((prev) => ({ ...prev, title: false }))
+      if (key === 'incidentType') setStep2Errors((prev) => ({ ...prev, incidentType: false }))
+      if (key === 'description') setStep2Errors((prev) => ({ ...prev, description: false }))
+      if (key === 'addressText') setStep2Errors((prev) => ({ ...prev, addressText: false }))
+    }
+    saveDraft({ ...draft, [key]: value })
+  }
+
+  const goStep = (nextStep) => setSearchParams({ step: String(nextStep) })
+
+  const onUseCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      alert('Trình duyệt không hỗ trợ định vị GPS.')
+      return
+    }
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        saveDraft({
+          ...draft,
+          lat: Number(position.coords.latitude).toFixed(7),
+          lng: Number(position.coords.longitude).toFixed(7),
+          addressText: draft.addressText || 'Vị trí GPS hiện tại',
+          locationNote: draft.locationNote || 'Lấy tự động từ thiết bị',
+        })
+      },
+      () => alert('Không thể lấy vị trí hiện tại. Vui lòng kiểm tra quyền truy cập vị trí.'),
+      { enableHighAccuracy: true, timeout: 10000 },
+    )
+  }
+
+  const onChangeNeedForm = (key, value) => {
+    if (key === 'kind') {
+      setNeedForm((prev) => ({
+        ...prev,
+        kind: value,
+        unit: value === 'CASH' ? 'VNĐ' : (prev.unit === 'VNĐ' ? '' : prev.unit),
+      }))
+      return
+    }
+    if (key === 'qty') {
+      setNeedFormErrors((prev) => ({ ...prev, qty: '' }))
+      setNeedForm((prev) => ({ ...prev, qty: String(value || '').replace(/[^\d]/g, '') }))
+      return
+    }
+    setNeedForm((prev) => ({ ...prev, [key]: value }))
+  }
+
+  const onAddNeed = () => {
+    const qtyDigits = String(needForm.qty || '').replace(/[^\d]/g, '')
+    const qtyValue = Number(qtyDigits || 0)
+    if (!qtyDigits || qtyValue <= 0) {
+      setNeedFormErrors((prev) => ({ ...prev, qty: 'Vui lòng nhập số hợp lệ lớn hơn 0.' }))
+      return
+    }
+    setNeedFormErrors((prev) => ({ ...prev, qty: '' }))
+    if (!needForm.name.trim() || !needForm.unit.trim()) {
+      alert('Vui lòng nhập tên hạng mục, số lượng/giá trị và đơn vị hợp lệ.')
+      return
+    }
+    const nextItem = { ...needForm, qty: String(Number(qtyDigits || 0)) }
+    if (editingNeedIndex >= 0) {
+      const cloned = [...draft.needs]
+      cloned[editingNeedIndex] = nextItem
+      saveDraft({ ...draft, needs: cloned })
+      setEditingNeedIndex(-1)
+    } else {
+      saveDraft({ ...draft, needs: [...draft.needs, nextItem] })
+    }
+    setNeedForm({ kind: 'CASH', name: '', qty: '', unit: 'VNĐ', note: '' })
+    setNeedFormErrors({ qty: '' })
+    setIsQtyFocused(false)
+  }
+
+  const onEditNeed = (idx) => {
+    const item = draft.needs[idx]
+    if (!item) return
+    setNeedFormErrors({ qty: '' })
+    setNeedForm({ ...item, qty: String(item.qty || '').replace(/[^\d]/g, '') })
+    setIsQtyFocused(false)
+    setEditingNeedIndex(idx)
+  }
+
+  const onRemoveNeed = (idx) => {
+    const next = [...draft.needs]
+    next.splice(idx, 1)
+    saveDraft({ ...draft, needs: next })
+    if (editingNeedIndex === idx) {
+      setEditingNeedIndex(-1)
+      setNeedForm({ kind: 'CASH', name: '', qty: '', unit: 'VNĐ', note: '' })
+    }
+  }
+
+  const onPickImages = (event) => {
+    const files = Array.from(event.target.files || [])
+    if (!files.length) return
+    const nextNames = [...draft.evidence.imageNames, ...files.map((f) => f.name)]
+    const nextPreviews = [...imagePreviews, ...files.map((f) => URL.createObjectURL(f))]
+    setImagePreviews(nextPreviews)
+    saveDraft({ ...draft, evidence: { ...draft.evidence, imageNames: nextNames } })
+    event.target.value = ''
+  }
+
+  const onPickDocs = (event) => {
+    const files = Array.from(event.target.files || [])
+    if (!files.length) return
+    saveDraft({ ...draft, evidence: { ...draft.evidence, docNames: [...draft.evidence.docNames, ...files.map((f) => f.name)] } })
+    event.target.value = ''
+  }
+
+  const onRemoveImage = (idx) => {
+    const nextNames = [...draft.evidence.imageNames]
+    nextNames.splice(idx, 1)
+    const nextPreviews = [...imagePreviews]
+    const removed = nextPreviews.splice(idx, 1)[0]
+    if (removed) URL.revokeObjectURL(removed)
+    setImagePreviews(nextPreviews)
+    saveDraft({ ...draft, evidence: { ...draft.evidence, imageNames: nextNames } })
+  }
+
+  const onRemoveDoc = (idx) => {
+    const nextNames = [...draft.evidence.docNames]
+    nextNames.splice(idx, 1)
+    saveDraft({ ...draft, evidence: { ...draft.evidence, docNames: nextNames } })
+  }
+
+  const onSubmit = async () => {
+    if (!validation.otp || !validation.needs || !validation.location) {
+      setSubmitState({ loading: false, success: false, code: '', error: 'Yêu cầu chưa đủ điều kiện gửi. Vui lòng kiểm tra checklist.' })
+      return
+    }
+    setSubmitState({ loading: true, success: false, code: '', error: '' })
+    try {
+      const payload = {
+        senderType: draft.senderType,
+        displayLevel: draft.displayLevel,
+        contactEmail: draft.contactEmail,
+        contactAddress: draft.contactAddress,
+        contactNote: draft.contactNote,
+        title: draft.title,
+        description: draft.description ?? '',
+        severity: draft.severity,
+        affectedPeople: draft.affectedPeople ? Number(draft.affectedPeople) : null,
+        incidentType: draft.incidentType ?? '',
+        locationNote: draft.locationNote,
+        contactName: draft.contactName,
+        contactPhone: draft.contactPhone,
+        addressText: draft.addressText,
+        lat: Number(draft.lat),
+        lng: Number(draft.lng),
+        otpVerified: draft.otpVerified,
+        urgent: draft.urgent,
+        vulnerableGroups: draft.vulnerableGroups,
+        evidence: draft.evidence,
+        needs: draft.needs.map((item) => ({
+          kind: item.kind,
+          name: item.name,
+          unit: item.unit,
+          qty: item.kind === 'CASH' ? null : Number(item.qty),
+          amount: item.kind === 'CASH' ? Number(item.qty) : null,
+          note: item.note,
+        })),
+      }
+      const response = await createMutation.mutateAsync(payload)
+      setSubmitState({ loading: false, success: true, code: response.code || response.id, error: '' })
+      setToast({ show: true, type: 'success', message: 'Gửi yêu cầu thành công.' })
+      clearReliefDraft()
+    } catch (error) {
+      setSubmitState({ loading: false, success: false, code: '', error: error.message || 'Không thể gửi yêu cầu.' })
+      setToast({ show: true, type: 'error', message: error.message || 'Không thể gửi yêu cầu.' })
+    }
+  }
+
+  let main = null
+  let aside = null
+  if (step === 1) {
+    main = (
+      <Step1Contact
+        draft={draft}
+        onChange={setField}
+        errors={step1Errors}
+        canSendOtp={isValidVietnamPhone(draft.contactPhone)}
+        otpState={otpState}
+        onSendOtp={() => {
+          if (!isValidVietnamPhone(draft.contactPhone)) {
+            setStep1Errors((prev) => ({ ...prev, contactPhone: true, contactPhoneFormat: true }))
+            setOtpState((prev) => ({ ...prev, showBox: false, message: 'Vui lòng nhập số điện thoại hợp lệ.', error: true }))
+            return
+          }
+          setOtpState((prev) => ({ ...prev, showBox: true, message: 'OTP demo đã gửi: dùng mã 123456', error: false }))
+        }}
+        onVerifyOtp={() => {
+          if (otpState.code === '123456') {
+            saveDraft({ ...draft, otpVerified: true })
+            setOtpState((prev) => ({ ...prev, showBox: false, message: 'Đã xác minh OTP', error: false }))
+          } else {
+            setOtpState((prev) => ({ ...prev, message: 'Mã OTP không đúng, thử 123456', error: true }))
+          }
+        }}
+        onSaveDraft={() => alert('Đã lưu nháp bước 1.')}
+        onNext={() => {
+          const invalidPhoneFormat = Boolean(draft.contactPhone?.trim()) && !isValidVietnamPhone(draft.contactPhone)
+          const nextErrors = {
+            contactName: !draft.contactName?.trim(),
+            contactPhone: !draft.contactPhone?.trim() || invalidPhoneFormat,
+            contactPhoneFormat: invalidPhoneFormat,
+            contactAddress: false,
+            otpVerified: !draft.otpVerified,
+          }
+          setStep1Errors(nextErrors)
+          if (nextErrors.contactName || nextErrors.contactPhone) {
+            alert('Vui lòng nhập đầy đủ các trường bắt buộc.')
+            return
+          }
+          if (nextErrors.otpVerified) {
+            alert('Cần xác minh OTP số điện thoại trước khi tiếp tục.')
+            return
+          }
+          goStep(2)
+        }}
+      />
+    )
+    aside = (
+      <>
+        <div className="rr-section-title"><h2>Lưu ý</h2></div>
+        <div className="rr-help">Điền đúng thông tin để giảm thời gian xác minh và tránh bị yêu cầu bổ sung.</div>
+        <div className="rr-review-block">
+          <div className="rr-help"><strong>Ai sẽ dùng thông tin này?</strong></div>
+          <div className="rr-help">Admin và người xác minh hiện trường sẽ gọi điện, đối chiếu vị trí và chuẩn hóa dữ liệu.</div>
+        </div>
+        <div className="rr-review-block">
+          <div className="rr-help"><strong>Nên chuẩn bị</strong></div>
+          <div className="rr-help">Điện thoại luôn liên lạc được, địa chỉ cụ thể, và thông tin người đại diện nếu gửi thay cộng đồng hoặc tổ chức.</div>
+        </div>
+      </>
+    )
+  } else if (step === 2) {
+    main = (
+      <Step2Situation
+        draft={draft}
+        errors={step2Errors}
+        onChange={setField}
+        onToggleVulnerable={(value) => {
+          const set = new Set(draft.vulnerableGroups)
+          if (set.has(value)) set.delete(value)
+          else set.add(value)
+          saveDraft({ ...draft, vulnerableGroups: Array.from(set) })
+        }}
+        onUseCurrentLocation={onUseCurrentLocation}
+        onPickLocation={(nextLat, nextLng, patch = {}) => {
+          setStep2Errors((prev) => ({ ...prev, location: false }))
+          const nextAddr = String(patch.addressText || '').trim()
+          saveDraft({
+            ...draft,
+            lat: nextLat,
+            lng: nextLng,
+            addressText: nextAddr || draft.addressText || 'Vị trí đã chọn trên bản đồ',
+          })
+        }}
+        onBack={() => goStep(1)}
+        onNext={() => {
+          const nextErrors = {
+            title: !draft.title?.trim(),
+            incidentType: false,
+            description: false,
+            addressText: !draft.addressText?.trim(),
+            location: !hasValidIncidentCoordinates(draft.lat, draft.lng),
+          }
+          setStep2Errors(nextErrors)
+          if (nextErrors.title || nextErrors.addressText || nextErrors.location) {
+            alert('Vui lòng điền đủ các trường bắt buộc và chọn vị trí.')
+            return
+          }
+          goStep(3)
+        }}
+      />
+    )
+  } else if (step === 3) {
+    main = (
+      <Step3Needs
+        form={needForm}
+        qtyDisplayValue={qtyDisplayValue}
+        qtyError={needFormErrors.qty}
+        onFormChange={onChangeNeedForm}
+        onQtyFocus={() => setIsQtyFocused(true)}
+        onQtyBlur={() => {
+          setIsQtyFocused(false)
+          const qtyDigits = String(needForm.qty || '').replace(/[^\d]/g, '')
+          if (qtyDigits && Number(qtyDigits) <= 0) {
+            setNeedFormErrors((prev) => ({ ...prev, qty: 'Vui lòng nhập số hợp lệ lớn hơn 0.' }))
+          }
+        }}
+        moneyHints={moneyHints}
+        moneyPreview={moneyPreview}
+        onPickMoneyHint={(value) => setNeedForm((prev) => ({ ...prev, qty: String(value) }))}
+        needs={draft.needs}
+        onAddOrUpdate={onAddNeed}
+        onEdit={onEditNeed}
+        onRemove={onRemoveNeed}
+        editingIndex={editingNeedIndex}
+        onBack={() => goStep(2)}
+        onNext={() => {
+          if (!draft.needs.length) {
+            alert('Vui lòng thêm ít nhất 1 hạng mục nhu cầu.')
+            return
+          }
+          goStep(4)
+        }}
+      />
+    )
+  } else if (step === 4) {
+    main = (
+      <Step4Evidence
+        evidence={draft.evidence}
+        previews={imagePreviews}
+        onPickImages={onPickImages}
+        onPickDocs={onPickDocs}
+        onRemoveImage={onRemoveImage}
+        onRemoveDoc={onRemoveDoc}
+        onOpenPreview={(idx) => setPreviewIndex(idx)}
+        onChangeNote={(value) => saveDraft({ ...draft, evidence: { ...draft.evidence, note: value } })}
+        onBack={() => goStep(3)}
+        onNext={() => goStep(5)}
+      />
+    )
+    aside = (
+      <>
+        <div className="rr-section-title"><h2>Minh chứng mạnh</h2></div>
+        <div className="rr-help">Càng rõ ràng, yêu cầu càng dễ được tiếp nhận và phân loại nhanh.</div>
+        <div className="rr-review-block">
+          <div className="rr-help"><strong>Nên có</strong></div>
+          <div className="rr-help">Ảnh tổng quan hiện trường, ảnh cận cảnh thiệt hại, clip ngắn và giấy xác nhận nếu có.</div>
+        </div>
+        <div className="rr-review-block">
+          <div className="rr-help"><strong>Nếu chưa có tài liệu</strong></div>
+          <div className="rr-help">Bạn vẫn có thể gửi yêu cầu, nhưng nên ghi chú rõ nguồn thông tin và người địa phương có thể xác minh.</div>
+        </div>
+        <div className="rr-review-block">
+          <div className="rr-review-line"><span>Ảnh</span><strong>{draft.evidence.imageNames.length}</strong></div>
+          <div className="rr-review-line"><span>Tài liệu khác</span><strong>{draft.evidence.docNames.length}</strong></div>
+        </div>
+      </>
+    )
+  } else {
+    main = (
+      <Step5Review
+        draft={draft}
+        submitState={submitState}
+        onBack={() => goStep(4)}
+        onSaveDraft={() => alert('Đã lưu nháp toàn bộ yêu cầu trong trình duyệt.')}
+        onSubmit={onSubmit}
+        onViewHistory={() => navigate('/relief-request/history')}
+        onReset={() => {
+          setDraft({ ...DEFAULT_DRAFT })
+          writeReliefDraft({ ...DEFAULT_DRAFT })
+          setSubmitState({ loading: false, success: false, code: '', error: '' })
+          navigate('/relief-request/create?step=1')
+        }}
+      />
+    )
+    aside = (
+      <>
+        <div className="rr-section-title"><h2>Checklist gửi</h2></div>
+        <div className="rr-help">Những điều hệ thống sẽ kiểm tra trước khi tạo mã yêu cầu.</div>
+        <div className="rr-checklist">
+          <h4 className={validation.otp ? 'ok' : 'fail'}>{validation.otp ? '✓ OTP đã xác minh' : '✕ OTP chưa xác minh'}</h4>
+          <h4 className={validation.needs ? 'ok' : 'fail'}>{validation.needs ? '✓ Đã có hạng mục' : '✕ Chưa có hạng mục'}</h4>
+          <h4 className={validation.location ? 'ok' : 'fail'}>{validation.location ? '✓ Đã có vị trí' : '✕ Thiếu vị trí'}</h4>
+        </div>
+        <div className="rr-review-block">
+          <div className="rr-help">Mã dự kiến</div>
+          <div className="rr-success-code">{submitState.code || 'Sẽ cấp sau khi gửi'}</div>
+        </div>
+      </>
+    )
+  }
+
+  const titleMap = {
+    1: 'Tạo yêu cầu cứu trợ',
+    2: 'Tình huống và vị trí cứu trợ',
+    3: 'Khai báo nhu cầu đa nhiệm',
+    4: 'Minh chứng và tệp đính kèm',
+    5: 'Xem lại và gửi yêu cầu',
+  }
+  const subtitleMap = {
+    1: '',
+    2: 'Mô tả đủ rõ để hệ thống ưu tiên xử lý và hỗ trợ phân loại.',
+    3: 'Yêu cầu có thể gồm nhiều hạng mục: tiền, hiện vật, dịch vụ, tài sản mượn hoặc nhân lực.',
+    4: 'Thêm ảnh hiện trường, video, giấy xác nhận hoặc tài liệu liên quan để tăng độ tin cậy.',
+    5: 'Kiểm tra toàn bộ thông tin trước khi gửi.',
+  }
+
+  const heroAction = step === 1 ? (
+    <div className="rr-hero-actions">
+      <button
+        className="rr-btn rr-btn-danger"
+        type="button"
+        onClick={() => {
+          saveDraft({ ...draft, urgent: true })
+          setUrgentModalOpen(true)
+        }}
+      >
+        <i className="fa-solid fa-triangle-exclamation" /> Tôi đang khẩn cấp
+      </button>
+    </div>
+  ) : null
+
+  return (
+    <div className="rr-page">
+      <FloatingNavbar brandLabel="TiNi Relief" brandLogoSrc={logo} />
+      <main className="rr-main">
+        {toast.show ? (
+          <div className={`rr-toast ${toast.type === 'error' ? 'error' : 'success'}`}>
+            <i className={`fa-solid ${toast.type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}`} />
+            <span>{toast.message}</span>
+          </div>
+        ) : null}
+        <ReliefShell
+          title={titleMap[step]}
+          subtitle={subtitleMap[step]}
+          currentStep={step}
+          heroAction={heroAction}
+          main={main}
+          aside={aside}
+        />
+        {previewIndex >= 0 && imagePreviews[previewIndex] ? (
+          <div className="rr-img-modal" onClick={() => setPreviewIndex(-1)}>
+            <div className="rr-img-modal-inner" onClick={(event) => event.stopPropagation()}>
+              <button className="rr-img-modal-close" type="button" onClick={() => setPreviewIndex(-1)}>
+                <i className="fa-solid fa-xmark" />
+              </button>
+              <img src={imagePreviews[previewIndex]} alt={draft.evidence.imageNames[previewIndex]} />
+              <div className="rr-help">{draft.evidence.imageNames[previewIndex]}</div>
+            </div>
+          </div>
+        ) : null}
+        {urgentModalOpen ? (
+          <div className="rr-urgent-modal-backdrop" onClick={() => setUrgentModalOpen(false)}>
+            <div className="rr-urgent-modal" onClick={(event) => event.stopPropagation()}>
+              <div className="rr-urgent-icon">
+                <i className="fa-solid fa-triangle-exclamation" />
+              </div>
+              <h3>Thông báo khẩn cấp</h3>
+              <p>Bạn đang ở trạng thái khẩn cấp. Vui lòng liên hệ ngay hotline để được hỗ trợ nhanh nhất.</p>
+              <a className="rr-urgent-hotline" href="tel:0981747104">
+                <i className="fa-solid fa-phone-volume" />
+                <span>Liên hệ khẩn:</span>
+                <strong className="rr-hotline-number">0981747104</strong>
+              </a>
+              <div className="rr-urgent-actions">
+                <button className="rr-btn rr-btn-ghost" type="button" onClick={() => setUrgentModalOpen(false)}>
+                  Đóng
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : null}
+      </main>
+      <Footer />
+    </div>
+  )
+}
+

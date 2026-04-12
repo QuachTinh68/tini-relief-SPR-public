@@ -20,6 +20,9 @@ import com.example.cuutro_backend.dtos.chiendich.CampaignDetailResponse;
 import com.example.cuutro_backend.dtos.chiendich.CampaignDonorLedgerRowResponse;
 import com.example.cuutro_backend.dtos.chiendich.CampaignListFilterRequest;
 import com.example.cuutro_backend.dtos.chiendich.CampaignListItemResponse;
+import com.example.cuutro_backend.dtos.chiendich.CampaignMapFilterRequest;
+import com.example.cuutro_backend.dtos.chiendich.CampaignMapItemResponse;
+import com.example.cuutro_backend.dtos.chiendich.CampaignMapSummaryResponse;
 import com.example.cuutro_backend.dtos.common.PageResponse;
 import com.example.cuutro_backend.services.chiendich.ChienDichService;
 
@@ -50,6 +53,16 @@ public class ChienDichController {
             @RequestParam(value = "needId", required = false) UUID needId
     ) {
         return chienDichService.findCampaignDonationLedger(campaignId, q, kind, needId);
+    }
+
+    @GetMapping("/map")
+    public java.util.List<CampaignMapItemResponse> getCampaignMapItems(@ModelAttribute CampaignMapFilterRequest filter) {
+        return chienDichService.findCampaignMapItems(filter);
+    }
+
+    @GetMapping("/map-summary")
+    public CampaignMapSummaryResponse getCampaignMapSummary() {
+        return chienDichService.findCampaignMapSummary();
     }
 
     @GetMapping(value = "/{campaignId}/donations/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)

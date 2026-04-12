@@ -17,6 +17,7 @@
 .nb {
   width: 100%;
   max-width: var(--container-width);
+  height: 80px;
   margin: 0 auto;
   padding: 18px 24px;
   display: flex;
@@ -35,7 +36,8 @@
 
 /* State 2: floating glass pill */
 .nb-wrap.scrolled .nb {
-  width: min(92vw, var(--container-width));
+  width: min(92vw, calc(var(--container-width) + 20px));
+  max-width: calc(var(--container-width) + 20px);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.72);
   border: 1px solid rgba(6, 6, 32, 0.12);

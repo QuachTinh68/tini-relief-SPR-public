@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
 
@@ -51,22 +51,51 @@ function getStepper(type, status) {
   return { steps, current, isCancelled: status === 'cancelled' }
 }
 
+function normalizeSearchText(value) {
+  return String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+function matchesRelativeQuery(entry, rawQuery) {
+  const normalizedQuery = normalizeSearchText(rawQuery)
+  if (!normalizedQuery) return true
+
+  const donationCode = String(entry.donationId || '').slice(0, 8).toUpperCase()
+  const haystack = normalizeSearchText([
+    entry.title,
+    entry.quantityText,
+    entry.message,
+    donationCode,
+    entry.rawItem?.unit,
+    entry.type,
+  ].join(' '))
+
+  if (!haystack) return false
+  const compactHaystack = haystack.replace(/\s+/g, '')
+  const tokens = normalizedQuery.split(' ').filter(Boolean)
+  return tokens.every((token) => haystack.includes(token) || compactHaystack.includes(token))
+}
+
 function ProgressCard({ entry, onConfirmSent, isConfirming }) {
   const chip = getStatusChip(entry.status)
   const { steps, current, isCancelled } = getStepper(entry.type, entry.status)
   const donationCode = String(entry.donationId || '').slice(0, 8).toUpperCase()
-  const unitPrice = Number(entry?.rawItem?.estimatedUnitValue || 0)
   const expectedReturn = entry?.rawItem?.expectedReturnDate
   const metaList = entry.type === 'asset'
     ? [
+        { k: 'Ngày ủng hộ', v: formatDateTime(entry.createdAt) },
         { k: 'Giá trị ước tính', v: formatMoney(entry.amountValue) },
         { k: 'Bàn giao / cập nhật', v: formatDateTime(entry.createdAt) },
         { k: 'Dự kiến hoàn trả', v: expectedReturn ? formatDateTime(expectedReturn) : '—' },
         { k: 'Mã ủng hộ', v: donationCode || '—' },
       ]
     : [
-        { k: 'Đơn giá tham chiếu', v: unitPrice > 0 ? `${new Intl.NumberFormat('vi-VN').format(unitPrice)}đ/${entry?.rawItem?.unit || ''}` : '—' },
-        { k: 'Quy đổi', v: formatMoney(entry.amountValue) },
+        { k: 'Ngày ủng hộ', v: formatDateTime(entry.createdAt) },
         { k: 'Số lượng đăng ký', v: entry.quantityText || '—' },
         { k: 'Mã ủng hộ', v: donationCode || '—' },
       ]
@@ -131,8 +160,12 @@ function ProgressCard({ entry, onConfirmSent, isConfirming }) {
 }
 
 export default function MyDonationCampaignDetailPage() {
+  const PAGE_SIZE = 5
   const { campaignId } = useParams()
   const queryClient = useQueryClient()
+  const [query, setQuery] = useState('')
+  const [timeRange, setTimeRange] = useState('all')
+  const [page, setPage] = useState(1)
   const {
     data: rows = [],
     isPending: loading,
@@ -163,6 +196,45 @@ export default function MyDonationCampaignDetailPage() {
     const nonMoney = campaign.entries.filter((e) => e.type !== 'money')
     return nonMoney.length ? nonMoney : campaign.entries
   }, [campaign])
+
+  const filteredEntries = useMemo(() => {
+    const now = Date.now()
+
+    return detailEntries.filter((entry) => {
+      if (!matchesRelativeQuery(entry, query)) return false
+
+      if (timeRange === 'all') return true
+      const ts = new Date(entry.createdAt || 0).getTime()
+      if (!Number.isFinite(ts)) return false
+      if (timeRange === '7d') return ts >= now - 7 * 24 * 60 * 60 * 1000
+      if (timeRange === '30d') return ts >= now - 30 * 24 * 60 * 60 * 1000
+      if (timeRange === 'year') {
+        const start = new Date()
+        start.setMonth(0, 1)
+        start.setHours(0, 0, 0, 0)
+        return ts >= start.getTime()
+      }
+      return true
+    })
+  }, [detailEntries, query, timeRange])
+
+  const totalPages = useMemo(
+    () => Math.max(1, Math.ceil((filteredEntries.length || 0) / PAGE_SIZE)),
+    [filteredEntries.length],
+  )
+
+  const pagedEntries = useMemo(() => {
+    const start = (page - 1) * PAGE_SIZE
+    return filteredEntries.slice(start, start + PAGE_SIZE)
+  }, [filteredEntries, page])
+
+  useEffect(() => {
+    setPage(1)
+  }, [query, timeRange, campaignId])
+
+  useEffect(() => {
+    setPage((prev) => Math.min(prev, totalPages))
+  }, [totalPages])
 
   const siblingCampaign = useMemo(() => {
     const vm = buildMyDonationsViewModel(rows, {
@@ -198,7 +270,28 @@ export default function MyDonationCampaignDetailPage() {
                   <p>Tiến độ được theo dõi riêng cho từng tài sản / mặt hàng đã đăng ký hỗ trợ.</p>
                 </section>
 
-                {detailEntries.map((entry) => (
+                <section className="mdp-tools">
+                  <div className="mdp-time-filter">
+                    <i className="fa-regular fa-clock" aria-hidden />
+                    <select value={timeRange} onChange={(e) => setTimeRange(e.target.value)}>
+                      <option value="all">Toàn thời gian</option>
+                      <option value="7d">7 ngày gần đây</option>
+                      <option value="30d">30 ngày gần đây</option>
+                      <option value="year">Từ đầu năm</option>
+                    </select>
+                  </div>
+                  <div className="mdp-search">
+                    <i className="fa-solid fa-magnifying-glass" aria-hidden />
+                    <input
+                      type="text"
+                      placeholder="Tìm theo hạng mục / mã ủng hộ / ghi chú"
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                    />
+                  </div>
+                </section>
+
+                {pagedEntries.map((entry) => (
                   <ProgressCard
                     key={entry.entryId}
                     entry={entry}
@@ -209,6 +302,28 @@ export default function MyDonationCampaignDetailPage() {
                     isConfirming={confirmSentMutation.isPending}
                   />
                 ))}
+                {filteredEntries.length === 0 ? <div className="md-empty">Không có bản ghi phù hợp với bộ lọc.</div> : null}
+                {filteredEntries.length > PAGE_SIZE ? (
+                  <div className="mdp-pagination">
+                    <button
+                      type="button"
+                      className="mdp-btn"
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      disabled={page <= 1}
+                    >
+                      Trước
+                    </button>
+                    <span>Trang {page}/{totalPages}</span>
+                    <button
+                      type="button"
+                      className="mdp-btn"
+                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                      disabled={page >= totalPages}
+                    >
+                      Sau
+                    </button>
+                  </div>
+                ) : null}
 
                 <div className="mdp-actions">
                   {siblingCampaign ? (

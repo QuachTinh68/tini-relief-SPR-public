@@ -7,6 +7,7 @@ import {
 } from '../data/campaignListData'
 import {
   mapCampaigns,
+  matchesCampaignRelativeSearch,
 } from '../utils/campaignListUtils'
 import { authFetchJson } from '../../auth/api/authHttp'
 import { resolveClientErrorMessage } from '../../common/utils/apiError'
@@ -24,6 +25,7 @@ export default function useCampaignList() {
       status: statusFilter,
       category: categoryFilter,
       search: searchText,
+      searchMode: Boolean(searchText?.trim()),
       page: currentPage,
       size: pageSize,
     }),
@@ -39,30 +41,54 @@ export default function useCampaignList() {
     queryKey: queryKeys.campaignList(queryFilters),
     placeholderData: (previous) => previous,
     queryFn: async () => {
+      const hasSearch = Boolean(searchText && searchText.trim())
       const params = new URLSearchParams()
       if (statusFilter && statusFilter !== 'all') params.set('status', statusFilter)
       if (categoryFilter && categoryFilter !== 'all') params.set('category', categoryFilter)
-      if (searchText && searchText.trim()) params.set('search', searchText.trim())
-      params.set('page', String(currentPage))
-      params.set('size', String(pageSize))
+      if (!hasSearch && searchText && searchText.trim()) params.set('search', searchText.trim())
+      params.set('page', String(hasSearch ? 0 : currentPage))
+      params.set('size', String(hasSearch ? 200 : pageSize))
 
       const endpoint = `${API_BASE_URL}/api/campaigns?${params.toString()}`
       const payload = await authFetchJson(endpoint, undefined, { skipAuth: false })
       if (Array.isArray(payload)) {
-        const mapped = mapCampaigns(payload)
+        const mappedRaw = mapCampaigns(payload)
+        const mapped = hasSearch
+          ? mappedRaw.filter((campaign) => matchesCampaignRelativeSearch(campaign, searchText))
+          : mappedRaw
+        const total = mapped.length
+        const totalPages = Math.max(1, Math.ceil(total / pageSize))
+        const safePage = Math.min(Math.max(0, currentPage), totalPages - 1)
+        const campaigns = mapped.slice(safePage * pageSize, safePage * pageSize + pageSize)
         return {
-          campaigns: mapped,
-          currentPage,
-          totalPages: 1,
-          totalElements: mapped.length,
+          campaigns,
+          currentPage: safePage,
+          totalPages,
+          totalElements: total,
           apiError: '',
         }
       }
       if (!Array.isArray(payload.content)) {
         throw new Error('Invalid campaigns payload')
       }
+      const mappedRaw = mapCampaigns(payload.content)
+      if (hasSearch) {
+        const mapped = mappedRaw.filter((campaign) => matchesCampaignRelativeSearch(campaign, searchText))
+        const total = mapped.length
+        const totalPages = Math.max(1, Math.ceil(total / pageSize))
+        const safePage = Math.min(Math.max(0, currentPage), totalPages - 1)
+        const campaigns = mapped.slice(safePage * pageSize, safePage * pageSize + pageSize)
+        return {
+          campaigns,
+          currentPage: safePage,
+          totalPages,
+          totalElements: total,
+          apiError: '',
+        }
+      }
+
       return {
-        campaigns: mapCampaigns(payload.content),
+        campaigns: mappedRaw,
         currentPage: payload.page ?? currentPage,
         totalPages: Math.max(1, payload.totalPages ?? 1),
         totalElements: payload.totalElements ?? payload.content.length,

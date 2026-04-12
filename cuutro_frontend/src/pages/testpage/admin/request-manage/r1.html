@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin - Quản lý Yêu cầu Cứu trợ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous">
+  
+  <style>
+    /* --- BIẾN TOÀN CỤC --- */
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --line: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #16a34a;
+      --primary-soft: #e7f8ed;
+      --success: #15803d;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --sidebar-width: 260px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* --- SIDEBAR --- */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: #0f172a;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .sidebar-header {
+      padding: 20px;
+      font-size: 20px;
+      font-weight: 800;
+      color: white;
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sidebar-header i { color: var(--primary); }
+    .nav-menu { padding: 16px 0; display: flex; flex-direction: column; gap: 4px; }
+    .nav-item {
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #94a3b8;
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .nav-item:hover { background: #1e293b; color: white; }
+    .nav-item.active { background: var(--primary); color: white; border-left: 4px solid #4ade80; }
+
+    /* --- MAIN CONTENT --- */
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .topbar {
+      height: 64px;
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      flex-shrink: 0;
+    }
+    .topbar-title { font-size: 18px; font-weight: 700; margin: 0; }
+    .admin-profile { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+    .admin-avatar { width: 32px; height: 32px; background: var(--primary-soft); color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+    .page-body {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+    }
+
+    /* --- THỐNG KÊ (STATS) --- */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--card);
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .stat-icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+    .stat-info h4 { margin: 0; font-size: 13px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .stat-info .num { margin: 4px 0 0; font-size: 24px; font-weight: 800; color: var(--text); }
+    .c-blue { background: #eff6ff; color: #3b82f6; }
+    .c-orange { background: #fff7ed; color: #f97316; }
+    .c-green { background: #f0fdf4; color: #22c55e; }
+    .c-red { background: #fef2f2; color: #ef4444; }
+
+    /* --- BỘ LỌC & BẢNG --- */
+    .content-card {
+      background: var(--card);
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+    }
+    .filter-bar {
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .form-control {
+      padding: 8px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); }
+    
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 900px; }
+    th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--line); font-size: 14px; }
+    th { background: #f8fafc; color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; }
+    tbody tr:hover { background: #f1f5f9; cursor: pointer; }
+    
+    /* Cột dữ liệu */
+    .td-code { font-weight: 700; color: var(--primary); }
+    .td-title { font-weight: 600; color: var(--text); display: block; margin-bottom: 4px; }
+    .td-meta { font-size: 12px; color: var(--muted); }
+    .btn-action { background: none; border: none; color: var(--muted); cursor: pointer; padding: 6px; border-radius: 4px; transition: 0.2s; }
+    .btn-action:hover { background: #e2e8f0; color: var(--text); }
+
+    /* Badges (Kế thừa từ CSS cũ) */
+    .badge { display: inline-flex; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+    .badge.urgency-critical { background: #fef2f2; color: var(--danger); }
+    .badge.urgency-high { background: #fff7ed; color: var(--warn); }
+    .badge.urgency-medium { background: #eff6ff; color: #3b82f6; }
+    .badge.status-submitted { background: #fff7ed; color: #ea580c; } /* Mới gửi */
+    .badge.status-verifying { background: #eff6ff; color: #2563eb; } /* Đang xử lý */
+    .badge.status-accepted { background: #f0fdf4; color: #16a34a; } /* Đã duyệt */
+    .badge.status-rejected { background: #f1f5f9; color: #64748b; } /* Từ chối */
+
+    /* --- SIDE PANEL (Chi tiết yêu cầu) --- */
+    .side-panel-overlay {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(15, 23, 42, 0.4);
+      z-index: 1000;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .side-panel {
+      position: fixed; top: 0; right: -600px; width: 500px; bottom: 0;
+      background: var(--card);
+      z-index: 1001;
+      box-shadow: -10px 0 30px rgba(0,0,0,0.1);
+      display: flex; flex-direction: column;
+      transition: right 0.3s ease;
+    }
+    .panel-open .side-panel-overlay { display: block; opacity: 1; }
+    .panel-open .side-panel { right: 0; }
+
+    .panel-header {
+      padding: 20px;
+      border-bottom: 1px solid var(--line);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .panel-header h2 { margin: 0; font-size: 18px; }
+    .close-panel { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--muted); }
+    
+    .panel-body {
+      padding: 20px;
+      flex: 1;
+      overflow-y: auto;
+    }
+    .info-group { margin-bottom: 24px; }
+    .info-group h4 { margin: 0 0 12px; font-size: 14px; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+    .info-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
+    .info-row span { color: var(--muted); }
+    .info-row strong { text-align: right; max-width: 60%; }
+
+    .panel-footer {
+      padding: 16px 20px;
+      border-top: 1px solid var(--line);
+      background: #f8fafc;
+      display: flex; gap: 12px; justify-content: flex-end;
+    }
+    .btn { padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; border: 1px solid transparent; transition: 0.2s; }
+    .btn-outline { background: white; border-color: var(--line); color: var(--text); }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-danger { background: #fef2f2; color: var(--danger); border-color: #fca5a5; }
+    .btn-danger:hover { background: #fee2e2; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: #15803d; }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-hands-holding-circle"></i> TiNi Admin
+    </div>
+    <nav class="nav-menu">
+      <a href="#" class="nav-item"><i class="fa-solid fa-chart-pie"></i> Tổng quan</a>
+      <a href="#" class="nav-item active"><i class="fa-solid fa-file-lines"></i> Yêu cầu cứu trợ</a>
+      <a href="#" class="nav-item"><i class="fa-solid fa-bullhorn"></i> Chiến dịch</a>
+      <a href="#" class="nav-item"><i class="fa-solid fa-users"></i> Người dùng</a>
+      <a href="#" class="nav-item"><i class="fa-solid fa-gear"></i> Cài đặt</a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <h2 class="topbar-title">Quản lý Yêu cầu cứu trợ</h2>
+      <div class="admin-profile">
+        <span>Admin_DatLV</span>
+        <div class="admin-avatar"><i class="fa-solid fa-user-shield"></i></div>
+      </div>
+    </header>
+
+    <div class="page-body">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon c-orange"><i class="fa-solid fa-inbox"></i></div>
+          <div class="stat-info"><h4>Mới tiếp nhận</h4><p class="num">12</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon c-blue"><i class="fa-solid fa-spinner"></i></div>
+          <div class="stat-info"><h4>Đang xác minh</h4><p class="num">8</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon c-green"><i class="fa-solid fa-check-double"></i></div>
+          <div class="stat-info"><h4>Đã duyệt tuần này</h4><p class="num">45</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon c-red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          <div class="stat-info"><h4>Đặc biệt khẩn</h4><p class="num">3</p></div>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <div class="filter-bar">
+          <input type="text" class="form-control" placeholder="Tìm mã, tiêu đề, SĐT..." style="width: 250px;">
+          <select class="form-control">
+            <option value="">Tất cả trạng thái</option>
+            <option value="SUBMITTED">Mới tiếp nhận</option>
+            <option value="VERIFYING">Đang xác minh</option>
+            <option value="ACCEPTED">Đã duyệt</option>
+          </select>
+          <select class="form-control">
+            <option value="">Tất cả mức độ</option>
+            <option value="CRITICAL">Đặc biệt khẩn</option>
+            <option value="HIGH">Cao</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mã YC</th>
+                <th>Thông tin yêu cầu</th>
+                <th>Người gửi</th>
+                <th>Mức độ</th>
+                <th>Trạng thái</th>
+                <th>Ngày gửi</th>
+                <th>Hành động</th>
+              </tr>
+            </thead>
+            <tbody id="requestTableBody">
+              </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="side-panel-overlay" id="panelOverlay" onclick="closePanel()"></div>
+  <div class="side-panel" id="sidePanel">
+    <div class="panel-header">
+      <h2 id="pCode">YC-2026-101</h2>
+      <button class="close-panel" onclick="closePanel()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="panel-body">
+      <div class="badge badge-status-submitted" style="margin-bottom: 16px;" id="pStatus">Mới tiếp nhận</div>
+      
+      <div class="info-group">
+        <h4><i class="fa-solid fa-circle-info"></i> Thông tin chung</h4>
+        <div class="info-row"><span>Tiêu đề</span><strong id="pTitle">Cần cứu hộ gấp do lũ lên</strong></div>
+        <div class="info-row"><span>Mức độ khẩn</span><strong id="pUrgency" class="td-code" style="color:var(--danger)">Đặc biệt khẩn</strong></div>
+        <div class="info-row"><span>Mô tả</span><strong id="pDesc" style="text-align:left;font-weight:400;margin-top:4px;">Nước đã ngập ngang cửa sổ...</strong></div>
+      </div>
+
+      <div class="info-group">
+        <h4><i class="fa-solid fa-address-card"></i> Người liên hệ</h4>
+        <div class="info-row"><span>Họ tên</span><strong id="pName">Nguyễn Văn A</strong></div>
+        <div class="info-row"><span>Số điện thoại</span><strong id="pPhone">0987654321</strong></div>
+        <div class="info-row"><span>Loại</span><strong>Cá nhân</strong></div>
+      </div>
+
+      <div class="info-group">
+        <h4><i class="fa-solid fa-location-dot"></i> Địa bàn cứu trợ</h4>
+        <div class="info-row"><span>Địa chỉ</span><strong id="pAddress">Xã Phương Sơn, Lục Nam, Bắc Giang</strong></div>
+        <div class="info-row"><span>Số người ảnh hưởng</span><strong>~15 người</strong></div>
+      </div>
+
+      <div class="info-group">
+        <h4><i class="fa-solid fa-box-open"></i> Nhu cầu</h4>
+        <ul style="margin:0; padding-left:20px; font-size:14px;" id="pNeeds">
+          <li>Áo phao: 15 cái</li>
+          <li>Nước sạch: 5 thùng</li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="panel-footer" id="panelFooterActions">
+      <button class="btn btn-outline" onclick="closePanel()">Đóng</button>
+      <button class="btn btn-danger" onclick="rejectRequest()">Từ chối</button>
+      <button class="btn btn-primary" onclick="approveRequest()"><i class="fa-solid fa-check"></i> Duyệt hợp lệ</button>
+    </div>
+  </div>
+
+  <script>
+    // --- MOCK DATA ---
+    const mockData = [
+      {
+        id: 'YC-2026-101', title: 'Cần xuồng cứu hộ khẩn cấp', name: 'Lê Văn Đạt', phone: '0912345678',
+        address: 'Xã Lộc Thủy, Lệ Thủy, Quảng Bình', urgency: 'CRITICAL', status: 'SUBMITTED', date: '07/04/2026 14:30',
+        desc: 'Nước lũ lên quá nhanh, có người già và trẻ nhỏ bị mắc kẹt trên mái nhà.',
+        needs: ['Xuồng máy: 1 chiếc', 'Áo phao: 5 cái', 'Đèn pin: 2 cái']
+      },
+      {
+        id: 'YC-2026-102', title: 'Xin hỗ trợ lương thực sau bão', name: 'Trần Thị B', phone: '0987111222',
+        address: 'Thôn 3, Trà Leng, Quảng Nam', urgency: 'HIGH', status: 'VERIFYING', date: '06/04/2026 09:15',
+        desc: 'Đường sá bị sạt lở, thôn bị cô lập 3 ngày nay, lương thực cạn kiệt.',
+        needs: ['Gạo: 200 kg', 'Mì tôm: 50 thùng']
+      },
+      {
+        id: 'YC-2026-095', title: 'Trường mầm non bị ngập bùn', name: 'Nguyễn Cô Giáo', phone: '0909999888',
+        address: 'Phường Vỹ Dạ, TP Huế', urgency: 'MEDIUM', status: 'ACCEPTED', date: '05/04/2026 16:00',
+        desc: 'Trường học bị ngập bùn, cần người hỗ trợ dọn dẹp và sách vở mới cho các cháu.',
+        needs: ['Sách vở mầm non: 100 bộ', 'Tình nguyện viên: 10 người']
+      }
+    ];
+
+    const URGENCY_MAP = {
+      CRITICAL: { label: 'Đặc biệt khẩn', class: 'urgency-critical' },
+      HIGH: { label: 'Cao', class: 'urgency-high' },
+      MEDIUM: { label: 'Vừa', class: 'urgency-medium' }
+    };
+
+    const STATUS_MAP = {
+      SUBMITTED: { label: 'Mới tiếp nhận', class: 'status-submitted' },
+      VERIFYING: { label: 'Đang xác minh', class: 'status-verifying' },
+      ACCEPTED: { label: 'Đã duyệt', class: 'status-accepted' },
+      REJECTED: { label: 'Đã từ chối', class: 'status-rejected' }
+    };
+
+    // --- RENDER TABLE ---
+    function renderTable() {
+      const tbody = document.getElementById('requestTableBody');
+      tbody.innerHTML = '';
+      
+      mockData.forEach(item => {
+        const u = URGENCY_MAP[item.urgency];
+        const s = STATUS_MAP[item.status];
+        
+        const tr = document.createElement('tr');
+        tr.onclick = () => openPanel(item.id); // Click vào hàng để mở chi tiết
+        tr.innerHTML = `
+          <td><span class="td-code">${item.id}</span></td>
+          <td>
+            <span class="td-title">${item.title}</span>
+            <span class="td-meta"><i class="fa-solid fa-location-dot"></i> ${item.address}</span>
+          </td>
+          <td>
+            <span class="td-title">${item.name}</span>
+            <span class="td-meta">${item.phone}</span>
+          </td>
+          <td><span class="badge ${u.class}">${u.label}</span></td>
+          <td><span class="badge ${s.class}">${s.label}</span></td>
+          <td class="td-meta">${item.date}</td>
+          <td>
+            <button class="btn-action" title="Xem chi tiết" onclick="event.stopPropagation(); openPanel('${item.id}')">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // --- PANEL LOGIC ---
+    let currentOpenId = null;
+
+    function openPanel(id) {
+      const item = mockData.find(x => x.id === id);
+      if(!item) return;
+      currentOpenId = id;
+
+      // Fill data
+      document.getElementById('pCode').textContent = item.id;
+      document.getElementById('pStatus').textContent = STATUS_MAP[item.status].label;
+      document.getElementById('pStatus').className = `badge ${STATUS_MAP[item.status].class}`;
+      document.getElementById('pTitle').textContent = item.title;
+      document.getElementById('pUrgency').textContent = URGENCY_MAP[item.urgency].label;
+      document.getElementById('pDesc').textContent = item.desc;
+      document.getElementById('pName').textContent = item.name;
+      document.getElementById('pPhone').textContent = item.phone;
+      document.getElementById('pAddress').textContent = item.address;
+      
+      const needsUl = document.getElementById('pNeeds');
+      needsUl.innerHTML = item.needs.map(n => `<li>${n}</li>`).join('');
+
+      // Show/Hide buttons based on status
+      const footer = document.getElementById('panelFooterActions');
+      if(item.status === 'ACCEPTED' || item.status === 'REJECTED') {
+        footer.innerHTML = `<button class="btn btn-outline" onclick="closePanel()">Đóng</button>`;
+      } else {
+        footer.innerHTML = `
+          <button class="btn btn-outline" onclick="closePanel()">Đóng</button>
+          <button class="btn btn-danger" onclick="rejectRequest()">Từ chối</button>
+          <button class="btn btn-primary" onclick="approveRequest()"><i class="fa-solid fa-check"></i> Duyệt hợp lệ</button>
+        `;
+      }
+
+      document.body.classList.add('panel-open');
+    }
+
+    function closePanel() {
+      document.body.classList.remove('panel-open');
+      currentOpenId = null;
+    }
+
+    // --- ACTIONS ---
+    function approveRequest() {
+      if(confirm(`Xác nhận duyệt yêu cầu ${currentOpenId}? Dữ liệu sẽ được chuyển sang danh sách chờ phân bổ.`)) {
+        const item = mockData.find(x => x.id === currentOpenId);
+        item.status = 'ACCEPTED';
+        renderTable();
+        closePanel();
+      }
+    }
+
+    function rejectRequest() {
+      const reason = prompt(`Nhập lý do từ chối yêu cầu ${currentOpenId}:`);
+      if(reason !== null) {
+        const item = mockData.find(x => x.id === currentOpenId);
+        item.status = 'REJECTED';
+        renderTable();
+        closePanel();
+      }
+    }
+
+    // Khởi tạo
+    renderTable();
+  </script>
+</body>
+</html>

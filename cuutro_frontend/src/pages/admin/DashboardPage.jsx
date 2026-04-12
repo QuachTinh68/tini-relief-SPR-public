@@ -18,6 +18,7 @@ import { fetchAdminDashboardOverview } from '../../features/admin/api/adminDashb
 import { queryKeys } from '../../features/common/queryKeys'
 import CampaignsListPage from './campaigns/CampaignsListPage'
 import DonationsListPage from './donations/DonationsListPage'
+import AdminReliefRequestsPage from './requests/AdminReliefRequestsPage'
 import UsersListPage from './users/UsersListPage'
 import '../../features/admin/dashboard/styles/adminDashboard.css'
 
@@ -45,6 +46,9 @@ export default function DashboardPage() {
 
   if (currentTab === 'donations') {
     return <DonationsListPage />
+  }
+  if (currentTab === 'requests') {
+    return <AdminReliefRequestsPage />
   }
   if (currentTab === 'campaigns') {
     return <CampaignsListPage />

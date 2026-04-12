@@ -7,13 +7,19 @@ import ForgotPasswordPage from '../pages/ForgotPasswordPage'
 import LandingPage from '../pages/LandingPage'
 import LoginPage from '../pages/LoginPage'
 import RegisterPage from '../pages/RegisterPage'
+import ReliefRequestPage from '../pages/ReliefRequestPage'
+import ReliefRequestHistoryPage from '../pages/ReliefRequestHistoryPage'
+import ReliefRequestDetailPage from '../pages/ReliefRequestDetailPage'
 import DashboardPage from '../pages/admin/DashboardPage'
 import CampaignsListPage from '../pages/admin/campaigns/CampaignsListPage'
 import DonationDetailPage from '../pages/admin/donations/DonationDetailPage'
 import DonationsListPage from '../pages/admin/donations/DonationsListPage'
+import AdminReliefRequestsPage from '../pages/admin/requests/AdminReliefRequestsPage'
+import AdminReliefRequestDetailPage from '../pages/admin/requests/AdminReliefRequestDetailPage'
 import UsersListPage from '../pages/admin/users/UsersListPage'
 import MyDonationsPage from '../pages/MyDonationsPage'
 import MyDonationCampaignDetailPage from '../pages/MyDonationCampaignDetailPage'
+import CampaignMapPage from '../pages/CampaignMapPage'
 
 export default function AppRoutes() {
   return (
@@ -23,12 +29,18 @@ export default function AppRoutes() {
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/campaigns" element={<CampaignListPage />} />
+      <Route path="/campaign-map" element={<CampaignMapPage />} />
+      <Route path="/relief-request/create" element={<ReliefRequestPage />} />
+      <Route path="/relief-request/history" element={<ReliefRequestHistoryPage />} />
+      <Route path="/relief-request/history/:requestId" element={<ReliefRequestDetailPage />} />
       <Route path="/campaigns/:campaignId" element={<CampaignDetailPage />} />
       <Route path="/my-donations" element={<MyDonationsPage />} />
       <Route path="/my-donations/campaigns/:campaignId" element={<MyDonationCampaignDetailPage />} />
 
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<DashboardPage />} />
+        <Route path="requests" element={<AdminReliefRequestsPage />} />
+        <Route path="requests/:requestId" element={<AdminReliefRequestDetailPage />} />
         <Route path="donations" element={<DonationsListPage />} />
         <Route path="donations/:donationId" element={<DonationDetailPage />} />
         <Route path="campaigns" element={<CampaignsListPage />} />

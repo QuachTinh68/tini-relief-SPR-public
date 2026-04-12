@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useState } from 'react'
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { createCampaignDonationLedgerEventSource, fetchCampaignDonationLedger } from '../api/campaignDonationLedgerApi'
@@ -64,6 +64,7 @@ function CampaignActivityTabs({
   const [filterKind, setFilterKind] = useState('ALL')
   const [page, setPage] = useState(1)
   const queryClient = useQueryClient()
+  const ledgerStreamGenRef = useRef(0)
 
   const PAGE_SIZE = 10
 
@@ -96,6 +97,10 @@ function CampaignActivityTabs({
     if (activeTab !== 'donors') return
     if (!campaignId) return
 
+    ledgerStreamGenRef.current += 1
+    const streamGen = ledgerStreamGenRef.current
+    const cacheKey = ledgerQueryKey
+
     let closed = false
     const source = createCampaignDonationLedgerEventSource(
       campaignId,
@@ -105,8 +110,8 @@ function CampaignActivityTabs({
       },
       {
         onData: (rows) => {
-          if (closed) return
-          queryClient.setQueryData(ledgerQueryKey, Array.isArray(rows) ? rows : [])
+          if (closed || streamGen !== ledgerStreamGenRef.current) return
+          queryClient.setQueryData(cacheKey, Array.isArray(rows) ? rows : [])
         },
         onError: () => {
           if (closed) return
@@ -125,6 +130,14 @@ function CampaignActivityTabs({
   }, [donorQuery, filterKind])
 
   const sortedLedgerRows = useMemo(() => {
+    const kindFilter =
+      filterKind === 'ALL' || !filterKind ? null : String(filterKind).toUpperCase()
+
+    let rows = Array.isArray(ledgerRows) ? [...ledgerRows] : []
+    if (kindFilter) {
+      rows = rows.filter((row) => String(row?.kind || '').toUpperCase() === kindFilter)
+    }
+
     const toTime = (row) => {
       const raw = row?.cashPaidAt || row?.createdAt
       if (!raw) return 0
@@ -132,8 +145,8 @@ function CampaignActivityTabs({
       return Number.isFinite(t) ? t : 0
     }
 
-    return [...ledgerRows].sort((a, b) => toTime(b) - toTime(a))
-  }, [ledgerRows])
+    return rows.sort((a, b) => toTime(b) - toTime(a))
+  }, [ledgerRows, filterKind])
 
   const totalPages = Math.max(1, Math.ceil(sortedLedgerRows.length / PAGE_SIZE))
   const pagedRows = sortedLedgerRows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)

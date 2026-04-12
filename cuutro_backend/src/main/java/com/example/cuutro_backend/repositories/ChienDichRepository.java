@@ -14,6 +14,8 @@ import com.example.cuutro_backend.repositories.projections.CampaignDetailProject
 import com.example.cuutro_backend.repositories.projections.CampaignDonorFeedProjection;
 import com.example.cuutro_backend.repositories.projections.CampaignDonorLedgerProjection;
 import com.example.cuutro_backend.repositories.projections.CampaignListItemProjection;
+import com.example.cuutro_backend.repositories.projections.CampaignMapItemProjection;
+import com.example.cuutro_backend.repositories.projections.CampaignMapSummaryProjection;
 import com.example.cuutro_backend.repositories.projections.CampaignNeedProjection;
 
 public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
@@ -48,10 +50,10 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
                 where tn.chien_dich_id = c.id
               ), 0) as receivedAmount,
               coalesce((
-                select count(distinct d.user_id)
+                select count(distinct d.id)
                 from dong_gop d
                 where d.chien_dich_id = c.id
-                  and d.user_id is not null
+                  and cast(d.status as text) not in ('REJECTED', 'CANCELLED')
               ), 0) as donorCount
             from chien_dich c
             left join lateral (
@@ -318,10 +320,10 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
                   and t.status = 'VERIFIED'
               ), 0) as receivedAmount,
               coalesce((
-                select count(distinct d.user_id)
+                select count(distinct d.id)
                 from dong_gop d
                 where d.chien_dich_id = c.id
-                  and d.user_id is not null
+                  and cast(d.status as text) not in ('REJECTED', 'CANCELLED')
               ), 0) as donorCount
             from chien_dich c
             left join yeu_cau y on y.id = c.yeu_cau_id
@@ -395,4 +397,149 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
             @Param("search") String search,
             Pageable pageable
     );
+
+    @Query(value = """
+            select
+              c.id as id,
+              c.name as name,
+              cast(c.status as text) as status,
+              cast(c.support_status as text) as supportStatus,
+              coalesce(y.normalized_address, y.address_text, 'Chưa cập nhật địa điểm') as location,
+              y.address_text as addressText,
+              cast(coalesce(ST_Y(y.geom::geometry), y.lat) as double precision) as lat,
+              cast(coalesce(ST_X(y.geom::geometry), y.lng) as double precision) as lng,
+              coalesce(dm_primary.name, 'Chưa phân loại') as categoryName,
+              coalesce(dm_codes.codes, '') as categoryCodes,
+              cover.file_url as imageUrl,
+              c.fundraising_end_at as fundraisingEndAt,
+              greatest(c.updated_at, coalesce(y.updated_at, c.updated_at)) as updatedAt,
+              coalesce((
+                select sum(coalesce(n.required_amount, n.required_qty * n.estimated_unit_value, 0))
+                from nhu_cau n
+                where n.chien_dich_id = c.id
+              ), 0) as requestedAmount,
+              coalesce((
+                select sum(t.amount)
+                from giao_dich_tien t
+                join dong_gop d on d.id = t.dong_gop_id
+                where d.chien_dich_id = c.id
+                  and t.status = 'VERIFIED'
+              ), 0) +
+              coalesce((
+                select sum(coalesce(ti.received_qty, 0) * coalesce(n.estimated_unit_value, 0))
+                from tiep_nhan_item ti
+                join dong_gop_item di on di.id = ti.dong_gop_item_id
+                join tiep_nhan tn on tn.id = ti.tiep_nhan_id
+                left join nhu_cau n on n.id = di.nhu_cau_id
+                where tn.chien_dich_id = c.id
+              ), 0) as receivedAmount,
+              coalesce((
+                select count(distinct d.id)
+                from dong_gop d
+                where d.chien_dich_id = c.id
+                  and cast(d.status as text) not in ('REJECTED', 'CANCELLED')
+              ), 0) as donorCount
+            from chien_dich c
+            join yeu_cau y on y.id = c.yeu_cau_id
+            left join lateral (
+              select dm.name
+              from chien_dich_danh_muc cdm
+              join danh_muc dm on dm.id = cdm.danh_muc_id
+              where cdm.chien_dich_id = c.id
+              order by cdm.is_primary desc, cdm.created_at asc
+              limit 1
+            ) dm_primary on true
+            left join lateral (
+              select string_agg(distinct lower(dm.code), ',' order by lower(dm.code)) as codes
+              from chien_dich_danh_muc cdm
+              join danh_muc dm on dm.id = cdm.danh_muc_id
+              where cdm.chien_dich_id = c.id
+            ) dm_codes on true
+            left join lateral (
+              select a.file_url
+              from entity_attachment ea
+              join attachment a on a.id = ea.attachment_id
+              where ea.entity_type = 'yeu_cau'
+                and ea.entity_id = c.yeu_cau_id
+              order by ea.created_at desc
+              limit 1
+            ) cover on true
+            where c.status <> 'DRAFT'
+              and coalesce(ST_Y(y.geom::geometry), y.lat) is not null
+              and coalesce(ST_X(y.geom::geometry), y.lng) is not null
+              and (:status is null or :status = '' or c.status = cast(:status as chien_dich_status))
+              and (
+                :search is null or :search = ''
+                or c.name ilike concat('%', :search, '%')
+                or coalesce(c.description, '') ilike concat('%', :search, '%')
+                or coalesce(y.address_text, '') ilike concat('%', :search, '%')
+                or coalesce(y.normalized_address, '') ilike concat('%', :search, '%')
+              )
+              and (
+                :category is null or :category = ''
+                or exists (
+                  select 1
+                  from chien_dich_danh_muc cdm2
+                  join danh_muc dm2 on dm2.id = cdm2.danh_muc_id
+                  where cdm2.chien_dich_id = c.id
+                    and (
+                      dm2.code ilike concat('%', :category, '%')
+                      or dm2.name ilike concat('%', :category, '%')
+                    )
+                )
+              )
+              and (:minLat is null or coalesce(ST_Y(y.geom::geometry), y.lat) >= :minLat)
+              and (:maxLat is null or coalesce(ST_Y(y.geom::geometry), y.lat) <= :maxLat)
+              and (:minLng is null or coalesce(ST_X(y.geom::geometry), y.lng) >= :minLng)
+              and (:maxLng is null or coalesce(ST_X(y.geom::geometry), y.lng) <= :maxLng)
+            order by updatedAt desc
+            limit :limit
+            """, nativeQuery = true)
+    java.util.List<CampaignMapItemProjection> findCampaignMapItems(
+            @Param("status") String status,
+            @Param("category") String category,
+            @Param("search") String search,
+            @Param("minLat") Double minLat,
+            @Param("maxLat") Double maxLat,
+            @Param("minLng") Double minLng,
+            @Param("maxLng") Double maxLng,
+            @Param("limit") int limit
+    );
+
+    @Query(value = """
+            with campaign_totals as (
+              select
+                c.id as campaign_id,
+                cast(c.status as text) as status,
+                coalesce((
+                  select sum(coalesce(n.required_amount, n.required_qty * n.estimated_unit_value, 0))
+                  from nhu_cau n
+                  where n.chien_dich_id = c.id
+                ), 0) as requested_amount,
+                coalesce((
+                  select sum(t.amount)
+                  from giao_dich_tien t
+                  join dong_gop d on d.id = t.dong_gop_id
+                  where d.chien_dich_id = c.id
+                    and t.status = 'VERIFIED'
+                ), 0) +
+                coalesce((
+                  select sum(coalesce(ti.received_qty, 0) * coalesce(n.estimated_unit_value, 0))
+                  from tiep_nhan_item ti
+                  join dong_gop_item di on di.id = ti.dong_gop_item_id
+                  join tiep_nhan tn on tn.id = ti.tiep_nhan_id
+                  left join nhu_cau n on n.id = di.nhu_cau_id
+                  where tn.chien_dich_id = c.id
+                ), 0) as received_amount
+              from chien_dich c
+              where c.status <> 'DRAFT'
+            )
+            select
+              count(*) as totalCampaigns,
+              sum(case when status in ('FUNDRAISING_OPEN', 'OPERATING') then 1 else 0 end) as activeCampaigns,
+              sum(case when requested_amount > 0 and received_amount >= requested_amount then 1 else 0 end) as targetReachedCampaigns,
+              sum(case when status in ('CLOSED', 'ARCHIVED') then 1 else 0 end) as closedCampaigns
+            from campaign_totals
+            """, nativeQuery = true)
+    CampaignMapSummaryProjection findCampaignMapSummary();
 }

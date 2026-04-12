@@ -14,6 +14,30 @@ export default function CampaignDonationCard({ campaign }) {
   const badgeClass = badgeClassFromCampaignStatus(campaign.campaignStatus)
   const totalItems = campaign.entries.length
   const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE))
+  const aggregateStats = useMemo(() => {
+    const entries = Array.isArray(campaign?.entries) ? campaign.entries : []
+    return entries.reduce((acc, entry) => {
+      const amount = Number(entry?.amountValue || 0)
+      const type = String(entry?.type || '').toLowerCase()
+      const status = String(entry?.status || '').toLowerCase()
+      acc.totalDonations += 1
+      acc.totalValue += amount
+      if (type === 'money') {
+        acc.cashValue += amount
+      } else {
+        // "Hiện vật quy đổi" hiển thị toàn bộ đóng góp phi tiền mặt.
+        acc.inKindValue += amount
+      }
+      if (status !== 'delivered') acc.processingCount += 1
+      return acc
+    }, {
+      totalDonations: 0,
+      totalValue: 0,
+      cashValue: 0,
+      inKindValue: 0,
+      processingCount: 0,
+    })
+  }, [campaign?.entries])
 
   useEffect(() => {
     setPage(1)
@@ -34,7 +58,7 @@ export default function CampaignDonationCard({ campaign }) {
         <div className="md-campaign-main">
           <h3 className="md-campaign-name">{campaign.campaignName || 'Chiến dịch'}</h3>
           <div className="md-campaign-meta">
-            Bắt đầu ủng hộ: {formatDateTime(campaign.firstAt)} · Tổng số lần ủng hộ: {campaign.totalDonations} · Lần gần nhất: {formatDateTime(campaign.latestAt)}
+            Bắt đầu ủng hộ: {formatDateTime(campaign.firstAt)} · Tổng số lần ủng hộ: {aggregateStats.totalDonations} · Lần gần nhất: {formatDateTime(campaign.latestAt)}
           </div>
         </div>
         <span className={`md-badge ${badgeClass}`}>
@@ -45,23 +69,23 @@ export default function CampaignDonationCard({ campaign }) {
       <div className="md-campaign-stats">
         <div className="md-stat">
           <div className="k">Tổng giá trị</div>
-          <div className="v">{formatMoney(campaign.totalValue)}</div>
+          <div className="v">{formatMoney(aggregateStats.totalValue)}</div>
         </div>
         <div className="md-stat">
           <div className="k">Tiền mặt</div>
-          <div className="v">{formatMoney(campaign.cashValue)}</div>
+          <div className="v">{formatMoney(aggregateStats.cashValue)}</div>
         </div>
         <div className="md-stat">
           <div className="k">Hiện vật quy đổi</div>
-          <div className="v">{formatMoney(campaign.itemValue)}</div>
+          <div className="v">{formatMoney(aggregateStats.inKindValue)}</div>
         </div>
         <div className="md-stat">
           <div className="k">Số lượt</div>
-          <div className="v">{campaign.totalDonations}</div>
+          <div className="v">{aggregateStats.totalDonations}</div>
         </div>
         <div className="md-stat">
           <div className="k">Đang xử lý</div>
-          <div className="v">{campaign.processingCount}</div>
+          <div className="v">{aggregateStats.processingCount}</div>
         </div>
       </div>
 

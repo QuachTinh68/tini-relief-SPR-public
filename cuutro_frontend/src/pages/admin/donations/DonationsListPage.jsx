@@ -7,6 +7,9 @@ import {
   fetchAdminProcessList,
   updateAdminDonationStatus,
 } from '../../../features/admin/donations/api/adminDonationsApi'
+import Pagination from '../../../features/admin/common/components/Pagination'
+import PanelHeader from '../../../features/admin/common/components/PanelHeader'
+import StatCard from '../../../features/admin/common/components/StatCard'
 import { queryKeys } from '../../../features/common/queryKeys'
 
 import '../../../features/admin/donations/styles/adminDonations.css'
@@ -176,26 +179,11 @@ export default function DonationsListPage() {
         </header>
 
         <section className="stats-grid">
-          <article className="stat-card accent-money">
-            <div className="stat-label"><span className="stat-icon"><i className="fa-solid fa-sack-dollar" aria-hidden /></span>Tổng tiền hôm nay</div>
-            <div className="stat-value">{formatMoney(stats.totalTodayAmount)}</div>
-          </article>
-          <article className="stat-card accent-yellow">
-            <div className="stat-label"><span className="stat-icon"><i className="fa-solid fa-hourglass-half" aria-hidden /></span>Chờ xác nhận</div>
-            <div className="stat-value">{pendingCount}</div>
-          </article>
-          <article className="stat-card accent-blue">
-            <div className="stat-label"><span className="stat-icon"><i className="fa-solid fa-truck-fast" aria-hidden /></span>Đang vận chuyển</div>
-            <div className="stat-value">{shippingCount}</div>
-          </article>
-          <article className="stat-card accent-green">
-            <div className="stat-label"><span className="stat-icon"><i className="fa-solid fa-circle-check" aria-hidden /></span>Đã nhận / Hoàn thành</div>
-            <div className="stat-value">{doneCount}</div>
-          </article>
-          <article className="stat-card accent-red">
-            <div className="stat-label"><span className="stat-icon"><i className="fa-solid fa-circle-xmark" aria-hidden /></span>Từ chối / Đã hủy</div>
-            <div className="stat-value">{rejectedCount}</div>
-          </article>
+          <StatCard className="stat-card accent-money" iconClassName="fa-solid fa-sack-dollar" label="Tổng tiền hôm nay" value={formatMoney(stats.totalTodayAmount)} />
+          <StatCard className="stat-card accent-yellow" iconClassName="fa-solid fa-hourglass-half" label="Chờ xác nhận" value={pendingCount} />
+          <StatCard className="stat-card accent-blue" iconClassName="fa-solid fa-truck-fast" label="Đang vận chuyển" value={shippingCount} />
+          <StatCard className="stat-card accent-green" iconClassName="fa-solid fa-circle-check" label="Đã nhận / Hoàn thành" value={doneCount} />
+          <StatCard className="stat-card accent-red" iconClassName="fa-solid fa-circle-xmark" label="Từ chối / Đã hủy" value={rejectedCount} />
         </section>
 
         <section className="layout-grid">
@@ -228,10 +216,7 @@ export default function DonationsListPage() {
                 </div>
               </div>
 
-              <div className="section-head">
-                <h2>Danh sách xử lý</h2>
-                <span className="pill">{processData?.total || 0} phiếu cần xử lý</span>
-              </div>
+              <PanelHeader title="Danh sách xử lý" badgeText={`${processData?.total || 0} phiếu cần xử lý`} />
 
               <div className="process-table">
                 <div className="process-head">
@@ -273,18 +258,16 @@ export default function DonationsListPage() {
                   </div>
                 ))}
               </div>
-              <div className="adn-page-nav">
-                <button className="mini-btn" type="button" disabled={processPage <= 0} onClick={() => setProcessPage((p) => Math.max(0, p - 1))}>Trước</button>
-                <span>Trang {processPage + 1}/{processTotalPages}</span>
-                <button className="mini-btn" type="button" disabled={processPage + 1 >= processTotalPages} onClick={() => setProcessPage((p) => p + 1)}>Sau</button>
-              </div>
+              <Pagination
+                page={processPage}
+                totalPages={processTotalPages}
+                onPrev={() => setProcessPage((p) => Math.max(0, p - 1))}
+                onNext={() => setProcessPage((p) => p + 1)}
+              />
             </article>
 
             <article className="panel">
-              <div className="section-head">
-                <h2>Đóng góp tiền mặt</h2>
-                <span className="pill soft">Đối soát tự động</span>
-              </div>
+              <PanelHeader title="Đóng góp tiền mặt" badgeText="Đối soát tự động" badgeClassName="pill soft" />
 
               <div className="money-grid">
                 <div className="money-card kpi-count">
@@ -359,11 +342,12 @@ export default function DonationsListPage() {
                   </div>
                 ))}
               </div>
-              <div className="adn-page-nav">
-                <button className="mini-btn" type="button" disabled={cashPage <= 0} onClick={() => setCashPage((p) => Math.max(0, p - 1))}>Trước</button>
-                <span>Trang {cashPage + 1}/{cashTotalPages}</span>
-                <button className="mini-btn" type="button" disabled={cashPage + 1 >= cashTotalPages} onClick={() => setCashPage((p) => p + 1)}>Sau</button>
-              </div>
+              <Pagination
+                page={cashPage}
+                totalPages={cashTotalPages}
+                onPrev={() => setCashPage((p) => Math.max(0, p - 1))}
+                onNext={() => setCashPage((p) => p + 1)}
+              />
             </article>
           </div>
         </section>

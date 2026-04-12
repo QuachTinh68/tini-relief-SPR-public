@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TiNi Relief - Gửi Yêu Cầu Cứu Trợ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --danger: #dc2626;
+            --danger-hover: #b91c1c;
+            --warning: #f59e0b;
+            --surface: #ffffff;
+            --bg: #f3f4f6;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border: #d1d5db;
+        }
+
+        /* Khi bật SOS, toàn bộ theme chuyển sang cảnh báo đỏ */
+        body.sos-mode {
+            --primary: var(--danger);
+            --primary-hover: var(--danger-hover);
+            --bg: #fef2f2;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            transition: background-color 0.3s ease;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid var(--border);
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 0;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid var(--bg);
+            padding-bottom: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+
+        input[type="text"], input[type="number"], input[type="tel"], textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        body.sos-mode input:focus, body.sos-mode textarea:focus {
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+        }
+
+        /* --- SOS Toggle Switch --- */
+        .sos-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fee2e2;
+            padding: 16px;
+            border-radius: 8px;
+            border: 2px solid #fca5a5;
+            margin-bottom: 16px;
+        }
+        
+        .sos-text { color: var(--danger); font-weight: 700; font-size: 18px; }
+        .sos-subtext { font-size: 12px; color: #991b1b; display: block; margin-top: 4px; }
+
+        .switch { position: relative; display: inline-block; width: 60px; height: 34px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 26px; width: 26px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--danger); }
+        input:checked + .slider:before { transform: translateX(26px); }
+
+        /* --- Buttons --- */
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary { background-color: var(--primary); color: white; }
+        .btn-primary:hover { background-color: var(--primary-hover); }
+        
+        .btn-outline { background-color: transparent; border: 1px solid var(--primary); color: var(--primary); margin-top: 12px; }
+
+        .gps-row { display: flex; gap: 8px; margin-bottom: 8px; }
+        .gps-row input { background-color: var(--bg); color: var(--text-muted); }
+        .btn-gps { background-color: #e0f2fe; color: #0369a1; border: none; padding: 10px; border-radius: 8px; cursor: pointer; font-weight: 500; font-size: 13px; width: auto; }
+
+        /* --- Checkboxes & Radios --- */
+        .radio-group, .checkbox-group { display: flex; flex-wrap: wrap; gap: 12px; }
+        .radio-item, .checkbox-item { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>🚨 Gửi Yêu Cầu Cứu Trợ</h1>
+        <p>Hệ thống sẽ ưu tiên xử lý các trường hợp khẩn cấp có tọa độ rõ ràng.</p>
+    </div>
+
+    <form id="reliefForm">
+        <div class="card" style="padding: 0; border: none; background: transparent; box-shadow: none;">
+            <div class="sos-wrapper">
+                <div>
+                    <span class="sos-text">KÍCH HOẠT SOS</span>
+                    <span class="sos-subtext">Chỉ bật khi nguy hiểm đến tính mạng!</span>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="isSos">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title">1. Phân loại mức độ</h2>
+            <div class="form-group">
+                <label>Mức độ khẩn cấp:</label>
+                <div class="radio-group">
+                    <label class="radio-item"><input type="radio" name="severity" value="LOW" checked> Thấp</label>
+                    <label class="radio-item"><input type="radio" name="severity" value="MEDIUM"> Vừa</label>
+                    <label class="radio-item"><input type="radio" name="severity" value="HIGH"> Cao</label>
+                    <label class="radio-item"><input type="radio" name="severity" id="radioCritical" value="CRITICAL"> Cực kỳ khẩn cấp</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title">2. Vị trí hiện tại (Bắt buộc)</h2>
+            <div class="form-group">
+                <button type="button" class="btn-gps" onclick="getLocation()">📍 Nhấn để Lấy Tọa Độ GPS Tự Động</button>
+                <p id="gpsStatus" style="font-size: 12px; color: var(--warning); margin: 8px 0 0 0; display: none;">Đang lấy tọa độ...</p>
+                <div class="gps-row" style="margin-top: 12px;">
+                    <input type="text" id="lat" placeholder="Vĩ độ (Lat)" readonly required>
+                    <input type="text" id="lng" placeholder="Kinh độ (Lng)" readonly required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Địa chỉ mô tả thêm:</label>
+                <textarea id="address" rows="2" placeholder="VD: Mái nhà lợp ngói đỏ, hẻm 24 đường Lê Lợi, nước ngập qua ngực..."></textarea>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title">3. Chi tiết tình trạng</h2>
+            <div class="form-group">
+                <label>Tiêu đề ngắn gọn:</label>
+                <input type="text" id="title" placeholder="VD: Gia đình 4 người mắc kẹt trên mái nhà" required>
+            </div>
+            <div class="form-group">
+                <label>Số người đang mắc kẹt/cần giúp:</label>
+                <input type="number" id="peopleCount" min="1" value="1">
+            </div>
+            <div class="form-group">
+                <label>Đối tượng đặc biệt (chọn nếu có):</label>
+                <div class="checkbox-group">
+                    <label class="checkbox-item"><input type="checkbox" value="tre_em"> Trẻ em/Trẻ sơ sinh</label>
+                    <label class="checkbox-item"><input type="checkbox" value="nguoi_gia"> Người già yếu</label>
+                    <label class="checkbox-item"><input type="checkbox" value="phu_nu_mang_thai"> Phụ nữ mang thai</label>
+                    <label class="checkbox-item"><input type="checkbox" value="nguoi_benh"> Người bệnh/Khuyết tật</label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Mô tả chi tiết nhu cầu:</label>
+                <textarea id="description" rows="3" placeholder="Đang thiếu nước sạch trầm trọng, có người bị thương cần bông băng..."></textarea>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title">4. Thông tin liên hệ</h2>
+            <div class="form-group">
+                <label>Người báo tin / Đại diện:</label>
+                <input type="text" id="contactName" placeholder="Họ và tên" required>
+            </div>
+            <div class="form-group">
+                <label>Số điện thoại liên lạc:</label>
+                <input type="tel" id="contactPhone" placeholder="09xxxx..." required>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="submitBtn">GỬI YÊU CẦU CỨU TRỢ</button>
+        <button type="button" class="btn btn-outline" onclick="saveDraft()">💾 Lưu Nháp (Dùng khi mất mạng)</button>
+    </form>
+</div>
+
+<script>
+    // --- 1. XỬ LÝ NÚT SOS ---
+    const sosToggle = document.getElementById('isSos');
+    const submitBtn = document.getElementById('submitBtn');
+    const radioCritical = document.getElementById('radioCritical');
+
+    sosToggle.addEventListener('change', function() {
+        if(this.checked) {
+            // Đổi màu giao diện sang Đỏ
+            document.body.classList.add('sos-mode');
+            // Tự động chọn mức độ "Cực kỳ khẩn cấp"
+            radioCritical.checked = true;
+            // Đổi text nút bấm
+            submitBtn.innerHTML = "🚨 PHÁT TÍN HIỆU CỨU NẠN NGAY";
+        } else {
+            // Trả về bình thường
+            document.body.classList.remove('sos-mode');
+            submitBtn.innerHTML = "GỬI YÊU CẦU CỨU TRỢ";
+        }
+    });
+
+    // --- 2. XỬ LÝ LẤY TỌA ĐỘ GPS ---
+    function getLocation() {
+        const statusText = document.getElementById('gpsStatus');
+        const latInput = document.getElementById('lat');
+        const lngInput = document.getElementById('lng');
+
+        if (navigator.geolocation) {
+            statusText.style.display = 'block';
+            statusText.innerText = "Đang tìm kiếm vệ tinh GPS...";
+            statusText.style.color = "var(--primary)";
+
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    latInput.value = position.coords.latitude;
+                    lngInput.value = position.coords.longitude;
+                    statusText.innerText = "✅ Đã lấy được tọa độ thành công!";
+                    statusText.style.color = "green";
+                },
+                function(error) {
+                    statusText.innerText = "❌ Lỗi: Vui lòng bật Dịch vụ vị trí (Location) trên trình duyệt của bạn.";
+                    statusText.style.color = "var(--danger)";
+                },
+                { enableHighAccuracy: true, timeout: 10000 } // Yêu cầu độ chính xác cao
+            );
+        } else {
+            alert("Trình duyệt của bạn không hỗ trợ tính năng định vị GPS.");
+        }
+    }
+
+    // --- 3. LƯU NHÁP (OFFLINE MODE) ---
+    function saveDraft() {
+        const draftData = {
+            title: document.getElementById('title').value,
+            address: document.getElementById('address').value,
+            phone: document.getElementById('contactPhone').value
+        };
+        // Lưu vào bộ nhớ cục bộ của trình duyệt
+        localStorage.setItem('tini_relief_draft', JSON.stringify(draftData));
+        alert("Đã lưu nháp! Bạn có thể đóng web, khi có mạng mở lại dữ liệu vẫn còn.");
+    }
+
+    // Tự động load lại nháp nếu có
+    window.onload = function() {
+        const saved = localStorage.getItem('tini_relief_draft');
+        if(saved) {
+            const data = JSON.parse(saved);
+            document.getElementById('title').value = data.title || "";
+            document.getElementById('address').value = data.address || "";
+            document.getElementById('contactPhone').value = data.phone || "";
+        }
+    }
+
+    // --- 4. XỬ LÝ SUBMIT FORM ---
+    document.getElementById('reliefForm').addEventListener('submit', function(e) {
+        e.preventDefault(); // Ngăn trình duyệt tải lại trang
+        
+        // Kiểm tra xem đã có tọa độ chưa
+        const lat = document.getElementById('lat').value;
+        if(!lat) {
+            alert("Vui lòng nhấn nút 'Lấy Tọa Độ GPS' trước khi gửi để đội cứu hộ biết vị trí của bạn!");
+            return;
+        }
+
+        // Logic gửi lên Backend sẽ nằm ở đây (Dùng fetch API hoặc Axios)
+        // ...
+        
+        // Mô phỏng thành công
+        alert("ĐÃ GỬI YÊU CẦU THÀNH CÔNG! Đội điều phối đã nhận được thông tin.");
+        localStorage.removeItem('tini_relief_draft'); // Xóa nháp sau khi gửi thành công
+        window.location.reload();
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Modal Từ chối Chiến dịch</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  
+  <style>
+    /* Biến màu sắc mượn từ hệ thống của bạn */
+    :root {
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --danger-soft: #fef2f2;
+      --text: #1e293b;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --card: #ffffff;
+      --primary: #16a34a;
+    }
+
+    body { font-family: 'Inter', sans-serif; background: #f1f5f9; padding: 50px; }
+
+    /* Button để test mở modal */
+    .btn-test { padding: 10px 20px; background: var(--danger); color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; }
+
+    /* --- GIAO DIỆN MODAL --- */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; visibility: hidden;
+      transition: all 0.2s ease-in-out;
+      z-index: 9999;
+    }
+    .modal-overlay.active { opacity: 1; visibility: visible; }
+
+    .modal-box {
+      background: var(--card);
+      width: 100%; max-width: 500px;
+      border-radius: 12px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+      transform: translateY(-20px);
+      transition: transform 0.3s ease;
+    }
+    .modal-overlay.active .modal-box { transform: translateY(0); }
+
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--line);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-header h3 { margin: 0; font-size: 18px; color: var(--danger); display: flex; align-items: center; gap: 8px; }
+    .close-btn { background: none; border: none; font-size: 20px; color: var(--muted); cursor: pointer; }
+    .close-btn:hover { color: var(--text); }
+
+    .modal-body { padding: 24px; }
+    .warning-text { font-size: 13px; color: var(--muted); margin: 0 0 16px 0; background: #f8fafc; padding: 10px; border-radius: 6px; border-left: 3px solid #cbd5e1; }
+
+    /* Tags gợi ý */
+    .quick-reasons { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tag-btn {
+      background: var(--danger-soft); color: var(--danger);
+      border: 1px solid #fca5a5; border-radius: 99px;
+      padding: 6px 12px; font-size: 12px; font-weight: 500;
+      cursor: pointer; transition: 0.2s;
+    }
+    .tag-btn:hover { background: var(--danger); color: white; }
+
+    /* Textarea */
+    .form-group { position: relative; }
+    .form-group textarea {
+      width: 100%; min-height: 120px;
+      padding: 12px; border: 1px solid var(--line); border-radius: 8px;
+      font-family: inherit; font-size: 14px; color: var(--text);
+      resize: vertical; outline: none; box-sizing: border-box;
+    }
+    .form-group textarea:focus { border-color: var(--danger); box-shadow: 0 0 0 3px var(--danger-soft); }
+    .form-group textarea.error { border-color: var(--danger); }
+    
+    .error-msg { color: var(--danger); font-size: 12px; margin-top: 4px; display: none; }
+    .char-count { position: absolute; bottom: -20px; right: 0; font-size: 12px; color: var(--muted); }
+
+    .modal-footer {
+      padding: 16px 24px; border-top: 1px solid var(--line);
+      background: #f8fafc; border-radius: 0 0 12px 12px;
+      display: flex; justify-content: flex-end; gap: 12px;
+    }
+    .btn { padding: 9px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; border: 1px solid transparent; transition: 0.2s; }
+    .btn-outline { background: white; border-color: var(--line); color: var(--text); }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-danger { background: var(--danger); color: white; display: flex; align-items: center; gap: 8px; }
+    .btn-danger:hover { background: var(--danger-hover); }
+    .btn-danger:disabled { opacity: 0.6; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+
+  <button class="btn-test" onclick="openRejectModal('CD-2026-999')">
+    <i class="fa-solid fa-ban"></i> Từ chối Chiến dịch
+  </button>
+
+  <div class="modal-overlay" id="rejectModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-circle-exclamation"></i> Từ chối Chiến dịch</h3>
+        <button class="close-btn" onclick="closeRejectModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      
+      <div class="modal-body">
+        <p class="warning-text">
+          <strong>Lưu ý:</strong> Lý do từ chối sẽ được lưu vào lịch sử và gửi thông báo trực tiếp đến người tạo chiến dịch mã <strong id="campaignCodeDisplay">...</strong>.
+        </p>
+
+        <div class="quick-reasons" id="quickReasonsBox">
+          <button class="tag-btn" onclick="addReason('Thông tin kêu gọi chưa rõ ràng, thiếu minh bạch.')">Thiếu minh bạch</button>
+          <button class="tag-btn" onclick="addReason('Minh chứng hình ảnh/văn bản không hợp lệ hoặc đã cũ.')">Sai minh chứng</button>
+          <button class="tag-btn" onclick="addReason('Khu vực này hiện đã nhận đủ hỗ trợ từ các đoàn khác.')">Khu vực đã ổn định</button>
+          <button class="tag-btn" onclick="addReason('Mục tiêu quyên góp không khả thi so với tình hình thực tế.')">Mục tiêu không khả thi</button>
+        </div>
+
+        <div class="form-group">
+          <textarea id="rejectReasonInput" placeholder="Nhập chi tiết lý do tại sao chiến dịch này không được duyệt... (bắt buộc)"></textarea>
+          <div class="error-msg" id="rejectError">Vui lòng nhập lý do từ chối!</div>
+          <div class="char-count"><span id="charCount">0</span>/500</div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeRejectModal()">Hủy</button>
+        <button class="btn btn-danger" id="submitRejectBtn" onclick="submitReject()">
+          <i class="fa-solid fa-paper-plane"></i> Xác nhận từ chối
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentCampaignId = null;
+    const inputEl = document.getElementById('rejectReasonInput');
+    const countEl = document.getElementById('charCount');
+    const errorEl = document.getElementById('rejectError');
+    const submitBtn = document.getElementById('submitRejectBtn');
+
+    // 1. Mở / Đóng Modal
+    function openRejectModal(campaignId) {
+      currentCampaignId = campaignId;
+      document.getElementById('campaignCodeDisplay').innerText = campaignId;
+      document.getElementById('rejectModal').classList.add('active');
+      // Reset form
+      inputEl.value = '';
+      inputEl.classList.remove('error');
+      errorEl.style.display = 'none';
+      updateCharCount();
+    }
+
+    function closeRejectModal() {
+      document.getElementById('rejectModal').classList.remove('active');
+      currentCampaignId = null;
+    }
+
+    // 2. Điền nhanh lý do từ Tag
+    function addReason(text) {
+      const currentText = inputEl.value.trim();
+      if (currentText && !currentText.includes(text)) {
+        inputEl.value = currentText + '\n- ' + text;
+      } else {
+        inputEl.value = '- ' + text;
+      }
+      inputEl.classList.remove('error');
+      errorEl.style.display = 'none';
+      updateCharCount();
+      inputEl.focus();
+    }
+
+    // 3. Đếm ký tự realtime
+    inputEl.addEventListener('input', function() {
+      if(this.value.length > 500) {
+        this.value = this.value.substring(0, 500); // Chặn nhập quá 500 ký tự
+      }
+      updateCharCount();
+      if(this.value.trim().length > 0) {
+        this.classList.remove('error');
+        errorEl.style.display = 'none';
+      }
+    });
+
+    function updateCharCount() {
+      countEl.innerText = inputEl.value.length;
+    }
+
+    // 4. Submit xử lý logic
+    function submitReject() {
+      const reason = inputEl.value.trim();
+      
+      // Validate
+      if (!reason) {
+        inputEl.classList.add('error');
+        errorEl.style.display = 'block';
+        inputEl.focus();
+        return;
+      }
+
+      // UX: Chuyển sang trạng thái Loading
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xử lý...';
+
+      // Giả lập API Call (Đợi 1 giây)
+      setTimeout(() => {
+        alert(`Đã từ chối chiến dịch ${currentCampaignId} thành công!\nLý do: ${reason}`);
+        
+        // Khôi phục nút và đóng Modal
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Xác nhận từ chối';
+        closeRejectModal();
+        
+        // Cập nhật lại UI bảng (Render lại bảng danh sách ở bài trước)
+        // renderTable(); 
+      }, 1000);
+    }
+  </script>
+</body>
+</html>

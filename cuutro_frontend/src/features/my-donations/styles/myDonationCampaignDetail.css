@@ -53,6 +53,65 @@
   margin-bottom: 10px;
 }
 
+.mdp-tools {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: flex-start;
+  margin: 0 0 10px;
+  flex-wrap: wrap;
+}
+
+.mdp-search {
+  flex: 1 1 420px;
+  min-width: 260px;
+  position: relative;
+}
+
+.mdp-search i {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #7b8a85;
+  font-size: 0.8rem;
+}
+
+.mdp-search input {
+  width: 100%;
+  height: 38px;
+  border: 1px solid #d3e0db;
+  border-radius: 10px;
+  padding: 0 12px 0 33px;
+  outline: none;
+  font-size: 0.85rem;
+}
+
+.mdp-time-filter {
+  position: relative;
+  min-width: 210px;
+}
+
+.mdp-time-filter i {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #7b8a85;
+  font-size: 0.82rem;
+  pointer-events: none;
+}
+
+.mdp-time-filter select {
+  height: 38px;
+  border: 1px solid #d3e0db;
+  border-radius: 10px;
+  padding: 0 10px 0 30px;
+  background: #fff;
+  font-size: 0.84rem;
+  min-width: 210px;
+}
+
 .mdp-head {
   display: flex;
   justify-content: space-between;
@@ -213,6 +272,16 @@
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+.mdp-pagination {
+  margin-top: 8px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  color: #405851;
+  font-size: 0.84rem;
 }
 
 .mdp-btn {

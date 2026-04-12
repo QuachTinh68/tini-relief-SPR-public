@@ -1,8 +1,11 @@
-import { Link, useLocation } from 'react-router-dom'
+import { useCallback } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+
+import { clearAuthSession } from '../../../../auth/api/authStorage'
 
 const NAV = [
   { to: '/admin', tab: '', label: 'Tổng quan', icon: 'fa-solid fa-gauge-high fa-fw', mode: 'path' },
-  { to: '/admin?tab=requests', tab: 'requests', label: 'Yêu cầu cứu trợ', icon: 'fa-solid fa-hand-holding-heart fa-fw', mode: 'tab' },
+  { to: '/admin/requests', tab: 'requests', label: 'Yêu cầu cứu trợ', icon: 'fa-solid fa-hand-holding-heart fa-fw', mode: 'path' },
   { to: '/admin/campaigns', tab: 'campaigns', label: 'Chiến dịch', icon: 'fa-solid fa-rocket fa-fw', mode: 'path' },
   { to: '/admin?tab=coordination', tab: 'coordination', label: 'Điều phối & kho', icon: 'fa-solid fa-warehouse fa-fw', mode: 'tab' },
   { to: '/admin/donations', tab: 'donations', label: 'Đóng góp', icon: 'fa-solid fa-circle-dollar-to-slot fa-fw', mode: 'path' },
@@ -13,8 +16,14 @@ const NAV = [
 
 export default function Sidebar({ collapsed, onToggle }) {
   const location = useLocation()
+  const navigate = useNavigate()
   const currentTab = new URLSearchParams(location.search).get('tab') || ''
   const path = location.pathname || ''
+
+  const handleLogout = useCallback(() => {
+    clearAuthSession()
+    navigate('/', { replace: true })
+  }, [navigate])
 
   function isActive(item) {
     if (item.mode === 'path') {
@@ -52,7 +61,7 @@ export default function Sidebar({ collapsed, onToggle }) {
           </li>
         ))}
         <li className="ad-logout-item">
-          <button type="button" className="ad-logout-btn">
+          <button type="button" className="ad-logout-btn" onClick={handleLogout} aria-label="Đăng xuất và về trang chủ">
             <i className="fa-solid fa-right-from-bracket fa-fw" aria-hidden />
             {!collapsed ? <span className="ad-menu-text">Đăng xuất</span> : null}
           </button>

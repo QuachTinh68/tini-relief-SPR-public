@@ -10,6 +10,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.example.cuutro_backend.dtos.donggop.CreateCashDonationRequest;
 import com.example.cuutro_backend.dtos.donggop.CreateItemDonationRequest;
 import com.example.cuutro_backend.dtos.donggop.DonationResponse;
+import com.example.cuutro_backend.dtos.donggop.MyDonationSummaryResponse;
 import com.example.cuutro_backend.repositories.DongGopJdbcRepository;
 import com.example.cuutro_backend.repositories.DongGopJdbcRepository.ItemLineInput;
 import com.example.cuutro_backend.services.auth.JwtService;
@@ -89,6 +90,11 @@ public class DongGopService {
     public List<DonationResponse> findMyDonations(String authorizationHeader) {
         UUID userId = requireUserId(authorizationHeader);
         return dongGopJdbcRepository.findMyDonations(userId);
+    }
+
+    public MyDonationSummaryResponse findMyDonationSummary(String authorizationHeader) {
+        UUID userId = requireUserId(authorizationHeader);
+        return dongGopJdbcRepository.findMyDonationSummary(userId);
     }
 
     public void confirmSentByUser(String authorizationHeader, UUID donationId) {

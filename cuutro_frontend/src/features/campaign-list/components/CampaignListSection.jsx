@@ -28,6 +28,12 @@ function CampaignListSection({
           <CampaignCard key={campaign.id} campaign={campaign} />
         ))}
       </div>
+      {!loading && !apiError && campaigns.length === 0 ? (
+        <div className="cl-empty-state">
+          <strong>Không tìm thấy chiến dịch phù hợp.</strong>
+          <span>Thử đổi từ khóa, trạng thái hoặc loại chiến dịch để xem thêm kết quả.</span>
+        </div>
+      ) : null}
 
       <CampaignPagination
         currentPage={currentPage}
