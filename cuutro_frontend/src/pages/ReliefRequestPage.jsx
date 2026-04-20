@@ -5,7 +5,11 @@ import { useMutation } from '@tanstack/react-query'
 import logo from '../assets/images/logos/logo_KL_tn.png'
 import FloatingNavbar from '../components/shared/FloatingNavbar'
 import Footer from '../components/landing/Footer'
-import { createReliefRequest } from '../features/relief-request/api/reliefRequestApi'
+import {
+  createReliefRequest,
+  updateReliefRequest,
+  uploadReliefRequestEvidence,
+} from '../features/relief-request/api/reliefRequestApi'
 import ReliefShell from '../features/relief-request/components/ReliefShell'
 import Step1Contact from '../features/relief-request/components/steps/Step1Contact'
 import Step2Situation from '../features/relief-request/components/steps/Step2Situation'
@@ -15,7 +19,11 @@ import Step5Review from '../features/relief-request/components/steps/Step5Review
 import { DEFAULT_DRAFT } from '../features/relief-request/constants/reliefRequestDefaults'
 import { clearReliefDraft, readReliefDraft, writeReliefDraft } from '../features/relief-request/utils/reliefDraftStorage'
 import { hasValidIncidentCoordinates } from '../features/relief-request/utils/mapCoordinates'
+import { fetchRequestHistoryDetail } from '../features/request-history/api/requestHistoryApi'
 import '../features/relief-request/styles/reliefRequest.css'
+
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080').replace(/\/+$/, '')
+const MAX_EVIDENCE_FILE_SIZE = 30 * 1024 * 1024
 
 function ensureStep(raw) {
   const parsed = Number(raw || 1)
@@ -34,6 +42,42 @@ function normalizePhoneInput(value) {
   const digits = String(value || '').replace(/[^\d]/g, '')
   if (digits.startsWith('84')) return `0${digits.slice(2, 11)}`
   return digits.slice(0, 10)
+}
+
+function splitUploadableFiles(files = []) {
+  const accepted = []
+  const rejected = []
+  files.forEach((file) => {
+    if (Number(file?.size || 0) > MAX_EVIDENCE_FILE_SIZE) rejected.push(file)
+    else accepted.push(file)
+  })
+  return { accepted, rejected }
+}
+
+function normalizeMediaUrl(url = '') {
+  const raw = String(url || '').trim()
+  if (!raw) return ''
+  if (/^https?:\/\//i.test(raw)) return raw
+  if (raw.startsWith('/media/')) return raw
+  if (raw.startsWith('media/')) return `/${raw}`
+  if (raw.startsWith('/')) return raw
+  return `/media/${raw}`
+}
+
+function resolveMediaPreviewUrl(url = '') {
+  const normalized = normalizeMediaUrl(url)
+  if (!normalized) return ''
+  if (/^https?:\/\//i.test(normalized)) return normalized
+  if (!normalized.startsWith('/')) return `${API_BASE_URL}/${normalized}`
+  return `${API_BASE_URL}${normalized}`
+}
+
+function displayFileLabel(value) {
+  const raw = String(value || '').trim()
+  if (!raw) return ''
+  const normalized = raw.split('?')[0].split('#')[0]
+  const parts = normalized.split('/')
+  return parts[parts.length - 1] || raw
 }
 
 function isValidVietnamPhone(value) {
@@ -67,11 +111,15 @@ export default function ReliefRequestPage() {
   const [imagePreviews, setImagePreviews] = useState([])
   const [previewIndex, setPreviewIndex] = useState(-1)
   const [submitState, setSubmitState] = useState({ loading: false, success: false, code: '', error: '' })
+  const [uploadingEvidence, setUploadingEvidence] = useState({ image: false, doc: false })
   const [toast, setToast] = useState({ show: false, type: 'success', message: '' })
   const [urgentModalOpen, setUrgentModalOpen] = useState(false)
+  const [editMode, setEditMode] = useState('create')
   const step = ensureStep(searchParams.get('step'))
+  const requestId = searchParams.get('requestId')
 
   const createMutation = useMutation({ mutationFn: createReliefRequest })
+  const updateMutation = useMutation({ mutationFn: ({ id, payload }) => updateReliefRequest(id, payload) })
 
   const validation = useMemo(() => ({
     otp: Boolean(draft.otpVerified),
@@ -100,9 +148,86 @@ export default function ReliefRequestPage() {
   }, [needForm.kind, needForm.qty])
 
   const saveDraft = (next) => {
-    setDraft(next)
-    writeReliefDraft(next)
+    setDraft((prev) => {
+      const value = typeof next === 'function' ? next(prev) : next
+      writeReliefDraft(value)
+      return value
+    })
   }
+
+  useEffect(() => {
+    let cancelled = false
+    async function loadForEdit() {
+      if (!requestId) return
+      try {
+        const detail = await fetchRequestHistoryDetail(requestId)
+        if (!detail || cancelled) return
+        const permission = detail.editPermission || {}
+        if (permission.canFullEdit) {
+          setEditMode('full')
+        } else if (permission.canSupplementOnly) {
+          setEditMode('supplement')
+          setToast({
+            show: true,
+            type: 'error',
+            message: 'Yêu cầu đang được xác minh, bạn chỉ có thể bổ sung thông tin',
+          })
+        } else {
+          setToast({
+            show: true,
+            type: 'error',
+            message: 'Yêu cầu đã được xác nhận, vui lòng tạo yêu cầu mới nếu nội dung thay đổi lớn',
+          })
+          navigate(`/relief-request/history/${requestId}`)
+          return
+        }
+        const mapped = {
+          ...DEFAULT_DRAFT,
+          senderType: detail.senderType || DEFAULT_DRAFT.senderType,
+          displayLevel: detail.displayLevel || DEFAULT_DRAFT.displayLevel,
+          contactEmail: detail.contactEmail || '',
+          contactAddress: detail.contactAddress || '',
+          contactNote: detail.contactNote || '',
+          title: detail.title || '',
+          description: detail.description || '',
+          severity: detail.severity || DEFAULT_DRAFT.severity,
+          affectedPeople: detail.affectedPeople ?? DEFAULT_DRAFT.affectedPeople,
+          incidentType: detail.incidentType || '',
+          locationNote: detail.locationNote || '',
+          contactName: detail.contactName || '',
+          contactPhone: detail.contactPhone || '',
+          addressText: detail.addressText || '',
+          lat: detail.lat || DEFAULT_DRAFT.lat,
+          lng: detail.lng || DEFAULT_DRAFT.lng,
+          otpVerified: Boolean(detail.otpVerified),
+          urgent: Boolean(detail.urgent),
+          vulnerableGroups: Array.isArray(detail.vulnerableGroups) ? detail.vulnerableGroups : [],
+          evidence: {
+            imageNames: detail.evidence?.imageNames || [],
+            docNames: detail.evidence?.docNames || [],
+            note: detail.evidence?.note || '',
+          },
+          needs: Array.isArray(detail.needs)
+            ? detail.needs.map((n) => ({
+              kind: n.kind,
+              name: n.name,
+              qty: String(n.kind === 'CASH' ? (n.amount || '') : (n.qty || '')).replace(/[^\d]/g, ''),
+              unit: n.kind === 'CASH' ? 'VNĐ' : (n.unit || ''),
+              note: n.note || '',
+            }))
+            : [],
+        }
+        saveDraft(mapped)
+        setImagePreviews((mapped.evidence?.imageNames || []).map(resolveMediaPreviewUrl))
+        setToast({ show: true, type: 'success', message: 'Đang chỉnh sửa yêu cầu hiện có.' })
+      } catch {
+        if (!cancelled) setToast({ show: true, type: 'error', message: 'Không thể tải dữ liệu để chỉnh sửa.' })
+      }
+    }
+    loadForEdit()
+    return () => { cancelled = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [requestId])
 
   useEffect(() => {
     if (!toast.show) return undefined
@@ -133,7 +258,11 @@ export default function ReliefRequestPage() {
     saveDraft({ ...draft, [key]: value })
   }
 
-  const goStep = (nextStep) => setSearchParams({ step: String(nextStep) })
+  const goStep = (nextStep) => {
+    const next = { step: String(nextStep) }
+    if (requestId) next.requestId = requestId
+    setSearchParams(next)
+  }
 
   const onUseCurrentLocation = () => {
     if (!navigator.geolocation) {
@@ -220,18 +349,82 @@ export default function ReliefRequestPage() {
   const onPickImages = (event) => {
     const files = Array.from(event.target.files || [])
     if (!files.length) return
-    const nextNames = [...draft.evidence.imageNames, ...files.map((f) => f.name)]
-    const nextPreviews = [...imagePreviews, ...files.map((f) => URL.createObjectURL(f))]
-    setImagePreviews(nextPreviews)
-    saveDraft({ ...draft, evidence: { ...draft.evidence, imageNames: nextNames } })
+    const { accepted, rejected } = splitUploadableFiles(files)
+    if (rejected.length) {
+      setToast({
+        show: true,
+        type: 'error',
+        message: `Có ${rejected.length} ảnh vượt quá 30MB nên không thể upload.`,
+      })
+    }
+    if (!accepted.length) {
+      event.target.value = ''
+      return
+    }
+    setUploadingEvidence((prev) => ({ ...prev, image: true }))
     event.target.value = ''
+    uploadReliefRequestEvidence('image', accepted)
+      .then((response) => {
+        const urls = Array.isArray(response?.files)
+          ? response.files.map((item) => normalizeMediaUrl(item?.fileUrl)).filter(Boolean)
+          : []
+        if (!urls.length) throw new Error('Không nhận được URL tệp sau khi upload ảnh.')
+        setImagePreviews((prev) => [...prev, ...urls.map(resolveMediaPreviewUrl)])
+        saveDraft((prev) => ({
+          ...prev,
+          evidence: {
+            ...prev.evidence,
+            imageNames: [...prev.evidence.imageNames, ...urls],
+          },
+        }))
+      })
+      .catch((error) => {
+        setToast({ show: true, type: 'error', message: error.message || 'Không thể upload ảnh minh chứng.' })
+      })
+      .finally(() => setUploadingEvidence((prev) => ({ ...prev, image: false })))
   }
 
   const onPickDocs = (event) => {
     const files = Array.from(event.target.files || [])
     if (!files.length) return
-    saveDraft({ ...draft, evidence: { ...draft.evidence, docNames: [...draft.evidence.docNames, ...files.map((f) => f.name)] } })
+    const { accepted, rejected } = splitUploadableFiles(files)
+    if (rejected.length) {
+      setToast({
+        show: true,
+        type: 'error',
+        message: `Có ${rejected.length} tệp vượt quá 30MB nên không thể upload.`,
+      })
+    }
+    if (!accepted.length) {
+      event.target.value = ''
+      return
+    }
+    setUploadingEvidence((prev) => ({ ...prev, doc: true }))
     event.target.value = ''
+    uploadReliefRequestEvidence('doc', accepted)
+      .then((response) => {
+        const urls = Array.isArray(response?.files)
+          ? response.files.map((item) => normalizeMediaUrl(item?.fileUrl)).filter(Boolean)
+          : []
+        if (!urls.length) throw new Error('Không nhận được URL tệp sau khi upload tài liệu.')
+        saveDraft((prev) => ({
+          ...prev,
+          evidence: {
+            ...prev.evidence,
+            docNames: [...prev.evidence.docNames, ...urls],
+          },
+        }))
+      })
+      .catch((error) => {
+        setToast({ show: true, type: 'error', message: error.message || 'Không thể upload tài liệu.' })
+      })
+      .finally(() => setUploadingEvidence((prev) => ({ ...prev, doc: false })))
+  }
+
+  const onAddDocUrl = (url) => {
+    const value = String(url || '').trim()
+    if (!value) return
+    saveDraft({ ...draft, evidence: { ...draft.evidence, docNames: [...draft.evidence.docNames, normalizeMediaUrl(value)] } })
   }
 
   const onRemoveImage = (idx) => {
@@ -239,7 +432,7 @@ export default function ReliefRequestPage() {
     nextNames.splice(idx, 1)
     const nextPreviews = [...imagePreviews]
     const removed = nextPreviews.splice(idx, 1)[0]
-    if (removed) URL.revokeObjectURL(removed)
+    if (removed && removed.startsWith('blob:')) URL.revokeObjectURL(removed)
     setImagePreviews(nextPreviews)
     saveDraft({ ...draft, evidence: { ...draft.evidence, imageNames: nextNames } })
   }
@@ -287,9 +480,18 @@ export default function ReliefRequestPage() {
           note: item.note,
         })),
       }
-      const response = await createMutation.mutateAsync(payload)
+      const response = requestId
+        ? await updateMutation.mutateAsync({ id: requestId, payload })
+        : await createMutation.mutateAsync(payload)
       setSubmitState({ loading: false, success: true, code: response.code || response.id, error: '' })
-      setToast({ show: true, type: 'success', message: 'Gửi yêu cầu thành công.' })
+      const updateSuccessMessage = editMode === 'supplement'
+        ? 'Đã cập nhật yêu cầu thành công. Admin sẽ xem lại phiên bản mới nhất'
+        : 'Đã cập nhật yêu cầu thành công. Admin sẽ xem lại phiên bản mới nhất'
+      setToast({
+        show: true,
+        type: 'success',
+        message: requestId ? updateSuccessMessage : 'Gửi yêu cầu thành công.',
+      })
       clearReliefDraft()
     } catch (error) {
       setSubmitState({ loading: false, success: false, code: '', error: error.message || 'Không thể gửi yêu cầu.' })
@@ -441,10 +643,12 @@ export default function ReliefRequestPage() {
         previews={imagePreviews}
         onPickImages={onPickImages}
         onPickDocs={onPickDocs}
+        onAddDocUrl={onAddDocUrl}
         onRemoveImage={onRemoveImage}
         onRemoveDoc={onRemoveDoc}
         onOpenPreview={(idx) => setPreviewIndex(idx)}
         onChangeNote={(value) => saveDraft({ ...draft, evidence: { ...draft.evidence, note: value } })}
+        uploadingEvidence={uploadingEvidence}
         onBack={() => goStep(3)}
         onNext={() => goStep(5)}
       />
@@ -464,6 +668,11 @@ export default function ReliefRequestPage() {
         <div className="rr-review-block">
           <div className="rr-review-line"><span>Ảnh</span><strong>{draft.evidence.imageNames.length}</strong></div>
           <div className="rr-review-line"><span>Tài liệu khác</span><strong>{draft.evidence.docNames.length}</strong></div>
+          {(uploadingEvidence.image || uploadingEvidence.doc) ? (
+            <div className="rr-help">
+              <i className="fa-solid fa-spinner fa-spin" /> Đang upload minh chứng...
+            </div>
+          ) : null}
         </div>
       </>
     )
@@ -549,14 +758,17 @@ export default function ReliefRequestPage() {
           main={main}
           aside={aside}
         />
-        {previewIndex >= 0 && imagePreviews[previewIndex] ? (
+        {previewIndex >= 0 && (imagePreviews[previewIndex] || draft.evidence.imageNames[previewIndex]) ? (
           <div className="rr-img-modal" onClick={() => setPreviewIndex(-1)}>
             <div className="rr-img-modal-inner" onClick={(event) => event.stopPropagation()}>
               <button className="rr-img-modal-close" type="button" onClick={() => setPreviewIndex(-1)}>
                 <i className="fa-solid fa-xmark" />
               </button>
-              <img src={imagePreviews[previewIndex]} alt={draft.evidence.imageNames[previewIndex]} />
-              <div className="rr-help">{draft.evidence.imageNames[previewIndex]}</div>
+              <img
+                src={imagePreviews[previewIndex] || resolveMediaPreviewUrl(draft.evidence.imageNames[previewIndex])}
+                alt={displayFileLabel(draft.evidence.imageNames[previewIndex])}
+              />
+              <div className="rr-help">{displayFileLabel(draft.evidence.imageNames[previewIndex])}</div>
             </div>
           </div>
         ) : null}

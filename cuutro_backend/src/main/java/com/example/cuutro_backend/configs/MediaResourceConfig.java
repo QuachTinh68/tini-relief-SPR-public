@@ -23,6 +23,7 @@ public class MediaResourceConfig implements WebMvcConfigurer {
         Path mediaRoot = resolveUploadRoot();
         Files.createDirectories(mediaRoot);
         Files.createDirectories(mediaRoot.resolve("campaigns"));
+        Files.createDirectories(mediaRoot.resolve("requests"));
     }
 
     @Override

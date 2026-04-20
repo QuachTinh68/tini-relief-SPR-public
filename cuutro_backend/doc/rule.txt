@@ -1,0 +1,93 @@
+. Cấu trúc một tệp tin Java (File Organization)
+
+Mỗi file Java chỉ nên chứa một public class hoặc interface duy nhất; public class phải được đặt đầu tiên trong file.
+
+Thứ tự các thành phần trong file: Chú thích đầu file (Beginning comments) -> Khai báo Package -> Các câu lệnh Import -> Khai báo Class/Interface.
+
+Tên package chuẩn thường bắt đầu bằng vn.fpt.fsoft. (trừ trường hợp khách hàng có yêu cầu khác).
+
+Các file không nên dài quá 2000 dòng hoặc có nhiều hơn 50 phương thức (methods).
+
+2. Thụt lề và Chiều dài dòng (Indentation & Line Length)
+
+Sử dụng 4 dấu cách (spaces) cho mỗi cấp độ thụt lề; tuyệt đối tránh dùng ký tự Tab.
+
+Khi cần ngắt dòng tiếp nối (continuation indent), lùi vào 8 spaces.
+
+Chiều dài mỗi dòng code không được vượt quá 80 hoặc 120 ký tự.
+
+Quy tắc ngắt biểu thức dài: Ngắt sau dấu phẩy, ngắt sau toán tử logic, và ngắt trước toán tử tính toán. Ưu tiên ngắt ở cấp độ biểu thức cao hơn trước.
+
+Khi ngắt dòng, cần căn chỉnh dòng mới thẳng hàng với điểm bắt đầu của biểu thức cùng cấp độ ở dòng trước.
+
+3. Dấu ngoặc nhọn (Braces)
+
+Dấu ngoặc nhọn mở { luôn nằm ở cuối dòng của câu lệnh khai báo hoặc vòng lặp/điều kiện đó.
+
+Dấu ngoặc nhọn đóng } được đặt ở một dòng mới và lùi lề ngang với câu lệnh bắt đầu khối lệnh.
+
+Luôn bắt buộc dùng dấu ngoặc nhọn {} cho tất cả các cấu trúc điều khiển (if, for, while, do-while), kể cả khi bên trong chỉ có một câu lệnh duy nhất.
+
+4. Dòng trống và Khoảng trắng (Blank lines & White spaces)
+
+Dùng 2 dòng trống: Giữa các phần của file source, và giữa các định nghĩa class/interface.
+
+Dùng 1 dòng trống: Giữa các methods, giữa phần khai báo biến cục bộ và câu lệnh đầu tiên trong method, trước block/single-line comment, và giữa các vùng logic bên trong một method để dễ đọc hơn.
+
+Khoảng trắng: Thêm dấu cách sau từ khóa (ví dụ: while (true)), sau dấu phẩy trong danh sách tham số, và xung quanh các toán tử nhị phân (ngoại trừ dấu chấm .).
+
+Không chèn khoảng trắng giữa toán tử đơn phân (++, --) và toán hạng.
+
+5. Khai báo (Declarations)
+
+Chỉ khai báo 1 biến trên mỗi dòng.
+
+Không khai báo các biến có kiểu dữ liệu khác nhau trên cùng một dòng.
+
+Định dạng mảng: Sử dụng int[] anIntArray; (khuyên dùng), không dùng int anIntArray[];.
+
+Khởi tạo biến cục bộ ngay tại nơi khai báo, trừ khi giá trị khởi tạo phụ thuộc vào phép toán thực hiện sau đó.
+
+Đưa các câu lệnh khai báo lên đầu các khối lệnh (blocks). Tuy nhiên, có ngoại lệ là biến đếm của vòng lặp for có thể được khai báo ngay trong cấu trúc lệnh for.
+
+Tránh khai báo biến cục bộ có tên trùng (làm che khuất) các biến đã được khai báo ở block cấp cao hơn.
+
+Thứ tự khai báo trong một Class: Constants (Hằng số tĩnh) -> Biến class (static) -> Biến instance -> Constructors -> Methods -> Inner classes.
+
+Bên trong mỗi nhóm biến, sắp xếp theo phạm vi truy cập: public -> protected -> package (default) -> private.
+
+Sắp xếp methods theo nhóm chức năng, không sắp xếp theo scope hay mức độ truy cập.
+
+6. Câu lệnh (Statements)
+
+Mỗi dòng code chỉ chứa tối đa một câu lệnh.
+
+Lệnh return: Không nên bọc giá trị trả về bằng cặp dấu ngoặc đơn () trừ khi điều đó làm cho biểu thức rõ nghĩa hơn.
+
+Lệnh switch: Luôn phải có case default. Nếu một case chạy liên tiếp xuống case bên dưới (fall-through) mà không có break, bắt buộc phải có dòng chú thích /* falls through */.
+
+Cấu trúc lệnh try-catch: Có thể đi kèm với finally (chạy dù try có thành công hay văng lỗi).
+
+7. Quy tắc đặt tên (Naming Conventions)
+
+Tên gọi phải mang ý nghĩa chức năng, phản ánh đúng mục đích và nghiệp vụ, ngắn gọn nhất có thể (dưới hoặc bằng 20 ký tự).
+
+Tránh các từ viết tắt và tránh việc đặt tên biến quá giống nhau (chỉ khác in hoa/in thường).
+
+Class/Module: Đặt tên bằng một danh từ hoặc cụm danh từ. Bắt buộc viết hoa chữ cái đầu (PascalCase).
+
+Variable/Instance: Tên biến bắt đầu bằng chữ cái in thường (camelCase).
+
+Constants (Hằng số): Viết in hoa toàn bộ, phân cách các từ bằng dấu gạch dưới _.
+
+Method: Bắt đầu bằng chữ in thường, từ đầu tiên nên là một động từ chỉ hành động (active verb).
+
+8. Chú thích (Comments)
+
+Doc Comments/Javadoc (/** ... */): Dành cho documentation API (Class, Interface, Constructor, Method). Không thụt lề ở dòng đầu tiên của class/interface, nhưng bên trong thì lùi 1 space. Phải sử dụng các tags đặc biệt như @author, @param, @return, v.v.
+
+Block Comments (/* ... */): Giải thích chi tiết cho file, algorithm, hay data structures. Phải có một dòng trống trước nó và được lùi lề ngang với đoạn code nó mô tả.
+
+Single-line Comments (//): Dùng cho bình luận ngắn. Tránh dùng nhiều dòng // liên tiếp để giải thích chữ dài dòng, // ưu tiên dùng để vô hiệu hoá (comment out) code. Cần có 1 dòng trống trước single-line comment.
+
+Trailing Comments: Bình luận nằm cùng dòng với code. Đẩy xa hẳn ra bên phải để tách biệt khỏi statement.

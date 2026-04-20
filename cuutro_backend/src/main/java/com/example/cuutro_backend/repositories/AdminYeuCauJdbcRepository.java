@@ -1,6 +1,10 @@
 package com.example.cuutro_backend.repositories;
 
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -98,15 +102,100 @@ public class AdminYeuCauJdbcRepository {
         return total == null ? 0L : total;
     }
 
+    public UUID createByAdmin(AdminReliefRequestDtos.UpsertRequest request) {
+        UUID id = UUID.randomUUID();
+        String initStatus = normalizeCode(request.initialStatus(), "DRAFT");
+        String vulnerableJson = buildVulnerableJson(request, true, null);
+
+        jdbcTemplate.update("""
+                insert into yeu_cau(
+                    id, title, description, severity, status, contact_name, contact_phone, address_text,
+                    lat, lng, affected_people, vulnerable_json, created_at, updated_at, is_sos
+                ) values (
+                    ?, ?, ?, cast(? as severity_level), cast(? as yeu_cau_status), ?, ?, ?,
+                    ?, ?, ?, cast(? as jsonb), now(), now(), ?
+                )
+                """,
+                id,
+                safe(request.title()),
+                safe(request.description()),
+                normalizeCode(request.severity(), "MEDIUM"),
+                initStatus,
+                safe(request.contactName()),
+                safe(request.contactPhone()),
+                safe(request.addressText()),
+                request.lat(),
+                request.lng(),
+                request.affectedPeople(),
+                vulnerableJson,
+                Boolean.TRUE.equals(request.urgent())
+        );
+
+        replaceNeeds(id, request.needs());
+        insertAudit(id, "ADMIN_CREATE_REQUEST", null, buildAuditAfterForCreate(request, initStatus));
+        return id;
+    }
+
+    public String findStatusCodeById(UUID requestId) {
+        List<String> rows = jdbcTemplate.query("""
+                select cast(status as text) as status_code
+                from yeu_cau
+                where id = ?
+                """, (rs, __) -> rs.getString("status_code"), requestId);
+        return rows.isEmpty() ? null : rows.get(0);
+    }
+
+    public int updateByAdmin(UUID requestId, AdminReliefRequestDtos.UpsertRequest request, String currentStatus) {
+        String before = buildAuditBeforeFromCurrent(requestId);
+        String vulnerableJson = buildVulnerableJson(request, true, currentStatus);
+        int updated = jdbcTemplate.update("""
+                update yeu_cau
+                set title = ?,
+                    description = ?,
+                    severity = cast(? as severity_level),
+                    contact_name = ?,
+                    contact_phone = ?,
+                    address_text = ?,
+                    lat = ?,
+                    lng = ?,
+                    affected_people = ?,
+                    vulnerable_json = cast(? as jsonb),
+                    is_sos = ?,
+                    updated_at = now()
+                where id = ?
+                """,
+                safe(request.title()),
+                safe(request.description()),
+                normalizeCode(request.severity(), "MEDIUM"),
+                safe(request.contactName()),
+                safe(request.contactPhone()),
+                safe(request.addressText()),
+                request.lat(),
+                request.lng(),
+                request.affectedPeople(),
+                vulnerableJson,
+                Boolean.TRUE.equals(request.urgent()),
+                requestId
+        );
+        if (updated <= 0) return 0;
+        replaceNeeds(requestId, request.needs());
+        String after = buildAuditAfterForUpdate(request, currentStatus);
+        insertAudit(requestId, "ADMIN_EDIT_REQUEST", before, after);
+        return updated;
+    }
+
     public AdminReliefRequestDtos.DetailResponse findDetail(UUID requestId) {
         List<AdminReliefRequestDtos.DetailResponse> rows = jdbcTemplate.query("""
                 select
                     y.id,
                     y.title,
                     y.description,
+                    coalesce(y.vulnerable_json->>'sourceChannel', 'MANUAL') as source_channel,
                     coalesce(u.full_name, y.contact_name, 'Người gửi') as requester_name,
                     coalesce(y.contact_phone, '') as contact_phone,
                     coalesce(u.email::text, y.vulnerable_json->>'contactEmail', '') as contact_email,
+                    coalesce(y.vulnerable_json->>'contactAddress', '') as contact_address,
+                    coalesce(y.vulnerable_json->>'contactNote', '') as contact_note,
                     coalesce(y.address_text, '') as address_text,
                     cast(y.severity as text) as severity,
                     cast(y.status as text) as status,
@@ -134,6 +223,9 @@ public class AdminYeuCauJdbcRepository {
             String vulnerableText = rs.getString("vulnerable_json_text");
             String displayLevel = jsonTextField(vulnerableText, "displayLevel");
             String incidentType = jsonTextField(vulnerableText, "incidentType");
+            String locationNote = jsonTextField(vulnerableText, "locationNote");
+            String deadline = jsonTextField(vulnerableText, "deadline");
+            List<String> vulnerableGroups = parseJsonStringArray(vulnerableText, "vulnerableGroups");
             UUID dupOf = rs.getObject("duplicate_of_id", UUID.class);
             String locHash = rs.getString("location_hash");
             String dupRisk = computeDuplicateRisk(dupOf, id, locHash);
@@ -142,9 +234,12 @@ public class AdminYeuCauJdbcRepository {
                     codeFromId(id),
                     rs.getString("title"),
                     rs.getString("description"),
+                    rs.getString("source_channel"),
                     rs.getString("requester_name"),
                     rs.getString("contact_phone"),
                     rs.getString("contact_email"),
+                    rs.getString("contact_address"),
+                    rs.getString("contact_note"),
                     rs.getString("sender_type"),
                     rs.getString("address_text"),
                     rs.getObject("affected_people", Integer.class),
@@ -162,6 +257,9 @@ public class AdminYeuCauJdbcRepository {
                     dupOf,
                     displayLevel,
                     incidentType,
+                    locationNote,
+                    deadline,
+                    vulnerableGroups,
                     rs.getObject("created_at", java.time.OffsetDateTime.class),
                     rs.getObject("updated_at", java.time.OffsetDateTime.class),
                     List.of(),
@@ -194,17 +292,26 @@ public class AdminYeuCauJdbcRepository {
         ), requestId);
 
         List<AdminReliefRequestDtos.EvidenceItemResponse> evidence = jdbcTemplate.query("""
-                select a.id, a.file_url, coalesce(a.mime_type, '') as mime_type
+                select a.id, a.file_url, coalesce(a.mime_type, '') as mime_type,
+                       a.file_size, a.created_at,
+                       coalesce(u.full_name, '') as uploaded_by
                 from entity_attachment ea
                 join attachment a on a.id = ea.attachment_id
+                left join users u on u.id = a.uploader_user_id
                 where ea.entity_type = 'yeu_cau' and ea.entity_id = ?
                 order by ea.created_at desc
                 """, (rs, __) -> new AdminReliefRequestDtos.EvidenceItemResponse(
                 rs.getObject("id", UUID.class),
                 rs.getString("file_url"),
                 rs.getString("mime_type"),
-                fileNameFromUrl(rs.getString("file_url"))
+                fileNameFromUrl(rs.getString("file_url")),
+                rs.getObject("file_size", Long.class),
+                rs.getString("uploaded_by"),
+                rs.getObject("created_at", java.time.OffsetDateTime.class)
         ), requestId);
+        if (evidence.isEmpty()) {
+            evidence = fallbackEvidenceFromMeta(base);
+        }
 
         List<AdminReliefRequestDtos.AuditLogItemResponse> audit = jdbcTemplate.query("""
                 select action, at_time, before_json::text as before_json, after_json::text as after_json
@@ -229,9 +336,12 @@ public class AdminYeuCauJdbcRepository {
                 base.code(),
                 base.title(),
                 base.description(),
+                base.sourceChannel(),
                 base.requesterName(),
                 base.contactPhone(),
                 base.contactEmail(),
+                base.contactAddress(),
+                base.contactNote(),
                 base.senderType(),
                 base.addressText(),
                 base.affectedPeople(),
@@ -249,6 +359,9 @@ public class AdminYeuCauJdbcRepository {
                 base.duplicateOfId(),
                 base.displayLevel(),
                 base.incidentType(),
+                base.locationNote(),
+                base.deadline(),
+                base.vulnerableGroups(),
                 base.createdAt(),
                 base.updatedAt(),
                 needs,
@@ -353,7 +466,29 @@ public class AdminYeuCauJdbcRepository {
         String note = "";
         try {
             JsonNode after = objectMapper.readTree(afterJson == null || afterJson.isBlank() ? "{}" : afterJson);
-            if (after.has("status")) {
+            if ("USER_EDIT_REQUEST".equalsIgnoreCase(String.valueOf(action))) {
+                title = "Người dùng cập nhật hồ sơ";
+                String mode = after.path("editMode").asText("");
+                boolean afterIntake = after.path("editedAfterAdminIntake").asBoolean(false);
+                String changedFields = after.path("changedFields").isArray()
+                        ? String.join(", ", toTextList(after.path("changedFields")))
+                        : "";
+                note = "Chế độ: " + (mode.isBlank() ? "FULL" : mode)
+                        + (changedFields.isBlank() ? "" : " | Trường đổi: " + changedFields)
+                        + " | " + (afterIntake ? "Sửa sau khi admin tiếp nhận" : "Sửa trước khi admin tiếp nhận");
+            } else if ("ADMIN_REVIEW_REQUIRED_AFTER_USER_EDIT".equalsIgnoreCase(String.valueOf(action))) {
+                title = "Thông báo hàng chờ";
+                note = "Hồ sơ vừa được người dùng cập nhật trong hàng chờ, cần admin xem lại phiên bản mới nhất.";
+            } else if ("USER_SUPPLEMENT_DURING_VERIFICATION".equalsIgnoreCase(String.valueOf(action))) {
+                title = "Người dùng bổ sung khi đang xác minh";
+                note = "Yêu cầu đang xác minh, hệ thống chỉ nhận bổ sung thông tin.";
+            } else if ("ADMIN_CREATE_REQUEST".equalsIgnoreCase(String.valueOf(action))) {
+                title = "Admin tạo hồ sơ";
+                note = "Hồ sơ được tạo từ kênh tiếp nhận và đưa vào luồng xử lý.";
+            } else if ("ADMIN_EDIT_REQUEST".equalsIgnoreCase(String.valueOf(action))) {
+                title = "Admin chỉnh sửa dữ liệu gốc";
+                note = "Admin đã chuẩn hóa/cập nhật dữ liệu hồ sơ và lưu lý do chỉnh sửa.";
+            } else if (after.has("status")) {
                 note = "Trạng thái: " + after.get("status").asText();
             } else {
                 note = afterJson == null ? "" : afterJson;
@@ -362,6 +497,13 @@ public class AdminYeuCauJdbcRepository {
             note = afterJson == null ? "" : afterJson;
         }
         return new AdminReliefRequestDtos.AuditLogItemResponse(atTime, action, title, note);
+    }
+
+    private List<String> toTextList(JsonNode arrayNode) {
+        List<String> out = new java.util.ArrayList<>();
+        if (arrayNode == null || !arrayNode.isArray()) return out;
+        arrayNode.forEach(item -> out.add(item.asText("")));
+        return out;
     }
 
     private String jsonTextField(String json, String field) {
@@ -477,6 +619,169 @@ public class AdminYeuCauJdbcRepository {
             case "REJECTED" -> "REJECTED";
             default -> "SUBMITTED";
         };
+    }
+
+    private String normalizeCode(String value, String fallback) {
+        String normalized = value == null ? "" : value.trim().toUpperCase(Locale.ROOT);
+        return normalized.isBlank() ? fallback : normalized;
+    }
+
+    private String safe(String value) {
+        return value == null ? "" : value.trim();
+    }
+
+    private String toJsonOrEmpty(Object value) {
+        try {
+            return objectMapper.writeValueAsString(value);
+        } catch (Exception ex) {
+            return "{}";
+        }
+    }
+
+    private List<String> safeList(List<String> values) {
+        return values == null ? List.of() : values;
+    }
+
+    private String buildVulnerableJson(AdminReliefRequestDtos.UpsertRequest request, boolean edited, String previousStatus) {
+        var root = objectMapper.createObjectNode();
+        root.put("sourceChannel", normalizeCode(request.sourceChannel(), "MANUAL"));
+        root.put("senderType", normalizeCode(request.senderType(), "INDIVIDUAL").toLowerCase(Locale.ROOT));
+        root.put("displayLevel", normalizeCode(request.displayLevel(), "PUBLIC").toLowerCase(Locale.ROOT));
+        root.put("contactEmail", safe(request.contactEmail()));
+        root.put("contactAddress", safe(request.contactAddress()));
+        root.put("contactNote", safe(request.contactNote()));
+        root.put("incidentType", safe(request.incidentType()));
+        root.put("locationNote", safe(request.locationNote()));
+        root.put("deadline", safe(request.deadline()));
+        root.put("otpVerified", false);
+        root.put("urgent", Boolean.TRUE.equals(request.urgent()));
+        root.put("households", request.households() == null ? 0 : request.households());
+        root.put("editedAfterSubmit", edited);
+        root.put("editedBy", safe(request.editedBy()));
+        root.put("editReasonType", safe(request.editReasonType()));
+        root.put("editReasonNote", safe(request.editReasonNote()));
+        root.put("editedFromStatus", previousStatus == null ? "" : previousStatus);
+
+        var groups = root.putArray("vulnerableGroups");
+        safeList(request.vulnerableGroups()).forEach(groups::add);
+
+        var evidence = objectMapper.createObjectNode();
+        var images = evidence.putArray("imageNames");
+        var docs = evidence.putArray("docNames");
+        if (request.evidence() != null) {
+            safeList(request.evidence().imageNames()).forEach(images::add);
+            safeList(request.evidence().docNames()).forEach(docs::add);
+            evidence.put("note", safe(request.evidence().note()));
+        } else {
+            evidence.put("note", "");
+        }
+        root.set("evidence", evidence);
+        return root.toString();
+    }
+
+    private void replaceNeeds(UUID requestId, List<AdminReliefRequestDtos.UpsertNeedRequest> needs) {
+        jdbcTemplate.update("delete from yeu_cau_nhu_cau where yeu_cau_id = ?", requestId);
+        if (needs == null) return;
+        for (AdminReliefRequestDtos.UpsertNeedRequest need : needs) {
+            jdbcTemplate.update("""
+                    insert into yeu_cau_nhu_cau(id, yeu_cau_id, kind, ten_tu_do, unit, qty, amount, note)
+                    values (?, ?, cast(? as need_kind), ?, ?, ?, ?, ?)
+                    """,
+                    UUID.randomUUID(),
+                    requestId,
+                    normalizeCode(need.kind(), "ITEM"),
+                    safe(need.name()),
+                    safe(need.unit()),
+                    need.qty(),
+                    need.amount(),
+                    safe(need.note())
+            );
+        }
+    }
+
+    private void insertAudit(UUID requestId, String action, String beforeJson, String afterJson) {
+        jdbcTemplate.update("""
+                insert into audit_log(entity_type, entity_id, action, before_json, after_json)
+                values ('yeu_cau', ?, ?, cast(? as jsonb), cast(? as jsonb))
+                """,
+                requestId,
+                action,
+                beforeJson == null || beforeJson.isBlank() ? "{}" : beforeJson,
+                afterJson == null || afterJson.isBlank() ? "{}" : afterJson
+        );
+    }
+
+    private String buildAuditBeforeFromCurrent(UUID requestId) {
+        List<String> rows = jdbcTemplate.query("""
+                select jsonb_build_object(
+                    'title', coalesce(title, ''),
+                    'description', coalesce(description, ''),
+                    'severity', cast(severity as text),
+                    'status', cast(status as text),
+                    'contactName', coalesce(contact_name, ''),
+                    'contactPhone', coalesce(contact_phone, ''),
+                    'addressText', coalesce(address_text, ''),
+                    'affectedPeople', coalesce(affected_people, 0)
+                )::text as payload
+                from yeu_cau where id = ?
+                """, (rs, __) -> rs.getString("payload"), requestId);
+        return rows.isEmpty() ? "{}" : rows.get(0);
+    }
+
+    private String buildAuditAfterForCreate(AdminReliefRequestDtos.UpsertRequest request, String initStatus) {
+        var node = objectMapper.createObjectNode();
+        node.put("status", initStatus);
+        node.put("title", safe(request.title()));
+        node.put("severity", normalizeCode(request.severity(), "MEDIUM"));
+        node.put("sourceChannel", normalizeCode(request.sourceChannel(), "MANUAL"));
+        node.put("needsCount", request.needs() == null ? 0 : request.needs().size());
+        return node.toString();
+    }
+
+    private String buildAuditAfterForUpdate(AdminReliefRequestDtos.UpsertRequest request, String currentStatus) {
+        var node = objectMapper.createObjectNode();
+        node.put("status", currentStatus);
+        node.put("title", safe(request.title()));
+        node.put("severity", normalizeCode(request.severity(), "MEDIUM"));
+        node.put("editReasonType", safe(request.editReasonType()));
+        node.put("editReasonNote", safe(request.editReasonNote()));
+        node.put("editedBy", safe(request.editedBy()));
+        node.put("needsCount", request.needs() == null ? 0 : request.needs().size());
+        return node.toString();
+    }
+
+    private List<AdminReliefRequestDtos.EvidenceItemResponse> fallbackEvidenceFromMeta(AdminReliefRequestDtos.DetailResponse base) {
+        List<AdminReliefRequestDtos.EvidenceItemResponse> rows = new ArrayList<>();
+        List<String> images = parseJsonStringArray(rawMetaByRequestId(base.id()), "evidence.imageNames");
+        List<String> docs = parseJsonStringArray(rawMetaByRequestId(base.id()), "evidence.docNames");
+        images.forEach(name -> rows.add(new AdminReliefRequestDtos.EvidenceItemResponse(null, name, "image/*", name, null, "", null)));
+        docs.forEach(name -> rows.add(new AdminReliefRequestDtos.EvidenceItemResponse(null, name, "application/octet-stream", name, null, "", null)));
+        return rows;
+    }
+
+    private String rawMetaByRequestId(UUID requestId) {
+        List<String> rows = jdbcTemplate.query("""
+                select coalesce(vulnerable_json::text, '{}') as vulnerable_json_text
+                from yeu_cau where id = ?
+                """, (rs, __) -> rs.getString("vulnerable_json_text"), requestId);
+        return rows.isEmpty() ? "{}" : rows.get(0);
+    }
+
+    private List<String> parseJsonStringArray(String json, String fieldPath) {
+        if (json == null || json.isBlank()) return List.of();
+        try {
+            JsonNode root = objectMapper.readTree(json);
+            JsonNode node = root;
+            for (String part : fieldPath.split("\\.")) {
+                node = node.path(part);
+            }
+            if (!node.isArray()) return List.of();
+            List<String> out = new ArrayList<>();
+            node.forEach(item -> out.add(item.asText("")));
+            return out;
+        } catch (Exception ignored) {
+            return List.of();
+        }
     }
 
     private String codeFromId(UUID id) {

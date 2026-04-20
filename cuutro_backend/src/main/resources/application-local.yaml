@@ -30,6 +30,10 @@ spring:
           auth: true
           starttls:
             enable: true
+  servlet:
+    multipart:
+      max-file-size: 30MB
+      max-request-size: 120MB
 
 server:
   port: 8080

@@ -12,10 +12,15 @@ import ReliefRequestHistoryPage from '../pages/ReliefRequestHistoryPage'
 import ReliefRequestDetailPage from '../pages/ReliefRequestDetailPage'
 import DashboardPage from '../pages/admin/DashboardPage'
 import CampaignsListPage from '../pages/admin/campaigns/CampaignsListPage'
+import AdminCampaignDetailPage from '../pages/admin/campaigns/AdminCampaignDetailPage'
+import AdminCampaignOpenMailPage from '../pages/admin/campaigns/AdminCampaignOpenMailPage'
 import DonationDetailPage from '../pages/admin/donations/DonationDetailPage'
 import DonationsListPage from '../pages/admin/donations/DonationsListPage'
 import AdminReliefRequestsPage from '../pages/admin/requests/AdminReliefRequestsPage'
 import AdminReliefRequestDetailPage from '../pages/admin/requests/AdminReliefRequestDetailPage'
+import AdminReliefRequestFormPage from '../pages/admin/requests/AdminReliefRequestFormPage'
+import AdminStagingPointDetailPage from '../pages/admin/staging-points/AdminStagingPointDetailPage'
+import AdminStagingPointsPage from '../pages/admin/staging-points/AdminStagingPointsPage'
 import UsersListPage from '../pages/admin/users/UsersListPage'
 import MyDonationsPage from '../pages/MyDonationsPage'
 import MyDonationCampaignDetailPage from '../pages/MyDonationCampaignDetailPage'
@@ -40,10 +45,16 @@ export default function AppRoutes() {
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<DashboardPage />} />
         <Route path="requests" element={<AdminReliefRequestsPage />} />
+        <Route path="requests/create" element={<AdminReliefRequestFormPage />} />
         <Route path="requests/:requestId" element={<AdminReliefRequestDetailPage />} />
+        <Route path="requests/:requestId/edit" element={<AdminReliefRequestFormPage />} />
         <Route path="donations" element={<DonationsListPage />} />
         <Route path="donations/:donationId" element={<DonationDetailPage />} />
         <Route path="campaigns" element={<CampaignsListPage />} />
+        <Route path="campaigns/:campaignId/open-mail" element={<AdminCampaignOpenMailPage />} />
+        <Route path="campaigns/:campaignId" element={<AdminCampaignDetailPage />} />
+        <Route path="staging-points" element={<AdminStagingPointsPage />} />
+        <Route path="staging-points/:pointId" element={<AdminStagingPointDetailPage />} />
         <Route path="users" element={<UsersListPage />} />
       </Route>
     </Routes>

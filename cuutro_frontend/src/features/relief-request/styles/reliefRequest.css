@@ -145,6 +145,11 @@
 .rr-upload-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;color:#1f5132;font-weight:700}
 .rr-upload-btn{position:relative;display:inline-flex;align-items:center;gap:8px;border:1px solid #c6dfcf;background:#eef9f2;color:#165a35;border-radius:10px;padding:9px 12px;font-weight:700;cursor:pointer}
 .rr-upload-btn input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer}
+.rr-upload-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rr-upload-actions .rr-upload-btn{flex-shrink:0}
+.rr-upload-row{display:flex;align-items:center;gap:8px;flex:1 1 320px}
+.rr-upload-row input{border:1px solid #d0e4d7;background:#fff;border-radius:10px;padding:0 11px;color:#334155;outline:none;width:100%;font:inherit;height:44px;box-sizing:border-box}
+.rr-upload-row .rr-btn{height:44px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;flex-shrink:0;box-sizing:border-box}
 .rr-thumb-grid{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
 .rr-thumb-card{position:relative;border:1px solid #d7e9de;border-radius:10px;overflow:hidden;background:#fff}
 .rr-thumb-remove{position:absolute;top:6px;right:6px;width:22px;height:22px;border:0;border-radius:999px;background:rgba(15,23,42,.74);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;z-index:2}

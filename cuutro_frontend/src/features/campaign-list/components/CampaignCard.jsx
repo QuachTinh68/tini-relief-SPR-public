@@ -8,10 +8,17 @@ import {
   getRemainingDaysLabel,
 } from '../utils/campaignListUtils'
 
+function statusChipClass(statusCode) {
+  const raw = String(statusCode || '').toUpperCase()
+  const mod = raw.replace(/_/g, '-').toLowerCase()
+  return mod ? `cl-status-chip cl-status-chip--${mod}` : 'cl-status-chip'
+}
+
 function CampaignCard({ campaign }) {
   const progress = getProgress(campaign.received, campaign.requested)
   const hasImage = Boolean(campaign.image)
   const hasUrgency = typeof campaign.urgency === 'string' && campaign.urgency.trim().length > 0
+  const hasStatus = typeof campaign.status === 'string' && campaign.status.trim().length > 0
 
   const detailPath = `/campaigns/${campaign.id}`
 
@@ -26,6 +33,11 @@ function CampaignCard({ campaign }) {
         style={hasImage ? { backgroundImage: `url(${campaign.image})` } : undefined}
       >
         <div className="cl-overlay-row">
+          {hasStatus ? (
+            <span className={statusChipClass(campaign.statusCode)}>{campaign.status}</span>
+          ) : (
+            <span />
+          )}
           {hasUrgency ? <span className="cl-urgency-chip">Mức ưu tiên: {campaign.urgency}</span> : null}
         </div>
       </div>

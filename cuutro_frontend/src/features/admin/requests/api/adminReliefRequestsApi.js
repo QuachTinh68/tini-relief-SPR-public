@@ -41,6 +41,9 @@ function normalizeEvidence(raw) {
     fileUrl: raw?.fileUrl || '',
     mimeType: raw?.mimeType || '',
     fileName: raw?.fileName || '',
+    fileSize: raw?.fileSize != null ? Number(raw.fileSize) : null,
+    uploadedBy: raw?.uploadedBy || '',
+    uploadedAt: raw?.uploadedAt || null,
   }
 }
 
@@ -110,9 +113,12 @@ export async function fetchAdminReliefRequestDetail(requestId) {
     code: data?.code || '',
     title: data?.title || '',
     description: data?.description || '',
+    sourceChannel: data?.sourceChannel || 'MANUAL',
     requesterName: data?.requesterName || '',
     contactPhone: data?.contactPhone || '',
     contactEmail: data?.contactEmail || '',
+    contactAddress: data?.contactAddress || '',
+    contactNote: data?.contactNote || '',
     senderType: data?.senderType || 'individual',
     addressText: data?.addressText || '',
     affectedPeople: Number(data?.affectedPeople || 0),
@@ -130,6 +136,9 @@ export async function fetchAdminReliefRequestDetail(requestId) {
     duplicateOfId: data?.duplicateOfId ? String(data.duplicateOfId) : '',
     displayLevel: data?.displayLevel || '',
     incidentType: data?.incidentType || '',
+    locationNote: data?.locationNote || '',
+    deadline: data?.deadline || '',
+    vulnerableGroups: Array.isArray(data?.vulnerableGroups) ? data.vulnerableGroups : [],
     createdAt: data?.createdAt || null,
     updatedAt: data?.updatedAt || null,
     needs: Array.isArray(data?.needs) ? data.needs.map(normalizeNeed) : [],
@@ -141,6 +150,22 @@ export async function fetchAdminReliefRequestDetail(requestId) {
     verification: normalizeVerification(data?.verification),
     linkedCampaign: normalizeLinkedCampaign(data?.linkedCampaign),
   }
+}
+
+export async function createAdminReliefRequest(payload) {
+  return authFetchJson('/api/admin/requests', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+}
+
+export async function updateAdminReliefRequest(requestId, payload) {
+  return authFetchJson(`/api/admin/requests/${requestId}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
 }
 
 export async function updateAdminReliefRequestStatus(requestId, statusCode, reason = '') {

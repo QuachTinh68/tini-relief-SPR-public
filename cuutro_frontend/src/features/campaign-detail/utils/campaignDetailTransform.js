@@ -151,6 +151,9 @@ function buildVehicleResource(need) {
 
 export function buildFallbackCampaignDetail() {
   return {
+    statusCode: '',
+    publicSlug: '',
+    fundraisingEndAt: null,
     campaign: {
       title: '',
       subtitle: '',
@@ -210,6 +213,9 @@ export function mapCampaignDetailResponse(payload) {
   }
 
   return {
+    statusCode: String(payload.status || '').toUpperCase(),
+    publicSlug: payload.publicSlug || '',
+    fundraisingEndAt: payload.fundraisingEndAt ?? null,
     campaign,
     needs: needs.map(buildNeedRow),
     storyParagraphs: payload.story ? [payload.story] : [],

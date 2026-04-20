@@ -73,6 +73,51 @@ public class MailService {
         }
     }
 
+    /**
+     * Gửi email dạng text thuần (nội dung nội bộ / thông báo chiến dịch).
+     */
+    public void sendPlainText(String recipientEmail, String subject, String body) {
+        String resolvedUsername = firstNonBlank(mailUsername, System.getenv("MAIL_USERNAME"));
+        String resolvedPassword = firstNonBlank(mailPassword, System.getenv("MAIL_PASSWORD"));
+
+        boolean hasUser = resolvedUsername != null && !resolvedUsername.isBlank();
+        boolean hasPass = resolvedPassword != null && !resolvedPassword.isBlank();
+
+        if (!hasUser || !hasPass) {
+            String msg;
+            if (!hasUser && !hasPass) {
+                msg = "Hệ thống email chưa được cấu hình (thiếu MAIL_USERNAME và MAIL_PASSWORD).";
+            } else if (!hasUser) {
+                msg = "Hệ thống email chưa được cấu hình (thiếu MAIL_USERNAME).";
+            } else {
+                msg = "Hệ thống email chưa được cấu hình (thiếu MAIL_PASSWORD).";
+            }
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, msg);
+        }
+
+        SimpleMailMessage message = new SimpleMailMessage();
+        if (fromEmail != null && !fromEmail.isBlank()) {
+            message.setFrom(fromEmail);
+        }
+        message.setTo(recipientEmail);
+        message.setSubject(subject);
+        message.setText(body);
+
+        try {
+            mailSender.send(message);
+        } catch (MailAuthenticationException ex) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    "Xác thực tài khoản gửi mail thất bại. Vui lòng kiểm tra MAIL_USERNAME/MAIL_PASSWORD."
+            );
+        } catch (MailException ex) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    "Không thể gửi email lúc này. Vui lòng thử lại sau."
+            );
+        }
+    }
+
     private String firstNonBlank(String a, String b) {
         if (a != null && !a.isBlank()) return a;
         if (b != null && !b.isBlank()) return b;

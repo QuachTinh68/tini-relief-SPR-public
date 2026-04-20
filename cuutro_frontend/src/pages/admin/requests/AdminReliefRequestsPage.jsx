@@ -36,7 +36,6 @@ export default function AdminReliefRequestsPage() {
   }, [listQuery.data?.size, listQuery.data?.total])
 
   const stats = listQuery.data?.stats || {}
-  const firstId = listQuery.data?.items?.[0]?.id
 
   if (listQuery.isPending) {
     return (
@@ -69,10 +68,9 @@ export default function AdminReliefRequestsPage() {
             <button
               type="button"
               className="btn btn-primary"
-              disabled={!firstId}
-              onClick={() => firstId && navigate(`/admin/requests/${firstId}`)}
+              onClick={() => navigate('/admin/requests/create')}
             >
-              Mở trang xử lý
+              Thêm yêu cầu
             </button>
           </div>
         </header>

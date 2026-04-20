@@ -9,6 +9,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.server.ResponseStatusException;
 
 @RestControllerAdvice
@@ -37,5 +38,13 @@ public class GlobalExceptionHandler {
         payload.put("message", ex.getReason() == null ? "Yêu cầu thất bại" : ex.getReason());
         payload.put("status", status.value());
         return ResponseEntity.status(status).body(payload);
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<Map<String, Object>> handleMaxUploadSize(MaxUploadSizeExceededException ex) {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("message", "Tệp quá lớn. Mỗi tệp tối đa 30MB.");
+        payload.put("status", HttpStatus.PAYLOAD_TOO_LARGE.value());
+        return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(payload);
     }
 }

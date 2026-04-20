@@ -1,0 +1,601 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản lý chiến dịch đang mở</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    :root{
+      --bg:#f6fbf8;--card:#fff;--line:#d7e9de;--text:#132238;--muted:#5e6f89;
+      --primary:#16a34a;--primary-dark:#15803d;--primary-soft:#e7f8ed;
+      --blue:#2563eb;--blue-soft:#eef5ff;--amber:#d97706;--amber-soft:#fff4e8;
+      --red:#dc2626;--red-soft:#feeeee;--violet:#7c3aed;--violet-soft:#f3edff;
+      --shadow:0 18px 40px rgba(22,163,74,.09);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:linear-gradient(180deg,#fcfffd 0%,var(--bg) 100%);font-family:Inter,system-ui,sans-serif;color:var(--text)}
+    button,input,select,textarea{font:inherit}
+    a{text-decoration:none;color:inherit}
+    .page{max-width:1480px;margin:0 auto;padding:24px 18px 40px}
+    .topbar{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px}
+    .eyebrow{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--primary);margin-bottom:8px}
+    h1{margin:0 0 8px;font-size:34px;line-height:1.08}
+    .topbar p{margin:0;max-width:980px;color:var(--muted);line-height:1.6}
+    .actions{display:flex;gap:10px;flex-wrap:wrap}
+    .btn{border:0;border-radius:12px;padding:10px 14px;font-weight:800;cursor:pointer;transition:.18s ease;display:inline-flex;align-items:center;gap:8px}
+    .btn:hover{transform:translateY(-1px)}
+    .btn-primary{background:linear-gradient(90deg,var(--primary),var(--primary-dark));color:#fff}
+    .btn-light{background:#fff;border:1px solid var(--line);color:#334155}
+    .btn-amber{background:#fff;border:1px solid #efd39b;color:#8a5a00}
+    .btn-blue{background:var(--blue);color:#fff}
+    .kpi-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}
+    .kpi-card,.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+    .kpi-card{padding:14px 16px}
+    .kpi-label{font-size:12px;color:var(--muted);margin-bottom:8px}
+    .kpi-value{font-size:30px;font-weight:800;line-height:1;margin-bottom:6px;color:#163125}
+    .kpi-meta{font-size:12px;color:#64748b}
+    .layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(360px,.95fr);gap:18px}
+    .panel{padding:18px}
+    .section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+    .section-head h2{margin:0 0 6px;font-size:22px}
+    .lead{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+    .toolbar{display:grid;grid-template-columns:1.3fr repeat(3,220px);gap:10px;margin-bottom:12px}
+    .search-wrap{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:0 12px}
+    .search-wrap input{border:0;background:transparent;padding:12px 0;outline:none}
+    .search-wrap:focus-within,input:focus,select:focus,textarea:focus{border-color:#9fd8b3;box-shadow:0 0 0 3px rgba(22,163,74,.12)}
+    select,input,textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px;color:#334155;outline:none}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    .tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 12px;font-weight:800;color:#475569;cursor:pointer}
+    .tab.active{background:var(--primary-soft);color:#166534;border-color:#c8dbcf}
+    .table-wrap{overflow:auto}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:12px 10px;border-bottom:1px solid #eef3ef;text-align:left;vertical-align:top}
+    th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#6b7b91}
+    tr.campaign-row{cursor:pointer}
+    tr.campaign-row:hover{background:#fbfefc}
+    .campaign-title{font-size:15px;font-weight:800;margin-bottom:4px}
+    .sub{font-size:12px;color:var(--muted);line-height:1.55}
+    .money{font-size:13px;font-weight:800}
+    .mini-dot{margin:0 5px;color:#cbd5e1}
+    .badge{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800}
+    .badge.open{background:var(--primary-soft);color:#166534}
+    .badge.closed-funding{background:var(--amber-soft);color:#a16207}
+    .badge.operating{background:var(--violet-soft);color:#6d28d9}
+    .badge.blue{background:var(--blue-soft);color:#1d4ed8}
+    .badge.red{background:var(--red-soft);color:#b91c1c}
+    .priority{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:800}
+    .priority.high{background:#fee2e2;color:#b91c1c}
+    .priority.medium{background:#fff4e8;color:#a16207}
+    .priority.low{background:#eef2f7;color:#475569}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .card{border:1px solid var(--line);border-radius:18px;padding:14px;background:#fbfefc;cursor:pointer;transition:.18s ease}
+    .card:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(15,23,42,.08)}
+    .card h3{margin:0 0 8px;font-size:16px}
+    .meta-row{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:10px}
+    .progress{height:10px;background:#edf4ef;border-radius:999px;overflow:hidden}
+    .progress > span{display:block;height:100%;background:linear-gradient(90deg,var(--primary),#22c55e)}
+    .drawer-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+    .drawer-top h3{margin:0 0 6px;font-size:24px}
+    .info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+    .info-item{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fbfefc}
+    .info-item span{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+    .info-item strong{font-size:14px}
+    .split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .module{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fff}
+    .module h4{margin:0 0 10px;font-size:16px}
+    .list{display:grid;gap:10px}
+    .item{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fbfefc}
+    .item strong{display:block;margin-bottom:3px;font-size:13px}
+    .item small{color:var(--muted);line-height:1.5}
+    .row-between{display:flex;justify-content:space-between;gap:10px;align-items:center}
+    .timeline{display:grid;gap:12px}
+    .timeline-item{position:relative;padding-left:16px}
+    .timeline-item::before{content:"";position:absolute;left:0;top:4px;bottom:-10px;width:2px;background:#dcebdc}
+    .timeline-item::after{content:"";position:absolute;left:-4px;top:3px;width:10px;height:10px;border-radius:50%;background:var(--primary)}
+    .timeline-item:last-child::before{display:none}
+    .alert{padding:12px 14px;border-radius:14px;border:1px solid #f1dfb7;background:#fff9ee;color:#8a5a00;font-size:13px;line-height:1.55}
+    .quick-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+    .footer-nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px}
+    .empty{padding:22px;border:1px dashed var(--line);border-radius:16px;text-align:center;color:var(--muted);background:#fbfefc}
+    @media (max-width:1240px){
+      .layout{grid-template-columns:1fr}
+      .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .toolbar{grid-template-columns:1fr 1fr}
+    }
+    @media (max-width:840px){
+      .kpi-grid,.grid,.split,.info-grid,.toolbar{grid-template-columns:1fr}
+      h1{font-size:28px}
+      .page{padding:16px}
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <div>
+        <div class="eyebrow">Campaign Operations</div>
+        <h1>Quản lý chiến dịch đang mở</h1>
+        <p>
+          Màn hình này dành cho các chiến dịch đang nhận ủng hộ hoặc đang vận hành thực địa. Trọng tâm là theo dõi tiến độ nhu cầu,
+          xác nhận đóng góp, điều phối từ điểm tập kết tới điểm cứu trợ, phân công volunteer và xử lý cảnh báo vận hành trong ngày.
+        </p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-light" href="admin-campaign-open-closed-index.html"><i class="fa-solid fa-house"></i> Tổng quan</a>
+        <a class="btn btn-light" href="admin-campaign-manager(1).html"><i class="fa-solid fa-link"></i> Giao diện hiện có</a>
+        <button class="btn btn-amber" id="btnDailyDigest"><i class="fa-solid fa-bell"></i> Gửi cập nhật cho lãnh đạo</button>
+        <button class="btn btn-primary" id="btnCreateDispatch"><i class="fa-solid fa-truck"></i> Tạo phiếu điều phối</button>
+      </div>
+    </div>
+
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <div class="layout">
+      <section class="panel">
+        <div class="section-head">
+          <div>
+            <h2>Danh sách chiến dịch đang mở</h2>
+            <p class="lead">Lọc theo pha chiến dịch để điều hành nhanh: đang kêu gọi, đã khóa gây quỹ nhưng còn xử lý xác nhận, hoặc đang vận hành hiện trường.</p>
+          </div>
+          <span class="badge blue" id="resultBadge">0 chiến dịch</span>
+        </div>
+
+        <div class="tabs" id="tabs"></div>
+
+        <div class="toolbar">
+          <div class="search-wrap">
+            <i class="fa-solid fa-magnifying-glass" style="color:#64748b"></i>
+            <input id="searchInput" type="text" placeholder="Tìm theo tên, mã chiến dịch, địa bàn..." />
+          </div>
+          <select id="areaFilter">
+            <option value="ALL">Tất cả địa bàn</option>
+          </select>
+          <select id="priorityFilter">
+            <option value="ALL">Tất cả mức ưu tiên</option>
+            <option value="high">Khẩn cấp / cao</option>
+            <option value="medium">Trung bình</option>
+            <option value="low">Thấp</option>
+          </select>
+          <select id="warningFilter">
+            <option value="ALL">Tất cả cảnh báo</option>
+            <option value="alert">Có cảnh báo</option>
+            <option value="clean">Ổn định</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Chiến dịch</th>
+                <th>Địa bàn</th>
+                <th>Tiến độ</th>
+                <th>Điều phối hôm nay</th>
+                <th>Volunteer</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="campaignTable"></tbody>
+          </table>
+        </div>
+
+        <div class="grid" id="campaignCards" style="margin-top:14px"></div>
+      </section>
+
+      <aside class="panel" id="detailPanel">
+        <div class="empty">Chọn một chiến dịch ở danh sách bên trái để xem điều phối, kho, báo cáo hiện trường và các thao tác vận hành.</div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const campaigns = [
+      {
+        id:"cd-401", code:"CD-2401", name:"Hỗ trợ Phước Sơn sau chia cắt 02/2026", area:"Quảng Nam", district:"Phước Sơn",
+        status:"FUNDRAISING_OPEN", phaseLabel:"Đang kêu gọi", priority:"high",
+        targetValue:245000000, verifiedValue:181500000, pendingConfirm:11, dispatchToday:4, volunteers:18, alerts:2,
+        stagingPoints:3, reliefPoints:2, donors:246, deadline:"28/02/2026", requestCode:"YC-1802",
+        summary:"Cần vật phẩm thiết yếu và ngân sách vận chuyển cho 7 thôn bị chia cắt.",
+        needs:[
+          {name:"Nước sạch", progress:72, done:"3.600 / 5.000 lít", type:"Hiện vật"},
+          {name:"Túi an sinh", progress:64, done:"320 / 500 phần", type:"Hiện vật"},
+          {name:"Ngân sách cầu tạm", progress:58, done:"29 / 50 triệu", type:"Hiện kim"}
+        ],
+        donations:[
+          {title:"12 đơn ủng hộ đang chờ xác nhận chứng từ", note:"8 hiện vật, 3 hiện kim, 1 tài sản mượn"},
+          {title:"3 nhà hảo tâm xin đổi điểm giao", note:"Cần cập nhật lại volunteer tiếp nhận"},
+          {title:"1 phiếu nghi trùng", note:"Mã ủng hộ UH-8812 cần kiểm tra"}
+        ],
+        dispatch:[
+          {title:"Chuyến HN-04", note:"Điểm tập kết Nam Đông → Điểm cứu trợ Phước Kim • 09:30"},
+          {title:"Chuyến HN-05", note:"Chờ đủ 120 thùng mì để xuất kho lúc 14:00"},
+          {title:"Cảnh báo thiếu áo phao", note:"Thiếu 40 chiếc theo ngưỡng an toàn đêm nay"}
+        ],
+        volunteersFeed:[
+          {title:"Ca sáng 8/12 đã đủ người", note:"06 volunteer tiếp nhận, 02 tài xế, 01 điều phối"},
+          {title:"Thiếu 2 volunteer bốc xếp ca chiều", note:"Ưu tiên người khu vực Nam Đông"},
+          {title:"1 báo cáo hiện trường chờ duyệt", note:"Gửi bởi Nguyễn Văn Bình lúc 11:20"}
+        ],
+        timeline:[
+          {time:"08:15", event:"Admin xác nhận 4 khoản ủng hộ hiện kim"},
+          {time:"10:05", event:"Volunteer cập nhật tồn kho nước sạch tại điểm tập kết số 2"},
+          {time:"11:20", event:"Báo cáo hiện trường về tình trạng cô lập 2 cầu tràn"},
+          {time:"13:00", event:"Chuẩn bị phiếu điều phối chuyến HN-05"}
+        ]
+      },
+      {
+        id:"cd-402", code:"CD-2402", name:"Phú Mậu vượt triều cường 02/2026", area:"Huế", district:"Phú Vang",
+        status:"FUNDRAISING_CLOSED", phaseLabel:"Khóa gây quỹ, đang xử lý", priority:"medium",
+        targetValue:160000000, verifiedValue:154000000, pendingConfirm:5, dispatchToday:3, volunteers:12, alerts:1,
+        stagingPoints:2, reliefPoints:3, donors:189, deadline:"24/02/2026", requestCode:"YC-1719",
+        summary:"Đã khóa gây quỹ, tập trung điều phối và xác nhận các đơn hiện vật đến trễ.",
+        needs:[
+          {name:"Bộ vệ sinh gia đình", progress:96, done:"480 / 500 bộ", type:"Hiện vật"},
+          {name:"Ngân sách vệ sinh môi trường", progress:100, done:"35 / 35 triệu", type:"Hiện kim"},
+          {name:"Bơm thoát nước", progress:88, done:"7 / 8 máy", type:"Tài sản mượn"}
+        ],
+        donations:[
+          {title:"5 đơn còn chờ xác nhận", note:"Chủ yếu do thiếu ảnh giao nhận"},
+          {title:"2 khoản cần đối soát quy đổi", note:"Ủng hộ tiền thay vật phẩm theo cấu hình chiến dịch"},
+          {title:"1 yêu cầu hoàn trả bơm", note:"Hẹn bàn giao lại vào 26/02"}
+        ],
+        dispatch:[
+          {title:"Chuyến PM-02", note:"Điểm tập kết Thuận An → Phú Mậu, đã xuất kho 10:00"},
+          {title:"Chuyến PM-03", note:"Đang chờ xác nhận người nhận cuối"},
+          {title:"Kho vật phẩm khô còn 8% dư", note:"Đề xuất điều chuyển sang chiến dịch lân cận"}
+        ],
+        volunteersFeed:[
+          {title:"Lịch phát quà tối nay đã chốt", note:"04 volunteer phụ trách 2 cụm dân cư"},
+          {title:"01 báo cáo trễ hạn", note:"Tổ số 3 chưa nộp ảnh bàn giao cuối ngày"},
+          {title:"1 volunteer xin đổi ca", note:"Cần duyệt để không hẫng nhân lực"}
+        ],
+        timeline:[
+          {time:"09:00", event:"Khóa nhận ủng hộ mới"},
+          {time:"10:10", event:"Xuất 120 bộ vệ sinh về điểm cứu trợ số 1"},
+          {time:"11:45", event:"Phát hiện 1 hồ sơ thiếu chứng từ giao nhận"},
+          {time:"15:30", event:"Chuẩn bị phương án điều chuyển vật phẩm dư"}
+        ]
+      },
+      {
+        id:"cd-403", code:"CD-2403", name:"Cứu trợ Hòa Bắc vùng cô lập 02/2026", area:"Đà Nẵng", district:"Hòa Vang",
+        status:"OPERATING", phaseLabel:"Đang vận hành hiện trường", priority:"high",
+        targetValue:310000000, verifiedValue:309000000, pendingConfirm:2, dispatchToday:6, volunteers:24, alerts:3,
+        stagingPoints:4, reliefPoints:5, donors:332, deadline:"05/03/2026", requestCode:"YC-1826",
+        summary:"Chiến dịch chuyển sang vận hành hiện trường, cần theo dõi nhịp điều phối và an toàn volunteer.",
+        needs:[
+          {name:"Suất ăn nóng", progress:82, done:"4.100 / 5.000 suất", type:"Dịch vụ"},
+          {name:"Thuốc men cơ bản", progress:91, done:"91 / 100 thùng", type:"Hiện vật"},
+          {name:"Áo mưa, đèn pin", progress:100, done:"đủ nhu cầu", type:"Hiện vật"}
+        ],
+        donations:[
+          {title:"2 đơn tài sản mượn đã tiếp nhận", note:"Máy phát điện và 1 xuồng composite"},
+          {title:"1 khoản hiện kim cần xác nhận cuối", note:"Chờ sao kê ngân hàng lúc 16:00"},
+          {title:"Không phát sinh ủng hộ nghi ngờ", note:"Dòng tiền hiện ổn định"}
+        ],
+        dispatch:[
+          {title:"Chuyến HB-08", note:"Đang di chuyển tới thôn Tà Lang • ETA 17:20"},
+          {title:"Thiếu 1 lái xe dự phòng", note:"Cần gọi đội hậu cần ngay"},
+          {title:"Tồn kho thuốc giảm đau dưới ngưỡng", note:"Đề xuất mua bù hoặc điều chuyển"}
+        ],
+        volunteersFeed:[
+          {title:"Báo cáo an toàn hiện trường mức vàng", note:"Mưa lớn trở lại sau 16:00"},
+          {title:"3 báo cáo GPS đã duyệt", note:"Có đủ ảnh và biên bản phát quà"},
+          {title:"1 tài sản mượn chuẩn bị bàn giao nội bộ", note:"Máy phát điện sang điểm cứu trợ số 4"}
+        ],
+        timeline:[
+          {time:"07:40", event:"Kích hoạt ca vận hành ngày 3"},
+          {time:"09:15", event:"Giao 1.200 suất ăn cho 3 điểm cứu trợ"},
+          {time:"12:50", event:"Báo cáo thiếu thuốc men tại điểm số 2"},
+          {time:"16:20", event:"Cảnh báo thời tiết xấu và điều chỉnh lịch giao tối"}
+        ]
+      },
+      {
+        id:"cd-404", code:"CD-2404", name:"Tiếp sức Hải Lăng khu tái định cư 02/2026", area:"Quảng Trị", district:"Hải Lăng",
+        status:"FUNDRAISING_OPEN", phaseLabel:"Đang kêu gọi", priority:"low",
+        targetValue:98000000, verifiedValue:42600000, pendingConfirm:3, dispatchToday:1, volunteers:7, alerts:0,
+        stagingPoints:1, reliefPoints:2, donors:94, deadline:"02/03/2026", requestCode:"YC-1835",
+        summary:"Chiến dịch quy mô vừa, ưu tiên duy trì tiến độ kêu gọi và chuẩn bị phân bổ vật phẩm học tập.",
+        needs:[
+          {name:"Bàn học mini", progress:41, done:"82 / 200 bộ", type:"Hiện vật"},
+          {name:"Quỹ học tập 3 tháng", progress:46, done:"23 / 50 triệu", type:"Hiện kim"},
+          {name:"Bộ vệ sinh cá nhân", progress:38, done:"76 / 200 bộ", type:"Hiện vật"}
+        ],
+        donations:[
+          {title:"3 đơn đang chờ xác nhận", note:"2 chuyển khoản, 1 hiện vật"},
+          {title:"0 đơn nghi ngờ", note:"Không có bất thường trong 48 giờ qua"},
+          {title:"1 email xin tài trợ doanh nghiệp", note:"Chờ admin duyệt phản hồi"}
+        ],
+        dispatch:[
+          {title:"Chưa đến pha điều phối cao điểm", note:"Hàng tại kho vẫn đủ tiếp nhận"},
+          {title:"1 lịch khảo sát địa điểm phát", note:"Volunteer đi lúc 15:00"},
+          {title:"Không có cảnh báo tồn kho", note:"Ngưỡng dự phòng đang an toàn"}
+        ],
+        volunteersFeed:[
+          {title:"Đủ người cho khảo sát tuần này", note:"02 volunteer, 01 cộng tác viên địa phương"},
+          {title:"Chưa có báo cáo trễ hạn", note:"Tuần vận hành ổn định"},
+          {title:"Cần chốt kịch bản mở rộng", note:"Nếu vượt 70% quỹ mục tiêu"}
+        ],
+        timeline:[
+          {time:"08:00", event:"Mở lại chiến dịch sau khi cập nhật ảnh đại diện"},
+          {time:"10:45", event:"Ghi nhận 2 khoản ủng hộ mới"},
+          {time:"14:00", event:"Gửi thư ngỏ cho 8 nhà tài trợ doanh nghiệp"},
+          {time:"15:00", event:"Khảo sát điểm phát quà đợt 1"}
+        ]
+      }
+    ];
+
+    const statusMap = {
+      "ALL": {label:"Tất cả", cls:"blue"},
+      "FUNDRAISING_OPEN": {label:"Đang kêu gọi", cls:"open"},
+      "FUNDRAISING_CLOSED": {label:"Khóa gây quỹ", cls:"closed-funding"},
+      "OPERATING": {label:"Đang vận hành", cls:"operating"}
+    };
+
+    const tabs = ["ALL","FUNDRAISING_OPEN","FUNDRAISING_CLOSED","OPERATING"];
+    let currentTab = "ALL";
+    let currentId = campaigns[0].id;
+
+    const $ = (id)=>document.getElementById(id);
+    const fmtMoney = (n)=> new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND',maximumFractionDigits:0}).format(n);
+    const pct = (v,t)=> Math.min(100, Math.round((v/t)*100 || 0));
+
+    function renderKpis(){
+      const list = filteredCampaigns();
+      const totalPending = list.reduce((s,x)=>s+x.pendingConfirm,0);
+      const totalDispatch = list.reduce((s,x)=>s+x.dispatchToday,0);
+      const totalAlerts = list.reduce((s,x)=>s+x.alerts,0);
+      const operatingCount = list.filter(x=>x.status==="OPERATING").length;
+      const openCount = list.filter(x=>x.status==="FUNDRAISING_OPEN").length;
+      const verified = list.reduce((s,x)=>s+x.verifiedValue,0);
+      $('kpiGrid').innerHTML = [
+        {label:"Chiến dịch đang kêu gọi", value:openCount, meta:"Cần theo dõi tốc độ đạt nhu cầu"},
+        {label:"Chiến dịch đang vận hành", value:operatingCount, meta:"Theo dõi điều phối và báo cáo hiện trường"},
+        {label:"Ủng hộ chờ xác nhận", value:totalPending, meta:"Ưu tiên xử lý trong ngày"},
+        {label:"Phiếu điều phối hôm nay", value:totalDispatch, meta:"Gồm xuất kho và bàn giao nội bộ"},
+        {label:"Tổng giá trị đã xác nhận", value:fmtMoney(verified), meta:(totalAlerts? totalAlerts + " cảnh báo đang mở":"Không có cảnh báo nghiêm trọng")}
+      ].map(k=>`
+        <article class="kpi-card">
+          <div class="kpi-label">${k.label}</div>
+          <div class="kpi-value">${k.value}</div>
+          <div class="kpi-meta">${k.meta}</div>
+        </article>
+      `).join('');
+    }
+
+    function renderTabs(){
+      $('tabs').innerHTML = tabs.map(tab=>{
+        const info = statusMap[tab];
+        return `<button class="tab ${tab===currentTab?'active':''}" data-tab="${tab}">${info.label}</button>`;
+      }).join('');
+      document.querySelectorAll('.tab').forEach(btn => btn.onclick = ()=>{
+        currentTab = btn.dataset.tab;
+        renderAll();
+      });
+    }
+
+    function renderAreaFilter(){
+      const areas = [...new Set(campaigns.map(x=>x.area))];
+      $('areaFilter').innerHTML = `<option value="ALL">Tất cả địa bàn</option>` + areas.map(a=>`<option value="${a}">${a}</option>`).join('');
+    }
+
+    function filteredCampaigns(){
+      const q = $('searchInput').value.trim().toLowerCase();
+      const area = $('areaFilter').value;
+      const prio = $('priorityFilter').value;
+      const warn = $('warningFilter').value;
+      return campaigns.filter(c=>{
+        const textOk = !q || [c.name,c.code,c.area,c.district,c.requestCode].join(' ').toLowerCase().includes(q);
+        const tabOk = currentTab==="ALL" || c.status===currentTab;
+        const areaOk = area==="ALL" || c.area===area;
+        const prioOk = prio==="ALL" || c.priority===prio || (prio==="high" && c.priority==="high");
+        const warnOk = warn==="ALL" || (warn==="alert" ? c.alerts>0 : c.alerts===0);
+        return textOk && tabOk && areaOk && prioOk && warnOk;
+      });
+    }
+
+    function priorityHtml(p){
+      return `<span class="priority ${p}">${p==='high'?'Khẩn cấp / cao':p==='medium'?'Trung bình':'Thấp'}</span>`;
+    }
+
+    function renderTable(){
+      const rows = filteredCampaigns();
+      $('resultBadge').textContent = `${rows.length} chiến dịch`;
+      $('campaignTable').innerHTML = rows.map(c=>{
+        const progress = pct(c.verifiedValue,c.targetValue);
+        return `
+          <tr class="campaign-row" data-id="${c.id}">
+            <td>
+              <div class="campaign-title">${c.name}</div>
+              <div class="sub">Mã ${c.code}<span class="mini-dot">•</span>Yêu cầu gốc ${c.requestCode}<span class="mini-dot">•</span>${priorityHtml(c.priority)}</div>
+            </td>
+            <td>
+              <div>${c.area}</div>
+              <div class="sub">${c.district}</div>
+            </td>
+            <td>
+              <div class="money">${fmtMoney(c.verifiedValue)} / ${fmtMoney(c.targetValue)}</div>
+              <div class="sub" style="margin:6px 0">${progress}% tiến độ tài chính</div>
+              <div class="progress"><span style="width:${progress}%"></span></div>
+            </td>
+            <td>
+              <div class="money">${c.dispatchToday} chuyến</div>
+              <div class="sub">${c.stagingPoints} điểm tập kết • ${c.reliefPoints} điểm cứu trợ</div>
+            </td>
+            <td>
+              <div class="money">${c.volunteers} người</div>
+              <div class="sub">${c.pendingConfirm} ủng hộ chờ xác nhận</div>
+            </td>
+            <td>
+              <span class="badge ${statusMap[c.status].cls}">${statusMap[c.status].label}</span>
+              <div class="sub" style="margin-top:8px">${c.alerts ? c.alerts + ' cảnh báo mở' : 'Ổn định'}</div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      document.querySelectorAll('.campaign-row').forEach(row => row.onclick = ()=>{
+        currentId = row.dataset.id;
+        renderDetail();
+      });
+    }
+
+    function renderCards(){
+      const rows = filteredCampaigns();
+      $('campaignCards').innerHTML = rows.map(c=>{
+        const progress = pct(c.verifiedValue,c.targetValue);
+        return `
+          <article class="card" data-id="${c.id}">
+            <div class="row-between">
+              <span class="badge ${statusMap[c.status].cls}">${statusMap[c.status].label}</span>
+              ${priorityHtml(c.priority)}
+            </div>
+            <h3>${c.name}</h3>
+            <div class="sub">${c.area} • ${c.district}</div>
+            <div class="sub" style="margin-top:10px">${c.summary}</div>
+            <div class="meta-row">
+              <strong>${progress}%</strong>
+              <small class="sub">Hạn đích ${c.deadline}</small>
+            </div>
+            <div class="progress" style="margin-top:8px"><span style="width:${progress}%"></span></div>
+            <div class="meta-row" style="margin-top:10px">
+              <div class="sub"><strong style="color:#0f172a">${c.dispatchToday}</strong> điều phối hôm nay</div>
+              <div class="sub"><strong style="color:#0f172a">${c.pendingConfirm}</strong> chờ xác nhận</div>
+            </div>
+          </article>
+        `;
+      }).join('');
+      document.querySelectorAll('.card').forEach(card => card.onclick = ()=>{
+        currentId = card.dataset.id;
+        renderDetail();
+      });
+    }
+
+    function renderDetail(){
+      const c = campaigns.find(x=>x.id===currentId) || filteredCampaigns()[0];
+      if(!c){ $('detailPanel').innerHTML = `<div class="empty">Không có dữ liệu phù hợp bộ lọc hiện tại.</div>`; return; }
+      const progress = pct(c.verifiedValue,c.targetValue);
+      $('detailPanel').innerHTML = `
+        <div class="drawer-top">
+          <div>
+            <h3>${c.name}</h3>
+            <p class="lead">Theo dõi realtime nhu cầu, ủng hộ, điều phối, nhân lực và báo cáo hiện trường trong cùng một màn hình.</p>
+          </div>
+          <span class="badge ${statusMap[c.status].cls}">${statusMap[c.status].label}</span>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-item"><span>Mã chiến dịch</span><strong>${c.code}</strong></div>
+          <div class="info-item"><span>Yêu cầu gốc</span><strong>${c.requestCode}</strong></div>
+          <div class="info-item"><span>Địa bàn</span><strong>${c.area} • ${c.district}</strong></div>
+          <div class="info-item"><span>Deadline</span><strong>${c.deadline}</strong></div>
+          <div class="info-item"><span>Đã xác nhận</span><strong>${fmtMoney(c.verifiedValue)}</strong></div>
+          <div class="info-item"><span>Mục tiêu</span><strong>${fmtMoney(c.targetValue)} • ${progress}%</strong></div>
+        </div>
+
+        <div class="alert" style="margin-bottom:12px">
+          ${c.alerts ? `Hiện có ${c.alerts} cảnh báo mở. Ưu tiên xử lý các điểm nghẽn điều phối, thiếu vật phẩm hoặc báo cáo hiện trường quá hạn.` : `Chiến dịch đang ổn định. Tiếp tục theo dõi xác nhận ủng hộ, tiến độ nhu cầu và lịch điều phối.`}
+        </div>
+
+        <div class="split">
+          <section class="module">
+            <h4>Tiến độ nhu cầu</h4>
+            <div class="list">
+              ${c.needs.map(n=>`
+                <div class="item">
+                  <div class="row-between"><strong>${n.name}</strong><span class="badge blue">${n.type}</span></div>
+                  <small>${n.done}</small>
+                  <div class="progress" style="margin-top:8px"><span style="width:${n.progress}%"></span></div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="module">
+            <h4>Ủng hộ chờ xử lý</h4>
+            <div class="list">
+              ${c.donations.map(d=>`
+                <div class="item">
+                  <strong>${d.title}</strong>
+                  <small>${d.note}</small>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="module">
+            <h4>Điều phối & tồn kho</h4>
+            <div class="list">
+              ${c.dispatch.map(d=>`
+                <div class="item">
+                  <strong>${d.title}</strong>
+                  <small>${d.note}</small>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="module">
+            <h4>Volunteer & báo cáo</h4>
+            <div class="list">
+              ${c.volunteersFeed.map(v=>`
+                <div class="item">
+                  <strong>${v.title}</strong>
+                  <small>${v.note}</small>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        </div>
+
+        <section class="module" style="margin-top:12px">
+          <h4>Nhật ký vận hành trong ngày</h4>
+          <div class="timeline">
+            ${c.timeline.map(t=>`
+              <div class="timeline-item">
+                <strong>${t.time}</strong>
+                <small>${t.event}</small>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <div class="quick-actions">
+          <button class="btn btn-primary" onclick="toast('Đã mở màn hình xác nhận ủng hộ cho ${c.code}')"><i class="fa-solid fa-square-check"></i> Xác nhận ủng hộ</button>
+          <button class="btn btn-light" onclick="toast('Đã mở phiếu tồn kho/điều phối cho ${c.code}')"><i class="fa-solid fa-warehouse"></i> Tồn kho & điều phối</button>
+          <button class="btn btn-blue" onclick="toast('Đã mở danh sách nhiệm vụ volunteer cho ${c.code}')"><i class="fa-solid fa-users"></i> Phân công volunteer</button>
+          <button class="btn btn-amber" onclick="toast('Đã tạo nhắc việc lãnh đạo cho ${c.code}')"><i class="fa-solid fa-bullhorn"></i> Cập nhật lãnh đạo</button>
+        </div>
+
+        <div class="footer-nav">
+          <a class="btn btn-light" href="admin-campaign-detail-v2.html"><i class="fa-solid fa-file-lines"></i> Về màn chi tiết cũ</a>
+          <a class="btn btn-light" href="admin-campaign-closed-manager.html"><i class="fa-solid fa-flag-checkered"></i> Xem trang đã kết thúc</a>
+        </div>
+      `;
+    }
+
+    function renderAll(){
+      renderKpis();
+      renderTabs();
+      renderTable();
+      renderCards();
+      const visible = filteredCampaigns();
+      if(!visible.some(x=>x.id===currentId) && visible[0]) currentId = visible[0].id;
+      renderDetail();
+    }
+
+    function toast(message){
+      alert(message);
+    }
+
+    renderAreaFilter();
+    ['searchInput','areaFilter','priorityFilter','warningFilter'].forEach(id=>$(id).addEventListener('input', renderAll));
+    $('btnDailyDigest').onclick = ()=> toast('Đã tạo bản nháp email/tin nhắn cập nhật vận hành trong ngày.');
+    $('btnCreateDispatch').onclick = ()=> toast('Đã mở luồng tạo phiếu điều phối mới.');
+    renderAll();
+  </script>
+</body>
+</html>

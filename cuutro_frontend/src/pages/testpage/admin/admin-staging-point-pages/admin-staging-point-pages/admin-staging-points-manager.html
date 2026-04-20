@@ -1,0 +1,539 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>Quản lý điểm tập kết</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"><style>
+:root{
+  --bg:#f4fbf6;
+  --card:#ffffff;
+  --line:#d7e9de;
+  --text:#132238;
+  --muted:#5e6f89;
+  --primary:#16a34a;
+  --primary-dark:#15803d;
+  --primary-soft:#e8f8ee;
+  --blue:#2563eb;
+  --blue-soft:#edf5ff;
+  --amber:#d97706;
+  --amber-soft:#fff4e8;
+  --red:#dc2626;
+  --red-soft:#feeeee;
+  --violet:#7c3aed;
+  --violet-soft:#f3edff;
+  --shadow:0 18px 40px rgba(22,163,74,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#fff;font-family:Inter,system-ui,sans-serif;color:var(--text)}
+button,input,select,textarea{font:inherit}
+a{text-decoration:none;color:inherit}
+.page{padding:22px 18px 34px;background:#fff}
+.topbar{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--primary);margin-bottom:8px}
+.topbar h1{margin:0 0 8px;font-size:32px;line-height:1.1}
+.topbar p{margin:0;max-width:980px;color:var(--muted);line-height:1.6}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:0;border-radius:12px;padding:10px 14px;font-weight:800;cursor:pointer;transition:.18s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:#16a34a;border:1px solid #15803d;color:#fff}
+.btn-light{background:#fff;border:1px solid var(--line);color:#334155}
+.btn-amber{background:#fff;border:1px solid #efd39b;color:#8a5a00}
+.btn-red{background:#fff;border:1px solid #f0c5c5;color:#b42318}
+.btn-sm{padding:8px 11px;border-radius:10px;font-size:13px}
+.nav-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+.nav-links a{font-weight:700;color:#1f6f46}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:16px;align-items:stretch}
+.kpi-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 10px 26px rgba(22,163,74,.08)}
+.kpi-label{font-size:12px;color:var(--muted);margin-bottom:8px}
+.kpi-value{font-size:30px;font-weight:800;line-height:1;margin-bottom:6px;color:#1e3a2b}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.stack{display:grid;gap:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 10px 26px rgba(22,163,74,.08)}
+.panel h2{margin:0 0 6px;font-size:22px}
+.lead{margin:0;color:var(--muted);font-size:13px;line-height:1.55}
+.section-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px}
+.badge{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800}
+.badge.success{background:#eaf8ef;color:#166534}
+.badge.warning{background:#fff4e8;color:#a16207}
+.badge.danger{background:#feeeee;color:#b42318}
+.badge.blue{background:#edf5ff;color:#1d4ed8}
+.badge.violet{background:#f3edff;color:#6d28d9}
+.badge.muted{background:#f5f7fa;color:#64748b}
+.filter-toolbar{display:grid;grid-template-columns:minmax(420px,1fr) 300px 240px;gap:10px;align-items:center}
+.search{position:relative;min-width:0}
+.search i{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#64748b;font-size:13px;pointer-events:none}
+.search input{padding-left:36px}
+.table-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-start}
+th.col-actions,td.col-actions{width:170px;min-width:170px;white-space:nowrap}
+.btn-icon{
+  width:32px;height:32px;padding:0;border-radius:10px;
+  display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid var(--line);background:#fff;color:#334155;cursor:pointer
+}
+.btn-icon:hover{transform:translateY(-1px)}
+.btn-icon-view{border-color:#bfdbfe;background:#eff6ff;color:#1d4ed8}
+.btn-icon-edit{border-color:#f3dfae;background:#fff7ed;color:#b45309}
+input,select,textarea{width:100%;border:1px solid var(--line);background:#fbfefc;border-radius:12px;padding:11px 12px;color:#334155;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#9fd8b3;box-shadow:0 0 0 3px rgba(22,163,74,.12)}
+textarea{resize:vertical}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px 10px;border-bottom:1px solid #eef3ef;vertical-align:top;text-align:left}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#6b7b91}
+td{font-size:14px}
+.row-hover:hover{background:#fbfefc}
+.item-card{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fbfefc}
+.card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mini-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat-box{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fbfefc}
+.stat-box span{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.stat-box strong{font-size:16px}
+.progress{height:10px;background:#edf4ef;border-radius:999px;overflow:hidden}
+.progress>span{display:block;height:100%;background:linear-gradient(90deg,var(--primary),#22c55e)}
+.progress.amber>span{background:linear-gradient(90deg,#d97706,#f59e0b)}
+.progress.red>span{background:linear-gradient(90deg,#dc2626,#ef4444)}
+.list{display:grid;gap:10px}
+.sub{font-size:12px;color:var(--muted);line-height:1.45}
+.map-box{border:1px dashed #cfe2d5;border-radius:16px;background:
+linear-gradient(45deg,#f8fbf9 25%,transparent 25%) 0 0/20px 20px,
+linear-gradient(-45deg,#f8fbf9 25%,transparent 25%) 0 10px/20px 20px,
+linear-gradient(45deg,transparent 75%,#f8fbf9 75%) 10px -10px/20px 20px,
+linear-gradient(-45deg,transparent 75%,#f8fbf9 75%) -10px 0/20px 20px,
+#ffffff;
+min-height:220px;padding:16px;position:relative;overflow:hidden}
+.map-pin{position:absolute;width:16px;height:16px;background:var(--primary);border-radius:999px;border:3px solid #fff;box-shadow:0 8px 16px rgba(22,163,74,.26)}
+.map-pin::after{content:'';position:absolute;left:50%;top:100%;width:2px;height:16px;background:var(--primary);transform:translateX(-50%)}
+.notice{padding:12px 14px;border-radius:12px;background:#fff8e8;border:1px solid #f3dfae;color:#8a5a00}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 12px;font-weight:700;color:#475569;cursor:pointer}
+.tab.active{background:var(--primary-soft);color:#166534;border-color:#c8dbcf}
+.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;font-weight:700;color:#47627f}
+.field.full{grid-column:1 / -1}
+.location-picker{display:grid;gap:8px}
+.location-picker .sub{margin:0}
+.location-actions{display:flex;gap:8px;flex-wrap:wrap}
+.coord-chip{display:inline-flex;align-items:center;gap:6px;padding:8px 10px;border-radius:999px;background:#f3f4f6;border:1px solid #d1d5db;color:#374151;font-size:12px;font-weight:700}
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal-backdrop.show{display:flex}
+.modal{width:min(820px,100%);background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 24px 60px rgba(15,23,42,.18);max-height:90vh;overflow:auto}
+.footer{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+@media (max-width:1200px){.kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.layout{grid-template-columns:1fr}}
+@media (max-width:1100px){.filter-toolbar{grid-template-columns:1fr 1fr 1fr}}
+@media (max-width:860px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mini-grid,.card-grid,.field-grid,.filter-toolbar{grid-template-columns:1fr}.page{padding:16px}}
+@media (max-width:560px){.kpi-grid{grid-template-columns:1fr}}
+</style></head>
+<body><div class="page">
+<header class="topbar">
+  <div>
+    <h1>Quản lý điểm tập kết</h1>
+  </div>
+  <div class="actions">
+    <button class="btn btn-light" id="seedBtn">Nạp demo</button>
+    <button class="btn btn-primary" id="createBtn">Thêm điểm tập kết</button>
+  </div>
+</header>
+
+<section class="kpi-grid">
+  <article class="kpi-card"><div class="kpi-label">Tổng điểm tập kết</div><div class="kpi-value" id="kpiTotal">0</div></article>
+  <article class="kpi-card"><div class="kpi-label">Đang hoạt động</div><div class="kpi-value" id="kpiActive">0</div></article>
+  <article class="kpi-card"><div class="kpi-label">Chờ cấu hình</div><div class="kpi-value" id="kpiSetup">0</div></article>
+</section>
+
+<section class="layout">
+  <div class="stack">
+    <div class="panel">
+      <div class="section-head">
+        <div>
+          <h2>Danh sách điểm tập kết</h2>
+        </div>
+      </div>
+      <div class="filter-toolbar">
+        <div class="search">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <input id="searchInput" placeholder="Tìm theo tên điểm, chiến dịch, địa chỉ, keeper...">
+        </div>
+        <select id="campaignFilter">
+          <option value="ALL">Tất cả chiến dịch</option>
+        </select>
+        <select id="statusFilter">
+          <option value="ALL">Tất cả trạng thái</option>
+          <option value="ACTIVE">ACTIVE</option>
+          <option value="SETUP_PENDING">SETUP_PENDING</option>
+          <option value="OVER_CAPACITY">OVER_CAPACITY</option>
+          <option value="PAUSED">PAUSED</option>
+        </select>
+      </div>
+
+      <div class="table-wrap" style="margin-top:14px">
+        <table>
+          <thead>
+            <tr>
+              <th>Điểm tập kết</th>
+              <th>Địa chỉ</th>
+              <th>Chiến dịch</th>
+              <th>Volunteer</th>
+              <th>Trạng thái</th>
+              <th class="col-actions">Hành động</th>
+            </tr>
+          </thead>
+          <tbody id="pointTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="stack">
+  </div>
+</section>
+
+<div class="modal-backdrop" id="createModal">
+  <div class="modal">
+    <h2>Thêm / chỉnh sửa điểm tập kết</h2>
+    <div class="field-grid" style="margin-top:14px">
+      <div class="field"><label>Tên điểm</label><input id="mName" placeholder="Ví dụ: Kho trung chuyển Hương Thủy"></div>
+      <div class="field"><label>Địa chỉ</label><input id="mAddress"></div>
+      <div class="field"><label>Volunteer</label><select id="mContact"></select></div>
+      <div class="field"><label>Số điện thoại</label><input id="mPhone"></div>
+      <div class="field full">
+        <label>Ghim vị trí trên bản đồ</label>
+        <div class="location-picker">
+          <p class="sub" id="mCoordsText">Chưa chọn tọa độ.</p>
+          <div class="location-actions">
+            <button class="btn btn-light" type="button" id="mPickOnMapBtn">
+              <i class="fa-solid fa-location-dot" aria-hidden="true"></i> Ghim vị trí
+            </button>
+            <span class="coord-chip" id="mCoordsChip" aria-live="polite">Lat: — | Lng: —</span>
+          </div>
+          <input id="mLat" type="hidden">
+          <input id="mLng" type="hidden">
+        </div>
+      </div>
+      <div class="field full"><label>Ghi chú sức chứa</label><textarea id="mNote" rows="3" placeholder="Nhập ghi chú chi tiết hơn..."></textarea></div>
+    </div>
+    <div class="footer">
+      <button class="btn btn-light" id="closeModalBtn">Hủy</button>
+      <button class="btn btn-primary" id="savePointBtn">Lưu điểm tập kết</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STAGING_STORE_KEY='tini_admin_staging_points_v1';
+const CURRENT_POINT_KEY='tini_admin_current_staging_point_v1';
+const DEFAULT_POINTS = [
+  {
+    id:'62000000-0000-0000-0000-000000000001',
+    chienDichId:'60000000-0000-0000-0000-000000000001',
+    chienDichName:'Cứu trợ lũ Huế tháng 02-2026',
+    campaignStatus:'FUNDRAISING_OPEN',
+    name:'Kho tập kết Hương Thủy',
+    address:'12 Nguyễn Tất Thành, Hương Thủy, Huế',
+    lat:16.44711,
+    lng:107.57782,
+    contactName:'Phạm Thị Lan',
+    contactPhone:'0901000006',
+    capacityTons:8,
+    note:'Nhận hiện vật và tài sản lớn',
+    assignedKeeper:'Phạm Thị Lan',
+    supportStatus:'ACTIVE',
+    inventoryValue:148,
+    pendingReceipts:2,
+    todayReceipts:1,
+    stockItems:[
+      {name:'Gạo tẻ', qty:1200, unit:'kg'},
+      {name:'Áo phao', qty:48, unit:'chiếc'},
+      {name:'Thuyền composite', qty:2, unit:'chiếc'}
+    ],
+    receipts:[
+      {code:'TN-001', at:'14/02/2026 10:15', by:'Phạm Thị Lan', status:'CONFIRMED', note:'Tiếp nhận 1.2 tấn gạo', items:'Gạo tẻ 1.200 kg'},
+      {code:'TN-002', at:'13/02/2026 14:10', by:'Phạm Thị Lan', status:'CONFIRMED', note:'Tiếp nhận 2 thuyền cho mượn', items:'Thuyền composite 2 chiếc'}
+    ],
+    tx:[
+      {time:'15/02/2026 08:00', type:'TRANSFER_OUT', note:'Chuyển gạo về điểm cứu trợ', qty:'1.200 kg'},
+      {time:'14/02/2026 10:20', type:'IN', note:'Nhập gạo từ tiếp nhận', qty:'1.200 kg'}
+    ]
+  },
+  {
+    id:'62000000-0000-0000-0000-000000000002',
+    chienDichId:'60000000-0000-0000-0000-000000000001',
+    chienDichName:'Cứu trợ lũ Huế tháng 02-2026',
+    campaignStatus:'FUNDRAISING_OPEN',
+    name:'Điểm nhận hàng Kim Long',
+    address:'88 Lê Duẩn, Huế',
+    lat:16.47291,
+    lng:107.57583,
+    contactName:'Võ Quốc Khang',
+    contactPhone:'0901000007',
+    capacityTons:3,
+    note:'Nhận hàng nhẹ, có bãi đỗ xe tải',
+    assignedKeeper:'Võ Quốc Khang',
+    supportStatus:'ACTIVE',
+    inventoryValue:64,
+    pendingReceipts:1,
+    todayReceipts:0,
+    stockItems:[
+      {name:'Mì thùng', qty:120, unit:'thùng'},
+      {name:'Nước đóng chai', qty:220, unit:'thùng'}
+    ],
+    receipts:[
+      {code:'TN-011', at:'16/02/2026 08:30', by:'Võ Quốc Khang', status:'RECEIVED_PENDING_CONFIRM', note:'Tiếp nhận nước đóng chai', items:'Nước sạch 220 thùng'}
+    ],
+    tx:[
+      {time:'16/02/2026 08:30', type:'IN', note:'Tiếp nhận nước sạch', qty:'220 thùng'}
+    ]
+  },
+  {
+    id:'62000000-0000-0000-0000-000000000004',
+    chienDichId:'60000000-0000-0000-0000-000000000004',
+    chienDichName:'Hỗ trợ sạt lở Quảng Nam',
+    campaignStatus:'READY',
+    name:'Kho trung chuyển Phước Sơn',
+    address:'Phước Sơn, Quảng Nam',
+    lat:15.38972,
+    lng:107.87545,
+    contactName:'Lương Văn Hải',
+    contactPhone:'0901000021',
+    capacityTons:6,
+    note:'Chờ mở chiến dịch, cần xác nhận keeper chính',
+    assignedKeeper:'',
+    supportStatus:'SETUP_PENDING',
+    inventoryValue:0,
+    pendingReceipts:0,
+    todayReceipts:0,
+    stockItems:[],
+    receipts:[],
+    tx:[]
+  }
+];
+
+function readStore(){
+  try{
+    const raw = localStorage.getItem(STAGING_STORE_KEY);
+    if(!raw){
+      localStorage.setItem(STAGING_STORE_KEY, JSON.stringify(DEFAULT_POINTS));
+      return JSON.parse(JSON.stringify(DEFAULT_POINTS));
+    }
+    return JSON.parse(raw);
+  }catch(e){
+    localStorage.setItem(STAGING_STORE_KEY, JSON.stringify(DEFAULT_POINTS));
+    return JSON.parse(JSON.stringify(DEFAULT_POINTS));
+  }
+}
+function writeStore(data){ localStorage.setItem(STAGING_STORE_KEY, JSON.stringify(data)); }
+function setCurrentPoint(id){ sessionStorage.setItem(CURRENT_POINT_KEY, id); }
+function getCurrentPoint(){ return sessionStorage.getItem(CURRENT_POINT_KEY); }
+function fmt(n){ return new Intl.NumberFormat('vi-VN').format(Number(n||0)); }
+function statusInfo(status){
+  switch(status){
+    case 'ACTIVE': return {label:'Đang hoạt động', cls:'success'};
+    case 'SETUP_PENDING': return {label:'Chờ cấu hình', cls:'warning'};
+    case 'OVER_CAPACITY': return {label:'Quá tải', cls:'danger'};
+    case 'PAUSED': return {label:'Tạm ngưng', cls:'muted'};
+    default: return {label:status||'—', cls:'muted'};
+  }
+}
+function receiptStatusInfo(status){
+  switch(status){
+    case 'CONFIRMED': return {label:'Đã xác nhận', cls:'success'};
+    case 'RECEIVED_PENDING_CONFIRM': return {label:'Chờ admin xác nhận', cls:'warning'};
+    default: return {label:status||'—', cls:'muted'};
+  }
+}
+
+let points = readStore();
+let editId = null;
+const $=(id)=>document.getElementById(id);
+
+function getCampaigns(){
+  const map = new Map();
+  points.forEach(p=>map.set(p.chienDichId, p.chienDichName));
+  return [...map.entries()];
+}
+function getContacts(){
+  const map = new Map();
+  points.forEach((p)=>{
+    const name = String(p.contactName || '').trim();
+    if(!name) return;
+    if(!map.has(name)) map.set(name, String(p.contactPhone || '').trim());
+  });
+  return [...map.entries()];
+}
+function inventoryLoad(point){
+  const cap = Number(point.capacityTons||0);
+  if(!cap) return 0;
+  return Math.min(100, Math.round((Number(point.inventoryValue||0)/ (cap*20))*100));
+}
+function recalc(){
+  $('kpiTotal').textContent = points.length;
+  $('kpiActive').textContent = points.filter(p=>p.supportStatus==='ACTIVE').length;
+  $('kpiSetup').textContent = points.filter(p=>p.supportStatus==='SETUP_PENDING').length;
+}
+function renderFilters(){
+  const campaigns = getCampaigns();
+  const contacts = getContacts();
+  $('campaignFilter').innerHTML = '<option value="ALL">Tất cả chiến dịch</option>' + campaigns.map(([id,name])=>`<option value="${id}">${name}</option>`).join('');
+  $('mContact').innerHTML = '<option value="">Chọn người liên hệ</option>' + contacts.map(([name, phone])=>`<option value="${name}" data-phone="${phone}">${name}${phone ? ` · ${phone}` : ''}</option>`).join('');
+}
+function filtered(){
+  const q = $('searchInput').value.trim().toLowerCase();
+  const campaignId = $('campaignFilter').value;
+  const status = $('statusFilter').value;
+  return points.filter(p=>{
+    if(campaignId !== 'ALL' && p.chienDichId !== campaignId) return false;
+    if(status !== 'ALL' && p.supportStatus !== status) return false;
+    if(!q) return true;
+    const hay = [p.name,p.chienDichName,p.address,p.contactName,p.assignedKeeper].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+}
+function renderTable(){
+  recalc();
+  const data = filtered();
+  $('pointTable').innerHTML = data.map(p=>{
+    const s = statusInfo(p.supportStatus);
+    return `<tr class="row-hover">
+      <td><strong>${p.name}</strong></td>
+      <td>${p.address || '—'}</td>
+      <td><div>${p.chienDichName}</div></td>
+      <td><div>${p.assignedKeeper || 'Chưa gán volunteer'}</div></td>
+      <td><span class="badge ${s.cls}">${s.label}</span></td>
+      <td class="col-actions">
+        <div class="table-actions">
+          <button class="btn-icon btn-icon-view viewBtn" data-id="${p.id}" title="Chi tiết" aria-label="Chi tiết">
+            <i class="fa-solid fa-eye" aria-hidden="true"></i>
+          </button>
+          <button class="btn-icon btn-icon-edit editBtn" data-id="${p.id}" title="Sửa" aria-label="Sửa">
+            <i class="fa-solid fa-pen" aria-hidden="true"></i>
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+  document.querySelectorAll('.viewBtn').forEach(btn=>btn.onclick=()=>{ setCurrentPoint(btn.dataset.id); location.href='admin-staging-point-detail.html'; });
+  document.querySelectorAll('.editBtn').forEach(btn=>btn.onclick=()=>openModal(btn.dataset.id));
+}
+function renderModalCoords(lat, lng){
+  const hasCoords = Number.isFinite(Number(lat)) && Number.isFinite(Number(lng)) && String(lat) !== '' && String(lng) !== '';
+  const latText = hasCoords ? Number(lat).toFixed(6) : '—';
+  const lngText = hasCoords ? Number(lng).toFixed(6) : '—';
+  $('mCoordsChip').textContent = `Lat: ${latText} | Lng: ${lngText}`;
+  $('mCoordsText').textContent = hasCoords ? 'Đã ghim vị trí thành công.' : 'Chưa chọn tọa độ.';
+}
+function renderMap(){
+  const box = $('mapBox');
+  box.innerHTML = dataForMap().map((p,idx)=>{
+    const top = 25 + idx*18;
+    const left = 20 + (idx%3)*95;
+    return `<div class="map-pin" style="top:${top}px;left:${left}px" title="${p.name}"></div>`;
+  }).join('') + '<div style="position:absolute;right:16px;bottom:16px" class="notice">Placeholder map · dùng lat/lng, geom, geo để gắn Leaflet/MapLibre sau này</div>';
+}
+function dataForMap(){ return filtered().slice(0,8); }
+function renderTodo(){
+  const tasks = [];
+  points.filter(p=>p.supportStatus==='SETUP_PENDING').forEach(p=>tasks.push({title:'Hoàn tất cấu hình điểm tập kết',note:`${p.name} · chưa có keeper hoặc chưa chốt thông tin`}));
+  points.filter(p=>p.pendingReceipts>0).forEach(p=>tasks.push({title:'Xác nhận phiếu tiếp nhận',note:`${p.name} · ${p.pendingReceipts} phiếu chờ admin confirm`}));
+  $('todoList').innerHTML = tasks.length ? tasks.slice(0,5).map(t=>`<div class="item-card"><strong>${t.title}</strong><div class="sub">${t.note}</div></div>`).join('') : '<div class="notice">Không có việc nổi bật.</div>';
+}
+function openModal(id=null){
+  editId = id;
+  if(id){
+    const p = points.find(x=>x.id===id);
+    $('mName').value = p.name;
+    $('mAddress').value = p.address;
+    $('mContact').value = p.contactName || '';
+    if($('mContact').value !== (p.contactName || '') && p.contactName){
+      const opt = document.createElement('option');
+      opt.value = p.contactName;
+      opt.textContent = p.contactPhone ? `${p.contactName} · ${p.contactPhone}` : p.contactName;
+      opt.setAttribute('data-phone', p.contactPhone || '');
+      $('mContact').appendChild(opt);
+      $('mContact').value = p.contactName;
+    }
+    $('mPhone').value = p.contactPhone || '';
+    $('mLat').value = p.lat ?? '';
+    $('mLng').value = p.lng ?? '';
+    $('mNote').value = p.note || '';
+    renderModalCoords(p.lat, p.lng);
+  } else {
+    ['mName','mAddress','mContact','mPhone','mLat','mLng','mNote'].forEach(id=>$(id).value='');
+    renderModalCoords('', '');
+  }
+  $('createModal').classList.add('show');
+}
+function closeModal(){ $('createModal').classList.remove('show'); }
+function savePoint(){
+  const name = $('mName').value.trim();
+  if(!name){ alert('Vui lòng nhập tên điểm tập kết.'); return; }
+  const fallbackCampaign = points[0] || DEFAULT_POINTS[0] || {};
+  const existing = editId ? points.find(x=>x.id===editId) : null;
+  const campaignId = existing?.chienDichId || fallbackCampaign.chienDichId || '';
+  const campaignName = existing?.chienDichName || fallbackCampaign.chienDichName || '';
+  const campaignStatus = existing?.campaignStatus || fallbackCampaign.campaignStatus || 'READY';
+  const item = {
+    id: editId || 'dtk-' + Math.random().toString(16).slice(2,8),
+    chienDichId: campaignId,
+    chienDichName: campaignName,
+    campaignStatus,
+    name,
+    address:$('mAddress').value.trim(),
+    lat:Number($('mLat').value || 0),
+    lng:Number($('mLng').value || 0),
+    contactName:$('mContact').value.trim(),
+    contactPhone:$('mPhone').value.trim(),
+    capacityTons: editId ? (points.find(x=>x.id===editId)?.capacityTons || 0) : 0,
+    note:$('mNote').value.trim(),
+    assignedKeeper:$('mContact').value.trim(),
+    supportStatus:$('mContact').value.trim() ? 'ACTIVE':'SETUP_PENDING',
+    inventoryValue: editId ? (points.find(x=>x.id===editId)?.inventoryValue || 0) : 0,
+    pendingReceipts: editId ? (points.find(x=>x.id===editId)?.pendingReceipts || 0) : 0,
+    todayReceipts: editId ? (points.find(x=>x.id===editId)?.todayReceipts || 0) : 0,
+    stockItems: editId ? (points.find(x=>x.id===editId)?.stockItems || []) : [],
+    receipts: editId ? (points.find(x=>x.id===editId)?.receipts || []) : [],
+    tx: editId ? (points.find(x=>x.id===editId)?.tx || []) : []
+  };
+  if(editId) points = points.map(p=>p.id===editId?item:p); else points.unshift(item);
+  writeStore(points);
+  closeModal();
+  renderFilters();
+  renderTable();
+}
+$('seedBtn').onclick=()=>{ writeStore(DEFAULT_POINTS); points = readStore(); renderFilters(); renderTable(); alert('Đã nạp lại dữ liệu demo.'); };
+$('createBtn').onclick=()=>openModal();
+$('closeModalBtn').onclick=closeModal;
+$('savePointBtn').onclick=savePoint;
+$('mPickOnMapBtn').onclick=()=>{
+  if(navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(
+      (position)=>{
+        const lat = Number(position.coords.latitude).toFixed(6);
+        const lng = Number(position.coords.longitude).toFixed(6);
+        $('mLat').value = lat;
+        $('mLng').value = lng;
+        renderModalCoords(lat, lng);
+      },
+      ()=>{
+        const lat = window.prompt('Nhập Latitude (ví dụ: 16.447110):', $('mLat').value || '');
+        const lng = window.prompt('Nhập Longitude (ví dụ: 107.577820):', $('mLng').value || '');
+        if(lat === null || lng === null) return;
+        $('mLat').value = String(lat).trim();
+        $('mLng').value = String(lng).trim();
+        renderModalCoords($('mLat').value, $('mLng').value);
+      },
+      { enableHighAccuracy: true, timeout: 10000 },
+    );
+    return;
+  }
+  const lat = window.prompt('Nhập Latitude (ví dụ: 16.447110):', $('mLat').value || '');
+  const lng = window.prompt('Nhập Longitude (ví dụ: 107.577820):', $('mLng').value || '');
+  if(lat === null || lng === null) return;
+  $('mLat').value = String(lat).trim();
+  $('mLng').value = String(lng).trim();
+  renderModalCoords($('mLat').value, $('mLng').value);
+};
+$('mContact').addEventListener('change', ()=>{
+  const selected = $('mContact').selectedOptions[0];
+  const phone = selected ? (selected.getAttribute('data-phone') || '') : '';
+  if(phone) $('mPhone').value = phone;
+});
+['searchInput','campaignFilter','statusFilter'].forEach(id=>$(id).addEventListener('input', renderTable));
+renderFilters();
+renderTable();
+</script></body></html>

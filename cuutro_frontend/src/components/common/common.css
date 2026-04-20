@@ -1,0 +1,76 @@
+.cm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cm-field-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #47627f;
+}
+
+.cm-input {
+  width: 100%;
+  border: 1px solid #d7e9de;
+  background: #fbfefc;
+  border-radius: 12px;
+  padding: 11px 12px;
+  color: #334155;
+  outline: none;
+}
+
+.cm-input:focus {
+  border-color: #9fd8b3;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
+}
+
+.cm-input-invalid {
+  border-color: #fca5a5 !important;
+  background: #fef2f2;
+}
+
+.cm-field-error-text {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #b91c1c;
+}
+
+.cm-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.cm-modal {
+  width: min(820px, 100%);
+  max-height: 90vh;
+  overflow: auto;
+  border: 1px solid #d7e9de;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+  padding: 18px;
+}
+
+.cm-modal h2 {
+  margin: 0;
+}
+
+.cm-modal-body {
+  margin-top: 12px;
+}
+
+.cm-modal-footer {
+  margin-top: 16px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}

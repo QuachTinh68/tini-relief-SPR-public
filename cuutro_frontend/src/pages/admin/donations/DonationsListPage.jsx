@@ -174,7 +174,7 @@ export default function DonationsListPage() {
           </div>
           <div className="topbar-actions">
             <button type="button" className="btn btn-light">Xuất dữ liệu</button>
-            <button type="button" className="btn btn-primary" onClick={() => navigate('/admin?tab=coordination')}>Tạo tiếp nhận</button>
+            <button type="button" className="btn btn-primary" onClick={() => navigate('/admin/staging-points')}>Tạo tiếp nhận</button>
           </div>
         </header>
 

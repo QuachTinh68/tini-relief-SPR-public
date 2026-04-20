@@ -1,19 +1,17 @@
 import PropTypes from 'prop-types'
 
 import { RELIEF_REQUEST_STATUS } from '../../../../common/constants/reliefRequestStatus'
-import { formatDateTime } from '../../utils/adminReliefRequestUtils'
-import { dupRiskLabel, labelDisplayLevel, labelIncidentType } from '../../utils/adminRequestLabels'
+import { dupRiskLabel } from '../../utils/adminRequestLabels'
 
 export default function AdminReliefRequestDetailSideColumn({
   detail,
   decision,
   onDecisionChange,
   onApplyDecision,
+  convertCampaignDisabled = false,
+  convertCampaignPending = false,
+  convertCampaignHint = '',
   onConvertCampaign,
-  onAssignClick,
-  onRequestMoreClick,
-  onCloseClick,
-  onRejectClick,
 }) {
   return (
     <div>
@@ -55,9 +53,15 @@ export default function AdminReliefRequestDetailSideColumn({
           <button type="button" className="btn btn-warn-outline" onClick={onApplyDecision}>
             Áp dụng kết luận
           </button>
-          <button type="button" className="btn btn-primary" onClick={onConvertCampaign}>
-            Chuyển thành chiến dịch
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={onConvertCampaign}
+            disabled={convertCampaignDisabled}
+          >
+            {convertCampaignPending ? 'Đang tạo chiến dịch…' : 'Chuyển thành chiến dịch'}
           </button>
+          {convertCampaignHint ? <p className="arm-convert-hint">{convertCampaignHint}</p> : null}
         </div>
       </div>
 
@@ -91,44 +95,6 @@ export default function AdminReliefRequestDetailSideColumn({
           )}
         </div>
       </div>
-
-      <div className="arm-review-block">
-        <h3>Tác vụ nhanh</h3>
-        <div className="arm-quick-actions">
-          <button type="button" className="btn btn-light" onClick={onAssignClick}>
-            Phân công xác minh
-          </button>
-          <button type="button" className="btn btn-light" onClick={onRequestMoreClick}>
-            Yêu cầu bổ sung
-          </button>
-          <button type="button" className="btn btn-light" onClick={onCloseClick}>
-            Đóng hồ sơ
-          </button>
-          <button type="button" className="btn btn-danger" onClick={onRejectClick}>
-            Từ chối
-          </button>
-        </div>
-      </div>
-
-      <div className="arm-review-block">
-        <h3>Thông tin vận hành</h3>
-        <div className="arm-review-line">
-          <span>Display level</span>
-          <strong>{labelDisplayLevel(detail?.displayLevel)}</strong>
-        </div>
-        <div className="arm-review-line">
-          <span>Loại tình huống</span>
-          <strong>{labelIncidentType(detail?.incidentType)}</strong>
-        </div>
-        <div className="arm-review-line">
-          <span>Deadline</span>
-          <strong>—</strong>
-        </div>
-        <div className="arm-review-line">
-          <span>Cập nhật gần nhất</span>
-          <strong>{formatDateTime(detail?.updatedAt)}</strong>
-        </div>
-      </div>
     </div>
   )
 }
@@ -142,9 +108,8 @@ AdminReliefRequestDetailSideColumn.propTypes = {
   }).isRequired,
   onDecisionChange: PropTypes.func.isRequired,
   onApplyDecision: PropTypes.func.isRequired,
+  convertCampaignDisabled: PropTypes.bool,
+  convertCampaignPending: PropTypes.bool,
+  convertCampaignHint: PropTypes.string,
   onConvertCampaign: PropTypes.func.isRequired,
-  onAssignClick: PropTypes.func.isRequired,
-  onRequestMoreClick: PropTypes.func.isRequired,
-  onCloseClick: PropTypes.func.isRequired,
-  onRejectClick: PropTypes.func.isRequired,
 }

@@ -93,6 +93,7 @@ export function mapCampaigns(rows) {
       title: item.title || 'Chiến dịch cứu trợ',
       story: item.story || 'Chiến dịch đang cập nhật mô tả từ hệ thống.',
       status,
+      statusCode: rawStatus,
       requested: Number(item.requested ?? 0),
       received: Number(item.received ?? 0),
       donors: Number(item.donors ?? 0),

@@ -16,18 +16,31 @@ public record ReliefRequestResponse(
         String contactName,
         String contactPhone,
         String contactEmail,
+        String contactAddress,
+        String contactNote,
         String addressText,
         String lat,
         String lng,
         Integer affectedPeople,
         Boolean otpVerified,
         String incidentType,
+        String locationNote,
+        Boolean urgent,
+        List<String> vulnerableGroups,
         OffsetDateTime createdAt,
         OffsetDateTime updatedAt,
         UUID campaignId,
+        EditPermission editPermission,
         List<NeedSummary> needs,
         EvidenceSummary evidence
 ) {
+    public record EditPermission(
+            boolean canFullEdit,
+            boolean canSupplementOnly,
+            String message
+    ) {
+    }
+
     public record NeedSummary(
             UUID id,
             String kind,

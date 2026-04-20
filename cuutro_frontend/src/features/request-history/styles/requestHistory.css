@@ -70,7 +70,7 @@
 .rd-hero h1{margin:0 0 8px;font-size:32px;line-height:1.1}
 .rd-inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .rd-inline .rd-btn{border-radius:10px}
-#backBtn,#copyCodeBtn{background:#f3faf6;border:1px solid #cfe6d7;color:#1f5132}
+#backBtn,#editRequestBtn{background:#f3faf6;border:1px solid #cfe6d7;color:#1f5132}
 #createRequestBtn{background:#16a34a;border:1px solid #15803d;color:#fff}
 
 .rd-layout{display:block}
@@ -84,6 +84,29 @@
 .rd-detail-description{max-height:150px;overflow-y:auto;line-height:1.6;color:#334155;padding-right:8px;margin:0}
 .rd-notice{padding:12px 14px;border-radius:12px;background:#fff8e8;border:1px solid #f3dfae;color:#8a5a00}
 .rd-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.rd-small-note{font-size:12px;color:#5e6f89}
+.rd-evidence-list{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.rd-evidence-item{border:1px solid #d7e9de;border-radius:12px;background:#f9fefb;padding:12px}
+.rd-evidence-head{display:flex;gap:12px;align-items:flex-start}
+.rd-evidence-head-text{min-width:0;display:flex;flex-direction:column;gap:4px}
+.rd-evidence-head-text strong{word-break:break-word;color:#132238}
+.rd-evidence-thumb-btn{width:92px;height:72px;border:1px solid #d7e9de;border-radius:10px;background:#fff;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;flex-shrink:0}
+.rd-evidence-thumb-btn.is-disabled{opacity:.7;cursor:not-allowed}
+.rd-evidence-thumb-image{width:100%;height:100%;object-fit:cover;display:block}
+.rd-evidence-thumb-icon{font-size:26px;color:#5f6f84}
+.rd-evidence-actions{margin-top:10px}
+
+.rd-evidence-preview-backdrop{position:fixed;inset:0;background:rgba(2,6,23,.55);z-index:80;display:flex;align-items:center;justify-content:center;padding:16px}
+.rd-evidence-preview-modal{width:min(1120px,96vw);max-height:94vh;background:#fff;border-radius:14px;border:1px solid #d7e9de;display:flex;flex-direction:column;overflow:hidden}
+.rd-evidence-preview-toolbar{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px;border-bottom:1px solid #e2e8f0}
+.rd-evidence-preview-title{margin:0 0 6px;font-size:16px;color:#132238;word-break:break-word}
+.rd-evidence-preview-actions{justify-content:flex-end}
+.rd-evidence-preview-image-wrap{min-height:280px;max-height:calc(94vh - 160px);display:flex;align-items:center;justify-content:center;overflow:auto;background:#0b1220}
+.rd-evidence-preview-image{max-width:100%;max-height:100%;transition:transform .18s ease;transform-origin:center center}
+.rd-evidence-preview-frame{width:100%;height:calc(94vh - 170px);border:0;background:#fff}
+.rd-evidence-preview-unsupported{padding:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;color:#1f334a;background:#f8fbff;min-height:260px}
+.rd-evidence-preview-unsupported i{font-size:24px;color:#2563eb}
+.rd-evidence-preview-unsupported p{margin:0;line-height:1.5}
 .rd-map-card{margin-top:16px}
 .rd-section-title h2{margin:0 0 12px;font-size:21px}
 .rd-map-meta-row{
@@ -111,5 +134,13 @@
 @media (max-width:1000px){.rh-toolbar{grid-template-columns:1fr}.rh-toolbar-right{display:grid;grid-template-columns:1fr 1fr;width:100%;margin-left:0}}
 @media (max-width:900px){.rh-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rh-toolbar-right{width:100%;grid-template-columns:1fr}}
 @media (max-width:900px){.rd-map-meta-row{grid-template-columns:1fr 1fr}}
-@media (max-width:720px){.rh-main,.rd-main{padding-top:78px}.rh-shell,.rd-shell{padding:16px}.rh-summary-grid{grid-template-columns:1fr}.rd-hero h1,.rh-topbar h1{font-size:28px}.rd-map-meta-row{grid-template-columns:1fr}}
+@media (max-width:720px){
+  .rh-main,.rd-main{padding-top:78px}
+  .rh-shell,.rd-shell{padding:16px}
+  .rh-summary-grid{grid-template-columns:1fr}
+  .rd-hero h1,.rh-topbar h1{font-size:28px}
+  .rd-map-meta-row{grid-template-columns:1fr}
+  .rd-evidence-preview-toolbar{flex-direction:column}
+  .rd-evidence-preview-actions{width:100%;justify-content:flex-start}
+}
 

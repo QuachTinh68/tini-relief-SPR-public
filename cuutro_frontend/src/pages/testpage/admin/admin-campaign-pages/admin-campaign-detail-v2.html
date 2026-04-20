@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chi tiết chiến dịch v2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    :root{
+      --card:#fff;--line:#d7e9de;--text:#132238;--muted:#5e6f89;
+      --primary:#16a34a;--primary-dark:#15803d;--primary-soft:#e7f8ed;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:#fff;font-family:Inter,system-ui,sans-serif;color:var(--text)}
+    button,input,select,textarea{font:inherit}
+    a{text-decoration:none;color:inherit}
+
+    .page{padding:22px 18px 32px}
+    .topbar{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;max-width:1120px;width:100%;margin:0 auto 16px}
+    .eyebrow{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--primary);margin-bottom:8px}
+    .topbar h1{margin:0 0 8px;font-size:32px;line-height:1.1}
+    .topbar p{margin:0;max-width:980px;color:var(--muted);line-height:1.6}
+    .actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .btn{border:0;border-radius:12px;padding:10px 14px;font-weight:800;cursor:pointer;transition:.18s ease}
+    .btn:hover{transform:translateY(-1px)}
+    .btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+    .btn-primary{background:linear-gradient(90deg,var(--primary),var(--primary-dark));color:#fff}
+    .btn-primary-solid{background:var(--primary);color:#fff;border:1px solid var(--primary)}
+    .btn-primary-solid:hover{filter:brightness(0.96);background:var(--primary-dark);border-color:var(--primary-dark)}
+    .btn-light{background:#fff;border:1px solid var(--line);color:#334155}
+    .btn-amber{background:#fff;border:1px solid #efd39b;color:#8a5a00}
+
+    .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;max-width:1120px;width:100%;margin:0 auto}
+    .stack{display:grid;gap:16px}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 10px 26px rgba(22,163,74,.08)}
+    .panel h2{margin:0 0 6px;font-size:22px}
+    .lead{margin:0;color:var(--muted);font-size:13px;line-height:1.55}
+    .page-end-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap}
+
+    .meta-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+    .meta-item{border:1px solid var(--line);border-radius:12px;background:#fbfefc;padding:10px 12px}
+    .meta-item span{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+    .meta-item strong{font-size:14px;word-break:break-word}
+    .meta-item.wide{grid-column:1/-1}
+
+    .badge{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800}
+    .badge.ready{background:#edf5ff;color:#1d4ed8}
+    .badge.open{background:#eaf8ef;color:#166534}
+    .badge.closed{background:#eef2f7;color:#475569}
+    .badge.warn{background:#fff4e8;color:#a16207}
+    .badge.error{background:#fee2e2;color:#b91c1c}
+
+    .field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+    .field{display:flex;flex-direction:column;gap:6px}
+    .field label{font-size:12px;font-weight:700;color:#47627f}
+    input,select,textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 11px;color:#334155;outline:none}
+    input:focus,select:focus,textarea:focus{border-color:#9fd8b3;box-shadow:0 0 0 3px rgba(22,163,74,.12)}
+
+    .list{display:grid;gap:10px}
+    .item{border:1px solid var(--line);border-radius:12px;background:#fbfefc;padding:10px}
+    .small{font-size:12px;color:#64748b}
+    .notice{padding:12px 14px;border-radius:12px;background:#fff8e8;border:1px solid #f3dfae;color:#8a5a00}
+    .notice.error{background:#fff1f2;border-color:#fecaca;color:#b91c1c}
+    .notice.success{background:#f0fdf4;border-color:#bbf7d0;color:#166534}
+    .success-modal{width:min(560px,100%);background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 24px 60px rgba(15,23,42,.24);animation:successPop .24s ease}
+    .success-hero{display:grid;place-items:center;margin-bottom:14px}
+    .success-icon{width:56px;height:56px;border-radius:50%;background:#dcfce7;color:#15803d;display:grid;place-items:center;font-size:28px;font-weight:900}
+    .success-title{margin:0 0 8px;font-size:28px;line-height:1.15;text-align:center}
+    .success-meta{margin:0;color:#64748b;line-height:1.55;text-align:center}
+    .success-divider{margin:18px 0 14px;height:1px;background:#e7edf4}
+    .success-option{padding:12px;border:1px solid #d7e9de;border-radius:12px;background:#f9fffb;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .success-option-copy{font-size:14px;line-height:1.45;color:#334155;max-width:400px}
+    .success-toggle{
+      border:0;cursor:pointer;width:58px;height:34px;padding:3px;border-radius:999px;
+      display:flex;align-items:center;justify-content:flex-start;background:#d1d5db;transition:.18s ease
+    }
+    .success-toggle:hover{transform:translateY(-1px)}
+    .success-toggle.is-on{background:#16a34a}
+    .success-toggle-knob{width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(15,23,42,.18);transition:transform .18s ease}
+    .success-toggle.is-on .success-toggle-knob{transform:translateX(24px)}
+    .success-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;flex-wrap:wrap}
+    @keyframes successPop{
+      from{opacity:0;transform:translateY(8px) scale(.98)}
+      to{opacity:1;transform:translateY(0) scale(1)}
+    }
+
+    .modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;padding:24px;z-index:40}
+    .modal-backdrop.show{display:flex}
+    .modal{width:min(1100px,100%);background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;max-height:92vh;overflow:auto}
+    .modal h3{margin:0 0 8px;font-size:24px}
+    .modal-subtitle{margin:0 0 16px;color:var(--muted);font-size:13px;line-height:1.6}
+    .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+    .step{position:relative;display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #dbe4ee;border-radius:12px;background:#f8fafc;color:#4b5563;font-size:13px;font-weight:700}
+    .step-num{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#e5e7eb;color:#374151;font-size:12px;font-weight:800;flex:0 0 24px}
+    .step.active{border-color:#b8e2c7;background:#edfbf2;color:#14532d}
+    .step.active .step-num{background:#22c55e;color:#fff}
+    .step.done{border-color:#d1fae5;background:#f0fdf4;color:#14532d}
+    .step.done .step-num{background:#16a34a;color:#fff}
+    .wizard-grid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:12px}
+    .wizard-pane{border:1px solid var(--line);border-radius:12px;padding:16px}
+    .wizard-pane h4{margin:0 0 10px;font-size:16px}
+    .step1-grid{grid-template-columns:260px minmax(0,1fr)}
+    .summary-pane{background:#f8fafc}
+    .summary-item{margin-bottom:12px}
+    .summary-item:last-child{margin-bottom:0}
+    .summary-item strong{display:block;font-size:14px}
+    .checklist-list{display:grid}
+    .check-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eef2f7}
+    .check-item:last-child{border-bottom:0}
+    .check-icon{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:0 0 22px}
+    .check-item.ok .check-icon{background:#dcfce7;color:#15803d}
+    .check-item.fail .check-icon{background:#fee2e2;color:#b91c1c}
+    .step2-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+    .recipient-tools{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:8px}
+    .recipient-actions{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:8px}
+    .recipient-list{display:grid;max-height:300px;overflow:auto}
+    .recipient-item{display:grid;grid-template-columns:auto auto 1fr auto;gap:10px;align-items:center;padding:10px 2px;border-bottom:1px solid #eef2f7}
+    .recipient-item:last-child{border-bottom:0}
+    .recipient-item.is-disabled{opacity:.6}
+    .avatar-dot{width:30px;height:30px;border-radius:50%;background:#e8f3ec;color:#14532d;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+    .status-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+    .status-dot.ok{background:#16a34a}
+    .status-dot.miss{background:#d97706}
+    .recipient-status{display:flex;align-items:center;gap:6px;font-size:12px;color:#64748b}
+    .option-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+    .option-row{display:flex;align-items:center;gap:8px;font-size:13px;color:#334155}
+    .step3-grid{grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr)}
+    .email-preview-shell{background:#f3f4f6;border-radius:12px;padding:12px}
+    .email-preview-head{font-size:12px;color:#64748b;margin-bottom:8px}
+    .preview-box{border:1px solid #e5e7eb;border-radius:10px;background:#fff;padding:14px;white-space:pre-wrap;line-height:1.55;max-height:320px;overflow:auto;box-shadow:0 4px 12px rgba(15,23,42,.06)}
+    .summary-kpi{border:1px solid #dcfce7;background:#f0fdf4;border-radius:12px;padding:12px;margin-bottom:10px}
+    .summary-kpi span{display:block;font-size:12px;color:#47627f}
+    .summary-kpi strong{display:block;font-size:30px;line-height:1.05;color:#166534}
+    .recipient-chip-list{display:flex;gap:6px;flex-wrap:wrap}
+    .recipient-chip{padding:5px 10px;border-radius:999px;background:#eef2ff;color:#334155;font-size:12px}
+    .footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:16px;border-top:1px solid #eef2f7}
+    .footer-left,.footer-right{display:flex;gap:8px;flex-wrap:wrap}
+    .btn-ghost{background:transparent;border:0;color:#64748b;padding:10px 0}
+    .muted-box{border:1px dashed #b7d6c1;border-radius:12px;background:#f9fffb;padding:10px;color:#35556f;font-size:12px;line-height:1.5}
+    .cover-upload-box{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:#fbfefc;padding:12px}
+    .cover-upload-grid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:12px;align-items:start}
+    .cover-preview{width:100%;height:132px;border-radius:10px;object-fit:cover;border:1px solid #deebe3;background:#f1f5f9}
+    .cover-upload-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .cover-upload-actions input[type="file"]{max-width:320px}
+    .cover-note{margin-top:8px;font-size:12px;color:#64748b}
+
+    @media (max-width:1000px){.steps,.wizard-grid,.step1-grid,.step2-grid,.step3-grid,.option-list{grid-template-columns:1fr}}
+    @media (max-width:760px){.meta-grid,.field-grid,.cover-upload-grid{grid-template-columns:1fr}.success-option{flex-direction:column;align-items:flex-start}.page-end-actions{justify-content:flex-start}.page{padding:16px}}
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div>
+        <h1 id="campaignTitle">Chi tiết chiến dịch</h1>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-light" onclick="window.location.href='admin-campaign-manager.html'">Quay lại</button>
+        <button type="button" class="btn btn-primary-solid" id="saveBtn">Lưu thay đổi</button>
+      </div>
+    </header>
+
+    <section class="layout">
+      <div class="stack">
+        <div class="panel">
+          <h2>Tổng quan chiến dịch</h2>
+          <div class="meta-grid">
+            <div class="meta-item"><span>Mã chiến dịch</span><strong id="metaCode">—</strong></div>
+            <div class="meta-item"><span>Trạng thái</span><strong id="metaStatus">—</strong></div>
+            <div class="meta-item"><span>Địa bàn</span><strong id="metaArea">—</strong></div>
+            <div class="meta-item"><span>Yêu cầu gốc</span><strong id="metaRequestCode">—</strong></div>
+            <div class="meta-item"><span>Mục tiêu tổng</span><strong id="metaTarget">—</strong></div>
+            <div class="meta-item"><span>Người yêu cầu</span><strong id="metaOwner">—</strong></div>
+            <div class="meta-item wide"><span>Liên hệ nội bộ</span><strong id="metaContact">—</strong></div>
+          </div>
+          <div class="field-grid">
+            <div class="field"><label>Tên chiến dịch</label><input id="nameInput" /></div>
+            <div class="field"><label>Slug</label><input id="slugInput" /></div>
+            <div class="field"><label>Địa chỉ</label><input id="areaInput" /></div>
+            <div class="field"><label>Danh mục</label><input id="categoryInput" /></div>
+            <div class="field"><label>Bắt đầu</label><input id="startInput" type="datetime-local" /></div>
+            <div class="field"><label>Kết thúc</label><input id="endInput" type="datetime-local" /></div>
+            <div class="field" style="grid-column:1/-1"><label>Mô tả ngắn</label><textarea id="summaryInput" rows="3"></textarea></div>
+          </div>
+          <div class="cover-upload-box">
+            <div class="cover-upload-grid">
+              <img id="coverPreview" class="cover-preview" src="" alt="Ảnh chiến dịch" />
+              <div>
+                <div class="field">
+                  <label>Ảnh chiến dịch (hiển thị ở danh sách chiến dịch)</label>
+                  <div class="cover-upload-actions">
+                    <input id="coverUploadInput" type="file" accept="image/*" />
+                    <button type="button" class="btn btn-light" id="clearCoverBtn">Xóa ảnh</button>
+                  </div>
+                </div>
+                <div class="cover-note">Khuyến nghị ảnh ngang tỷ lệ 16:9, dung lượng nhỏ hơn 3MB để hiển thị nhanh.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Mục tiêu & hạng mục ưu tiên</h2>
+          <div id="priorityNeedList" class="list"></div>
+          <div class="meta-grid">
+            <div class="meta-item"><span>Nhóm ưu tiên hỗ trợ</span><strong id="priorityGroup">—</strong></div>
+            <div class="meta-item"><span>Phạm vi hỗ trợ</span><strong id="supportScope">—</strong></div>
+            <div class="meta-item wide"><span>Điểm vận hành</span><strong id="operationPoints">—</strong></div>
+          </div>
+        </div>
+
+      </div>
+      <div class="page-end-actions">
+        <button type="button" class="btn btn-primary-solid" id="openCampaignBtn">Mở chiến dịch</button>
+      </div>
+
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="wizardModal">
+    <div class="modal">
+      <h3>Chiến dịch đã được mở - Gửi thông báo</h3>
+      <p class="modal-subtitle">Quy trình 3 bước giúp mở chiến dịch an toàn, soạn email ngắn gọn và gửi đúng nhóm người nhận nội bộ.</p>
+      <div class="steps">
+        <span class="step" id="stepPill1"><span class="step-num">1</span><span>Xác nhận mở chiến dịch</span></span>
+        <span class="step" id="stepPill2"><span class="step-num">2</span><span>Soạn email & chọn người nhận</span></span>
+        <span class="step" id="stepPill3"><span class="step-num">3</span><span>Xem trước & gửi</span></span>
+      </div>
+
+      <div id="step1">
+        <div class="wizard-grid step1-grid">
+          <div class="wizard-pane summary-pane">
+            <h4>Tóm tắt campaign</h4>
+            <div class="summary-item"><div class="small">Tên</div><strong id="s1Name"></strong></div>
+            <div class="summary-item"><div class="small">Mã</div><strong id="s1Code"></strong></div>
+            <div class="summary-item"><div class="small">Địa bàn</div><strong id="s1Area"></strong></div>
+          </div>
+          <div class="wizard-pane">
+            <h4>Checklist điều kiện mở</h4>
+            <div id="openChecklist" class="checklist-list"></div>
+            <div id="openChecklistNotice" class="notice error" style="display:none">Thiếu điều kiện mở chiến dịch. Vui lòng hoàn thiện trước khi tiếp tục.</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="step2" style="display:none">
+        <div class="wizard-grid step2-grid">
+          <div class="wizard-pane">
+            <h4>Người nhận nội bộ</h4>
+            <div class="recipient-tools">
+              <input id="recipientSearchInput" placeholder="Tìm theo tên/email/địa chỉ..." />
+              <button class="btn btn-light" id="nearbyFilterBtn">Gần địa bàn</button>
+            </div>
+            <div class="recipient-actions">
+              <select id="recipientQuickFilter">
+                <option value="DEFAULT">Gợi ý mặc định</option>
+                <option value="ADMIN">Tất cả admin</option>
+                <option value="VOLUNTEER">Tất cả volunteer</option>
+                <option value="AREA">User cùng khu vực</option>
+                <option value="FOLLOWER">User theo dõi campaign</option>
+              </select>
+              <button class="btn btn-light" id="clearRecipientsBtn">Bỏ chọn</button>
+            </div>
+            <div class="small" id="recipientCountLabel">Đã chọn: 0 người nhận</div>
+            <div class="recipient-list" id="recipientList"></div>
+          </div>
+          <div class="wizard-pane">
+            <h4>Nội dung email</h4>
+            <div class="field"><label>Subject</label><input id="emailSubjectInput" /></div>
+            <div class="field" style="margin-top:8px"><label>Lời nhắn ngắn</label><textarea id="emailMessageInput" rows="4"></textarea></div>
+            <div class="field" style="margin-top:8px">
+              <label>Kiểu ký PDF</label>
+              <select id="signatureModeSelect">
+                <option value="NONE">Không ký</option>
+                <option value="VISUAL">Chữ ký hiển thị</option>
+                <option value="VISUAL_QR">Chữ ký + QR verify</option>
+              </select>
+            </div>
+            <div class="option-list">
+              <label class="option-row"><input type="checkbox" id="attachPdfCheckbox" checked /> Đính kèm PDF ký</label>
+              <label class="option-row"><input type="checkbox" id="sendCopyCheckbox" /> Gửi bản sao cho tôi</label>
+              <label class="option-row"><input type="checkbox" id="saveAuditCheckbox" checked /> Lưu vào nhật ký hệ thống</label>
+              <label class="option-row"><input type="checkbox" id="sendTestFirstCheckbox" /> Gửi thử trước</label>
+            </div>
+            <div class="small" style="margin-top:8px">PDF snapshot: <span id="pdfSnapshotState">Chưa tạo</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="step3" style="display:none">
+        <div class="wizard-grid step3-grid">
+          <div class="wizard-pane">
+            <h4>Xem trước email</h4>
+            <div class="email-preview-shell">
+              <div class="email-preview-head">Mô phỏng giao diện email nội bộ</div>
+              <div class="preview-box" id="emailPreviewBox"></div>
+            </div>
+          </div>
+          <div class="wizard-pane">
+            <h4>Tổng hợp gửi</h4>
+            <div class="summary-kpi"><span>Số người nhận</span><strong id="previewRecipientCount">0</strong></div>
+            <div class="small">PDF ký: <strong id="previewPdfState">Không đính kèm</strong></div>
+            <div class="small">Subject: <strong id="previewSubject">—</strong></div>
+            <div class="small" style="margin-top:8px">Danh sách người nhận:</div>
+            <div class="recipient-chip-list" id="previewRecipientList">—</div>
+            <div id="sendResultNotice" class="notice" style="display:none;margin-top:8px"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <div class="footer-left">
+          <button class="btn btn-light" id="closeWizardBtn">Đóng</button>
+          <button class="btn btn-ghost" id="openWithoutMailBtn">Mở chiến dịch không gửi mail</button>
+        </div>
+        <div class="footer-right">
+          <button class="btn btn-light" id="wizardPrevBtn">Quay lại</button>
+          <button class="btn btn-amber" id="sendTestBtn" style="display:none">Gửi thử cho tôi</button>
+          <button class="btn btn-primary" id="wizardNextBtn">Tiếp tục</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="openSuccessModal">
+    <div class="success-modal">
+      <div class="success-hero">
+        <div class="success-icon">✓</div>
+      </div>
+      <h3 class="success-title">Mở chiến dịch thành công!</h3>
+      <p class="success-meta" id="openSuccessMeta">Chiến dịch đã được lưu vào hệ thống.</p>
+      <div class="success-divider"></div>
+      <div class="success-option">
+        <div class="success-option-copy">Gửi email thông báo mở chiến dịch ngay.</div>
+        <button type="button" class="success-toggle is-on" id="sendMailAfterOpenToggleBtn" aria-pressed="true">
+          <span class="success-toggle-knob"></span>
+        </button>
+      </div>
+      <div class="success-actions">
+        <button class="btn btn-light" id="closeOpenSuccessBtn">Đóng</button>
+        <button type="button" class="btn btn-primary-solid" id="confirmOpenSuccessBtn">Tiếp tục</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CAMPAIGN_STORE_KEY='tini_admin_campaign_store_v1';
+    const CAMPAIGN_CURRENT_KEY='tini_admin_campaign_current_v1';
+    const CAMPAIGN_MAIL_LOG_KEY='tini_admin_campaign_mail_log_v1';
+    const USER_STORE_KEY='tini_admin_user_store_v1';
+
+    const DEFAULT_USERS = [
+      {id:'u-admin-1',username:'admin.minhchau',name:'Minh Châu',email:'minhchau@tinirelief.vn',role:'ADMIN',area:'Huế',lat:16.4637,lng:107.5909,followingCampaignIds:['cd-001']},
+      {id:'u-admin-2',username:'admin.hoang',name:'Nguyễn Hoàng Minh',email:'hoangminh@tinirelief.vn',role:'ADMIN',area:'Huế',address:'91 Phan Đăng Lưu, Huế',lat:16.4600,lng:107.5900,followingCampaignIds:['cd-001']},
+      {id:'u-vol-1',username:'vol.ha',name:'Lê Thu Hà',email:'lethuha@tinirelief.vn',role:'VOLUNTEER',area:'Quảng Trị',address:'14 Lê Duẩn, Đông Hà',lat:16.7546,lng:107.1880,followingCampaignIds:['cd-001','cd-002']},
+      {id:'u-vol-2',username:'vol.khang',name:'Võ Quốc Khang',email:'voquockhang@tinirelief.vn',role:'VOLUNTEER',area:'Huế',address:'22 Nguyễn Huệ, Huế',lat:16.4700,lng:107.6000,followingCampaignIds:['cd-001']},
+      {id:'u-user-1',username:'user.linh',name:'Trần Ngọc Linh',email:'tranngoclinh@tinirelief.vn',role:'USER',area:'Quảng Trị',address:'31 Hùng Vương, Đông Hà',lat:16.7600,lng:107.2000,followingCampaignIds:['cd-002']},
+      {id:'u-req-1',username:'req.hanh',name:'Nguyễn Thị Hạnh',email:'',role:'REQUESTER',area:'Huế',address:'Thủy Biều, Huế',lat:16.4550,lng:107.5820,followingCampaignIds:['cd-001']}
+    ];
+
+    const AREA_COORDS = {
+      'Huế': {lat:16.4637, lng:107.5909},
+      'Quảng Trị': {lat:16.7546, lng:107.1880},
+      'Quảng Nam': {lat:15.5736, lng:108.4740}
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function readStore(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) {
+          localStorage.setItem(key, JSON.stringify(fallback));
+          return JSON.parse(JSON.stringify(fallback));
+        }
+        return JSON.parse(raw);
+      } catch {
+        localStorage.setItem(key, JSON.stringify(fallback));
+        return JSON.parse(JSON.stringify(fallback));
+      }
+    }
+    function writeStore(key, data) { localStorage.setItem(key, JSON.stringify(data)); }
+    function nowText() { return new Date().toLocaleString('vi-VN'); }
+    function slugify(value='') {
+      return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    }
+    function statusLabel(status='') {
+      if (status === 'READY') return 'Chờ mở';
+      if (status === 'FUNDRAISING_OPEN') return 'Đang mở';
+      return status || '—';
+    }
+    function statusClass(status='') {
+      if (status === 'READY') return 'ready';
+      if (status === 'FUNDRAISING_OPEN') return 'open';
+      return 'closed';
+    }
+    function uid(prefix='id') { return `${prefix}-${Math.random().toString(16).slice(2,8)}`; }
+    function haversineKm(lat1,lng1,lat2,lng2) {
+      if (![lat1,lng1,lat2,lng2].every((v)=>Number.isFinite(Number(v)))) return Number.POSITIVE_INFINITY;
+      const R = 6371;
+      const toRad = (d) => d * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLng/2)**2;
+      return 2 * R * Math.asin(Math.sqrt(a));
+    }
+
+    let campaigns = readStore(CAMPAIGN_STORE_KEY, []);
+    let users = readStore(USER_STORE_KEY, DEFAULT_USERS);
+    let mailLogs = readStore(CAMPAIGN_MAIL_LOG_KEY, []);
+    let campaign = campaigns.find((x)=>x.id === sessionStorage.getItem(CAMPAIGN_CURRENT_KEY)) || campaigns[0] || null;
+    if (campaign) sessionStorage.setItem(CAMPAIGN_CURRENT_KEY, campaign.id);
+
+    const wizard = {
+      step: 1,
+      nearOnly: false,
+      recipientSearch: '',
+      recipients: new Set(),
+      subject: '',
+      message: '',
+      attachPdf: true,
+      sendCopy: false,
+      saveAudit: true,
+      sendTestFirst: false,
+      signatureMode: 'VISUAL_QR',
+      pdfUrl: '',
+      openedAt: '',
+      sendResult: null,
+    };
+    let sendMailAfterOpen = true;
+
+    function fmtMoney(value=0) {
+      return `${Number(value || 0).toLocaleString('vi-VN')} đ`;
+    }
+
+    function resolvePrimaryContact() {
+      const ownerName = (campaign?.team || [])[0]?.name || '';
+      const owner = users.find((u)=>String(u.name || '').toLowerCase() === String(ownerName).toLowerCase());
+      const sender = users.find((u)=>u.username === campaign?.createdBy);
+      return owner || sender || null;
+    }
+
+    function campaignCoverUrl(item) {
+      return item?.coverUrl || 'https://images.unsplash.com/photo-1618477461853-cf6ed80faba5?auto=format&fit=crop&w=1200&q=60';
+    }
+
+    function persistCampaign() {
+      campaigns = readStore(CAMPAIGN_STORE_KEY, []).map((x)=>x.id===campaign.id ? campaign : x);
+      writeStore(CAMPAIGN_STORE_KEY, campaigns);
+    }
+
+    function renderMailLogs() {
+      const mailLogListEl = $('mailLogList');
+      if (!mailLogListEl) return;
+      const rows = mailLogs
+        .filter((x)=>x.campaignId === campaign?.id)
+        .sort((a,b)=>new Date(b.sentAt) - new Date(a.sentAt));
+      mailLogListEl.innerHTML = rows.length
+        ? rows.map((log)=>`
+          <div class="item">
+            <strong>Batch ${log.batchCode}</strong>
+            <div class="small">${log.sentAt} · Trạng thái ${log.status || 'DRAFT'}</div>
+            <div class="small">Thành công: ${log.successCount}/${log.recipientCount} · Lỗi: ${log.failedCount}</div>
+            <div class="small">Subject: ${log.subject}</div>
+            <div class="small">PDF: ${log.pdfUrl || 'Không đính kèm'} · Signature: ${log.signatureMode || 'NONE'}</div>
+            <div class="small">verify_token: ${log.verifyToken || '—'} · hash: ${log.documentHash || '—'}</div>
+            ${log.failedCount > 0 ? `<button class="btn btn-light resendFailedBtn" data-log-id="${log.id}" style="margin-top:8px">Resend failed-only</button>` : ''}
+          </div>`).join('')
+        : '<div class="notice">Chưa có lịch sử gửi.</div>';
+      document.querySelectorAll('.resendFailedBtn').forEach((btn)=>{
+        btn.onclick = () => resendFailedOnly(btn.dataset.logId);
+      });
+    }
+
+    function resendFailedOnly(logId) {
+      const baseLog = mailLogs.find((x)=>x.id === logId);
+      if (!baseLog) return;
+      const failedRecipients = (baseLog.recipients || []).filter((x)=>x.deliveryStatus === 'FAILED');
+      if (!failedRecipients.length) {
+        alert('Batch này không có recipient lỗi để gửi lại.');
+        return;
+      }
+      const stillFailed = failedRecipients.filter((x)=>String(x.email || '').includes('fail@'));
+      const successCount = failedRecipients.length - stillFailed.length;
+      mailLogs.push({
+        id: uid('mail'),
+        batchCode: `MAIL-${new Date().getFullYear()}-${Math.random().toString(16).slice(2,6).toUpperCase()}`,
+        campaignId: campaign.id,
+        sentAt: nowText(),
+        sentBy: baseLog.sentBy,
+        status: stillFailed.length ? (successCount > 0 ? 'PARTIAL_FAILED' : 'FAILED') : 'SENT',
+        recipientCount: failedRecipients.length,
+        successCount,
+        failedCount: stillFailed.length,
+        subject: baseLog.subject,
+        pdfUrl: baseLog.pdfUrl,
+        signatureMode: baseLog.signatureMode || 'VISUAL_QR',
+        verifyToken: baseLog.verifyToken || '',
+        documentHash: baseLog.documentHash || '',
+        recipients: failedRecipients.map((x)=>({
+          ...x,
+          deliveryStatus: String(x.email || '').includes('fail@') ? 'FAILED' : 'SENT',
+        })),
+      });
+      writeStore(CAMPAIGN_MAIL_LOG_KEY, mailLogs);
+      renderMailLogs();
+      alert(`Đã resend failed-only. Thành công ${successCount}/${failedRecipients.length}.`);
+    }
+
+    function renderCampaign() {
+      const summaryEl = $('campaignSummary');
+      if (!campaign) {
+        $('campaignTitle').textContent = 'Không có chiến dịch';
+        if (summaryEl) summaryEl.textContent = 'Hãy tạo chiến dịch ở trang manager trước.';
+        $('openCampaignBtn').disabled = true;
+        return;
+      }
+      $('campaignTitle').textContent = campaign.name || 'Chi tiết chiến dịch';
+      if (summaryEl) summaryEl.textContent = campaign.summary || '—';
+      $('metaCode').textContent = campaign.code || '—';
+      $('metaStatus').innerHTML = `<span class="badge ${statusClass(campaign.status)}">${statusLabel(campaign.status)}</span>`;
+      $('metaArea').textContent = campaign.area || '—';
+      $('metaRequestCode').textContent = campaign.linkedRequestCode || '—';
+      $('metaTarget').textContent = fmtMoney(campaign.targetValue || 0);
+      const primaryContact = resolvePrimaryContact();
+      const owner = (campaign.team || [])[0];
+      $('metaOwner').textContent = owner ? `${owner.name}` : 'Chưa phân công';
+      $('metaContact').textContent = primaryContact ? `${primaryContact.name} · ${primaryContact.email || 'Chưa có email'} · ${primaryContact.address || primaryContact.area || '—'}` : 'Chưa có đầu mối liên hệ';
+      $('nameInput').value = campaign.name || '';
+      $('slugInput').value = campaign.slug || '';
+      $('areaInput').value = campaign.area || 'Huế';
+      $('categoryInput').value = campaign.category || '';
+      $('startInput').value = campaign.startAt || '';
+      $('endInput').value = campaign.endAt || '';
+      $('summaryInput').value = campaign.summary || '';
+      $('coverPreview').src = campaignCoverUrl(campaign);
+      $('openCampaignBtn').disabled = campaign.status !== 'READY';
+      const topNeeds = (campaign.needs || []).slice(0,5);
+      $('priorityNeedList').innerHTML = topNeeds.length
+        ? topNeeds.map((n)=>`<div class="item"><strong>${n.name}</strong><div class="small">Yêu cầu: ${Number(n.required || 0).toLocaleString('vi-VN')} ${n.unit || ''}</div></div>`).join('')
+        : '<div class="notice">Chưa có hạng mục nhu cầu chính.</div>';
+      $('priorityGroup').textContent = campaign.category || 'Người dân bị ảnh hưởng thiên tai';
+      $('supportScope').textContent = `${campaign.area || '—'} và vùng lân cận`;
+      $('operationPoints').textContent = `${campaign.stagingPoints || 0} điểm tập kết · ${campaign.reliefPoints || 0} điểm cứu trợ`;
+      const snapshotSubjectEl = $('snapshotSubject');
+      if (snapshotSubjectEl) snapshotSubjectEl.textContent = `[TiNi Relief] Chiến dịch ${campaign.code} - ${campaign.name} đã được mở`;
+      const snapshotSignerEl = $('snapshotSigner');
+      if (snapshotSignerEl) snapshotSignerEl.textContent = primaryContact ? `${primaryContact.name} (${primaryContact.role || primaryContact.username || 'Điều phối'})` : (campaign.createdBy || '—');
+      const snapshotCta1El = $('snapshotCta1');
+      if (snapshotCta1El) snapshotCta1El.textContent = `Xem chi tiết chiến dịch ${campaign.code || ''}`.trim();
+      const snapshotCta2El = $('snapshotCta2');
+      if (snapshotCta2El) snapshotCta2El.textContent = `Xem PDF đã ký ${campaign.code || ''}`.trim();
+      const snapshotVerifyEl = $('snapshotVerify');
+      if (snapshotVerifyEl) snapshotVerifyEl.textContent = 'verify_token + document_hash được tạo khi gửi batch';
+      renderMailLogs();
+    }
+
+    function openChecks() {
+      return [
+        {label:'Đã có tên chiến dịch',ok:Boolean(String(campaign?.name || '').trim())},
+        {label:'Đã có thời gian hợp lệ',ok:Boolean(campaign?.startAt && campaign?.endAt && new Date(campaign.endAt) > new Date(campaign.startAt))},
+        {label:'Có ít nhất 1 nhu cầu',ok:Array.isArray(campaign?.needs) && campaign.needs.length > 0},
+        {label:'Có đầu mối phụ trách',ok:Array.isArray(campaign?.team) && campaign.team.length > 0},
+        {label:'Có điểm vận hành tối thiểu',ok:Number(campaign?.stagingPoints || 0) + Number(campaign?.reliefPoints || 0) > 0},
+        {label:'Campaign chưa mở trước đó',ok:campaign?.status === 'READY'},
+      ];
+    }
+
+    function failedOpenChecks() {
+      return openChecks().filter((item) => !item.ok);
+    }
+
+    function openSuccessPopup() {
+      $('openSuccessMeta').textContent = `Chiến dịch ${campaign.name} (${campaign.code}) đã được lưu vào hệ thống.`;
+      sendMailAfterOpen = true;
+      renderOpenSuccessToggle();
+      $('openSuccessModal').classList.add('show');
+    }
+
+    function closeSuccessPopup() {
+      $('openSuccessModal').classList.remove('show');
+    }
+
+    function renderOpenSuccessToggle() {
+      const btn = $('sendMailAfterOpenToggleBtn');
+      if (!btn) return;
+      btn.classList.toggle('is-on', sendMailAfterOpen);
+      btn.setAttribute('aria-pressed', sendMailAfterOpen ? 'true' : 'false');
+    }
+
+    function suggestedRecipientIds() {
+      const ids = new Set();
+      users.forEach((u)=>{ if (u.role === 'ADMIN' || u.username === campaign.createdBy) ids.add(u.id); });
+      users.forEach((u)=>{ if (Array.isArray(u.followingCampaignIds) && u.followingCampaignIds.includes(campaign.id)) ids.add(u.id); });
+      users.forEach((u)=>{ if (u.role === 'VOLUNTEER' && u.area === campaign.area) ids.add(u.id); });
+      const assignedNames = new Set((campaign.team || []).map((member)=>String(member.name || '').trim().toLowerCase()));
+      users.forEach((u)=>{ if (assignedNames.has(String(u.name || '').trim().toLowerCase())) ids.add(u.id); });
+      users.forEach((u)=>{ if (u.role === 'REQUESTER' && Array.isArray(u.followingCampaignIds) && u.followingCampaignIds.includes(campaign.id)) ids.add(u.id); });
+      return ids;
+    }
+
+    function getFilteredRecipients() {
+      const q = wizard.recipientSearch.trim().toLowerCase();
+      const areaCenter = AREA_COORDS[campaign.area];
+      return users.filter((u)=>{
+        if (wizard.nearOnly && areaCenter) {
+          const km = haversineKm(Number(u.lat), Number(u.lng), areaCenter.lat, areaCenter.lng);
+          if (!(km <= 40)) return false;
+        }
+        if (!q) return true;
+        const hay = `${u.name||''} ${u.email||''} ${u.role||''} ${u.area||''} ${u.address||''}`.toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
+    function selectedRecipientUsers() {
+      return users.filter((u)=>wizard.recipients.has(u.id) && String(u.email || '').trim());
+    }
+
+    function buildEmailPreview() {
+      const needs = (campaign.needs || []).slice(0,5).map((n)=>`- ${n.name}: ${n.required} ${n.unit || ''}`).join('\n') || '- Chưa có';
+      const owner = (campaign.team || [])[0];
+      return [
+        `Kính gửi Anh/Chị,`,
+        ``,
+        `TiNi Relief thông báo chiến dịch sau đã được mở:`,
+        `Chiến dịch: ${campaign.name}`,
+        `Mã: ${campaign.code}`,
+        `Địa bàn: ${campaign.area}`,
+        `Bắt đầu: ${String(campaign.startAt || '—').replace('T', ' ')}`,
+        `Kết thúc dự kiến: ${String(campaign.endAt || '—').replace('T', ' ')}`,
+        `Yêu cầu gốc: ${campaign.linkedRequestCode || '—'}`,
+        `Mục tiêu: ${Number(campaign.targetValue || 0).toLocaleString('vi-VN')} đ`,
+        `Hạng mục ưu tiên:\n${needs}`,
+        ``,
+        `Đầu mối: ${owner ? `${owner.name} - ${owner.role}` : 'Đang cập nhật'}`,
+        `Lời nhắn: ${wizard.message || '—'}`,
+        ``,
+        `Xem chi tiết chiến dịch: [Link nội bộ campaign detail]`,
+        `${wizard.attachPdf ? 'Xem PDF đã ký: [Link PDF thông báo mở chiến dịch]' : ''}`,
+        ``,
+        `Người mở chiến dịch: ${campaign.createdBy}`,
+        `Thời gian mở: ${wizard.openedAt || nowText()}`,
+        `Kiểu ký: ${wizard.signatureMode}`,
+        `Dấu xác thực hệ thống: TiNi Relief - Campaign Open Notice`,
+      ].filter(Boolean).join('\n');
+    }
+
+    function renderWizard() {
+      const is1 = wizard.step === 1;
+      const is2 = wizard.step === 2;
+      const is3 = wizard.step === 3;
+      $('step1').style.display = is1 ? 'block' : 'none';
+      $('step2').style.display = is2 ? 'block' : 'none';
+      $('step3').style.display = is3 ? 'block' : 'none';
+      $('stepPill1').classList.toggle('active', is1);
+      $('stepPill2').classList.toggle('active', is2);
+      $('stepPill3').classList.toggle('active', is3);
+      $('stepPill1').classList.toggle('done', wizard.step > 1);
+      $('stepPill2').classList.toggle('done', wizard.step > 2);
+      $('stepPill3').classList.remove('done');
+      $('wizardPrevBtn').style.display = is1 ? 'none' : 'inline-flex';
+      $('sendTestBtn').style.display = is3 ? 'inline-flex' : 'none';
+      $('wizardNextBtn').textContent = is1 ? 'Mở chiến dịch và tiếp tục' : (is2 ? 'Tiếp tục xem trước' : 'Gửi thông báo ngay');
+
+      if (is1) {
+        $('s1Name').textContent = campaign.name || '—';
+        $('s1Code').textContent = campaign.code || '—';
+        $('s1Area').textContent = campaign.area || '—';
+        const checks = openChecks();
+        $('openChecklist').innerHTML = checks.map((c)=>`
+          <div class="check-item ${c.ok ? 'ok' : 'fail'}">
+            <span class="check-icon">${c.ok ? '✓' : '!'}</span>
+            <span>${c.label}</span>
+          </div>`).join('');
+        $('openChecklistNotice').style.display = checks.every((x)=>x.ok) ? 'none' : 'block';
+      }
+
+      if (is2) {
+        $('emailSubjectInput').value = wizard.subject;
+        $('emailMessageInput').value = wizard.message;
+        $('attachPdfCheckbox').checked = wizard.attachPdf;
+        $('sendCopyCheckbox').checked = wizard.sendCopy;
+        $('saveAuditCheckbox').checked = wizard.saveAudit;
+        $('sendTestFirstCheckbox').checked = wizard.sendTestFirst;
+        $('signatureModeSelect').value = wizard.signatureMode;
+        $('pdfSnapshotState').textContent = wizard.attachPdf ? `Sẵn sàng tạo (${wizard.signatureMode})` : 'Không đính kèm';
+        $('recipientSearchInput').value = wizard.recipientSearch;
+        $('nearbyFilterBtn').textContent = wizard.nearOnly ? 'Hiện tất cả' : 'Gần địa bàn';
+        const list = getFilteredRecipients();
+        $('recipientList').innerHTML = list.map((u)=>{
+          const checked = wizard.recipients.has(u.id);
+          const hasEmail = Boolean(String(u.email || '').trim());
+          const center = AREA_COORDS[campaign.area];
+          const km = center ? haversineKm(Number(u.lat), Number(u.lng), center.lat, center.lng) : Number.POSITIVE_INFINITY;
+          const initials = String(u.name || 'U').split(' ').map((p)=>p[0]).join('').slice(0,2).toUpperCase();
+          return `
+            <label class="recipient-item ${hasEmail ? '' : 'is-disabled'}">
+              <input class="recipientCheckbox" data-id="${u.id}" type="checkbox" ${checked ? 'checked' : ''} ${hasEmail ? '' : 'disabled'} />
+              <span class="avatar-dot">${initials}</span>
+              <div>
+                <strong>${u.name}</strong>
+                <div class="small">${u.email || 'Thiếu email'} · ${u.role} · ${u.area}${u.address ? ` · ${u.address}` : ''}${Number.isFinite(km) ? ` · ${km.toFixed(1)} km` : ''}</div>
+              </div>
+              <span class="recipient-status"><span class="status-dot ${hasEmail ? 'ok' : 'miss'}"></span>${hasEmail ? 'Sẵn sàng' : 'Thiếu email'}</span>
+            </label>`;
+        }).join('') || '<div class="notice">Không có user phù hợp bộ lọc.</div>';
+        $('recipientCountLabel').textContent = `Đã chọn: ${users.filter((u)=>wizard.recipients.has(u.id)).length} người nhận`;
+        document.querySelectorAll('.recipientCheckbox').forEach((el)=>{
+          el.onchange = (e)=>{
+            const id = e.target.dataset.id;
+            if (e.target.checked) wizard.recipients.add(id);
+            else wizard.recipients.delete(id);
+            renderWizard();
+          };
+        });
+      }
+
+      if (is3) {
+        const selected = selectedRecipientUsers();
+        $('emailPreviewBox').textContent = buildEmailPreview();
+        $('previewRecipientCount').textContent = String(selected.length + (wizard.sendCopy ? 1 : 0));
+        $('previewPdfState').textContent = wizard.attachPdf ? `${wizard.pdfUrl || 'Sẽ tạo khi gửi'} · ${wizard.signatureMode}` : 'Không đính kèm';
+        $('previewSubject').textContent = wizard.subject || '—';
+        $('previewRecipientList').innerHTML = selected.length
+          ? selected.map((u)=>`<span class="recipient-chip">${u.name}</span>`).join('')
+          : '—';
+        if (!wizard.sendResult) {
+          $('sendResultNotice').style.display = 'none';
+        } else {
+          $('sendResultNotice').style.display = 'block';
+          $('sendResultNotice').className = `notice ${wizard.sendResult.ok ? 'success' : 'error'}`;
+          $('sendResultNotice').innerHTML = wizard.sendResult.message;
+        }
+      }
+    }
+
+    function openWizard() {
+      wizard.step = 1;
+      wizard.nearOnly = false;
+      wizard.recipientSearch = '';
+      wizard.recipients = new Set();
+      wizard.subject = `[TiNi Relief] Chiến dịch ${campaign.code} - ${campaign.name} đã được mở`;
+      wizard.message = 'Đề nghị đội vận hành và volunteer theo dõi tiến độ trong 48h đầu, cập nhật sao kê xác nhận theo quy trình.';
+      wizard.attachPdf = true;
+      wizard.sendCopy = false;
+      wizard.saveAudit = true;
+      wizard.sendTestFirst = false;
+      wizard.signatureMode = 'VISUAL_QR';
+      wizard.pdfUrl = '';
+      wizard.openedAt = '';
+      wizard.sendResult = null;
+      $('wizardModal').classList.add('show');
+      renderWizard();
+    }
+
+    function closeWizard() {
+      $('wizardModal').classList.remove('show');
+    }
+
+    function openCampaignStateIfValid() {
+      const check = openChecks();
+      if (!check.every((x)=>x.ok)) {
+        renderWizard();
+        return false;
+      }
+      if (campaign.status === 'READY') {
+        campaign.status = 'FUNDRAISING_OPEN';
+        campaign.activities = campaign.activities || [];
+        campaign.activities.unshift({title:'Mở chiến dịch',at:nowText(),status:'done'});
+        campaign.ledger = campaign.ledger || [];
+        campaign.ledger.unshift({type:'Audit mở chiến dịch',note:'Campaign moved to FUNDRAISING_OPEN',amount:0,at:nowText()});
+        wizard.openedAt = nowText();
+        persistCampaign();
+        renderCampaign();
+      }
+      return true;
+    }
+
+    function sendBatch(isTest=false) {
+      const sender = users.find((u)=>u.username===campaign.createdBy);
+      let targets = isTest ? ((sender && sender.email) ? [sender] : []) : selectedRecipientUsers();
+      if (wizard.sendCopy && !isTest && sender && sender.email) targets = [...targets, sender];
+      if (!targets.length) {
+        wizard.sendResult = {ok:false,message:'Không có người nhận hợp lệ (có email).'};
+        renderWizard();
+        return;
+      }
+      if (wizard.attachPdf && !wizard.pdfUrl) wizard.pdfUrl = `/media/campaigns/${campaign.id}/open-notice-${Date.now()}.pdf`;
+      const verifyToken = wizard.attachPdf ? uid('verify') : '';
+      const documentHash = wizard.attachPdf ? `${Math.random().toString(16).slice(2)}${Math.random().toString(16).slice(2)}`.slice(0,32) : '';
+      const failed = targets.filter((u)=>String(u.email || '').includes('fail@'));
+      const successCount = targets.length - failed.length;
+      const status = failed.length ? (successCount > 0 ? 'PARTIAL_FAILED' : 'FAILED') : 'SENT';
+      const recipients = targets.map((u)=>({
+        userId: u.id,
+        email: u.email,
+        fullName: u.name,
+        recipientType: u.role || 'USER',
+        deliveryStatus: String(u.email || '').includes('fail@') ? 'FAILED' : 'SENT',
+        errorMessage: String(u.email || '').includes('fail@') ? 'Provider timeout' : '',
+      }));
+      if (wizard.saveAudit && !isTest) {
+        mailLogs.push({
+          id: uid('mail'),
+          batchCode: `MAIL-${new Date().getFullYear()}-${Math.random().toString(16).slice(2,6).toUpperCase()}`,
+          campaignId: campaign.id,
+          sentAt: nowText(),
+          sentBy: sender?.email || campaign.createdBy,
+          triggeredAt: nowText(),
+          eventType: 'CAMPAIGN_OPENED',
+          status,
+          recipientCount: targets.length,
+          successCount,
+          failedCount: failed.length,
+          subject: wizard.subject,
+          customMessage: wizard.message,
+          includeSignedPdf: wizard.attachPdf,
+          sendTestToSelf: wizard.sendTestFirst,
+          signatureMode: wizard.signatureMode,
+          verifyToken,
+          documentHash,
+          payloadSnapshot: {
+            campaignId: campaign.id,
+            campaignCode: campaign.code,
+            campaignStatus: campaign.status,
+            openedAt: wizard.openedAt || nowText(),
+            sender: sender?.email || campaign.createdBy,
+          },
+          pdfUrl: wizard.attachPdf ? wizard.pdfUrl : null,
+          recipients,
+          errorSummary: failed.length ? `${failed.length} recipient fail` : '',
+        });
+        writeStore(CAMPAIGN_MAIL_LOG_KEY, mailLogs);
+        renderMailLogs();
+      }
+      wizard.sendResult = {
+        ok: successCount > 0,
+        message: `${isTest ? 'Gửi thử' : 'Gửi chính thức'} hoàn tất. Thành công: <strong>${successCount}</strong> · Lỗi: <strong>${failed.length}</strong> · Trạng thái batch: <strong>${status}</strong>`,
+      };
+      renderWizard();
+    }
+
+    $('saveBtn').onclick = () => {
+      if (!campaign) return;
+      campaign.name = $('nameInput').value.trim();
+      campaign.slug = slugify($('slugInput').value.trim() || campaign.name);
+      campaign.area = $('areaInput').value;
+      campaign.category = $('categoryInput').value.trim();
+      campaign.startAt = $('startInput').value;
+      campaign.endAt = $('endInput').value;
+      campaign.summary = $('summaryInput').value.trim();
+      persistCampaign();
+      renderCampaign();
+      alert('Đã lưu thay đổi chiến dịch.');
+    };
+
+    $('coverUploadInput').addEventListener('change', (e) => {
+      if (!campaign) return;
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (!String(file.type || '').startsWith('image/')) {
+        alert('Vui lòng chọn file ảnh hợp lệ.');
+        e.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        campaign.coverUrl = String(reader.result || '');
+        persistCampaign();
+        renderCampaign();
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+
+    $('clearCoverBtn').onclick = () => {
+      if (!campaign) return;
+      delete campaign.coverUrl;
+      persistCampaign();
+      renderCampaign();
+    };
+
+    $('openCampaignBtn').onclick = () => {
+      if (!campaign) return;
+      const failed = failedOpenChecks();
+      if (failed.length) {
+        alert(`Chưa thể mở chiến dịch. Vui lòng hoàn thiện các thông tin quan trọng sau:\n- ${failed.map((item) => item.label).join('\n- ')}`);
+        return;
+      }
+      if (!openCampaignStateIfValid()) return;
+      openSuccessPopup();
+    };
+
+    $('closeOpenSuccessBtn').onclick = closeSuccessPopup;
+    $('sendMailAfterOpenToggleBtn').onclick = () => {
+      sendMailAfterOpen = !sendMailAfterOpen;
+      renderOpenSuccessToggle();
+    };
+    $('confirmOpenSuccessBtn').onclick = () => {
+      const shouldSendMail = sendMailAfterOpen;
+      closeSuccessPopup();
+      if (shouldSendMail) {
+        window.location.href = './campaign-mail-form-with-signature.html';
+      }
+    };
+
+    $('closeWizardBtn').onclick = closeWizard;
+    $('openWithoutMailBtn').onclick = () => {
+      if (openCampaignStateIfValid()) {
+        wizard.sendResult = {ok:true,message:'Chiến dịch đã được mở. Bạn đã chọn không gửi mail ở bước này.'};
+        wizard.step = 3;
+        renderWizard();
+      }
+    };
+    $('wizardPrevBtn').onclick = () => {
+      if (wizard.step > 1) {
+        wizard.step -= 1;
+        renderWizard();
+      }
+    };
+    $('wizardNextBtn').onclick = () => {
+      if (wizard.step === 1) {
+        if (!openCampaignStateIfValid()) return;
+        wizard.recipients = suggestedRecipientIds();
+        wizard.step = 2;
+        renderWizard();
+        return;
+      }
+      if (wizard.step === 2) {
+        wizard.subject = $('emailSubjectInput').value.trim();
+        wizard.message = $('emailMessageInput').value.trim();
+        wizard.attachPdf = $('attachPdfCheckbox').checked;
+        wizard.sendCopy = $('sendCopyCheckbox').checked;
+        wizard.saveAudit = $('saveAuditCheckbox').checked;
+        wizard.sendTestFirst = $('sendTestFirstCheckbox').checked;
+        wizard.signatureMode = $('signatureModeSelect').value;
+        const snapshotSignatureModeEl = $('snapshotSignatureMode');
+        if (snapshotSignatureModeEl) snapshotSignatureModeEl.textContent = wizard.signatureMode;
+        wizard.sendResult = null;
+        wizard.step = 3;
+        renderWizard();
+        return;
+      }
+      if (wizard.step === 3) sendBatch(false);
+    };
+    $('sendTestBtn').onclick = () => sendBatch(true);
+
+    $('recipientSearchInput').addEventListener('input', (e)=>{ wizard.recipientSearch = e.target.value; renderWizard(); });
+    $('nearbyFilterBtn').onclick = () => { wizard.nearOnly = !wizard.nearOnly; renderWizard(); };
+    function applyQuickFilter(mode) {
+      if (mode === 'DEFAULT') wizard.recipients = suggestedRecipientIds();
+      if (mode === 'ADMIN') users.filter((u)=>u.role==='ADMIN' && u.email).forEach((u)=>wizard.recipients.add(u.id));
+      if (mode === 'VOLUNTEER') users.filter((u)=>u.role==='VOLUNTEER' && u.email).forEach((u)=>wizard.recipients.add(u.id));
+      if (mode === 'AREA') users.filter((u)=>u.area===campaign.area && u.email).forEach((u)=>wizard.recipients.add(u.id));
+      if (mode === 'FOLLOWER') users.filter((u)=>Array.isArray(u.followingCampaignIds) && u.followingCampaignIds.includes(campaign.id) && u.email).forEach((u)=>wizard.recipients.add(u.id));
+      renderWizard();
+    }
+    $('recipientQuickFilter').onchange = (e) => applyQuickFilter(e.target.value);
+    $('clearRecipientsBtn').onclick = () => { wizard.recipients.clear(); renderWizard(); };
+
+    renderCampaign();
+  </script>
+</body>
+</html>

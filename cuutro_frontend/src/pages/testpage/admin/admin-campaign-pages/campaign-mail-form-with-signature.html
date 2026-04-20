@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TiNi Relief - Form gửi mail mở chiến dịch có chữ ký</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Pacifico&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    :root{
+      --bg:#f4fbf6;
+      --card:#ffffff;
+      --line:#d7e9de;
+      --text:#132238;
+      --muted:#5e6f89;
+      --primary:#16a34a;
+      --primary-dark:#15803d;
+      --primary-soft:#e8f8ee;
+      --blue:#2563eb;
+      --blue-soft:#eef5ff;
+      --amber:#d97706;
+      --amber-soft:#fff4e8;
+      --red:#dc2626;
+      --red-soft:#feeeee;
+      --shadow:0 18px 40px rgba(22,163,74,.10);
+      --dark:#0f172a;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:linear-gradient(180deg,#fbfefc 0%,var(--bg) 100%);font-family:Inter,system-ui,sans-serif;color:var(--text)}
+    button,input,select,textarea{font:inherit}
+    .page{max-width:1440px;margin:0 auto;padding:24px 18px 40px}
+    .topbar{display:flex;justify-content:flex-end;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+    h1{margin:0 0 8px;font-size:34px;line-height:1.08}
+    .topbar p{margin:0;max-width:980px;color:var(--muted);line-height:1.6}
+    .actions{display:flex;gap:10px;flex-wrap:wrap}
+    .btn{border:0;border-radius:12px;padding:10px 14px;font-weight:800;cursor:pointer;transition:.18s ease;display:inline-flex;align-items:center;gap:8px}
+    .btn:hover{transform:translateY(-1px)}
+    .btn-primary{background:linear-gradient(90deg,var(--primary),var(--primary-dark));color:#fff}
+    .btn-primary-solid{background:var(--primary);color:#fff;border:1px solid var(--primary)}
+    .btn-primary-solid:hover{filter:brightness(0.96);background:var(--primary-dark);border-color:var(--primary-dark)}
+    .btn-light{background:#fff;border:1px solid var(--line);color:#334155}
+    .btn-amber{background:#fff;border:1px solid #efd39b;color:#8a5a00}
+    .btn-red{background:var(--red);border:1px solid var(--red);color:#fff}
+    .btn-red:hover{filter:brightness(0.94)}
+    .btn-sm{padding:8px 11px;border-radius:10px;font-size:13px}
+    .nav-links{display:flex;gap:12px;flex-wrap:wrap}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+    .stack{display:grid;gap:16px}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 10px 26px rgba(22,163,74,.08)}
+    .section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+    .section-head h2{margin:0 0 6px;font-size:22px}
+    .section-head p{margin:0;color:var(--muted);font-size:13px;line-height:1.55}
+    .badge{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800}
+    .badge.ready{background:var(--blue-soft);color:#1d4ed8}
+    .badge.success{background:#eaf8ef;color:#166534}
+    .badge.warning{background:var(--amber-soft);color:#a16207}
+    .badge.muted{background:#f5f7fa;color:#64748b}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap}
+    .field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .mail-subject-intro-grid{grid-template-columns:1fr}
+    #introInput{height:86px}
+    .field{display:flex;flex-direction:column;gap:6px}
+    .field label{font-size:12px;font-weight:700;color:#47627f}
+    input,select,textarea{
+      width:100%;border:1px solid var(--line);background:#fbfefc;border-radius:12px;
+      padding:11px 12px;color:#334155;outline:none;
+    }
+    input:focus,select:focus,textarea:focus{border-color:#9fd8b3;box-shadow:0 0 0 3px rgba(22,163,74,.12)}
+    textarea{min-height:110px;resize:vertical}
+    .notice{padding:12px 14px;border-radius:12px;background:#fff8e8;border:1px solid #f3dfae;color:#8a5a00}
+    .notice.success{background:#eefcf4;border-color:#d2f0dc;color:#166534}
+    .notice.error{background:#feeeee;border-color:#f0c5c5;color:#b42318}
+    .campaign-table-wrap{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:12px 14px;border-bottom:1px solid #eef2ef;vertical-align:top}
+    th{width:220px;background:#fafcfb;text-align:left;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#5a6d82}
+    td{font-size:14px;color:#22354c}
+    tr:last-child th,tr:last-child td{border-bottom:none}
+    .value-main{font-weight:700;margin-bottom:4px}
+    .sub{font-size:12px;color:var(--muted);line-height:1.45}
+    .pill-row{display:flex;flex-wrap:wrap;gap:8px}
+    .pill{
+      display:inline-flex;align-items:center;padding:8px 10px;border-radius:999px;
+      background:#f8fbf9;border:1px solid var(--line);font-size:12px;font-weight:700;color:#45566b
+    }
+    .goal-list{margin:0;padding-left:18px;display:grid;gap:6px}
+    .goal-list li{line-height:1.5}
+    .need-summary-list{display:grid;gap:8px}
+    .need-summary-item{
+      border:1px solid #deebe3;background:#f9fcfa;border-radius:12px;padding:9px 12px;font-size:13px;color:#1f3b55
+    }
+    .need-summary-item strong{color:#0f2a46}
+    .campaign-link{
+      color:#0f62fe;text-decoration:none;font-weight:700;word-break:break-all
+    }
+    .campaign-link:hover{text-decoration:underline}
+    .recipient-controls{
+      display:grid;
+      grid-template-columns:260px minmax(0,1fr) auto;
+      gap:10px;
+      align-items:center;
+      margin-bottom:12px
+    }
+    .search-wrap{
+      display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:0 12px
+    }
+    .search-wrap .search-icon{color:#64748b;font-size:14px;line-height:1}
+    .search-wrap input{border:0;background:transparent;padding:11px 0;box-shadow:none}
+    .search-wrap:focus-within{border-color:#9fd8b3;box-shadow:0 0 0 3px rgba(22,163,74,.12)}
+    .recipient-actions{display:flex;gap:8px}
+    .recipient-table-wrap{border:1px solid var(--line);border-radius:14px;overflow:auto;background:#fff}
+    .recipient-table{width:100%;border-collapse:collapse;min-width:860px}
+    .recipient-table th,.recipient-table td{padding:10px 12px;border-bottom:1px solid #edf3ef;text-align:left;vertical-align:middle}
+    .recipient-table th{background:#f8fbf9;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#5d6f86}
+    .recipient-table tr:last-child td{border-bottom:0}
+    .recipient-table tbody tr:nth-child(odd){background:#ffffff}
+    .recipient-table tbody tr:nth-child(even){background:#f6f8fa}
+    .recipient-table tbody tr:hover{background:#fbfefc}
+    .recipient-table .col-check{width:56px;text-align:center}
+    .recipient-table .name{font-weight:700;color:#132238}
+    .recipient-table .email{color:#1e3a5f}
+    .recipient-pagination{
+      margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap
+    }
+    .recipient-pagination-info{font-size:12px;color:#5e6f89}
+    .recipient-pagination-actions{display:flex;gap:8px}
+    .switch{position:relative;width:48px;height:28px;flex:0 0 48px}
+    .switch input{opacity:0;width:0;height:0}
+    .slider{position:absolute;cursor:pointer;inset:0;background:#d8e3db;border-radius:999px;transition:.2s}
+    .slider:before{content:"";position:absolute;height:22px;width:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 3px 8px rgba(0,0,0,.12)}
+    .switch input:checked + .slider{background:linear-gradient(90deg,var(--primary),#22c55e)}
+    .switch input:checked + .slider:before{transform:translateX(20px)}
+    .mail-card{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff}
+    .mail-toolbar{padding:12px 14px;background:#f8fbf9;border-bottom:1px solid var(--line)}
+    .mail-toolbar div{font-size:12px;color:#5d6f86;line-height:1.5}
+    .mail-body{padding:18px}
+    .mail-box{border:1px solid #eef2ef;border-radius:16px;padding:18px;background:#fff}
+    .mail-header{padding-bottom:14px;border-bottom:1px solid #eef2ef;margin-bottom:14px}
+    .mail-header h3{margin:0 0 8px;font-size:22px}
+    .mail-header p{margin:0;color:#5d6f86;line-height:1.6}
+    .mail-table{display:grid;gap:10px;margin:16px 0}
+    .mail-row{display:grid;grid-template-columns:150px 1fr;gap:10px}
+    .mail-key{font-size:13px;font-weight:700;color:#47627f}
+    .mail-val{font-size:14px;color:#22354c}
+    .signature-summary{
+      margin-top:18px;padding:14px;border-radius:14px;background:#f8fbf9;border:1px dashed #cce0d3
+    }
+    .sig-preview{
+      min-height:82px;display:flex;align-items:center;justify-content:flex-start;padding:8px 0
+    }
+    .sig-preview img,.sig-preview canvas{max-height:76px;max-width:100%}
+    .sig-preview.auto{font-family:'Pacifico',cursive;font-size:42px;color:#1b5e20}
+    .signature-meta{display:grid;gap:6px;font-size:12px;color:#5d6f86}
+    .modal-backdrop{
+      position:fixed;inset:0;background:rgba(15,23,42,.56);display:none;align-items:center;justify-content:center;padding:18px;z-index:30
+    }
+    .modal-backdrop.show{display:flex}
+    .modal{
+      width:min(1040px,100%);background:#fff;border:1px solid var(--line);border-radius:22px;
+      overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,.24)
+    }
+    .modal-head{
+      padding:16px 18px;background:#0f172a;color:#fff;display:flex;justify-content:space-between;align-items:center
+    }
+    .modal-title{font-size:24px;font-weight:800}
+    .modal-close{background:transparent;border:0;color:#fff;font-size:28px;line-height:1;cursor:pointer}
+    .signature-tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line);background:#fafcfb}
+    .signature-tab{
+      padding:14px 12px;text-align:center;border:0;background:transparent;cursor:pointer;font-weight:700;color:#5b6b81;border-right:1px solid #eef2ef
+    }
+    .signature-tab:last-child{border-right:none}
+    .signature-tab.active{background:#fff;color:#111827}
+    .modal-body{padding:18px}
+    .tab-panel{display:none}
+    .tab-panel.active{display:block}
+    .tab-title{font-size:15px;font-weight:700;margin-bottom:12px}
+    .draw-wrap{
+      border:2px dashed #dbe8de;border-radius:18px;background:#fff;overflow:hidden
+    }
+    #signatureCanvas{
+      display:block;width:100%;height:340px;touch-action:none;background:#fff
+    }
+    .canvas-footer{
+      padding:10px 14px;border-top:1px solid #eef2ef;display:flex;justify-content:center;align-items:center
+    }
+    .auto-preview-box,.upload-preview-box,.default-preview-box{
+      border:2px dashed #dbe8de;border-radius:18px;padding:18px;background:#fff;min-height:220px
+    }
+    .default-empty{display:grid;place-items:center;min-height:180px;color:#8aa0b1;font-size:14px}
+    .auto-sign-box{
+      min-height:150px;display:grid;place-items:center;font-family:'Pacifico',cursive;
+      font-size:56px;color:#163b29;text-align:center
+    }
+    .upload-box{
+      border:2px dashed #dbe8de;border-radius:18px;padding:24px;text-align:center;background:#fbfefc
+    }
+    .upload-box input{display:none}
+    .upload-preview{
+      min-height:160px;display:grid;place-items:center;margin-top:14px
+    }
+    .upload-preview img{max-width:100%;max-height:180px}
+    .modal-footer{
+      padding:14px 18px;border-top:1px solid #eef2ef;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center
+    }
+    .history-list{display:grid;gap:10px}
+    .history-item{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fbfefc}
+    .history-item strong{display:block;margin-bottom:4px}
+    .helper{font-size:12px;color:#64748b}
+    .footer-actions{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+    .preview-modal{width:min(1000px,100%);background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,.24)}
+    .preview-modal-head{padding:16px 18px;border-bottom:1px solid #eef2ef;background:#fafcfb}
+    .preview-modal-body{padding:16px;max-height:76vh;overflow:auto}
+    .preview-modal-foot{padding:14px 18px;border-top:1px solid #eef2ef;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+    @media (max-width:1200px){.layout{grid-template-columns:1fr}}
+    @media (max-width:860px){
+      .field-grid,.summary-grid,.mail-row{grid-template-columns:1fr}
+      .recipient-controls{grid-template-columns:1fr}
+      .recipient-actions{justify-content:flex-start}
+      .page{padding:16px}
+      .signature-tabs{grid-template-columns:repeat(2,1fr)}
+      th{width:140px}
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="actions nav-links">
+        <button class="btn btn-light" id="backToManagerBtn">Quay lại quản lý chiến dịch</button>
+        <button class="btn btn-light" id="backToDetailBtn">Quay lại chi tiết chiến dịch</button>
+      </div>
+    </header>
+
+    <section class="layout">
+      <div class="stack">
+        <div class="panel">
+          <div class="section-head">
+            <div>
+              <h2 id="recipientHeading">Người nhận (5)</h2>
+            </div>
+          </div>
+          <div class="recipient-controls">
+            <select id="recipientGroupFilter">
+              <option value="all">Tất cả</option>
+              <option value="admins">Admin</option>
+              <option value="users">Người dùng</option>
+              <option value="volunteers">Volunteer</option>
+            </select>
+            <div class="search-wrap">
+              <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+              <input id="recipientSearchInput" placeholder="Tìm theo tên, role, địa chỉ, mail...">
+            </div>
+            <div class="recipient-actions">
+              <button class="btn btn-light btn-sm" id="selectAllRecipientsBtn">Chọn tất cả</button>
+              <button class="btn btn-light btn-sm" id="clearAllRecipientsBtn">Bỏ chọn</button>
+            </div>
+          </div>
+          <div class="recipient-table-wrap">
+            <table class="recipient-table">
+              <thead>
+                <tr>
+                  <th class="col-check">Chọn</th>
+                  <th>Tên</th>
+                  <th>Role</th>
+                  <th>Địa chỉ</th>
+                  <th>Mail</th>
+                </tr>
+              </thead>
+              <tbody id="recipientTableBody"></tbody>
+            </table>
+          </div>
+          <div class="recipient-pagination">
+            <div class="recipient-pagination-info" id="recipientPageInfo">Trang 1/1</div>
+            <div class="recipient-pagination-actions">
+              <button class="btn btn-light btn-sm" id="recipientPrevPageBtn">Trang trước</button>
+              <button class="btn btn-light btn-sm" id="recipientNextPageBtn">Trang sau</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="section-head">
+            <div>
+              <h2>2. Biểu mẫu chiến dịch gửi qua mail</h2>
+            </div>
+          </div>
+
+          <div class="field-grid mail-subject-intro-grid" style="margin-bottom:14px">
+            <div class="field">
+              <label>Tiêu đề email</label>
+              <input id="subjectInput" value="[TiNi Relief] Chiến dịch CD-2026-002 - Nước sạch cho Quảng Trị đã được mở">
+            </div>
+            <div class="field">
+              <label>Dòng mô tả ngắn</label>
+              <input id="introInput" value="Thông báo chính thức về việc mở chiến dịch và triển khai phối hợp nội bộ.">
+            </div>
+          </div>
+
+          <div class="campaign-table-wrap">
+            <table>
+              <tbody>
+                <tr>
+                  <th>Tên chiến dịch</th>
+                  <td><div class="value-main" id="fName">Nước sạch cho Quảng Trị</div><div class="sub">Chiến dịch hỗ trợ nước sạch và vật tư chứa nước cho vùng chịu ảnh hưởng.</div></td>
+                </tr>
+                <tr>
+                  <th>Mã chiến dịch</th>
+                  <td><div class="value-main" id="fCode">CD-2026-002</div><div class="sub">Mã định danh dùng trong vận hành, sao kê và báo cáo.</div></td>
+                </tr>
+                <tr>
+                  <th>Link chiến dịch</th>
+                  <td>
+                    <a class="campaign-link" id="fCampaignLink" href="https://tini.vn/campaigns/CD-2026-002" target="_blank" rel="noopener noreferrer">
+                      https://tini.vn/campaigns/CD-2026-002
+                    </a>
+                    <div class="sub">Dùng để truy cập nhanh trang chiến dịch khi điều phối và đối soát thông tin.</div>
+                  </td>
+                </tr>
+                <tr>
+                  <th>Địa chỉ</th>
+                  <td><div class="value-main" id="fArea">Quảng Trị</div><div class="sub">Ưu tiên khu vực dân cư thiếu nước sạch sau mưa lớn.</div></td>
+                </tr>
+                <tr>
+                  <th>Thời gian triển khai</th>
+                  <td>
+                    <div class="value-main"><span id="fStart">10/04/2026 08:00</span> → <span id="fEnd">22/04/2026 21:00</span></div>
+                    <div class="sub">Bắt đầu ngay sau khi mở chiến dịch và kết thúc theo kế hoạch hiện tại.</div>
+                  </td>
+                </tr>
+                <tr>
+                  <th>Mục tiêu cụ thể</th>
+                  <td>
+                    <div class="need-summary-list" id="fTargetList"></div>
+                    <div class="sub">Tóm tắt nhu cầu cơ bản tại thời điểm mở chiến dịch (chưa bao gồm số liệu thực nhận/đã đăng ký).</div>
+                  </td>
+                </tr>
+                <tr>
+                  <th>Phạm vi hỗ trợ</th>
+                  <td><div class="value-main" id="fScope">Hỗ trợ 120 hộ dân, ưu tiên khu vực thiếu nước sinh hoạt và nhóm yếu thế.</div></td>
+                </tr>
+                <tr>
+                  <th>Người lập biểu mẫu</th>
+                  <td><div class="value-main" id="fPreparedBy">Nguyễn Thị Minh Châu · Quản trị hệ thống</div></td>
+                </tr>
+                <tr>
+                  <th>Ngày giờ lập</th>
+                  <td><div class="value-main" id="fPreparedAt">15/04/2026 09:00</div></td>
+                </tr>
+                <tr>
+                  <th>Chữ ký xác nhận</th>
+                  <td>
+                    <div id="signatureStatusText" class="sub" style="margin-bottom:10px">Chưa có chữ ký xác nhận.</div>
+                    <div class="sig-preview" id="embeddedSignaturePreview"></div>
+                    <div class="toolbar" style="margin-top:10px">
+                      <button class="btn btn-light btn-sm" id="openSignatureBtn">Mở khung ký</button>
+                      <button type="button" class="btn btn-red btn-sm" id="removeSignatureBtn">Xóa chữ ký</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="toolbar" style="margin-top:14px;justify-content:flex-end">
+            <button type="button" class="btn btn-primary-solid" id="sendMailBottom">Gửi</button>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+  </div>
+
+  <div id="sendStatus" class="notice success" style="display:none;margin:0 18px 12px"></div>
+
+  <div class="modal-backdrop" id="previewBeforeSendModal">
+    <div class="preview-modal">
+      <div class="preview-modal-head">
+        <h2 style="margin:0">Xem trước trước khi gửi</h2>
+      </div>
+      <div class="preview-modal-body">
+        <div class="mail-card">
+          <div class="mail-toolbar">
+            <div><strong>Tới:</strong> <span id="previewRecipients">admin.minhchau@tini.vn, dieuphoi.ha@tini.vn, ...</span></div>
+            <div><strong>Subject:</strong> <span id="previewSubject">[TiNi Relief] Chiến dịch CD-2026-002 - Nước sạch cho Quảng Trị đã được mở</span></div>
+          </div>
+          <div class="mail-body">
+            <div class="mail-box">
+              <div class="mail-header">
+                <h3 id="previewTitle">Thông báo mở chiến dịch</h3>
+                <p id="previewIntro">Thông báo chính thức về việc mở chiến dịch và triển khai phối hợp nội bộ.</p>
+              </div>
+              <div class="campaign-table-wrap">
+                <table>
+                  <tbody>
+                    <tr>
+                      <th>Tên chiến dịch</th>
+                      <td><div class="value-main" id="pvName">Nước sạch cho Quảng Trị</div></td>
+                    </tr>
+                    <tr>
+                      <th>Mã chiến dịch</th>
+                      <td><div class="value-main" id="pvCode">CD-2026-002</div></td>
+                    </tr>
+                    <tr>
+                      <th>Địa chỉ</th>
+                      <td><div class="value-main" id="pvArea">Quảng Trị</div></td>
+                    </tr>
+                    <tr>
+                      <th>Thời gian</th>
+                      <td><div class="value-main"><span id="pvStart">10/04/2026 08:00</span> → <span id="pvEnd">22/04/2026 21:00</span></div></td>
+                    </tr>
+                    <tr>
+                      <th>Mục tiêu cụ thể</th>
+                      <td>
+                        <div class="need-summary-list" id="pvTargetList"></div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <th>Nhu cầu chính</th>
+                      <td><div class="value-main" id="pvNeeds">Ngân sách mua nước sạch, Nước đóng chai, Bồn chứa nước</div></td>
+                    </tr>
+                    <tr>
+                      <th>Đầu mối</th>
+                      <td><div class="value-main" id="pvLead">Lê Thu Hà · Điều phối chiến dịch · 0909 221 331</div></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="signature-summary">
+                <strong>Chữ ký xác nhận trên biểu mẫu</strong>
+                <div class="sig-preview" id="signaturePreviewPanel"></div>
+                <div class="signature-meta" id="signatureMetaPanel">
+                  <div>Chưa có chữ ký.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="history-list" id="checklist" style="margin-top:14px"></div>
+      </div>
+      <div class="preview-modal-foot">
+        <button class="btn btn-light" id="closePreviewBeforeSendBtn">Đóng</button>
+        <div class="footer-actions">
+          <button class="btn btn-amber" id="sendTestBtn">Gửi thử cho tôi</button>
+          <button class="btn btn-primary" id="sendMailBtn">Gửi mail thông báo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="signatureModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">Signature</div>
+        <button class="modal-close" id="closeSignatureModal" aria-label="Đóng">×</button>
+      </div>
+
+      <div class="signature-tabs">
+        <button class="signature-tab active" data-tab="default">★ Default</button>
+        <button class="signature-tab" data-tab="draw">✎ Draw</button>
+        <button class="signature-tab" data-tab="auto">↗ Auto</button>
+        <button class="signature-tab" data-tab="upload">⬆ Upload</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="tab-panel active" id="tab-default">
+          <div class="tab-title">Chữ ký mặc định đã lưu</div>
+          <div class="default-preview-box">
+            <div id="defaultSignatureContainer" class="default-empty">Chưa có chữ ký mặc định được lưu.</div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="tab-draw">
+          <div class="tab-title">Draw your signature in the box below:</div>
+          <div class="draw-wrap">
+            <canvas id="signatureCanvas" width="960" height="340"></canvas>
+            <div class="canvas-footer">
+              <button class="btn btn-light btn-sm" id="clearCanvasBtn">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="tab-auto">
+          <div class="tab-title">Tạo chữ ký tự động từ tên người ký</div>
+          <div class="field-grid" style="margin-bottom:12px">
+            <div class="field">
+              <label>Tên hiển thị</label>
+              <input id="autoSignatureName" value="Nguyễn Thị Minh Châu">
+            </div>
+            <div class="field">
+              <label>Chức vụ</label>
+              <input id="autoSignatureRole" value="Quản trị hệ thống">
+            </div>
+          </div>
+          <div class="auto-preview-box">
+            <div class="auto-sign-box" id="autoSignaturePreview">Nguyễn Thị Minh Châu</div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="tab-upload">
+          <div class="tab-title">Tải ảnh chữ ký từ máy</div>
+          <label class="upload-box" for="uploadSignatureInput">
+            <strong>Chọn ảnh chữ ký</strong>
+            <div class="sub">Hỗ trợ PNG / JPG nền trong suốt hoặc nền trắng.</div>
+            <input id="uploadSignatureInput" type="file" accept="image/*">
+          </label>
+          <div class="upload-preview-box">
+            <div class="upload-preview" id="uploadPreview">Chưa có ảnh chữ ký.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <label style="display:flex;align-items:center;gap:8px" class="helper">
+          <input type="checkbox" id="saveAsDefaultToggle">
+          Lưu làm chữ ký mặc định
+        </label>
+        <div class="toolbar">
+          <button class="btn btn-light" id="cancelSignatureBtn">Cancel</button>
+          <button type="button" class="btn btn-primary-solid" id="applySignatureBtn">Sign and lock document</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const campaign = {
+      name: "Nước sạch cho Quảng Trị",
+      code: "CD-2026-002",
+      campaignLink: "https://tini.vn/campaigns/CD-2026-002",
+      area: "Quảng Trị",
+      start: "10/04/2026 08:00",
+      end: "22/04/2026 21:00",
+      specificTargets: [
+        { title: "Quỹ ứng cứu khẩn cấp", total: "150.000.000", unit: "đ" },
+        { title: "Gạo tẻ", total: "2.700", unit: "kg" },
+        { title: "Nước sạch đóng bình", total: "300", unit: "bình" }
+      ],
+      needs: ["Ngân sách mua nước sạch","Nước đóng chai","Bồn chứa nước"],
+      scope: "Hỗ trợ 120 hộ dân, ưu tiên khu vực thiếu nước sinh hoạt và nhóm yếu thế.",
+      lead: "Lê Thu Hà · Điều phối chiến dịch · 0909 221 331",
+      points: "2 điểm tập kết · 1 điểm cứu trợ",
+      note: "Chiến dịch đã đủ điều kiện mở. Ưu tiên xác nhận donor nội bộ và kiểm tra tiến độ tiếp nhận vật tư trong 48 giờ đầu.",
+      preparedBy: "Nguyễn Thị Minh Châu · Quản trị hệ thống",
+      preparedAt: "15/04/2026 09:00"
+    };
+
+    const recipients = [
+      {id:1,name:"Nguyễn Thị Minh Châu",email:"admin.minhchau@tini.vn",role:"Admin",address:"34 Trần Hưng Đạo, Đông Hà, Quảng Trị",group:"admins",selected:true},
+      {id:2,name:"Lê Thu Hà",email:"dieuphoi.ha@tini.vn",role:"Điều phối chiến dịch",address:"18 Nguyễn Trãi, Đông Hà, Quảng Trị",group:"campaign",selected:true},
+      {id:3,name:"Trần Minh Đức",email:"minhduc@tini.vn",role:"Đầu mối địa phương",address:"72 Lê Duẩn, Đông Hà, Quảng Trị",group:"campaign",selected:true},
+      {id:4,name:"Phạm Thị Lan",email:"lan.volunteer@tini.vn",role:"Quản lý điểm tập kết",address:"10 Nguyễn Huệ, Hải Lăng, Quảng Trị",group:"volunteers",selected:true},
+      {id:5,name:"Võ Quốc Khang",email:"khang.driver@tini.vn",role:"Driver",address:"22 Quốc lộ 1A, Triệu Phong, Quảng Trị",group:"volunteers",selected:true},
+      {id:6,name:"Ngô Khánh Vy",email:"vy.ops@tini.vn",role:"Admin vận hành",address:"15 Hùng Vương, TP Huế",group:"admins",selected:false},
+      {id:7,name:"Trần Ngọc Linh",email:"linh.user@tini.vn",role:"User",address:"31 Hùng Vương, Đông Hà, Quảng Trị",group:"users",selected:false},
+      {id:8,name:"Nguyễn Văn Sơn",email:"son.requester@tini.vn",role:"Requester",address:"9 Trần Cao Vân, TP Huế",group:"requesters",selected:false}
+    ];
+
+    const STORAGE_KEY = "tini_default_signature_v1";
+    const $ = (id) => document.getElementById(id);
+    const RECIPIENTS_PER_PAGE = 10;
+
+    let activeSignatureTab = "default";
+    let currentSignature = null; // {type, dataUrl?, text?, signerName, signerRole, signedAt}
+    let currentRecipientPage = 1;
+
+    // ========= INIT CAMPAIGN DATA =========
+    function initCampaign(){
+      $("fName").textContent = campaign.name;
+      $("fCode").textContent = campaign.code;
+      $("fCampaignLink").textContent = campaign.campaignLink;
+      $("fCampaignLink").href = campaign.campaignLink;
+      $("fArea").textContent = campaign.area;
+      $("fStart").textContent = campaign.start;
+      $("fEnd").textContent = campaign.end;
+      const renderNeedItem = (item) => `
+        <div class="need-summary-item">
+          <strong>${item.title}</strong>: ${item.total} ${item.unit}
+        </div>
+      `;
+      $("fTargetList").innerHTML = campaign.specificTargets.map(renderNeedItem).join("");
+      $("fScope").textContent = campaign.scope;
+      $("fPreparedBy").textContent = campaign.preparedBy;
+      $("fPreparedAt").textContent = campaign.preparedAt;
+      const needPillsEl = $("needPills");
+      if (needPillsEl) {
+        needPillsEl.innerHTML = campaign.needs.map(n => `<span class="pill">${n}</span>`).join("");
+      }
+
+      $("previewSubject").textContent = $("subjectInput").value;
+      $("previewIntro").textContent = $("introInput").value;
+      $("pvName").textContent = campaign.name;
+      $("pvCode").textContent = campaign.code;
+      $("pvArea").textContent = campaign.area;
+      $("pvStart").textContent = campaign.start;
+      $("pvEnd").textContent = campaign.end;
+      $("pvTargetList").innerHTML = campaign.specificTargets.map(renderNeedItem).join("");
+      $("pvNeeds").textContent = campaign.needs.join(", ");
+      $("pvLead").textContent = campaign.lead;
+    }
+
+    let activeRecipientGroup = "all";
+
+    function selectedRecipients(){
+      return recipients.filter(r => r.selected);
+    }
+
+    function filteredRecipients(){
+      const q = ($("recipientSearchInput")?.value || "").trim().toLowerCase();
+      const userGroups = new Set(["users", "requesters", "campaign"]);
+      return recipients.filter((r) => {
+        if (activeRecipientGroup === "users" && !userGroups.has(r.group)) return false;
+        if (activeRecipientGroup !== "all" && activeRecipientGroup !== "users" && r.group !== activeRecipientGroup) return false;
+        if (!q) return true;
+        return [r.name, r.role, r.address || "", r.email].join(" ").toLowerCase().includes(q);
+      });
+    }
+
+    function renderRecipients(){
+      const rows = filteredRecipients();
+      const totalPages = Math.max(1, Math.ceil(rows.length / RECIPIENTS_PER_PAGE));
+      currentRecipientPage = Math.min(currentRecipientPage, totalPages);
+      const start = (currentRecipientPage - 1) * RECIPIENTS_PER_PAGE;
+      const pageRows = rows.slice(start, start + RECIPIENTS_PER_PAGE);
+
+      $("recipientTableBody").innerHTML = pageRows.length ? pageRows.map((r) => `
+        <tr>
+          <td class="col-check"><input type="checkbox" ${r.selected ? "checked" : ""} data-id="${r.id}" class="recipient-check"></td>
+          <td class="name">${r.name}</td>
+          <td>${r.role}</td>
+          <td>${r.address || "—"}</td>
+          <td class="email">${r.email}</td>
+        </tr>
+      `).join("") : `<tr><td colspan="5" class="sub">Không có người nhận phù hợp bộ lọc.</td></tr>`;
+
+      $("recipientPageInfo").textContent = `Trang ${currentRecipientPage}/${totalPages} · Hiển thị tối đa ${RECIPIENTS_PER_PAGE} bản ghi`;
+      $("recipientPrevPageBtn").disabled = currentRecipientPage <= 1;
+      $("recipientNextPageBtn").disabled = currentRecipientPage >= totalPages;
+
+      document.querySelectorAll(".recipient-check").forEach(el => {
+        el.addEventListener("change", e => {
+          const id = Number(e.target.dataset.id);
+          const item = recipients.find(x => x.id === id);
+          if(item) item.selected = e.target.checked;
+          renderRecipientMeta();
+          renderChecklist();
+        });
+      });
+
+      renderRecipientMeta();
+    }
+
+    function renderRecipientMeta(){
+      const selected = selectedRecipients();
+      $("recipientHeading").textContent = `Người nhận (${selected.length})`;
+      $("previewRecipients").textContent = selected.map(x => x.email).join(", ");
+    }
+
+    // ========= PREVIEW =========
+    function renderPreview(){
+      $("previewSubject").textContent = $("subjectInput").value.trim() || "—";
+      $("previewIntro").textContent = $("introInput").value.trim() || "—";
+      renderSignatureInto($("signaturePreviewPanel"), $("signatureMetaPanel"), false);
+      renderChecklist();
+    }
+
+    // ========= SIGNATURE MODAL =========
+    const modal = $("signatureModal");
+    const canvas = $("signatureCanvas");
+    const ctx = canvas.getContext("2d");
+    let drawing = false;
+    let hasDrawing = false;
+    let drawStrokes = [];
+    let currentStroke = null;
+    let uploadedSignatureDataUrl = null;
+
+    function openModal(){
+      modal.classList.add("show");
+      switchTab(activeSignatureTab);
+      if(activeSignatureTab === "draw"){
+        requestAnimationFrame(() => resizeCanvas());
+      }
+      renderDefaultSignature();
+    }
+
+    function closeModal(){
+      modal.classList.remove("show");
+    }
+
+    function resizeCanvas(){
+      const wrap = canvas.parentElement;
+      const targetWidth = wrap ? wrap.clientWidth : canvas.getBoundingClientRect().width;
+      if(!targetWidth) return;
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = targetWidth * ratio;
+      canvas.height = 340 * ratio;
+      canvas.style.width = `${targetWidth}px`;
+      canvas.style.height = "340px";
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = "#111111";
+      ctx.lineWidth = 3.2;
+      redrawCurrentCanvas();
+    }
+
+    function drawGuide(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      ctx.save();
+      ctx.strokeStyle = "#dbe8de";
+      ctx.setLineDash([4,4]);
+      ctx.strokeRect(10,10,canvas.clientWidth - 20, canvas.clientHeight - 20);
+      ctx.restore();
+    }
+
+    function drawStrokeSegment(points){
+      if(!points || points.length < 2) return;
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      for(let i = 1; i < points.length; i += 1){
+        ctx.lineTo(points[i].x, points[i].y);
+      }
+      ctx.stroke();
+    }
+
+    function redrawCurrentCanvas(){
+      if(!hasDrawing || !drawStrokes.length){
+        drawGuide();
+        return;
+      }
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      drawStrokes.forEach((stroke) => drawStrokeSegment(stroke));
+    }
+
+    function getCanvasPoint(e){
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.clientX;
+      const clientY = e.clientY;
+      return {x: clientX - rect.left, y: clientY - rect.top};
+    }
+
+    function startDraw(e){
+      if(activeSignatureTab !== "draw") return;
+      if(e.button !== undefined && e.button !== 0) return;
+      drawing = true;
+      const p = getCanvasPoint(e);
+      if(!hasDrawing){
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        hasDrawing = true;
+      }
+      currentStroke = [p];
+      drawStrokes.push(currentStroke);
+      if(e.pointerId !== undefined) canvas.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    }
+
+    function moveDraw(e){
+      if(!drawing || !currentStroke) return;
+      const p = getCanvasPoint(e);
+      currentStroke.push(p);
+      drawStrokeSegment(currentStroke.slice(-2));
+      e.preventDefault();
+    }
+
+    function endDraw(){
+      drawing = false;
+      currentStroke = null;
+    }
+
+    canvas.addEventListener("pointerdown", startDraw);
+    canvas.addEventListener("pointermove", moveDraw);
+    window.addEventListener("pointerup", endDraw);
+    window.addEventListener("pointercancel", endDraw);
+
+    $("clearCanvasBtn").addEventListener("click", () => {
+      drawStrokes = [];
+      currentStroke = null;
+      hasDrawing = false;
+      drawGuide();
+    });
+
+    $("autoSignatureName").addEventListener("input", () => {
+      $("autoSignaturePreview").textContent = $("autoSignatureName").value.trim() || "Chữ ký";
+    });
+
+    $("uploadSignatureInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedSignatureDataUrl = reader.result;
+        $("uploadPreview").innerHTML = `<img src="${uploadedSignatureDataUrl}" alt="uploaded-signature">`;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function getNowDisplay(){
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2,"0");
+      return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function getSignerInfo(){
+      return {
+        signerName: campaign.preparedBy.split(" · ")[0],
+        signerRole: campaign.preparedBy.split(" · ")[1] || "Người lập biểu mẫu",
+        signedAt: getNowDisplay()
+      };
+    }
+
+    function buildSignatureFromTab(){
+      const signer = getSignerInfo();
+
+      if(activeSignatureTab === "default"){
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(!raw) return null;
+        const saved = JSON.parse(raw);
+        return {...saved, signerName: signer.signerName, signerRole: signer.signerRole, signedAt: signer.signedAt};
+      }
+
+      if(activeSignatureTab === "draw"){
+        if(!hasDrawing) return null;
+        return {
+          type:"draw",
+          dataUrl: canvas.toDataURL("image/png"),
+          signerName: signer.signerName,
+          signerRole: signer.signerRole,
+          signedAt: signer.signedAt
+        };
+      }
+
+      if(activeSignatureTab === "auto"){
+        const text = $("autoSignatureName").value.trim();
+        if(!text) return null;
+        return {
+          type:"auto",
+          text: text,
+          signerName: text,
+          signerRole: $("autoSignatureRole").value.trim() || signer.signerRole,
+          signedAt: signer.signedAt
+        };
+      }
+
+      if(activeSignatureTab === "upload"){
+        if(!uploadedSignatureDataUrl) return null;
+        return {
+          type:"upload",
+          dataUrl: uploadedSignatureDataUrl,
+          signerName: signer.signerName,
+          signerRole: signer.signerRole,
+          signedAt: signer.signedAt
+        };
+      }
+
+      return null;
+    }
+
+    function saveDefaultSignature(sig){
+      if(!sig) return;
+      const savable = {
+        type: sig.type,
+        dataUrl: sig.dataUrl || null,
+        text: sig.text || null
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(savable));
+      renderDefaultSignature();
+    }
+
+    function renderDefaultSignature(){
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw){
+        $("defaultSignatureContainer").className = "default-empty";
+        $("defaultSignatureContainer").textContent = "Chưa có chữ ký mặc định được lưu.";
+        return;
+      }
+      const sig = JSON.parse(raw);
+      if(sig.type === "auto"){
+        $("defaultSignatureContainer").className = "";
+        $("defaultSignatureContainer").innerHTML = `<div class="auto-sign-box">${sig.text || "Chữ ký"}</div>`;
+      } else if(sig.dataUrl){
+        $("defaultSignatureContainer").className = "";
+        $("defaultSignatureContainer").innerHTML = `<div class="sig-preview"><img src="${sig.dataUrl}" alt="default-signature"></div>`;
+      } else {
+        $("defaultSignatureContainer").className = "default-empty";
+        $("defaultSignatureContainer").textContent = "Không thể hiển thị chữ ký mặc định.";
+      }
+    }
+
+    function renderSignatureInto(targetPreview, targetMeta, embedded){
+      targetPreview.innerHTML = "";
+      if(!currentSignature){
+        if(embedded){
+          targetPreview.innerHTML = "";
+          $("signatureStatusText").textContent = "Chưa có chữ ký xác nhận.";
+        }
+        targetMeta.innerHTML = "<div>Chưa có chữ ký.</div>";
+        return;
+      }
+
+      if(currentSignature.type === "auto"){
+        targetPreview.className = "sig-preview auto";
+        targetPreview.textContent = currentSignature.text;
+      } else {
+        targetPreview.className = "sig-preview";
+        targetPreview.innerHTML = `<img src="${currentSignature.dataUrl}" alt="signature">`;
+      }
+
+      targetMeta.innerHTML = `
+        <div><strong>Người ký:</strong> ${currentSignature.signerName}</div>
+        <div><strong>Chức vụ:</strong> ${currentSignature.signerRole}</div>
+        <div><strong>Thời điểm ký:</strong> ${currentSignature.signedAt}</div>
+        <div><strong>Kiểu ký:</strong> ${currentSignature.type.toUpperCase()}</div>
+      `;
+
+      if(embedded){
+        $("signatureStatusText").textContent = `Đã ký bởi ${currentSignature.signerName} lúc ${currentSignature.signedAt}.`;
+      }
+    }
+
+    function applySignature(){
+      const sig = buildSignatureFromTab();
+      if(!sig){
+        alert("Bạn chưa tạo chữ ký ở tab hiện tại.");
+        return;
+      }
+      currentSignature = sig;
+      if($("saveAsDefaultToggle").checked){
+        saveDefaultSignature(sig);
+      }
+      renderSignatureInto($("embeddedSignaturePreview"), $("signatureStatusTextMeta"), true);
+      renderSignatureInto($("signaturePreviewPanel"), $("signatureMetaPanel"), false);
+      closeModal();
+      renderChecklist();
+    }
+
+    // ========= CHECKLIST / SEND =========
+    function renderChecklist(){
+      const checks = [
+        {label:"Chiến dịch đang ở trạng thái OPEN", ok:true},
+        {label:"Có ít nhất 1 người nhận", ok:selectedRecipients().length > 0},
+        {label:"Có tiêu đề mail", ok:$("subjectInput").value.trim().length > 0},
+        {label:"Biểu mẫu đã được ký xác nhận", ok:!!currentSignature}
+      ];
+      const failed = checks.filter((c) => !c.ok);
+      if (!failed.length) {
+        $("checklist").innerHTML = `<div class="notice success">Không phát hiện lỗi. Bạn có thể gửi mail.</div>`;
+        return true;
+      }
+      $("checklist").innerHTML = failed.map((c, idx) => `
+        <div class="notice error">
+          <strong>Lỗi ${idx + 1}:</strong> ${c.label}
+        </div>
+      `).join("");
+      return false;
+    }
+
+    function send(kind){
+      const ok = renderChecklist();
+      if(!ok){
+        $("sendStatus").style.display = "block";
+        $("sendStatus").className = "notice error";
+        $("sendStatus").textContent = "Biểu mẫu chưa đủ điều kiện để gửi. Hãy kiểm tra checklist trước khi tiếp tục.";
+        return;
+      }
+      $("previewBeforeSendModal").classList.remove("show");
+      $("sendStatus").style.display = "block";
+      $("sendStatus").className = "notice success";
+      $("sendStatus").textContent = kind === "test"
+        ? "Đã mô phỏng gửi thử cho admin. Nên dùng bước này để kiểm tra biểu mẫu và chữ ký."
+        : "Đã mô phỏng gửi mail thông báo mở chiến dịch kèm biểu mẫu có chữ ký cho " + selectedRecipients().length + " người nhận.";
+    }
+
+    function openPreviewBeforeSend(){
+      renderPreview();
+      renderChecklist();
+      $("previewBeforeSendModal").classList.add("show");
+    }
+
+    // ========= EVENTS =========
+    $("recipientGroupFilter").addEventListener("change", (e) => {
+      activeRecipientGroup = e.target.value;
+      currentRecipientPage = 1;
+      renderRecipients();
+    });
+    $("recipientSearchInput").addEventListener("input", () => {
+      currentRecipientPage = 1;
+      renderRecipients();
+    });
+    $("recipientPrevPageBtn").addEventListener("click", () => {
+      if (currentRecipientPage > 1) {
+        currentRecipientPage -= 1;
+        renderRecipients();
+      }
+    });
+    $("recipientNextPageBtn").addEventListener("click", () => {
+      const totalPages = Math.max(1, Math.ceil(filteredRecipients().length / RECIPIENTS_PER_PAGE));
+      if (currentRecipientPage < totalPages) {
+        currentRecipientPage += 1;
+        renderRecipients();
+      }
+    });
+    $("selectAllRecipientsBtn").addEventListener("click", () => {
+      filteredRecipients().forEach((r) => { r.selected = true; });
+      renderRecipients();
+      renderPreview();
+    });
+    $("clearAllRecipientsBtn").addEventListener("click", () => {
+      filteredRecipients().forEach((r) => { r.selected = false; });
+      renderRecipients();
+      renderPreview();
+    });
+
+    document.querySelectorAll(".signature-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        switchTab(btn.dataset.tab);
+      });
+    });
+
+    function switchTab(tab){
+      activeSignatureTab = tab;
+      document.querySelectorAll(".signature-tab").forEach(x => x.classList.toggle("active", x.dataset.tab === tab));
+      document.querySelectorAll(".tab-panel").forEach(x => x.classList.remove("active"));
+      $("tab-" + tab).classList.add("active");
+      if(tab === "draw" && modal.classList.contains("show")){
+        requestAnimationFrame(() => resizeCanvas());
+      }
+    }
+
+    $("openSignatureBtn").addEventListener("click", openModal);
+    $("closeSignatureModal").addEventListener("click", closeModal);
+    $("cancelSignatureBtn").addEventListener("click", closeModal);
+    $("applySignatureBtn").addEventListener("click", applySignature);
+
+    $("removeSignatureBtn").addEventListener("click", () => {
+      currentSignature = null;
+      $("embeddedSignaturePreview").innerHTML = "";
+      $("signatureStatusText").textContent = "Chưa có chữ ký xác nhận.";
+      renderSignatureInto($("signaturePreviewPanel"), $("signatureMetaPanel"), false);
+      renderChecklist();
+    });
+
+    $("backToManagerBtn").addEventListener("click", () => {
+      window.location.href = "./admin-campaign-manager.html";
+    });
+    $("backToDetailBtn").addEventListener("click", () => {
+      window.location.href = "./admin-campaign-detail-v2.html";
+    });
+
+    $("sendMailBtn").addEventListener("click", () => send("official"));
+    $("sendMailBottom").addEventListener("click", openPreviewBeforeSend);
+    $("sendTestBtn").addEventListener("click", () => send("test"));
+    $("closePreviewBeforeSendBtn").addEventListener("click", () => $("previewBeforeSendModal").classList.remove("show"));
+
+    $("subjectInput").addEventListener("input", renderPreview);
+    $("introInput").addEventListener("input", renderPreview);
+
+    document.addEventListener("keydown", (e) => {
+      if(e.key === "Escape") closeModal();
+    });
+
+    window.addEventListener("resize", () => {
+      if(modal.classList.contains("show") && activeSignatureTab === "draw") resizeCanvas();
+    });
+
+    // helper target meta element for embedded signature
+    const hiddenMeta = document.createElement("div");
+    hiddenMeta.id = "signatureStatusTextMeta";
+    hiddenMeta.style.display = "none";
+    document.body.appendChild(hiddenMeta);
+
+    initCampaign();
+    renderRecipients();
+    renderPreview();
+    renderDefaultSignature();
+  </script>
+</body>
+</html>

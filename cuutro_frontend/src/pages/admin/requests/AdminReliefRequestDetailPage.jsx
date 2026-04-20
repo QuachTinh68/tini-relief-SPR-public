@@ -7,13 +7,25 @@ import {
   patchAdminReliefRequestVerification,
   updateAdminReliefRequestStatus,
 } from '../../../features/admin/requests/api/adminReliefRequestsApi'
+import { fetchAdminVolunteers } from '../../../features/admin/requests/api/adminVolunteersApi'
+import { postCampaignFromReliefRequest } from '../../../features/admin/campaigns/api/adminCampaignsApi'
 import AdminReliefRequestDetailMainColumn from '../../../features/admin/requests/components/module/AdminReliefRequestDetailMainColumn'
 import AdminReliefRequestDetailSideColumn from '../../../features/admin/requests/components/module/AdminReliefRequestDetailSideColumn'
+import AdminReliefRequestVerificationBlock from '../../../features/admin/requests/components/module/AdminReliefRequestVerificationBlock'
 import AdminRequestModuleTopbar from '../../../features/admin/requests/components/module/AdminRequestModuleTopbar'
+import RequestDetailMap from '../../../features/request-history/components/RequestDetailMap'
 import { queryKeys } from '../../../features/common/queryKeys'
-import { RELIEF_REQUEST_STATUS } from '../../../features/common/constants/reliefRequestStatus'
+import { resolveClientErrorMessage } from '../../../features/common/utils/apiError'
+import {
+  getReliefRequestStatusLabel,
+  normalizeReliefRequestStatus,
+  RELIEF_REQUEST_STATUS,
+} from '../../../features/common/constants/reliefRequestStatus'
 import '../../../features/admin/donations/styles/adminDonations.css'
 import '../../../features/admin/requests/styles/adminRequestModule.css'
+import '../../../features/request-history/styles/requestHistory.css'
+
+const LOCKED_EDIT_STATUS = ['VERIFIED', 'REJECTED', 'CONVERTED_TO_CAMPAIGN', 'CLOSED']
 
 function emptyVerification() {
   return {
@@ -37,6 +49,31 @@ export default function AdminReliefRequestDetailPage() {
     queryFn: () => fetchAdminReliefRequestDetail(requestId),
     enabled: Boolean(requestId),
   })
+
+  const volunteersQuery = useQuery({
+    queryKey: queryKeys.admin.volunteers(),
+    queryFn: fetchAdminVolunteers,
+    staleTime: 60_000,
+  })
+
+  const volunteerOptions = useMemo(() => {
+    const raw = volunteersQuery.data
+    if (!Array.isArray(raw)) return []
+    return raw
+      .map((v) => ({
+        id: String(v?.id ?? ''),
+        fullName: v?.fullName || '—',
+        phone: v?.phone || '',
+        email: v?.email || '',
+      }))
+      .filter((v) => v.id)
+  }, [volunteersQuery.data])
+
+  const volunteersLoadState = volunteersQuery.isPending
+    ? 'pending'
+    : volunteersQuery.isError
+      ? 'error'
+      : 'success'
 
   const detail = detailQuery.data
 
@@ -65,7 +102,33 @@ export default function AdminReliefRequestDetailPage() {
     onSuccess: invalidate,
   })
 
-  const busy = statusMut.isPending || verMut.isPending
+  const convertMut = useMutation({
+    mutationFn: () => postCampaignFromReliefRequest(requestId),
+    onSuccess: async (data) => {
+      await queryClient.invalidateQueries({ queryKey: queryKeys.admin.requestDetail(requestId) })
+      await queryClient.invalidateQueries({ queryKey: ['admin', 'requests'] })
+      await queryClient.invalidateQueries({ queryKey: queryKeys.admin.campaignsKpi() })
+      await queryClient.invalidateQueries({ queryKey: ['admin', 'campaigns', 'list'] })
+      const cid = data?.campaignId
+      if (cid) navigate(`/campaigns/${cid}`)
+    },
+    onError: (e) =>
+      window.alert(resolveClientErrorMessage(e, 'Không thể tạo chiến dịch từ yêu cầu. Vui lòng thử lại.')),
+  })
+
+  const busy = statusMut.isPending || verMut.isPending || convertMut.isPending
+
+  const normalizedRequestStatus = normalizeReliefRequestStatus(detail?.status)
+  const hasLinkedCampaign = Boolean(detail?.linkedCampaign?.id)
+  const convertCampaignBlocked =
+    hasLinkedCampaign || normalizedRequestStatus !== RELIEF_REQUEST_STATUS.VERIFIED
+
+  const convertCampaignHint =
+    !convertMut.isPending && convertCampaignBlocked
+      ? hasLinkedCampaign
+        ? 'Đã có chiến dịch gắn với yêu cầu này.'
+        : `Chỉ chuyển khi hồ sơ đã xác minh (VERIFIED). Trạng thái hiện tại: ${getReliefRequestStatusLabel(detail?.status)} — hãy bấm «Áp dụng kết luận» với «Chấp nhận hợp lệ» hoặc hoàn tất xác minh ở cột trái.`
+      : ''
 
   const patchVerificationPayload = useMemo(
     () => ({
@@ -124,47 +187,16 @@ export default function AdminReliefRequestDetailPage() {
     window.alert('Đã áp dụng kết luận.')
   }
 
-  function handleConvertCampaign() {
-    window.alert(
-      'Chuyển thành chiến dịch cần luồng tạo chiến dịch từ yêu cầu (backend). Tính năng sẽ được nối ở bước tiếp theo.',
-    )
-  }
-
-  async function handleAssignClick() {
-    const v = window.prompt('Nhập UUID người dùng được phân công (volunteer):', verification.assignedUserId || '')
-    if (v === null) return
-    const next = {
-      ...verification,
-      assignedUserId: v.trim(),
-      verifyStatus: 'IN_FIELD',
+  async function handleConvertCampaign() {
+    if (detail?.linkedCampaign?.id) {
+      window.alert('Yêu cầu này đã gắn với một chiến dịch.')
+      return
     }
-    setVerification(next)
-    await verMut.mutateAsync({
-      assignedUserId: next.assignedUserId || null,
-      authorityContact: next.authorityContact,
-      verifyStatus: next.verifyStatus,
-      verifyNote: next.verifyNote,
-    })
-    await statusMut.mutateAsync({ statusCode: RELIEF_REQUEST_STATUS.FIELD_VERIFYING, reason: '' })
-  }
-
-  function handleRequestMoreClick() {
-    const note = window.prompt('Nội dung cần bổ sung:', decision.reason || 'Bổ sung minh chứng và đầu mối địa phương.')
-    if (note === null) return
-    setDecision((d) => ({ ...d, reason: note }))
-    statusMut.mutate({ statusCode: RELIEF_REQUEST_STATUS.NEED_MORE_INFO, reason: note })
-  }
-
-  function handleCloseClick() {
-    const reason = window.prompt('Lý do đóng hồ sơ:', 'Yêu cầu đã xử lý xong hoặc không còn hiệu lực.')
-    if (reason === null) return
-    statusMut.mutate({ statusCode: RELIEF_REQUEST_STATUS.CLOSED, reason })
-  }
-
-  function handleRejectClick() {
-    const reason = window.prompt('Lý do từ chối:', 'Thiếu căn cứ xác minh hoặc trùng hồ sơ.')
-    if (reason === null) return
-    statusMut.mutate({ statusCode: RELIEF_REQUEST_STATUS.REJECTED, reason })
+    if (normalizeReliefRequestStatus(detail?.status) !== RELIEF_REQUEST_STATUS.VERIFIED) {
+      window.alert('Chỉ yêu cầu đã xác minh (VERIFIED) mới có thể chuyển thành chiến dịch.')
+      return
+    }
+    await convertMut.mutateAsync()
   }
 
   if (detailQuery.isPending) {
@@ -190,29 +222,50 @@ export default function AdminReliefRequestDetailPage() {
         <button type="button" className="btn btn-light" onClick={() => navigate('/admin/requests')}>
           Quay lại danh sách
         </button>
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={LOCKED_EDIT_STATUS.includes(String(detail?.status || '').toUpperCase())}
+          onClick={() => navigate(`/admin/requests/${requestId}/edit`)}
+        >
+          Chỉnh sửa yêu cầu
+        </button>
       </AdminRequestModuleTopbar>
 
       <section className="arm-grid-2">
-        <AdminReliefRequestDetailMainColumn
-          detail={detail}
-          verification={verification}
-          onVerificationChange={mergeVerification}
-          onSaveVerification={() => handleSaveVerification()}
-          onMarkVerifying={() => handleMarkVerifying()}
-          onMarkVerified={() => handleMarkVerified()}
-        />
+        <AdminReliefRequestDetailMainColumn detail={detail} />
         <AdminReliefRequestDetailSideColumn
           detail={detail}
           decision={decision}
           onDecisionChange={(p) => setDecision((d) => ({ ...d, ...p }))}
           onApplyDecision={() => handleApplyDecision()}
+          convertCampaignDisabled={convertMut.isPending || convertCampaignBlocked}
+          convertCampaignPending={convertMut.isPending}
+          convertCampaignHint={convertCampaignHint}
           onConvertCampaign={handleConvertCampaign}
-          onAssignClick={handleAssignClick}
-          onRequestMoreClick={handleRequestMoreClick}
-          onCloseClick={handleCloseClick}
-          onRejectClick={handleRejectClick}
         />
+        <div className="arm-detail-full-row">
+          <AdminReliefRequestVerificationBlock
+            verification={verification}
+            volunteerOptions={volunteerOptions}
+            volunteersLoadState={volunteersLoadState}
+            onVerificationChange={mergeVerification}
+            onSaveVerification={() => handleSaveVerification()}
+            onMarkVerifying={() => handleMarkVerifying()}
+            onMarkVerified={() => handleMarkVerified()}
+          />
+        </div>
       </section>
+
+      <div style={{ marginTop: 16 }}>
+        <RequestDetailMap
+          lat={detail.lat}
+          lng={detail.lng}
+          addressText={detail.addressText}
+          affectedPeople={detail.affectedPeople}
+          incidentType={detail.incidentType}
+        />
+      </div>
 
       {busy ? <p className="arm-small-note">Đang cập nhật…</p> : null}
     </div>

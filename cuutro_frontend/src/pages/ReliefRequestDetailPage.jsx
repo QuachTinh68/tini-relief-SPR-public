@@ -23,6 +23,8 @@ export default function ReliefRequestDetailPage() {
   })
 
   const detail = data || null
+  const canFullEdit = Boolean(detail?.editPermission?.canFullEdit)
+  const canSupplementOnly = Boolean(detail?.editPermission?.canSupplementOnly)
 
   useEffect(() => {
     if (!toast.show) return undefined
@@ -30,15 +32,25 @@ export default function ReliefRequestDetailPage() {
     return () => window.clearTimeout(timer)
   }, [toast.show])
 
-  const copyCode = async () => {
-    const code = detail?.code || ''
-    if (!code) return
-    try {
-      await navigator.clipboard.writeText(code)
-      setToast({ show: true, type: 'success', message: 'Đã sao chép mã yêu cầu.' })
-    } catch {
-      setToast({ show: true, type: 'error', message: 'Không thể sao chép mã yêu cầu.' })
+  const handleEditClick = () => {
+    if (!detail) return
+    if (canFullEdit) {
+      navigate(`/relief-request/create?step=1&requestId=${detail.id}`)
+      return
     }
+    if (canSupplementOnly) {
+      setToast({
+        show: true,
+        type: 'error',
+        message: 'Yêu cầu đang được xác minh, bạn chỉ có thể bổ sung thông tin',
+      })
+      return
+    }
+    setToast({
+      show: true,
+      type: 'error',
+      message: 'Yêu cầu đã được xác nhận, vui lòng tạo yêu cầu mới nếu nội dung thay đổi lớn',
+    })
   }
 
   return (
@@ -54,7 +66,8 @@ export default function ReliefRequestDetailPage() {
           ) : null}
           <RequestDetailHeader
             onBack={() => navigate(`/relief-request/history${location.search || ''}`)}
-            onCopy={copyCode}
+            editDisabled={!detail}
+            onEdit={handleEditClick}
             onCreate={() => navigate('/relief-request/create?step=1')}
           />
 
@@ -76,7 +89,7 @@ export default function ReliefRequestDetailPage() {
             <>
               <RequestDetailContent
                 detail={detail}
-                onSupplement={() => navigate(`/relief-request/create?step=2&requestId=${detail.id}`)}
+                onSupplement={() => navigate(`/relief-request/create?step=1&requestId=${detail.id}`)}
                 onOpenCampaign={() => navigate(`/campaigns/${detail.campaignId}`)}
               />
               <RequestDetailMap

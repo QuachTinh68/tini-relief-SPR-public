@@ -1,0 +1,205 @@
+.acd-root {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 22px 18px 40px;
+}
+
+.acd-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.acd-eyebrow {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #16a34a;
+  margin-bottom: 6px;
+}
+
+.acd-h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  line-height: 1.15;
+  color: #132238;
+}
+
+.acd-sub {
+  margin: 0;
+  color: #5e6f89;
+  font-size: 14px;
+}
+
+.acd-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.acd-banner-error {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fff1f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  margin-bottom: 16px;
+}
+
+.acd-layout {
+  display: grid;
+  gap: 18px;
+}
+
+.acd-panel {
+  background: #fff;
+  border: 1px solid #d7e9de;
+  border-radius: 18px;
+  padding: 16px 18px;
+  box-shadow: 0 10px 26px rgba(22, 163, 74, 0.08);
+}
+
+.acd-h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+  color: #132238;
+}
+
+.acd-lead {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.55;
+}
+
+.acd-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.acd-meta {
+  border: 1px solid #d7e9de;
+  border-radius: 12px;
+  background: #fbfefc;
+  padding: 10px 12px;
+}
+
+.acd-meta span {
+  display: block;
+  font-size: 12px;
+  color: #64748b;
+  margin-bottom: 4px;
+}
+
+.acd-meta strong {
+  font-size: 14px;
+  color: #132238;
+  word-break: break-word;
+}
+
+.acd-notice {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fff8e8;
+  border: 1px solid #f3dfae;
+  color: #8a5a00;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.acd-muted {
+  margin: 0;
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+.acd-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.acd-badge--ready {
+  background: #e8f1ff;
+  color: #1d4ed8;
+}
+
+.acd-badge--fundraising-open {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.acd-badge--closed,
+.acd-badge--archived {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.acd-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.acd-field label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #47627f;
+}
+
+.acd-field input,
+.acd-field textarea {
+  width: 100%;
+  border: 1px solid #d7e9de;
+  border-radius: 12px;
+  padding: 10px 11px;
+  font: inherit;
+  color: #334155;
+}
+
+.acd-field textarea {
+  resize: vertical;
+  min-height: 160px;
+}
+
+.acd-btn-inline {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+.acd-preview-box {
+  margin-top: 12px;
+  border-radius: 12px;
+  background: #f3f4f6;
+  padding: 12px;
+}
+
+.acd-preview-label {
+  font-size: 12px;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+
+.acd-preview-pre {
+  margin: 0;
+  white-space: pre-wrap;
+  line-height: 1.55;
+  font-size: 13px;
+  color: #334155;
+  max-height: 280px;
+  overflow: auto;
+}

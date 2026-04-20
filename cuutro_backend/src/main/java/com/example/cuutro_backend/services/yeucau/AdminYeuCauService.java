@@ -1,6 +1,7 @@
 package com.example.cuutro_backend.services.yeucau;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
@@ -29,6 +30,11 @@ public class AdminYeuCauService {
     );
 
     private static final Set<String> ALLOWED_SEVERITY = Set.of("CRITICAL", "HIGH", "MEDIUM", "LOW");
+    private static final Set<String> ALLOWED_SOURCE = Set.of("HOTLINE", "WALK_IN", "AUTHORITY", "VOLUNTEER", "MANUAL");
+    private static final Set<String> ALLOWED_SENDER = Set.of("INDIVIDUAL", "ORGANIZATION", "AUTHORITY", "VOLUNTEER");
+    private static final Set<String> ALLOWED_DISPLAY = Set.of("PUBLIC", "LIMITED", "PRIVATE");
+    private static final Set<String> ALLOWED_CREATE_STATUS = Set.of("DRAFT", "SUBMITTED", "TRIAGE_PENDING");
+    private static final Set<String> LOCKED_EDIT_STATUS = Set.of("VERIFIED", "REJECTED", "CONVERTED_TO_CAMPAIGN", "CLOSED");
 
     private static final Set<String> ALLOWED_VERIFY_UI = Set.of(
             "NOT_STARTED", "IN_FIELD", "WAITING_MORE_INFO", "VERIFIED", "REJECTED"
@@ -59,6 +65,36 @@ public class AdminYeuCauService {
         AdminReliefRequestDtos.DetailResponse detail = adminYeuCauJdbcRepository.findDetail(requestId);
         if (detail == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy yêu cầu cứu trợ");
+        }
+        return detail;
+    }
+
+    public AdminReliefRequestDtos.DetailResponse createByAdmin(AdminReliefRequestDtos.UpsertRequest request) {
+        validateUpsertRequest(request, false);
+        UUID id = adminYeuCauJdbcRepository.createByAdmin(request);
+        AdminReliefRequestDtos.DetailResponse detail = adminYeuCauJdbcRepository.findDetail(id);
+        if (detail == null) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Không thể tải hồ sơ sau khi tạo");
+        }
+        return detail;
+    }
+
+    public AdminReliefRequestDtos.DetailResponse updateByAdmin(UUID requestId, AdminReliefRequestDtos.UpsertRequest request) {
+        validateUpsertRequest(request, true);
+        String currentStatus = adminYeuCauJdbcRepository.findStatusCodeById(requestId);
+        if (currentStatus == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy yêu cầu để cập nhật");
+        }
+        if (LOCKED_EDIT_STATUS.contains(currentStatus.toUpperCase(Locale.ROOT))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Yêu cầu đã kết luận/đóng, không thể chỉnh sửa dữ liệu gốc");
+        }
+        int updated = adminYeuCauJdbcRepository.updateByAdmin(requestId, request, currentStatus.toUpperCase(Locale.ROOT));
+        if (updated <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Không thể cập nhật yêu cầu ở trạng thái hiện tại");
+        }
+        AdminReliefRequestDtos.DetailResponse detail = adminYeuCauJdbcRepository.findDetail(requestId);
+        if (detail == null) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Không thể tải hồ sơ sau khi cập nhật");
         }
         return detail;
     }
@@ -125,5 +161,86 @@ public class AdminYeuCauService {
             return "";
         }
         return ALLOWED_SEVERITY.contains(normalized) ? normalized : "";
+    }
+
+    private void validateUpsertRequest(AdminReliefRequestDtos.UpsertRequest request, boolean isEdit) {
+        if (request == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Dữ liệu không hợp lệ");
+        requireNotBlank(request.contactName(), "Vui lòng nhập người liên hệ");
+        requireNotBlank(request.contactPhone(), "Vui lòng nhập số điện thoại");
+        if (!String.valueOf(request.contactPhone()).trim().matches("^(03|05|07|08|09)\\d{8}$")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Số điện thoại không đúng định dạng");
+        }
+        requireNotBlank(request.title(), "Vui lòng nhập tiêu đề yêu cầu");
+        requireNotBlank(request.incidentType(), "Vui lòng chọn loại tình huống");
+        requireNotBlank(request.severity(), "Vui lòng chọn mức độ khẩn");
+        requireNotBlank(request.description(), "Mô tả chưa đủ rõ để tiếp nhận");
+        if (String.valueOf(request.description()).trim().length() < 10) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Mô tả chưa đủ rõ để tiếp nhận");
+        }
+        requireNotBlank(request.addressText(), "Vui lòng nhập địa chỉ hoặc vị trí");
+        if (request.lat() == null || request.lng() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập đủ cả latitude và longitude");
+        }
+        if (request.lat().doubleValue() < -90 || request.lat().doubleValue() > 90) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Latitude không hợp lệ");
+        }
+        if (request.lng().doubleValue() < -180 || request.lng().doubleValue() > 180) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Longitude không hợp lệ");
+        }
+        if (request.affectedPeople() != null && request.affectedPeople() < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Số người bị ảnh hưởng không hợp lệ");
+        }
+        if (request.households() != null && request.households() < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Số hộ bị ảnh hưởng không hợp lệ");
+        }
+        if (request.needs() == null || request.needs().isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cần ít nhất 1 nhu cầu sơ bộ");
+        }
+        for (AdminReliefRequestDtos.UpsertNeedRequest need : request.needs()) {
+            requireNotBlank(need.kind(), "Vui lòng chọn loại nhu cầu");
+            requireNotBlank(need.name(), "Vui lòng nhập tên nhu cầu");
+            String kind = need.kind().trim().toUpperCase(Locale.ROOT);
+            if ("CASH".equals(kind)) {
+                if (need.amount() == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập số tiền");
+                if (need.amount().doubleValue() <= 0) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Giá trị phải lớn hơn 0");
+            } else {
+                if (need.qty() == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập số lượng");
+                if (need.qty().doubleValue() <= 0) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Giá trị phải lớn hơn 0");
+                requireNotBlank(need.unit(), "Vui lòng nhập đơn vị");
+            }
+        }
+
+        String source = normalizeCode(request.sourceChannel(), "MANUAL");
+        if (!ALLOWED_SOURCE.contains(source)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Kênh tiếp nhận không hợp lệ");
+        }
+        String sender = normalizeCode(request.senderType(), "INDIVIDUAL");
+        if (!ALLOWED_SENDER.contains(sender)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Loại người gửi không hợp lệ");
+        }
+        String display = normalizeCode(request.displayLevel(), "PUBLIC");
+        if (!ALLOWED_DISPLAY.contains(display)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Mức công khai không hợp lệ");
+        }
+        if (isEdit) {
+            requireNotBlank(request.editReasonType(), "Vui lòng nhập lý do chỉnh sửa");
+            requireNotBlank(request.editReasonNote(), "Vui lòng nhập lý do chỉnh sửa");
+        } else {
+            String status = normalizeCode(request.initialStatus(), "DRAFT");
+            if (!ALLOWED_CREATE_STATUS.contains(status)) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Trạng thái khởi tạo không hợp lệ");
+            }
+        }
+    }
+
+    private String normalizeCode(String value, String fallback) {
+        String normalized = value == null ? "" : value.trim().toUpperCase(Locale.ROOT);
+        return normalized.isBlank() ? fallback : normalized;
+    }
+
+    private void requireNotBlank(String value, String message) {
+        if (value == null || value.trim().isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
+        }
     }
 }

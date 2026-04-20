@@ -277,8 +277,40 @@ a.cl-campaign-card-link:focus-visible {
 }
 
 .cl-status-chip {
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.92);
   color: #173529;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.cl-status-chip--ready {
+  background: #e8f1ff;
+  color: #1d4ed8;
+  border-color: rgba(29, 78, 216, 0.2);
+}
+
+.cl-status-chip--fundraising-open {
+  background: #dcfce7;
+  color: #166534;
+  border-color: rgba(22, 163, 74, 0.25);
+}
+
+.cl-status-chip--fundraising-closed,
+.cl-status-chip--operating {
+  background: #fff7ed;
+  color: #9a3412;
+  border-color: rgba(234, 88, 12, 0.2);
+}
+
+.cl-status-chip--closed,
+.cl-status-chip--archived {
+  background: #f1f5f9;
+  color: #475569;
+  border-color: rgba(71, 85, 105, 0.2);
+}
+
+.cl-status-chip--draft {
+  background: #fef3c7;
+  color: #92400e;
 }
 
 .cl-urgency-chip {

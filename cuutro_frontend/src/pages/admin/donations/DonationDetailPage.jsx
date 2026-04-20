@@ -101,6 +101,7 @@ export default function DonationDetailPage() {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.admin.donationDetail(donationId) })
       await queryClient.invalidateQueries({ queryKey: ['admin', 'donations', 'process'] })
+      await queryClient.invalidateQueries({ queryKey: queryKeys.myDonations() })
     },
   })
 
@@ -277,8 +278,18 @@ export default function DonationDetailPage() {
         message: `Xác nhận hạng mục "${item.itemName}" đã tiếp nhận xong?`,
         confirmText: 'Xác nhận đã nhận',
         onConfirm: () => {
-          setItemLocalStates((prev) => ({ ...prev, [item.itemId]: 'CONFIRMED' }))
-          showToast('Hoàn tất hạng mục', 'Hạng mục đã được xác nhận tiếp nhận.', 'success')
+          // Backend hiện theo dõi trạng thái ở mức phiếu (dong_gop.status).
+          // Nếu admin xác nhận "đã nhận" cho bất kỳ hạng mục nào thì cần đồng bộ phiếu về CONFIRMED,
+          // tránh tình trạng UI admin đã nhận nhưng phía user vẫn thấy đang gửi.
+          updateStatusMutation.mutate('CONFIRMED', {
+            onSuccess: () => {
+              setItemLocalStates((prev) => ({ ...prev, [item.itemId]: 'CONFIRMED' }))
+              showToast('Đã xác nhận tiếp nhận', 'Phiếu đóng góp đã được cập nhật trạng thái Đã nhận và đồng bộ cho người ủng hộ.', 'success')
+            },
+            onError: (err) => {
+              showToast('Không thể xác nhận', String(err?.message || 'Vui lòng thử lại.'), 'error')
+            },
+          })
         },
       })
     }

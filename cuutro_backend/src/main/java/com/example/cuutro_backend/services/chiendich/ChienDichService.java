@@ -8,7 +8,11 @@ import org.springframework.http.HttpStatus;
 
 import java.util.UUID;
 
+import org.springframework.transaction.annotation.Transactional;
+
+import com.example.cuutro_backend.dtos.chiendich.CampaignCreatedFromRequestResponse;
 import com.example.cuutro_backend.dtos.chiendich.CampaignDetailResponse;
+import com.example.cuutro_backend.dtos.chiendich.CampaignKpiSummaryResponse;
 import com.example.cuutro_backend.dtos.chiendich.CampaignDonorLedgerRowResponse;
 import com.example.cuutro_backend.dtos.chiendich.CampaignListFilterRequest;
 import com.example.cuutro_backend.dtos.chiendich.CampaignListItemResponse;
@@ -18,6 +22,8 @@ import com.example.cuutro_backend.dtos.chiendich.CampaignMapSummaryResponse;
 import com.example.cuutro_backend.dtos.common.PageResponse;
 import com.example.cuutro_backend.mappers.CampaignDetailMapper;
 import com.example.cuutro_backend.mappers.CampaignListItemMapper;
+import com.example.cuutro_backend.repositories.AdminChienDichJdbcRepository;
+import com.example.cuutro_backend.repositories.AdminYeuCauJdbcRepository;
 import com.example.cuutro_backend.repositories.ChienDichRepository;
 import com.example.cuutro_backend.services.payment.CashPaymentMatchingService;
 import com.example.cuutro_backend.repositories.projections.CampaignActivityProjection;
@@ -38,6 +44,50 @@ public class ChienDichService {
     private final CampaignListItemMapper campaignListItemMapper;
     private final CampaignDetailMapper campaignDetailMapper;
     private final CashPaymentMatchingService cashPaymentMatchingService;
+    private final AdminChienDichJdbcRepository adminChienDichJdbcRepository;
+    private final AdminYeuCauJdbcRepository adminYeuCauJdbcRepository;
+
+    @Transactional
+    public CampaignCreatedFromRequestResponse createCampaignFromReliefRequest(UUID yeuCauId) {
+        com.example.cuutro_backend.repositories.AdminChienDichJdbcRepository.YeuCauSnapshot snap =
+                adminChienDichJdbcRepository.findYeuCauSnapshot(yeuCauId);
+        if (snap == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy yêu cầu cứu trợ");
+        }
+        String st = snap.status() == null ? "" : snap.status().trim().toUpperCase();
+        if (!"VERIFIED".equals(st)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Chỉ yêu cầu ở trạng thái VERIFIED mới chuyển thành chiến dịch"
+            );
+        }
+        if (adminChienDichJdbcRepository.existsChienDichForYeuCau(yeuCauId)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Yêu cầu đã có chiến dịch liên kết");
+        }
+        UUID campaignId = UUID.randomUUID();
+        String name = snap.title() == null || snap.title().isBlank() ? "Chiến dịch cứu trợ" : snap.title().trim();
+        String description = snap.description();
+        String slug = AdminChienDichJdbcRepository.buildPublicSlug(name, campaignId);
+        int guard = 0;
+        while (adminChienDichJdbcRepository.publicSlugExists(slug) && guard < 24) {
+            slug = AdminChienDichJdbcRepository.buildPublicSlug(name + "-" + guard, UUID.randomUUID());
+            guard++;
+        }
+        if (adminChienDichJdbcRepository.publicSlugExists(slug)) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Không tạo được mã định danh URL (slug)");
+        }
+        adminChienDichJdbcRepository.insertChienDichReady(campaignId, yeuCauId, name, description, slug);
+        int upd = adminYeuCauJdbcRepository.updateStatus(yeuCauId, "CONVERTED_TO_CAMPAIGN", null);
+        if (upd <= 0) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Không cập nhật được trạng thái yêu cầu");
+        }
+        return new CampaignCreatedFromRequestResponse(campaignId, slug, name);
+    }
+
+    public CampaignKpiSummaryResponse getAdminKpiSummary() {
+        var k = adminChienDichJdbcRepository.queryKpiCounts();
+        return new CampaignKpiSummaryResponse(k.total(), k.pending(), k.active(), k.ended());
+    }
 
     public PageResponse<CampaignListItemResponse> findCampaigns(CampaignListFilterRequest filter) {
         Page<CampaignListItemProjection> page = chienDichRepository.findCampaignListItems(

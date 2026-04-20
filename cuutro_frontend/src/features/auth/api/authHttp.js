@@ -99,8 +99,12 @@ export async function authFetchJson(input, init = {}, options = {}) {
     throw new Error(await parseBackendErrorMessage(response))
   }
 
+  const text = await response.text()
+  if (text == null || String(text).trim() === '') {
+    return null
+  }
   try {
-    return await response.json()
+    return JSON.parse(text)
   } catch {
     throw new Error('Phản hồi từ máy chủ không hợp lệ.')
   }

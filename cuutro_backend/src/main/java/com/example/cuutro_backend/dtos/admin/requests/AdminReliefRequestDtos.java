@@ -50,7 +50,10 @@ public class AdminReliefRequestDtos {
             UUID id,
             String fileUrl,
             String mimeType,
-            String fileName
+            String fileName,
+            Long fileSize,
+            String uploadedBy,
+            OffsetDateTime uploadedAt
     ) {}
 
     public record AuditLogItemResponse(
@@ -88,9 +91,12 @@ public class AdminReliefRequestDtos {
             String code,
             String title,
             String description,
+            String sourceChannel,
             String requesterName,
             String contactPhone,
             String contactEmail,
+            String contactAddress,
+            String contactNote,
             String senderType,
             String addressText,
             Integer affectedPeople,
@@ -108,6 +114,9 @@ public class AdminReliefRequestDtos {
             UUID duplicateOfId,
             String displayLevel,
             String incidentType,
+            String locationNote,
+            String deadline,
+            List<String> vulnerableGroups,
             OffsetDateTime createdAt,
             OffsetDateTime updatedAt,
             List<NeedItemResponse> needs,
@@ -128,5 +137,50 @@ public class AdminReliefRequestDtos {
             String authorityContact,
             String verifyStatus,
             String verifyNote
+    ) {}
+
+    public record UpsertNeedRequest(
+            String kind,
+            String name,
+            String unit,
+            BigDecimal qty,
+            BigDecimal amount,
+            String note
+    ) {}
+
+    public record UpsertEvidenceRequest(
+            List<String> imageNames,
+            List<String> docNames,
+            String note
+    ) {}
+
+    public record UpsertRequest(
+            String sourceChannel,
+            String senderType,
+            String displayLevel,
+            String contactName,
+            String contactPhone,
+            String contactEmail,
+            String contactAddress,
+            String contactNote,
+            String title,
+            String description,
+            String severity,
+            String incidentType,
+            String addressText,
+            BigDecimal lat,
+            BigDecimal lng,
+            Integer affectedPeople,
+            Integer households,
+            Boolean urgent,
+            List<String> vulnerableGroups,
+            String locationNote,
+            String deadline,
+            String initialStatus,
+            UpsertEvidenceRequest evidence,
+            List<UpsertNeedRequest> needs,
+            String editReasonType,
+            String editReasonNote,
+            String editedBy
     ) {}
 }

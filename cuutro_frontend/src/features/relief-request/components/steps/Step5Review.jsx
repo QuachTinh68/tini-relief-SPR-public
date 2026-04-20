@@ -1,6 +1,16 @@
 import PropTypes from 'prop-types'
 
+function displayFileLabel(value) {
+  const raw = String(value || '').trim()
+  if (!raw) return ''
+  const normalized = raw.split('?')[0].split('#')[0]
+  const parts = normalized.split('/')
+  return parts[parts.length - 1] || raw
+}
+
 function Step5Review({ draft, submitState, onBack, onSaveDraft, onSubmit, onReset, onViewHistory }) {
+  const imageLabels = (draft.evidence.imageNames || []).map(displayFileLabel)
+  const docLabels = (draft.evidence.docNames || []).map(displayFileLabel)
   return (
     <>
       <div className="rr-section-title">
@@ -37,8 +47,8 @@ function Step5Review({ draft, submitState, onBack, onSaveDraft, onSubmit, onRese
 
       <div className="rr-review-block">
         <h3>Minh chứng</h3>
-        <div className="rr-review-line"><span>Ảnh</span><strong>{draft.evidence.imageNames.join(', ') || 'Không có'}</strong></div>
-        <div className="rr-review-line"><span>Tài liệu</span><strong>{draft.evidence.docNames.join(', ') || 'Không có'}</strong></div>
+        <div className="rr-review-line"><span>Ảnh</span><strong>{imageLabels.join(', ') || 'Không có'}</strong></div>
+        <div className="rr-review-line"><span>Tài liệu</span><strong>{docLabels.join(', ') || 'Không có'}</strong></div>
         <div className="rr-review-line"><span>Ghi chú</span><strong>{draft.evidence.note || '—'}</strong></div>
       </div>
 
