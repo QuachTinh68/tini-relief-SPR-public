@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TiNi Relief - Đăng ký tình nguyện viên</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    :root{
+      --primary-color:#20B970;
+      --primary-dark:#15803d;
+      --primary-light-bg:rgba(32,185,112,.15);
+      --warning-custom:#FF7B38;
+      --warning-light-bg:rgba(255,123,56,.15);
+      --text-dark:#333333;
+      --text-gray:#6c757d;
+      --text-muted:#8898aa;
+      --bg-light:#f4f6f9;
+      --surface:#ffffff;
+      --border:rgba(51,51,51,.12);
+      --shadow:0 10px 26px rgba(51,51,51,.06);
+      --shadow-lg:0 22px 70px rgba(15,23,42,.12);
+      --danger:#dc2626;
+      --danger-bg:rgba(220,38,38,.13);
+      --blue:#2563eb;
+      --blue-bg:rgba(37,99,235,.13);
+      --purple:#7c3aed;
+      --purple-bg:rgba(124,58,237,.13);
+      --amber:#f59e0b;
+      --amber-bg:rgba(245,158,11,.15);
+      --radius:18px;
+      --font:'Inter','Segoe UI',system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{background:linear-gradient(180deg,#f8fffb 0%,var(--bg-light) 58%,#fff 100%);color:var(--text-dark);font-family:var(--font);min-height:100vh}
+    button,input,select,textarea{font:inherit}button{border:0;cursor:pointer}a{text-decoration:none;color:inherit}
+    :focus-visible{outline:0;box-shadow:0 0 0 4px rgba(32,185,112,.18)!important;border-color:rgba(32,185,112,.48)!important}
+    .hidden{display:none!important}
+
+    .page{width:min(1320px,calc(100% - 32px));margin:0 auto;padding:24px 0 42px}.hero{display:grid;grid-template-columns:1fr;gap:22px;align-items:stretch;margin-bottom:18px}.hero-card{background:#fff;border:1px solid var(--border);border-radius:28px;box-shadow:var(--shadow);padding:30px;overflow:hidden;position:relative}.hero-card::after{content:'';position:absolute;right:-120px;top:-100px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(32,185,112,.18),transparent 68%)}.eyebrow{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:8px 12px;background:var(--primary-light-bg);color:#0f7c4c;font-size:12px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;margin-bottom:16px}.hero h1{font-size:clamp(34px,4.8vw,58px);line-height:1.02;letter-spacing:-.055em;margin-bottom:14px}.hero p{color:var(--text-gray);line-height:1.7;font-size:15px;max-width:780px}.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.btn{border-radius:13px;padding:12px 16px;color:#fff;background:linear-gradient(90deg,#16a34a,#22c55e);font-size:14px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;transition:.18s ease}.btn:hover{filter:brightness(.98);transform:translateY(-1px)}.btn.secondary{background:#fff;color:var(--text-dark);border:1px solid var(--border)}.btn.warning{background:linear-gradient(90deg,#f97316,#fb923c)}.btn.blue{background:linear-gradient(90deg,#2563eb,#3b82f6)}.btn.red{background:linear-gradient(90deg,#dc2626,#ef4444)}.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}.btn-sm{padding:8px 11px;border-radius:10px;font-size:12px}.btn-block{width:100%}
+
+    .hero-side{display:grid;gap:14px}.info-tile{background:#fff;border:1px solid var(--border);border-radius:20px;padding:18px;box-shadow:var(--shadow);display:flex;gap:14px;align-items:flex-start}.tile-icon{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;background:var(--primary-light-bg);color:var(--primary-color);font-size:20px;flex:0 0 46px}.info-tile strong{display:block;margin-bottom:5px}.info-tile span{display:block;color:var(--text-gray);font-size:13px;line-height:1.55}.trust-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.trust-box{border:1px solid rgba(15,23,42,.08);border-radius:16px;background:#fbfffd;padding:13px}.trust-box span{display:block;font-size:12px;color:var(--text-muted);margin-bottom:4px}.trust-box strong{font-size:20px;color:#14532d}
+
+    .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}.panel{background:#fff;border:1px solid var(--border);border-radius:22px;box-shadow:var(--shadow);padding:18px}.panel-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}.panel-title{font-size:20px;font-weight:900}.panel-sub{color:var(--text-gray);font-size:13px;line-height:1.55;margin-top:4px}.form-intro{margin-top:8px;color:#475569;font-size:14px;line-height:1.6;max-width:860px}.sticky{position:sticky;top:24px}.wizard-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 auto 14px;width:400px;text-align:left;justify-self:center}.step{height:7px;border-radius:999px;background:#e5e7eb;transition:.2s ease}.step.active,.step.done{background:linear-gradient(90deg,#14b8a6,#20B970)}.step-intro{border:none;background:transparent;border-radius:0;padding:0;margin-bottom:20px}.step-intro h3{font-size:20px;line-height:1.3;margin-bottom:6px;color:#111827}.step-intro p{font-size:14px;color:#475569;line-height:1.6}.step-boost{margin-top:8px;font-size:14px;font-weight:800;color:#166534}.microcopy{margin-top:8px;font-size:12px;color:#64748b}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:7px}.field.full{grid-column:1/-1}.field label{font-size:12px;font-weight:800;color:#52637a;text-transform:none;letter-spacing:0}.field input,.field select,.field textarea{width:100%;border:1px solid var(--border);border-radius:13px;padding:12px 13px;background:#fff;outline:none;color:#374151}.field textarea{min-height:100px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{border-color:rgba(32,185,112,.45);box-shadow:0 0 0 4px rgba(32,185,112,.10)}.field small{font-size:12px;color:var(--text-muted);line-height:1.45}.field-error{display:none;color:#b91c1c;font-size:12px;font-weight:800}.field.invalid input,.field.invalid select,.field.invalid textarea{border-color:#f0b7b7;box-shadow:0 0 0 4px rgba(220,38,38,.08)}.field.invalid .field-error{display:block}.required{color:var(--danger)}
+
+    .choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.choice{border:1px solid var(--border);border-radius:16px;background:#fff;padding:13px;cursor:pointer;display:flex;gap:10px;align-items:flex-start}.choice input{width:18px;height:18px;margin-top:2px;accent-color:var(--primary-color)}.choice strong{display:block;font-size:13px;margin-bottom:3px}.choice span{display:block;font-size:12px;color:var(--text-gray);line-height:1.4}.choice:has(input:checked){border-color:rgba(32,185,112,.42);background:rgba(32,185,112,.08)}.chip-group-title{font-size:16px;font-weight:900;color:#1f2937;letter-spacing:0;text-transform:none}.chip-list{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:flex-start;gap:10px 12px}.chip{position:relative;border:1px solid rgba(15,23,42,.14);border-radius:999px;background:#fff;color:#1f2937;padding:10px 14px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap;transition:.18s ease}.chip input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.chip .chip-text{line-height:1}.chip:has(input:checked){background:var(--primary-color);border-color:var(--primary-color);color:#fff}.chip:has(input:checked)::before{content:'\2713';font-size:12px;font-weight:900;line-height:1}.upload-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.upload-card{position:relative;border:1px dashed rgba(15,23,42,.20);border-radius:16px;background:#fbfcfd;padding:16px;text-align:center;min-height:138px;display:grid;place-items:center;overflow:hidden}.upload-card input{position:absolute;inset:0;opacity:0;cursor:pointer}.upload-card i{font-size:26px;color:var(--primary-color);margin-bottom:8px}.upload-card strong{display:block;font-size:13px;margin-bottom:5px}.upload-card span{display:block;color:var(--text-muted);font-size:12px;line-height:1.35}.upload-card.has-file{border-color:rgba(32,185,112,.42);background:rgba(32,185,112,.08)}.notice{border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.55;border:1px solid #f2d6a5;background:#fff9ec;color:#8a5a00}.notice.green{border-color:#bbf7d0;background:#f0fdf4;color:#166534}.notice.blue{border-color:#bfdbfe;background:#eff6ff;color:#1d4ed8}.notice.red{border-color:#fecaca;background:#fef2f2;color:#991b1b}.form-footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;border-top:1px solid rgba(15,23,42,.08);padding-top:16px}.footer-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+
+    .side-card{display:grid;gap:14px}.status-card{background:linear-gradient(135deg,#ecfdf5,#fff);border:1px solid rgba(32,185,112,.22);border-radius:20px;padding:18px;box-shadow:var(--shadow)}.status-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}.status-icon{width:48px;height:48px;border-radius:16px;background:#fff;display:grid;place-items:center;color:var(--primary-color);font-size:22px;box-shadow:var(--shadow)}.status-top strong{display:block}.status-top span{display:block;color:var(--text-gray);font-size:12px;margin-top:3px}.mini-progress{height:12px;background:rgba(15,23,42,.08);border-radius:999px;overflow:hidden;margin:8px 0 10px}.mini-progress span{display:block;height:100%;background:linear-gradient(90deg,#16a34a,#22c55e);border-radius:999px;transition:.22s ease}.summary-list{display:grid;gap:10px}.summary-line{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed rgba(15,23,42,.12);font-size:13px}.summary-line:last-child{border-bottom:0}.summary-line span{color:var(--text-gray)}.summary-line strong{text-align:right}.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:900;white-space:nowrap}.badge.green{background:rgba(34,197,94,.16);color:#15803d}.badge.red{background:rgba(239,68,68,.16);color:#b91c1c}.badge.orange{background:rgba(245,158,11,.16);color:#b45309}.badge.blue{background:rgba(59,130,246,.14);color:#1d4ed8}.badge.purple{background:rgba(124,58,237,.14);color:#6d28d9}.badge.gray{background:rgba(100,116,139,.12);color:#475569}
+
+    .review-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.review-card{border:1px solid rgba(15,23,42,.08);border-radius:16px;background:#fbfcfd;padding:14px}.review-card h3{font-size:15px;margin-bottom:10px}.review-line{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed rgba(15,23,42,.10);font-size:13px}.review-line:last-child{border-bottom:0}.review-line span{color:var(--text-gray)}.review-line strong{text-align:right;word-break:break-word}.consent-list{display:grid;gap:9px}.consent{display:flex;gap:10px;align-items:flex-start;border:1px solid rgba(15,23,42,.08);border-radius:14px;background:#fbfcfd;padding:11px}.consent input{width:18px;height:18px;margin-top:2px;accent-color:var(--primary-color);flex:0 0 auto}.consent strong{display:block;font-size:13px;margin-bottom:3px}.consent span{display:block;color:var(--text-gray);font-size:12px;line-height:1.4}.success-screen{text-align:center;padding:36px 18px}.success-icon{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:var(--primary-light-bg);color:var(--primary-color);font-size:36px;margin:0 auto 16px}.success-screen h2{font-size:28px;margin-bottom:8px}.success-screen p{color:var(--text-gray);line-height:1.65;max-width:700px;margin:0 auto}.timeline{display:grid;gap:10px;margin-top:18px;text-align:left}.timeline-item{display:grid;grid-template-columns:38px 1fr;gap:10px;align-items:flex-start}.timeline-dot{width:28px;height:28px;border-radius:50%;background:#e5e7eb;color:#64748b;display:grid;place-items:center;font-size:12px;font-weight:900}.timeline-item.done .timeline-dot{background:var(--primary-color);color:#fff}.timeline-box{border:1px solid rgba(15,23,42,.08);border-radius:14px;background:#fff;padding:11px}.timeline-box strong{display:block;font-size:13px;margin-bottom:3px}.timeline-box span{display:block;color:var(--text-gray);font-size:12px;line-height:1.4}.db-map{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:12px;background:#101827;color:#d1fae5;border-radius:16px;padding:14px;line-height:1.65;overflow:auto}.toast-area{position:fixed;right:18px;bottom:18px;z-index:90;display:grid;gap:10px}.toast{width:min(420px,calc(100vw - 36px));background:#132238;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 18px 45px rgba(15,23,42,.25)}.toast strong{display:block;margin-bottom:4px}.toast p{margin:0;color:#dbe6f3;font-size:13px;line-height:1.45}
+
+    .upload-actions{position:absolute;top:10px;right:10px;display:flex;gap:6px;z-index:2}
+    .upload-action-btn{position:relative;border:1px solid rgba(148,163,184,.5);background:#fff;border-radius:999px;width:30px;height:30px;display:grid;place-items:center;padding:0;font-size:11px;font-weight:700;color:#64748b;cursor:pointer;transition:.18s ease}
+    .upload-action-btn.danger{border-color:rgba(148,163,184,.5);background:#fff;color:#64748b}
+    .upload-action-btn.danger:hover{border-color:rgba(220,38,38,.5);background:#fff1f2;color:#dc2626;transform:scale(1.08)}
+    .upload-action-btn.danger:focus-visible{box-shadow:0 0 0 3px rgba(220,38,38,.2)!important}
+    .upload-action-btn.danger i{color:currentColor;font-size:11px;line-height:1;pointer-events:none}
+    .upload-action-btn[data-tooltip]:hover::after{content:attr(data-tooltip);position:absolute;right:0;bottom:calc(100% + 8px);background:#0f172a;color:#fff;font-size:11px;font-weight:700;padding:5px 8px;border-radius:8px;white-space:nowrap;box-shadow:0 8px 18px rgba(15,23,42,.25)}
+    .consent{border-color:rgba(148,163,184,.35);background:#f8fafc;cursor:pointer;transition:.16s ease}
+    .consent:hover{border-color:rgba(71,85,105,.45);background:#f1f5f9}
+    .consent:has(input:checked){border-color:rgba(32,185,112,.45);background:rgba(32,185,112,.10)}
+    .success-modal-overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.24);backdrop-filter:blur(10px);z-index:120}
+    .success-modal-overlay.open{display:flex}
+    .success-modal{position:relative;width:min(760px,calc(100vw - 32px));background:#fff;border:1px solid rgba(15,23,42,.06);border-radius:24px;box-shadow:0 18px 45px rgba(15,23,42,.12),0 36px 80px rgba(15,23,42,.16);padding:24px;overflow:hidden}
+    .success-progress{position:absolute;top:0;left:0;width:100%;height:4px;background:rgba(32,185,112,.12)}
+    .success-progress span{display:block;height:100%;width:100%;background:linear-gradient(90deg,#14b8a6,#20B970)}
+    .success-modal-top{text-align:center;margin-bottom:14px}
+    .success-modal-icon{width:90px;height:90px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:rgba(20,184,166,.14);color:#0d9488;font-size:40px;animation:pop-in .45s ease}
+    @keyframes pop-in{0%{transform:scale(.7)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+    .success-modal h2{font-size:32px;line-height:1.15;margin-bottom:10px;font-weight:900;letter-spacing:-.02em}
+    .success-modal p{color:#475569;line-height:1.6}
+    .success-summary{margin-top:14px;border:1px solid rgba(15,23,42,.08);border-radius:14px;background:#f8fafc;padding:12px}
+    .success-summary h3{font-size:13px;font-weight:900;color:#334155;margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em}
+    .success-row{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;margin-bottom:8px}
+    .success-row:last-child{margin-bottom:0}
+    .success-row strong{font-size:13px;color:#1f2937;min-width:110px}
+    .success-row .chip-list{gap:8px}
+    .success-modal-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+    .success-btn-primary{background:linear-gradient(90deg,#22c55e,#16a34a);color:#fff}
+    .success-btn-secondary{background:#fff;color:#334155;border:1px solid rgba(15,23,42,.2)}
+    .success-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+    .success-confetti span{position:absolute;top:-14px;width:8px;height:14px;border-radius:999px;opacity:.55;animation:fall 2.4s linear infinite}
+    @keyframes fall{0%{transform:translateY(-10px) rotate(0deg)}100%{transform:translateY(420px) rotate(320deg)}}
+    @media(max-width:1080px){.hero,.layout{grid-template-columns:1fr}.sticky{position:static}.wizard-steps{grid-template-columns:repeat(3,1fr)}.trust-row{grid-template-columns:1fr 1fr}.upload-grid,.choice-grid{grid-template-columns:1fr 1fr}}
+    @media(max-width:720px){.btn{width:100%;justify-content:center}.page{width:min(100% - 24px,1320px);padding-top:16px}.hero-card{padding:22px;border-radius:22px}.trust-row,.wizard-steps,.form-grid,.upload-grid,.choice-grid,.review-grid{grid-template-columns:1fr}.panel-header,.form-footer{flex-direction:column;align-items:stretch}.footer-actions{display:grid}.summary-line,.review-line{display:grid}.summary-line strong,.review-line strong{text-align:left}.hero-actions{display:grid}.panel{padding:14px}.field.full{grid-column:auto}}
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero" id="why">
+      <article class="hero-card">
+        <div class="eyebrow"><i class="fa-solid fa-people-carry-box"></i> Đăng ký tình nguyện viên</div>
+        <h1>Đăng ký trở thành tình nguyện viên</h1>
+      </article>
+    </section>
+
+    <section class="layout" id="form">
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Hồ sơ đăng ký tình nguyện viên</div>
+          </div>
+          <span class="badge green" id="draftBadge"><i class="fa-solid fa-floppy-disk"></i> Tự động lưu</span>
+        </div>
+
+        <div class="wizard-steps" id="steps"></div>
+        <div id="formBody"></div>
+      </article>
+
+      
+    </section>
+  </main>
+
+  <div class="toast-area" id="toastArea" aria-live="polite"></div>
+  <div class="success-modal-overlay" id="successModal" onclick="closeSuccessModal(event)" aria-hidden="true">
+    <div class="success-modal" role="dialog" aria-modal="true" aria-labelledby="successTitle">
+      <div class="success-progress"><span></span></div>
+      <div class="success-confetti" id="successConfetti"></div>
+      <div class="success-modal-top">
+        <div class="success-modal-icon"><i class="fa-solid fa-check"></i></div>
+        <h2 id="successTitle">Trân trọng cảm ơn tấm lòng của bạn! 💚</h2>
+        <p id="successBody">Hồ sơ đăng ký tình nguyện viên của bạn đã được gửi thành công.</p>
+      </div>
+      <div class="success-modal-actions">
+        <button type="button" class="btn success-btn-primary" onclick="goHomeFromSuccess()"><i class="fa-solid fa-house"></i> Về trang chủ</button>
+        <button type="button" class="btn secondary success-btn-secondary" onclick="closeSuccessModal()"><i class="fa-solid fa-eye"></i> Xem lại hồ sơ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORE_KEY='tini_volunteer_registration_v1';
+    const STEPS=[
+      ['Tài khoản + Xác minh','Thông tin cơ bản, CCCD & địa chỉ'],
+      ['Kỹ năng','Khu vực & khả dụng'],
+      ['Khẩn cấp','Liên hệ & cam kết'],
+      ['Hoàn tất','Xem lại & gửi']
+    ];
+    const STEP_CONTENT={
+      0:{
+        title:'Chào mừng bạn! Hãy bắt đầu bằng một vài thông tin cơ bản nhé.',
+        desc:'Mỗi thông tin bạn cung cấp sẽ giúp đội điều phối xác minh hồ sơ và phân công nhiệm vụ phù hợp, an toàn hơn.',
+        boost:'Kỹ năng của bạn có thể trở thành sự hỗ trợ rất cần thiết trong lúc khẩn cấp.'
+      },
+      1:{
+        title:'Bạn muốn đóng góp cho những hoạt động nào?',
+        desc:'Hãy chọn lĩnh vực bạn quan tâm, thời gian bạn rảnh và khu vực bạn có thể hỗ trợ để hệ thống gợi ý nhiệm vụ phù hợp nhất.',
+        boost:'Một khoảng thời gian nhỏ của bạn có thể tạo ra thay đổi lớn cho người cần giúp đỡ.',
+        microcopy:'Bạn có thể cập nhật lại lịch rảnh bất cứ lúc nào, nên hãy chọn theo khả năng hiện tại của bạn.'
+      },
+      2:{
+        title:'Thông tin liên hệ khẩn cấp & cam kết an toàn.',
+        desc:'Hãy đảm bảo thông tin của bạn chính xác. Sau khi gửi, Admin sẽ xem xét hồ sơ và liên hệ nếu cần bổ sung.',
+        boost:'Cảm ơn bạn đã sẵn sàng tham gia một cách có trách nhiệm.',
+        microcopy:'Cam kết này giúp bảo vệ bạn, người được hỗ trợ và toàn bộ đội cứu trợ trong quá trình tác nghiệp.'
+      },
+      3:{
+        title:'Kiểm tra lại một lần cuối trước khi gửi hồ sơ.',
+        desc:'Hãy đảm bảo thông tin của bạn chính xác. Sau khi gửi, Admin sẽ xem xét hồ sơ và liên hệ nếu cần bổ sung.',
+        boost:'Cảm ơn bạn đã sẵn sàng tham gia một cách có trách nhiệm.',
+        microcopy:'Cam kết này giúp bảo vệ bạn, người được hỗ trợ và toàn bộ đội cứu trợ trong quá trình tác nghiệp.'
+      }
+    };
+    const SKILLS={
+      FIELD_VERIFY:'Xác minh hiện trường',
+      WAREHOUSE:'Tiếp nhận/kiểm đếm hàng',
+      DRIVER:'Lái xe/vận chuyển',
+      FIRST_AID:'Sơ cứu cơ bản',
+      COORDINATION:'Điều phối đội hình',
+      REPORTING:'Lập biên bản/báo cáo',
+      BOAT:'Đi thuyền/vùng ngập',
+      COOKING:'Nấu ăn tập trung',
+      OTHER:'Khác'
+    };
+    const AREAS=['Huế','Đà Nẵng','Quảng Trị','Quảng Nam','Quảng Ngãi','Quảng Bình','Phú Yên','Khác'];
+    const WEEK_DAYS=['Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy','Chủ nhật'];
+    const TIME_SLOTS=['Buổi sáng','Buổi chiều','Buổi tối','Cả ngày'];
+    const defaultState={step:0,submitted:false,applicationId:'',data:{full_name:'',email:'',phone:'',password:'',confirm_password:'',dob:'',address_text:'',cccd_number:'',driver_license_no:'',has_driver_license:'NO',emergency_name:'',emergency_phone:'',skills:[],skills_note:'',skills_other:'',area:[],area_note:'',area_other:'',available_status:'AVAILABLE',verified_status:'PENDING',preferred_shift:'ANY',available_days:[],available_slots:[],experience_note:'',consent_truth:false,consent_safety:false,consent_privacy:false,consent_contact:false,files:{cccd_front:'',cccd_back:'',driver_license:'',certificate:''}}};
+    let state=loadState();
+    function loadState(){try{return JSON.parse(localStorage.getItem(STORE_KEY))||structuredClone(defaultState)}catch{return structuredClone(defaultState)}}
+    function saveState(){localStorage.setItem(STORE_KEY,JSON.stringify(state));renderSummary()}
+    function $(id){return document.getElementById(id)}
+    function esc(v){return String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;')}
+    function scrollToForm(){document.getElementById('form').scrollIntoView({behavior:'smooth',block:'start'})}
+    function age(dob){if(!dob)return 0;const d=new Date(dob),now=new Date();let a=now.getFullYear()-d.getFullYear();const m=now.getMonth()-d.getMonth();if(m<0||(m===0&&now.getDate()<d.getDate()))a--;return a}
+    function render(){renderSteps();renderBody();renderSummary()}
+    function renderSteps(){const el=$('steps');el.innerHTML=STEPS.map((s,i)=>`<button type="button" class="step ${state.step===i?'active':i<state.step?'done':''}" onclick="goStep(${i})" aria-label="Bước ${i+1}: ${s[0]} - ${s[1]}" title="Bước ${i+1}: ${s[0]}"></button>`).join('')}
+    function stepIntro(step,microcopy=''){const c=STEP_CONTENT[step];if(!c)return'';const extra=microcopy||c.microcopy||'';const hideText=step===0||step===1||step===2;const desc=(hideText?'':`<p>${esc(c.desc)}</p>`);const boost=(hideText?'':`<p class="step-boost">${esc(c.boost)}</p>`);const micro=(hideText?'':(extra?`<p class="microcopy">${esc(extra)}</p>`:''));return `<div class="step-intro"><h3>${esc(c.title)}</h3>${desc}${boost}${micro}</div>`}
+    function goStep(i){collect(false);state.step=i;saveState();render()}
+    function renderBody(){const d=state.data;let html='';
+      if(state.submitted){html=successScreen();$('formBody').innerHTML=html;return}
+      if(state.step===0)html=`${stepIntro(0)}<div class="form-grid">${input('full_name','Họ và tên',d.full_name,true,'text','Nhập họ và tên của bạn...')}${input('dob','Ngày sinh',d.dob,true,'date','Chọn ngày sinh')}${input('email','Email',d.email,false,'email','Ví dụ: tenban@example.com')}${input('phone','Số điện thoại',d.phone,false,'tel','Ví dụ: 090 123 4567')}${input('cccd_number','Số CCCD',d.cccd_number,true,'text','Nhập 12 chữ số CCCD')}${input('address_text','Địa chỉ thường trú / nơi ở hiện tại',d.address_text,true,'text','Ví dụ: Phường A, Quận B, TP C')}${select('has_driver_license','Có giấy phép lái xe?',d.has_driver_license,[['NO','Không có'],['A1','A1 - Xe máy'],['B1','B1'],['B2','B2 - xe tải nhẹ/ô tô'],['C','C trở lên']],true)}${input('driver_license_no','Số GPLX nếu có',d.driver_license_no,false,'text','Ví dụ: B2-4601234511')}</div><div style="height:14px"></div><div class="upload-grid">${upload('cccd_front','Ảnh CCCD mặt trước',d.files.cccd_front)}${upload('cccd_back','Ảnh CCCD mặt sau',d.files.cccd_back)}${upload('driver_license','Ảnh GPLX',d.files.driver_license)}</div>`;
+      if(state.step===1)html=`${stepIntro(1,'Bạn có thể cập nhật lại lịch rảnh bất cứ lúc nào, nên hãy chọn theo khả năng hiện tại của bạn.')}<div class="field full" data-name="skills"><label class="chip-group-title">Kỹ năng có thể tham gia <span class="required">*</span></label><div class="chip-list">${Object.entries(SKILLS).map(([k,v])=>`<label class="chip"><input type="checkbox" name="skills" value="${k}" ${d.skills.includes(k)?'checked':''} onchange="syncOtherFieldVisibility()"><span class="chip-text">${v}</span></label>`).join('')}</div>${d.skills.includes('OTHER')?`<div class="field" data-name="skills_other" style="margin-top:10px"><input name="skills_other" type="text" value="${esc(d.skills_other||'')}" placeholder="Nhập kỹ năng khác..."><div class="field-error">Vui lòng nhập kỹ năng khác.</div></div>`:''}<div class="field-error">Chọn ít nhất một kỹ năng.</div></div><div style="height:14px"></div><div class="form-grid"><div class="field full" data-name="area"><label class="chip-group-title">Khu vực có thể hoạt động <span class="required">*</span></label><div class="chip-list">${AREAS.map(a=>`<label class="chip"><input type="checkbox" name="area" value="${a}" ${d.area.includes(a)?'checked':''} onchange="syncOtherFieldVisibility()"><span class="chip-text">${a}</span></label>`).join('')}</div>${d.area.includes('Khác')?`<div class="field" data-name="area_other" style="margin-top:10px"><input name="area_other" type="text" value="${esc(d.area_other||'')}" placeholder="Nhập khu vực khác..."><div class="field-error">Vui lòng nhập khu vực khác.</div></div>`:''}<div class="field-error">Chọn ít nhất một khu vực.</div></div>${select('available_status','Trạng thái sẵn sàng ban đầu',d.available_status,[['AVAILABLE','Sẵn sàng tham gia ngay'],['BUSY','Chưa thể tham gia lúc này'],['OFFLINE','Cần báo trước 1 ngày']],true)}<div class="field full" data-name="available_days"><label>Lịch trình rảnh rỗi chung của bạn theo từng ngày trong tuần <span class="required">*</span></label><div class="chip-list">${WEEK_DAYS.map(day=>`<label class="chip"><input type="checkbox" name="available_days" value="${day}" ${d.available_days.includes(day)?'checked':''}><span class="chip-text">${day}</span></label>`).join('')}</div><div class="field-error">Chọn ít nhất một ngày bạn có thể hỗ trợ.</div></div><div class="field full" data-name="available_slots"><label>Bạn có thể rảnh vào những thời điểm nào? <span class="required">*</span></label><div class="chip-list">${TIME_SLOTS.map(slot=>`<label class="chip"><input type="checkbox" name="available_slots" value="${slot}" ${d.available_slots.includes(slot)?'checked':''}><span class="chip-text">${slot}</span></label>`).join('')}</div><small>Vui lòng chia sẻ thời gian bạn có thể tham gia tình nguyện.</small><div class="field-error">Chọn ít nhất một buổi bạn có thể hỗ trợ.</div></div><div class="field full"><label>Ghi chú kỹ năng</label><textarea name="skills_note" placeholder="Ví dụ: biết kiểm đếm hàng, từng hỗ trợ cứu trợ lũ, có xe bán tải...">${esc(d.skills_note)}</textarea></div><div class="field full"><label>Ghi chú địa bàn</label><textarea name="area_note" placeholder="Ví dụ: quen đường khu vực Thuận Hóa, Hương Long, có thể đi vùng ngập nhưng cần đi theo đội...">${esc(d.area_note)}</textarea></div></div>`;
+      if(state.step===2)html=`${stepIntro(2)}<div class="form-grid">${input('emergency_name','Người thân',d.emergency_name,true,'text','Họ tên người thân')}${input('emergency_phone','Số điện thoại người thân',d.emergency_phone,true,'tel','09xxxxxxxx')}<div class="field full"><label>Kinh nghiệm / lưu ý sức khỏe</label><textarea name="experience_note" placeholder="Ví dụ: từng tham gia đội thanh niên tình nguyện; dị ứng thuốc; không đi được ban đêm...">${esc(d.experience_note)}</textarea></div><div class="field full"><label>Chứng chỉ/chứng nhận liên quan (có thể chọn nhiều tệp)</label>${upload('certificate','Tải lên tất cả chứng chỉ/chứng nhận liên quan',d.files.certificate,true)}</div></div><div style="height:14px"></div><div class="consent-list">${consent('consent_truth','Tôi cam kết thông tin khai báo là đúng sự thật','Admin có thể yêu cầu bổ sung minh chứng hoặc từ chối hồ sơ nếu thông tin không chính xác.',d.consent_truth)}${consent('consent_safety','Tôi đồng ý tuân thủ phân công và quy định an toàn','Không tự đi vào vùng nguy hiểm, không nhận nhiệm vụ vượt quá khả năng.',d.consent_safety)}${consent('consent_privacy','Tôi hiểu dữ liệu cá nhân được dùng cho xác minh và phân công','CCCD, liên hệ khẩn cấp và khu vực hoạt động chỉ phục vụ nghiệp vụ cứu trợ.',d.consent_privacy)}${consent('consent_contact','Tôi đồng ý nhận liên hệ từ Admin/điều phối viên','Có thể nhận cuộc gọi, email hoặc thông báo khi cần xác minh/phân công.',d.consent_contact)}</div>`;
+      if(state.step===3)html=stepIntro(3)+reviewHtml();
+      $('formBody').innerHTML=html+footerHtml();
+    }
+    function input(name,label,value,required,type='text',placeholder=''){return `<div class="field" data-name="${name}"><label>${label} ${required?'<span class="required">*</span>':''}</label><input name="${name}" type="${type}" value="${esc(value)}" placeholder="${esc(placeholder)}"><div class="field-error">Trường này chưa hợp lệ.</div></div>`}
+    function select(name,label,value,opts,required){return `<div class="field" data-name="${name}"><label>${label} ${required?'<span class="required">*</span>':''}</label><select name="${name}">${opts.map(o=>`<option value="${esc(o[0])}" ${value===o[0]?'selected':''}>${esc(o[1])}</option>`).join('')}</select><div class="field-error">Vui lòng chọn thông tin.</div></div>`}
+    function upload(key,label,file,multiple=false){const accept=multiple?'.pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,image/*':'image/*,.pdf';return `<label class="upload-card ${file?'has-file':''}"><input type="file" accept="${accept}" ${multiple?'multiple':''} onchange="setFile('${key}',this.files,${multiple})">${file?`<div class="upload-actions"><button type="button" class="upload-action-btn danger" data-tooltip="Xóa file" onclick="removeFile('${key}',event)" aria-label="Xóa tệp" title="Xóa tệp"><i class="fa-solid fa-trash"></i></button></div>`:''}<span><i class="fa-solid ${file?'fa-circle-check':'fa-cloud-arrow-up'}"></i><strong>${esc(label)}</strong><span>${file?esc(file):(multiple?'Ảnh/PDF/DOC · có thể chọn nhiều tệp':'Ảnh hoặc PDF · demo chỉ lưu tên file')}</span></span></label>`}
+    function consent(name,title,desc,checked){return `<label class="consent"><input type="checkbox" name="${name}" ${checked?'checked':''}><span><strong>${title}</strong><span>${desc}</span></span></label>`}
+    function footerHtml(){return `<div class="form-footer"><button class="btn secondary" type="button" onclick="state.step=Math.max(0,state.step-1);saveState();render()" ${state.step===0?'disabled':''}><i class="fa-solid fa-arrow-left"></i> Quay lại</button><div class="footer-actions"><button class="btn secondary" type="button" onclick="saveDraft()"><i class="fa-solid fa-floppy-disk"></i> Lưu nháp</button>${state.step<3?`<button class="btn" type="button" onclick="nextStep()">Tiếp tục <i class="fa-solid fa-arrow-right"></i></button>`:`<button class="btn" type="button" onclick="submitApplication()"><i class="fa-solid fa-paper-plane"></i> Gửi đăng ký</button>`}</div></div>`}
+    function collect(showError=true){const form=$('formBody');if(!form)return true;const d=state.data;form.querySelectorAll('input[name],select[name],textarea[name]').forEach(el=>{if(el.type==='checkbox')return;d[el.name]=el.value.trim()});const syncChecked=(name,targetKey)=>{const all=form.querySelectorAll(`input[name="${name}"]`);if(all.length){d[targetKey]=[...form.querySelectorAll(`input[name="${name}"]:checked`)].map(x=>x.value)}};syncChecked('skills','skills');syncChecked('area','area');syncChecked('available_days','available_days');syncChecked('available_slots','available_slots');if(d.available_slots.length===0)d.preferred_shift='ANY';else if(d.available_slots.includes('Cả ngày'))d.preferred_shift='ANY';else if(d.available_slots.includes('Buổi sáng'))d.preferred_shift='MORNING';else if(d.available_slots.includes('Buổi chiều'))d.preferred_shift='AFTERNOON';else d.preferred_shift='EVENING';['consent_truth','consent_safety','consent_privacy','consent_contact'].forEach(k=>{const el=form.querySelector(`input[name="${k}"]`);if(el)d[k]=el.checked});saveState();return validateStep(state.step,showError)}
+    function validateStep(step,showError=true){const d=state.data;const errors=[];if(step===0){if(!d.full_name)errors.push(['full_name','Nhập họ tên.']);if(!d.dob||age(d.dob)<18)errors.push(['dob','Tình nguyện viên cần đủ 18 tuổi.']);if(!d.email&&!d.phone)errors.push(['email','Cần email hoặc số điện thoại.']);if(d.email&&!/^\S+@\S+\.\S+$/.test(d.email))errors.push(['email','Email không hợp lệ.']);if(d.phone&&!/^[0-9+\s.-]{9,15}$/.test(d.phone))errors.push(['phone','Số điện thoại không hợp lệ.']);if(!/^\d{12}$/.test(d.cccd_number))errors.push(['cccd_number','CCCD cần đúng 12 chữ số.']);if(!d.address_text)errors.push(['address_text','Nhập địa chỉ.']);if(d.has_driver_license!=='NO'&&!d.driver_license_no)errors.push(['driver_license_no','Nhập số GPLX nếu có giấy phép.'])}if(step===1){if(!d.skills.length)errors.push(['skills','Chọn kỹ năng.']);if(d.skills.includes('OTHER')&&!String(d.skills_other||'').trim())errors.push(['skills_other','Vui lòng nhập kỹ năng khác.']);if(!d.area.length)errors.push(['area','Chọn khu vực hoạt động.']);if(d.area.includes('Khác')&&!String(d.area_other||'').trim())errors.push(['area_other','Vui lòng nhập khu vực khác.']);if(!d.available_days.length)errors.push(['available_days','Chọn ít nhất một ngày bạn có thể hỗ trợ.']);if(!d.available_slots.length)errors.push(['available_slots','Chọn ít nhất một buổi bạn có thể hỗ trợ.'])}if(step===2){if(!d.emergency_name)errors.push(['emergency_name','Nhập người liên hệ khẩn cấp.']);if(!/^[0-9+\s.-]{9,15}$/.test(d.emergency_phone))errors.push(['emergency_phone','SĐT khẩn cấp không hợp lệ.']);if(!d.consent_truth||!d.consent_safety||!d.consent_privacy||!d.consent_contact)errors.push(['consent','Cần đồng ý đầy đủ cam kết.'])}if(step===3){for(let i=0;i<3;i++){if(!validateStep(i,false)){errors.push(['review','Hồ sơ còn thiếu ở bước '+(i+1)]);break}}}
+      if(showError){document.querySelectorAll('.field.invalid').forEach(x=>x.classList.remove('invalid'));errors.forEach(([name,msg])=>{const el=document.querySelector(`.field[data-name="${name}"]`);if(el){el.classList.add('invalid');const err=el.querySelector('.field-error');if(err)err.textContent=msg}});if(errors.length)toast('Chưa thể tiếp tục',errors[0][1])}return errors.length===0}
+    function nextStep(){if(!collect(true))return;state.step=Math.min(3,state.step+1);saveState();render();toast('Đã lưu bước','Thông tin được lưu tạm trong trình duyệt demo.')}
+    function saveDraft(){collect(false);toast('Đã lưu nháp','Bạn có thể quay lại tiếp tục hoàn thiện hồ sơ.')}
+    function syncOtherFieldVisibility(){collect(false);render()}
+    function setFile(key,files,multiple=false){const list=[...(files||[])];if(!list.length)return;if(multiple){state.data.files[key]=list.map(f=>f.name).join(', ');saveState();render();toast('Đã thêm tệp',`${list.length} tệp`);return}const f=list[0];state.data.files[key]=f.name;saveState();render();toast('Đã thêm tệp',f.name)}
+    function removeFile(key,event){if(event){event.preventDefault();event.stopPropagation()}state.data.files[key]='';saveState();render();toast('Đã xóa tệp','Bạn có thể chọn lại tệp khác.')}
+    function renderSummary(){const d=state.data;const completed=[validateStep(0,false),validateStep(1,false),validateStep(2,false)].filter(Boolean).length;const percent=Math.round(completed/3*100);const completeBar=$('completeBar');const sideStatusTitle=$('sideStatusTitle');const sideStatusSub=$('sideStatusSub');const summaryList=$('summaryList');if(!completeBar||!sideStatusTitle||!sideStatusSub||!summaryList)return;completeBar.style.width=percent+'%';sideStatusTitle.textContent=state.submitted?'Đã gửi đăng ký':'Hồ sơ đang nhập';sideStatusSub.textContent=state.submitted?'verified_status = PENDING':'Hoàn thành '+percent+'%';summaryList.innerHTML=`<div class="summary-line"><span>Họ tên</span><strong>${esc(d.full_name||'—')}</strong></div><div class="summary-line"><span>Liên hệ</span><strong>${esc(d.email||d.phone||'—')}</strong></div><div class="summary-line"><span>Tuổi</span><strong>${d.dob?age(d.dob):'—'}</strong></div><div class="summary-line"><span>Kỹ năng</span><strong>${d.skills.length}</strong></div><div class="summary-line"><span>Khu vực</span><strong>${d.area.length?esc(d.area.join(', ')):'—'}</strong></div><div class="summary-line"><span>Khả dụng</span><strong>${esc(d.available_status)}</strong></div><div class="summary-line"><span>Xác minh</span><strong><span class="badge orange">${esc(d.verified_status)}</span></strong></div>`}
+    function reviewHtml(){const d=state.data;return `<div class="review-grid"><div class="review-card"><h3><i class="fa-solid fa-user"></i> Tài khoản</h3>${review('Họ tên',d.full_name)}${review('Email',d.email||'—')}${review('SĐT',d.phone||'—')}${review('Ngày sinh',d.dob||'—')}</div><div class="review-card"><h3><i class="fa-solid fa-id-card"></i> Xác minh</h3>${review('CCCD',mask(d.cccd_number))}${review('Địa chỉ',d.address_text)}${review('GPLX',d.driver_license_no||'Không có')}${review('Tệp',Object.values(d.files).filter(Boolean).length+' tệp')}</div><div class="review-card"><h3><i class="fa-solid fa-screwdriver-wrench"></i> Kỹ năng</h3>${review('Kỹ năng',d.skills.map(k=>SKILLS[k]).join(', ')||'—')}${d.skills.includes('OTHER')?review('Kỹ năng khác',d.skills_other||'—'):''}${review('Khu vực',d.area.join(', ')||'—')}${d.area.includes('Khác')?review('Khu vực khác',d.area_other||'—'):''}${review('Khả dụng',d.available_status)}${review('Ngày rảnh',d.available_days.join(', ')||'—')}${review('Khung giờ rảnh',d.available_slots.join(', ')||'—')}</div><div class="review-card"><h3><i class="fa-solid fa-shield-heart"></i> An toàn</h3>${review('Liên hệ khẩn cấp',d.emergency_name)}${review('SĐT khẩn cấp',d.emergency_phone)}${review('Cam kết',allConsent()?'Đầy đủ':'Chưa đủ')}${review('Trạng thái duyệt','PENDING')}</div></div>`}
+    function review(l,v){return `<div class="review-line"><span>${l}</span><strong>${esc(v)}</strong></div>`}
+    function mask(v){return v?String(v).slice(0,3)+'******'+String(v).slice(-3):'—'}
+    function allConsent(){const d=state.data;return d.consent_truth&&d.consent_safety&&d.consent_privacy&&d.consent_contact}
+    function submitApplication(){collect(false);if(!validateStep(3,true))return;state.applicationId='VOL-'+new Date().getFullYear()+'-'+String(Math.floor(Math.random()*9000)+1000);state.data.verified_status='PENDING';saveState();openSuccessModal();toast('Đã gửi đăng ký','Hồ sơ tình nguyện viên chuyển sang trạng thái chờ Admin xét duyệt.')}
+    function renderSuccessChips(targetId,items){const box=$(targetId);if(!box)return;box.innerHTML=(items&&items.length?items:['—']).map(v=>`<span class="chip"><span class="chip-text">${esc(v)}</span></span>`).join('')}
+    function renderSuccessConfetti(){const box=$('successConfetti');if(!box)return;const colors=['#14b8a6','#22c55e','#2dd4bf','#34d399'];box.innerHTML=Array.from({length:18}).map((_,i)=>{const left=Math.random()*100;const delay=(Math.random()*1.5).toFixed(2);const dur=(1.8+Math.random()*1.8).toFixed(2);const color=colors[i%colors.length];return `<span style="left:${left}%;background:${color};animation-delay:${delay}s;animation-duration:${dur}s"></span>`}).join('')}
+    function openSuccessModal(){const d=state.data;const skills=d.skills.map(k=>k==='OTHER'&&d.skills_other?`Khác: ${d.skills_other}`:SKILLS[k]).filter(Boolean);const areas=d.area.map(a=>a==='Khác'&&d.area_other?`Khác: ${d.area_other}`:a);renderSuccessChips('successSkills',skills);renderSuccessChips('successAreas',areas);const region=areas.length?areas[0]:'khu vực đã chọn';const successBody=$('successBody');if(successBody){successBody.textContent=`Hồ sơ đăng ký tình nguyện viên của bạn đã được gửi thành công. Sự sẵn sàng của bạn là nguồn hỗ trợ vô giá. Đội điều phối tại ${region} sẽ liên hệ với bạn qua số điện thoại hoặc email ngay khi có nhiệm vụ phù hợp với kỹ năng. Vui lòng kiểm tra email xác nhận nhé!`}renderSuccessConfetti();const modal=$('successModal');if(modal){modal.classList.add('open');modal.setAttribute('aria-hidden','false')}}
+    function closeSuccessModal(event){if(event&&event.target!==event.currentTarget)return;const modal=$('successModal');if(modal){modal.classList.remove('open');modal.setAttribute('aria-hidden','true')}}
+    function goHomeFromSuccess(){closeSuccessModal();window.scrollTo({top:0,behavior:'smooth'})}
+    function successScreen(){const d=state.data;return `<div class="success-screen"><div class="success-icon"><i class="fa-solid fa-circle-check"></i></div><h2>Cảm ơn bạn đã đăng ký trở thành tình nguyện viên!</h2><p>Hồ sơ của bạn đã được ghi nhận và đang chờ Admin xét duyệt. Chúng tôi sẽ liên hệ khi cần bổ sung thông tin hoặc khi hồ sơ được xác minh.</p><p class="step-boost">Sự sẵn lòng của bạn là một phần quan trọng trong hành trình đưa hỗ trợ đến đúng người, đúng lúc.</p><div class="timeline"><div class="timeline-item done"><div class="timeline-dot">1</div><div class="timeline-box"><strong>Hồ sơ đã ghi nhận</strong><span>Mã hồ sơ: <strong>${state.applicationId}</strong>.</span></div></div><div class="timeline-item done"><div class="timeline-dot">2</div><div class="timeline-box"><strong>Thông báo trạng thái</strong><span>Hồ sơ hiện đang ở trạng thái PENDING. Sau khi được xác minh, bạn có thể nhận nhiệm vụ phù hợp với kỹ năng, khu vực và thời gian rảnh đã đăng ký.</span></div></div><div class="timeline-item"><div class="timeline-dot">3</div><div class="timeline-box"><strong>Kết quả xét duyệt</strong><span>Đội điều phối sẽ liên hệ khi cần bổ sung hoặc khi hồ sơ được phê duyệt.</span></div></div></div><div class="hero-actions" style="justify-content:center;margin-top:20px"><button class="btn" onclick="toast('Theo dõi hồ sơ','Demo: trang thật sẽ mở /profile/volunteer để xem trạng thái xét duyệt.')"><i class="fa-solid fa-user-shield"></i> Theo dõi hồ sơ</button><button class="btn secondary" onclick="toast('Cập nhật lịch rảnh','Demo: trang thật sẽ mở phần lịch rảnh để bạn cập nhật ngay.')"><i class="fa-solid fa-calendar-check"></i> Cập nhật lịch rảnh</button><button class="btn secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="fa-solid fa-house"></i> Quay về trang chủ</button></div></div>`}
+    function loadDemo(){state=structuredClone(defaultState);state.data={...state.data,full_name:'Nguyễn Minh An',email:'minhan.volunteer@example.com',phone:'0905123456',password:'Volunteer@123',confirm_password:'Volunteer@123',dob:'1998-06-12',address_text:'Phường Thuận Hóa, TP Huế',cccd_number:'046199900123',has_driver_license:'B2',driver_license_no:'B2-4601234511',emergency_name:'Nguyễn Thị Lan',emergency_phone:'0900000090',skills:['FIELD_VERIFY','WAREHOUSE','DRIVER','REPORTING'],skills_note:'Từng hỗ trợ kiểm đếm hàng, có xe bán tải nhỏ, biết lập biên bản hiện trường.',area:['Huế','Quảng Trị'],area_note:'Quen đường khu vực Thuận Hóa, Hương Long, có thể đi vùng ngập nếu đi theo đội.',available_status:'AVAILABLE',preferred_shift:'WEEKEND',experience_note:'Đã tham gia đội thanh niên tình nguyện địa phương 2 năm.',consent_truth:true,consent_safety:true,consent_privacy:true,consent_contact:true,files:{cccd_front:'cccd_front.jpg',cccd_back:'cccd_back.jpg',driver_license:'gplx_b2.jpg',certificate:'so_cuu_co_ban.pdf'}};saveState();render();scrollToForm();toast('Đã điền dữ liệu mẫu','Bạn có thể xem các bước hoặc gửi thử đăng ký.')}
+    function resetDemo(){localStorage.removeItem(STORE_KEY);state=structuredClone(defaultState);render();toast('Đã làm mới','Form đăng ký đã được khởi tạo lại.')}
+    function toast(title,msg){const area=$('toastArea');const el=document.createElement('div');el.className='toast';el.innerHTML=`<strong>${esc(title)}</strong><p>${esc(msg)}</p>`;area.appendChild(el);setTimeout(()=>{el.style.opacity='0';el.style.transform='translateY(8px)';el.style.transition='.18s ease';setTimeout(()=>el.remove(),220)},3300)}
+    window.addEventListener('beforeunload',()=>collect(false));
+    render();
+  </script>
+</body>
+</html>

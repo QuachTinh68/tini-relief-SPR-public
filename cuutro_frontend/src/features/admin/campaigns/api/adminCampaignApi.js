@@ -18,6 +18,50 @@ export async function patchAdminCampaign(campaignId, body) {
   })
 }
 
+export async function deleteAdminCampaign(campaignId) {
+  return authFetchJson(`${API_BASE_URL}/api/admin/campaigns/${campaignId}`, {
+    method: 'DELETE',
+  })
+}
+
+export async function fetchAdminCampaignCategoryOptions() {
+  return authFetchJson(`${API_BASE_URL}/api/admin/campaigns/lookup/categories`, { method: 'GET' })
+}
+
+export async function setAdminCampaignPrimaryCategory(campaignId, categoryId) {
+  return authFetchJson(`${API_BASE_URL}/api/admin/campaigns/${campaignId}/category-primary`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ categoryId: categoryId || null }),
+  })
+}
+
+export async function fetchAdminCampaignNeeds(campaignId) {
+  return authFetchJson(`${API_BASE_URL}/api/admin/campaigns/${campaignId}/request-needs`, { method: 'GET' })
+}
+
+export async function createAdminCampaignNeed(campaignId, body) {
+  return authFetchJson(`${API_BASE_URL}/api/admin/campaigns/${campaignId}/request-needs`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+}
+
+export async function patchAdminCampaignNeed(campaignId, needId, body) {
+  return authFetchJson(`${API_BASE_URL}/api/admin/campaigns/${campaignId}/request-needs/${needId}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+}
+
+export async function deleteAdminCampaignNeed(campaignId, needId) {
+  return authFetchJson(`${API_BASE_URL}/api/admin/campaigns/${campaignId}/request-needs/${needId}`, {
+    method: 'DELETE',
+  })
+}
+
 export async function postOpenCampaign(campaignId) {
   return authFetchJson(`${API_BASE_URL}/api/admin/campaigns/${campaignId}/open`, {
     method: 'POST',

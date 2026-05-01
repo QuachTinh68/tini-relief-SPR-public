@@ -40,6 +40,7 @@ public class AdminCampaignJdbcRepository {
                     from nhu_cau n
                     where n.chien_dich_id = c.id
                   ), 0) as target_amount,
+                  dm_primary.id as primary_category_id,
                   coalesce((
                     select count(*)::int
                     from chien_dich_diem_tap_ket x
@@ -57,6 +58,14 @@ public class AdminCampaignJdbcRepository {
                   coalesce(y.address_text, '') as area_label
                 from chien_dich c
                 left join yeu_cau y on y.id = c.yeu_cau_id
+                left join lateral (
+                  select dm.id, dm.name
+                  from chien_dich_danh_muc cdm
+                  join danh_muc dm on dm.id = cdm.danh_muc_id
+                  where cdm.chien_dich_id = c.id
+                  order by cdm.is_primary desc, dm.sort_order, dm.name
+                  limit 1
+                ) dm_primary on true
                 left join lateral (
                   select a.file_url
                   from entity_attachment ea
@@ -92,11 +101,261 @@ public class AdminCampaignJdbcRepository {
                 ts(rs.getTimestamp("fundraising_end_at")),
                 rs.getString("cover_url"),
                 rs.getBigDecimal("target_amount"),
+                rs.getObject("primary_category_id", UUID.class),
                 rs.getInt("staging_cnt"),
                 rs.getInt("relief_cnt"),
                 rs.getString("category_label"),
                 rs.getString("area_label")
         );
+    }
+
+    public List<AdminCampaignDtos.CategoryOption> listCategoryOptions() {
+        return jdbcTemplate.query("""
+                select id, name
+                from danh_muc
+                where is_active = true
+                order by sort_order asc, name asc
+                """, (rs, __) -> new AdminCampaignDtos.CategoryOption(
+                rs.getObject("id", UUID.class),
+                rs.getString("name")
+        ));
+    }
+
+    public void setPrimaryCategory(UUID campaignId, UUID categoryId) {
+        jdbcTemplate.update("delete from chien_dich_danh_muc where chien_dich_id = ?", campaignId);
+        if (categoryId == null) return;
+        jdbcTemplate.update("""
+                insert into chien_dich_danh_muc(chien_dich_id, danh_muc_id, is_primary, created_at)
+                values (?, ?, true, now())
+                on conflict (chien_dich_id, danh_muc_id) do update
+                  set is_primary = excluded.is_primary
+                """, campaignId, categoryId);
+    }
+
+    public List<AdminCampaignDtos.CampaignNeedRow> listCampaignNeeds(UUID campaignId) {
+        return jdbcTemplate.query("""
+                select
+                  n.id,
+                  cast(n.kind as text) as kind,
+                  coalesce(v.name, n.ten_tu_do, 'Nhu cầu') as name,
+                  coalesce(n.unit, '') as unit,
+                  n.required_qty,
+                  n.required_amount,
+                  n.priority,
+                  cast(n.status as text) as status
+                from nhu_cau n
+                left join vat_pham v on v.id = n.vat_pham_id
+                where n.chien_dich_id = ?
+                order by n.priority asc, n.created_at asc
+                """, (rs, __) -> new AdminCampaignDtos.CampaignNeedRow(
+                rs.getObject("id", UUID.class),
+                rs.getString("kind"),
+                rs.getString("name"),
+                rs.getString("unit"),
+                rs.getBigDecimal("required_qty"),
+                rs.getBigDecimal("required_amount"),
+                rs.getObject("priority") == null ? null : rs.getInt("priority"),
+                rs.getString("status")
+        ), campaignId);
+    }
+
+    public UUID createCampaignNeed(UUID campaignId, AdminCampaignDtos.CampaignNeedUpsertRequest req) {
+        UUID id = UUID.randomUUID();
+        jdbcTemplate.update("""
+                insert into nhu_cau(
+                  id, chien_dich_id, kind, ten_tu_do, unit,
+                  required_qty, required_amount, estimated_unit_value,
+                  allow_partial, allow_cash_equivalent, allow_substitution, return_required,
+                  priority, status, created_at
+                ) values (
+                  ?, ?, cast(? as need_kind), ?, ?,
+                  ?, ?, null,
+                  true, false, false, false,
+                  ?, 'OPEN'::need_status, now()
+                )
+                """,
+                id,
+                campaignId,
+                req.kind(),
+                req.name(),
+                req.unit(),
+                req.requiredQty(),
+                req.requiredAmount(),
+                req.priority() == null ? 3 : req.priority()
+        );
+        return id;
+    }
+
+    public int updateCampaignNeed(UUID needId, UUID campaignId, AdminCampaignDtos.CampaignNeedUpsertRequest req) {
+        return jdbcTemplate.update("""
+                update nhu_cau
+                set kind = cast(? as need_kind),
+                    ten_tu_do = ?,
+                    unit = ?,
+                    required_qty = ?,
+                    required_amount = ?,
+                    priority = ?
+                where id = ?
+                  and chien_dich_id = ?
+                """,
+                req.kind(),
+                req.name(),
+                req.unit(),
+                req.requiredQty(),
+                req.requiredAmount(),
+                req.priority() == null ? 3 : req.priority(),
+                needId,
+                campaignId
+        );
+    }
+
+    public int deleteCampaignNeed(UUID needId, UUID campaignId) {
+        return jdbcTemplate.update("""
+                delete from nhu_cau
+                where id = ?
+                  and chien_dich_id = ?
+                """, needId, campaignId);
+    }
+
+    public List<AdminCampaignDtos.RequestNeedRow> listRequestNeeds(UUID yeuCauId) {
+        return jdbcTemplate.query("""
+                select
+                  n.id,
+                  cast(n.kind as text) as kind,
+                  coalesce(v.name, n.ten_tu_do, 'Nhu cầu') as name,
+                  coalesce(n.unit, '') as unit,
+                  n.qty,
+                  n.amount,
+                  coalesce(n.note, '') as note
+                from yeu_cau_nhu_cau n
+                left join vat_pham v on v.id = n.vat_pham_id
+                where n.yeu_cau_id = ?
+                order by n.kind, n.ten_tu_do nulls last, v.name nulls last
+                """, (rs, __) -> new AdminCampaignDtos.RequestNeedRow(
+                rs.getObject("id", UUID.class),
+                rs.getString("kind"),
+                rs.getString("name"),
+                rs.getString("unit"),
+                rs.getBigDecimal("qty"),
+                rs.getBigDecimal("amount"),
+                rs.getString("note")
+        ), yeuCauId);
+    }
+
+    public long countRequestNeeds(UUID yeuCauId) {
+        Long c = jdbcTemplate.queryForObject(
+                "select count(*) from yeu_cau_nhu_cau where yeu_cau_id = ?",
+                Long.class,
+                yeuCauId
+        );
+        return c == null ? 0 : c;
+    }
+
+    public List<AdminCampaignDtos.NeedLine> findTopRequestNeeds(UUID yeuCauId, int limit) {
+        String sql = """
+                select
+                  n.id,
+                  coalesce(v.name, n.ten_tu_do, 'Nhu cầu') as name,
+                  n.unit,
+                  n.amount as required_amount,
+                  n.qty as required_qty,
+                  cast(n.kind as text) as kind
+                from yeu_cau_nhu_cau n
+                left join vat_pham v on v.id = n.vat_pham_id
+                where n.yeu_cau_id = ?
+                order by n.kind, n.ten_tu_do nulls last, v.name nulls last
+                limit ?
+                """;
+        return jdbcTemplate.query(
+                sql,
+                (rs, __) -> new AdminCampaignDtos.NeedLine(
+                        rs.getObject("id", UUID.class),
+                        rs.getString("name"),
+                        rs.getString("unit"),
+                        rs.getBigDecimal("required_amount"),
+                        rs.getBigDecimal("required_qty"),
+                        rs.getString("kind")
+                ),
+                yeuCauId,
+                limit
+        );
+    }
+
+    public UUID createRequestNeed(UUID yeuCauId, AdminCampaignDtos.RequestNeedUpsertRequest req) {
+        UUID id = UUID.randomUUID();
+        jdbcTemplate.update("""
+                insert into yeu_cau_nhu_cau(id, yeu_cau_id, kind, vat_pham_id, ten_tu_do, unit, qty, amount, note)
+                values (?, ?, cast(? as need_kind), null, ?, ?, ?, ?, ?)
+                """,
+                id,
+                yeuCauId,
+                req.kind(),
+                req.name(),
+                req.unit(),
+                req.qty(),
+                req.amount(),
+                req.note() == null ? "" : req.note()
+        );
+        return id;
+    }
+
+    public int updateRequestNeed(UUID needId, UUID yeuCauId, AdminCampaignDtos.RequestNeedUpsertRequest req) {
+        return jdbcTemplate.update("""
+                update yeu_cau_nhu_cau
+                set kind = cast(? as need_kind),
+                    ten_tu_do = ?,
+                    unit = ?,
+                    qty = ?,
+                    amount = ?,
+                    note = ?
+                where id = ?
+                  and yeu_cau_id = ?
+                """,
+                req.kind(),
+                req.name(),
+                req.unit(),
+                req.qty(),
+                req.amount(),
+                req.note() == null ? "" : req.note(),
+                needId,
+                yeuCauId
+        );
+    }
+
+    public int deleteRequestNeed(UUID needId, UUID yeuCauId) {
+        return jdbcTemplate.update("""
+                delete from yeu_cau_nhu_cau
+                where id = ?
+                  and yeu_cau_id = ?
+                """, needId, yeuCauId);
+    }
+
+    public void replaceCampaignNeedsFromRequest(UUID campaignId, UUID yeuCauId) {
+        jdbcTemplate.update("delete from nhu_cau where chien_dich_id = ?", campaignId);
+        jdbcTemplate.update("""
+                insert into nhu_cau(
+                  id, chien_dich_id, kind, vat_pham_id, ten_tu_do, unit,
+                  required_qty, required_amount, estimated_unit_value,
+                  allow_partial, allow_cash_equivalent, allow_substitution, return_required,
+                  priority, status, created_at
+                )
+                select
+                  gen_random_uuid(),
+                  ?,
+                  n.kind,
+                  n.vat_pham_id,
+                  n.ten_tu_do,
+                  case when n.kind = 'CASH'::need_kind then 'đ' else n.unit end as unit,
+                  n.qty,
+                  n.amount,
+                  null,
+                  true, false, false, false,
+                  3,
+                  'OPEN'::need_status,
+                  now()
+                from yeu_cau_nhu_cau n
+                where n.yeu_cau_id = ?
+                """, campaignId, yeuCauId);
     }
 
     public Optional<UUID> findYeuCauId(UUID campaignId) {
@@ -330,6 +589,18 @@ public class AdminCampaignJdbcRepository {
         return c == null ? 0 : c;
     }
 
+    /** Đếm số điểm tập kết của chiến dịch đã có volunteer phụ trách (contact_name). */
+    public long countStagingPointVolunteers(UUID campaignId) {
+        Long c = jdbcTemplate.queryForObject("""
+                select count(*)
+                from diem_tap_ket dt
+                join chien_dich_diem_tap_ket x on x.diem_tap_ket_id = dt.id
+                where x.chien_dich_id = ?
+                  and coalesce(trim(dt.contact_name), '') <> ''
+                """, Long.class, campaignId);
+        return c == null ? 0 : c;
+    }
+
     public Optional<AdminCampaignDtos.LastOpenNotification> findLastOpenNotification(UUID campaignId) {
         String sql = """
                 select
@@ -400,6 +671,7 @@ public class AdminCampaignJdbcRepository {
             String name,
             String description,
             String publicSlug,
+            String status,
             Instant fundraisingStartAt,
             Instant fundraisingEndAt
     ) {
@@ -409,6 +681,7 @@ public class AdminCampaignJdbcRepository {
                           name = coalesce(?, name),
                           description = coalesce(?, description),
                           public_slug = coalesce(?, public_slug),
+                          status = coalesce(cast(? as chien_dich_status), status),
                           fundraising_start_at = coalesce(?, fundraising_start_at),
                           fundraising_end_at = coalesce(?, fundraising_end_at),
                           updated_at = now()
@@ -417,10 +690,15 @@ public class AdminCampaignJdbcRepository {
                 name,
                 description,
                 publicSlug,
+                status,
                 fundraisingStartAt == null ? null : Timestamp.from(fundraisingStartAt),
                 fundraisingEndAt == null ? null : Timestamp.from(fundraisingEndAt),
                 campaignId
         );
+    }
+
+    public int deleteCampaign(UUID campaignId) {
+        return jdbcTemplate.update("delete from chien_dich where id = ?", campaignId);
     }
 
     public int transitionCampaignToFundraisingOpen(UUID campaignId, UUID openedByAdmin) {

@@ -1,3 +1,6 @@
+import AdminUsersContainer from '../../../features/history/admin-users/AdminUsersContainer'
+import '../../../features/history/admin-users/styles/adminUsersPage.css'
+
 export default function UsersListPage() {
-  return <div className="ad-empty-state">UsersListPage - đang triển khai.</div>
+  return <AdminUsersContainer />
 }

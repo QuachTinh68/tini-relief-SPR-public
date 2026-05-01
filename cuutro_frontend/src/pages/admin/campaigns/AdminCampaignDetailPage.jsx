@@ -1,8 +1,10 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
 import AdminCampaignOpenSuccessModal from '../../../features/admin/campaigns/components/campaign-open/AdminCampaignOpenSuccessModal'
 import useAdminCampaignManage from '../../../features/admin/campaigns/hooks/useAdminCampaignManage'
+import AdminCampaignClosedDetailPage from './AdminCampaignClosedDetailPage'
+import { fetchAdminStagingPointDetail } from '../../../features/history/staging-points/api/stagingPointsApi'
 import {
   formatMoneyVnd,
   resolveMediaUrl,
@@ -21,11 +23,22 @@ function statusBadgeClass(code) {
   return 'badge closed'
 }
 
+function statusSelectClass(code) {
+  const mod = String(code || '')
+    .toUpperCase()
+    .replace(/_/g, '-')
+    .toLowerCase()
+  if (mod === 'ready') return 'meta-select meta-select--ready'
+  if (mod === 'fundraising-open') return 'meta-select meta-select--open'
+  return 'meta-select meta-select--closed'
+}
+
 export default function AdminCampaignDetailPage() {
   const { campaignId } = useParams()
   const navigate = useNavigate()
   const [successOpen, setSuccessOpen] = useState(false)
   const [sendMailAfterOpen, setSendMailAfterOpen] = useState(true)
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
 
   const {
     loading,
@@ -36,6 +49,10 @@ export default function AdminCampaignDetailPage() {
     save,
     saving,
     saveError,
+    patchStatus,
+    deleteCampaign,
+    deletingCampaign,
+    deleteCampaignError,
     openCampaign,
     opening,
     openError,
@@ -53,18 +70,54 @@ export default function AdminCampaignDetailPage() {
     unlinkStagingPointError,
     checklist,
     status,
+    categoryOptions,
+    settingPrimaryCategory,
+    setPrimaryCategoryError,
+    setPrimaryCategory,
+    needs: campaignNeeds,
+    needsLoading,
+    needsError,
+    createNeed,
+    creatingNeed,
+    createNeedError,
+    updateNeed,
+    updatingNeed,
+    updateNeedError,
+    deleteNeed,
+    deletingNeed,
+    deleteNeedError,
   } = useAdminCampaignManage(campaignId)
 
   const campaign = detail?.campaign
   const yeu = detail?.yeuCau
-  const needs = detail?.priorityNeeds || []
+  const needs = campaignNeeds || []
   const team = detail?.team || []
   const stagingPointOptions = detail?.stagingPointOptions || []
   const stagingPoints = detail?.stagingPoints || []
 
   const statusLabel = STATUS_LABELS[status] || status || '—'
+  const statusOptions = useMemo(
+    () => [
+      { value: 'READY', label: STATUS_LABELS.READY || 'READY' },
+      // FUNDRAISING_OPEN phải mở qua flow riêng (checklist + opened_at)
+      { value: 'FUNDRAISING_CLOSED', label: STATUS_LABELS.FUNDRAISING_CLOSED || 'FUNDRAISING_CLOSED' },
+      { value: 'CLOSED', label: STATUS_LABELS.CLOSED || 'CLOSED' },
+    ],
+    []
+  )
 
-  const targetMoney = useMemo(() => formatMoneyVnd(campaign?.targetAmount), [campaign?.targetAmount])
+  const computedTargetAmount = useMemo(() => {
+    const direct = Number(campaign?.targetAmount || 0)
+    if (direct > 0) return direct
+
+    const list = Array.isArray(campaignNeeds) ? campaignNeeds : []
+    return list.reduce((sum, n) => {
+      if (String(n?.kind || '').toUpperCase() !== 'CASH') return sum
+      return sum + Number(n?.amount || 0)
+    }, 0)
+  }, [campaign?.targetAmount, campaignNeeds])
+
+  const targetMoney = useMemo(() => formatMoneyVnd(computedTargetAmount), [computedTargetAmount])
 
   const priorityGroup = campaign?.categoryLabel || 'Người dân bị ảnh hưởng thiên tai'
   const supportScope = `${campaign?.areaLabel || '—'} và vùng lân cận`
@@ -76,18 +129,144 @@ export default function AdminCampaignDetailPage() {
   }, [campaign?.publicSlug, yeu?.shortId, campaignId])
 
   const isOpen = String(status || '').toUpperCase() === 'FUNDRAISING_OPEN'
+  const isClosedView = ['CLOSED', 'ARCHIVED'].includes(String(status || '').toUpperCase())
   const coverInputRef = useRef(null)
+  const nameInputRef = useRef(null)
+  const scheduleStartRef = useRef(null)
+  const scheduleEndRef = useRef(null)
+  const needsPanelRef = useRef(null)
+  const stagingSectionRef = useRef(null)
+  const teamSectionRef = useRef(null)
   const [stagingSelectId, setStagingSelectId] = useState('')
   const [clientErrors, setClientErrors] = useState([])
   const [clientErrorBanner, setClientErrorBanner] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
   const [attemptedSave, setAttemptedSave] = useState(false)
+  const [openFieldErrors, setOpenFieldErrors] = useState({})
+  const [attemptedOpen, setAttemptedOpen] = useState(false)
+  const [responsibleVolunteer, setResponsibleVolunteer] = useState({ name: '', phone: '', pointId: '', pointName: '' })
+  const [loadingResponsible, setLoadingResponsible] = useState(false)
+  const [coverDragOver, setCoverDragOver] = useState(false)
+  const [needModal, setNeedModal] = useState({ open: false, mode: 'create', id: '', kind: 'ITEM', name: '', unit: '', qty: '', amount: '' })
+  const [needSubmitError, setNeedSubmitError] = useState('')
+  const [needActionMenuId, setNeedActionMenuId] = useState('')
+
+  useEffect(() => {
+    if (!attemptedOpen) return
+    const next = {}
+    if (!checklist?.hasName) next.name = 'Bắt buộc'
+    if (!checklist?.hasValidSchedule) {
+      const start = String(form?.fundraisingStartLocal || '').trim()
+      const end = String(form?.fundraisingEndLocal || '').trim()
+      const s = start ? new Date(start) : null
+      const e = end ? new Date(end) : null
+      const formValid =
+        Boolean(start && end) &&
+        s &&
+        e &&
+        !Number.isNaN(s.getTime()) &&
+        !Number.isNaN(e.getTime()) &&
+        e > s
+
+      if (formValid) {
+        next.fundraisingEndLocal = 'Bạn đã chỉnh thời gian nhưng chưa lưu. Vui lòng bấm “Lưu thay đổi”.'
+      } else {
+        next.fundraisingStartLocal = 'Chưa hợp lệ'
+        next.fundraisingEndLocal = 'Chưa hợp lệ'
+      }
+    }
+    if (!checklist?.hasNeeds) next.needs = 'Cần ít nhất 1 nhu cầu'
+    if (!checklist?.hasTeam) next.team = 'Cần có đầu mối phụ trách'
+    if (!checklist?.hasOperationPoints) next.staging = 'Cần ít nhất 1 điểm tập kết'
+    setOpenFieldErrors(next)
+  }, [attemptedOpen, checklist, form?.fundraisingStartLocal, form?.fundraisingEndLocal])
+
+  const activeStagingPointId = useMemo(() => {
+    const picked = String(stagingSelectId || '').trim()
+    if (picked) return picked
+    const firstLinked = stagingPoints?.[0]?.id ? String(stagingPoints[0].id) : ''
+    return firstLinked
+  }, [stagingSelectId, stagingPoints])
+
+  useEffect(() => {
+    const id = String(activeStagingPointId || '').trim()
+    if (!id) {
+      setResponsibleVolunteer({ name: '', phone: '', pointId: '', pointName: '' })
+      return
+    }
+
+    let cancelled = false
+    setLoadingResponsible(true)
+    ;(async () => {
+      try {
+        const detail = await fetchAdminStagingPointDetail(id)
+        if (cancelled) return
+
+        const name = String(detail?.contactName || '').trim()
+        const phone = String(detail?.contactPhone || '').trim()
+        const pointName = String(detail?.name || '').trim()
+
+        setResponsibleVolunteer({ name, phone, pointId: id, pointName })
+
+        // Nếu admin vừa chọn 1 điểm tập kết để link mà điểm đó chưa có volunteer quản lý
+        // => thông báo và chuyển qua trang quản lý điểm tập kết để phân công.
+        if (String(stagingSelectId || '').trim() === id && !name) {
+          pushClientErrors('Điểm tập kết chưa có volunteer quản lý.', [
+            {
+              id: 'missing_volunteer',
+              message: `Điểm "${pointName || '—'}" chưa có volunteer phụ trách. Vui lòng phân công volunteer tại trang Quản lý điểm tập kết.`,
+              target: null,
+            },
+          ])
+          navigate('/admin/staging-points')
+        }
+      } catch {
+        if (cancelled) return
+        setResponsibleVolunteer({ name: '', phone: '', pointId: id, pointName: '' })
+      } finally {
+        if (!cancelled) setLoadingResponsible(false)
+      }
+    })()
+
+    return () => {
+      cancelled = true
+    }
+  }, [activeStagingPointId, stagingSelectId, navigate])
 
   function pushClientErrors(title, items) {
-    const list = (items || []).filter(Boolean)
+    const list = (items || [])
+      .filter(Boolean)
+      .map((it, idx) => {
+        if (typeof it === 'string') return { id: `m_${idx}`, message: it, target: null }
+        return {
+          id: String(it.id || it.key || it.message || idx),
+          message: String(it.message || ''),
+          target: it.target || null,
+        }
+      })
+      .filter((it) => it.message)
     setClientErrors(list)
     setClientErrorBanner(title || '')
     requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'smooth' }))
+  }
+
+  function scrollToTarget(target) {
+    const map = {
+      name: nameInputRef,
+      schedule: scheduleStartRef,
+      needs: needsPanelRef,
+      team: teamSectionRef,
+      staging: stagingSectionRef,
+    }
+    const ref = map[target]
+    const el = ref?.current
+    if (!el) return
+    try {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      if (typeof el.focus === 'function') el.focus()
+    } catch {
+      /* noop */
+    }
   }
 
   function setFieldErr(name, message) {
@@ -101,6 +280,87 @@ export default function AdminCampaignDetailPage() {
       delete next[name]
       return next
     })
+  }
+
+  function openCreateNeed() {
+    setNeedSubmitError('')
+    setNeedModal({ open: true, mode: 'create', id: '', kind: 'ITEM', name: '', unit: '', qty: '', amount: '' })
+  }
+
+  function openEditNeed(row) {
+    setNeedSubmitError('')
+    const kind = String(row?.kind || 'ITEM').toUpperCase()
+    setNeedModal({
+      open: true,
+      mode: 'edit',
+      id: String(row?.id || ''),
+      kind,
+      name: String(row?.name || ''),
+      unit: String(row?.unit || ''),
+      qty: row?.qty != null ? String(row.qty) : '',
+      amount: row?.amount != null ? String(row.amount) : '',
+    })
+  }
+
+  function closeNeedModal() {
+    if (creatingNeed || updatingNeed) return
+    setNeedModal((m) => ({ ...m, open: false }))
+    setNeedSubmitError('')
+  }
+
+  function needKindMeta(kind) {
+    const k = String(kind || '').toUpperCase()
+    if (k === 'CASH') return { label: 'Tiền mặt', cls: 'kind-badge cash', icon: 'fa-solid fa-money-bill-wave' }
+    if (k === 'ASSET') return { label: 'Phương tiện', cls: 'kind-badge asset', icon: 'fa-solid fa-people-carry-box' }
+    return { label: 'Vật phẩm', cls: 'kind-badge item', icon: 'fa-solid fa-box-open' }
+  }
+
+  async function submitNeed() {
+    setNeedSubmitError('')
+    const kind = String(needModal.kind || '').trim().toUpperCase()
+    const name = String(needModal.name || '').trim()
+    const unit = String(needModal.unit || '').trim()
+    const qty = needModal.qty === '' ? null : Number(String(needModal.qty).replace(',', '.'))
+    const amount = needModal.amount === '' ? null : Number(String(needModal.amount).replace(',', '.'))
+
+    if (!name) {
+      setNeedSubmitError('Vui lòng nhập tên nhu cầu.')
+      return
+    }
+    if (kind === 'CASH') {
+      if (!amount || amount <= 0) {
+        setNeedSubmitError('Vui lòng nhập số tiền mục tiêu (> 0).')
+        return
+      }
+    } else {
+      if (!qty || qty <= 0) {
+        setNeedSubmitError('Vui lòng nhập số lượng mục tiêu (> 0).')
+        return
+      }
+      if (!unit) {
+        setNeedSubmitError('Vui lòng nhập đơn vị.')
+        return
+      }
+    }
+
+    const payload = {
+      kind,
+      name,
+      unit: kind === 'CASH' ? 'đ' : unit,
+      qty: kind === 'CASH' ? null : qty,
+      amount: kind === 'CASH' ? amount : null,
+      note: '',
+    }
+    try {
+      if (needModal.mode === 'edit' && needModal.id) {
+        await updateNeed(needModal.id, payload)
+      } else {
+        await createNeed(payload)
+      }
+      closeNeedModal()
+    } catch (e) {
+      setNeedSubmitError(String(e?.message || 'Không thể lưu nhu cầu.'))
+    }
   }
 
   function validateBeforeSave() {
@@ -154,6 +414,8 @@ export default function AdminCampaignDetailPage() {
     setClientErrors([])
     setClientErrorBanner('')
     setAttemptedSave(true)
+    setAttemptedOpen(false)
+    setOpenFieldErrors({})
     const errs = validateBeforeSave()
     if (errs.length) {
       pushClientErrors('Không thể lưu do thiếu/không hợp lệ dữ liệu.', errs)
@@ -169,14 +431,55 @@ export default function AdminCampaignDetailPage() {
   async function handleOpenClick() {
     setClientErrors([])
     setClientErrorBanner('')
-    if (!checklist?.allOk) {
+    // If admin already filled required fields on the form but hasn't saved yet,
+    // backend checklist still uses persisted values -> auto-save first.
+    let didAutoSave = false
+    if (!checklist?.allOk && (!checklist?.hasValidSchedule || !checklist?.hasName)) {
+      const errs = validateBeforeSave()
+      if (errs.length === 0) {
+        try {
+          await save()
+          didAutoSave = true
+        } catch {
+          /* saveError */
+        }
+      }
+    }
+
+    // After auto-save, avoid using stale checklist for early return.
+    if (!checklist?.allOk && !didAutoSave) {
+      setAttemptedOpen(true)
+      setAttemptedSave(false)
+
       const errs = []
-      if (!checklist?.hasName) errs.push('Chưa có tên chiến dịch.')
-      if (!checklist?.hasValidSchedule) errs.push('Chưa có thời gian hợp lệ.')
-      if (!checklist?.hasNeeds) errs.push('Chưa có ít nhất 1 nhu cầu.')
-      if (!checklist?.hasTeam) errs.push('Chưa có đầu mối phụ trách.')
-      if (!checklist?.hasOperationPoints) errs.push('Chưa có điểm tập kết.')
-      if (!checklist?.isReadyStatus) errs.push('Chiến dịch không ở trạng thái Chờ mở (READY).')
+      const nextOpenErrors = {}
+
+      if (!checklist?.hasName) {
+        nextOpenErrors.name = 'Bắt buộc'
+        errs.push({ id: 'open_name', message: 'Chưa có tên chiến dịch.', target: 'name' })
+      }
+      if (!checklist?.hasValidSchedule) {
+        nextOpenErrors.fundraisingStartLocal = 'Chưa hợp lệ'
+        nextOpenErrors.fundraisingEndLocal = 'Chưa hợp lệ'
+        errs.push({ id: 'open_schedule', message: 'Chưa có thời gian hợp lệ.', target: 'schedule' })
+      }
+      if (!checklist?.hasNeeds) {
+        nextOpenErrors.needs = 'Cần ít nhất 1 nhu cầu'
+        errs.push({ id: 'open_needs', message: 'Chưa có ít nhất 1 nhu cầu.', target: 'needs' })
+      }
+      if (!checklist?.hasTeam) {
+        nextOpenErrors.team = 'Cần có đầu mối phụ trách'
+        errs.push({ id: 'open_team', message: 'Chưa có đầu mối phụ trách.', target: 'team' })
+      }
+      if (!checklist?.hasOperationPoints) {
+        nextOpenErrors.staging = 'Cần ít nhất 1 điểm tập kết'
+        errs.push({ id: 'open_staging', message: 'Chưa có điểm tập kết.', target: 'staging' })
+      }
+      if (!checklist?.isReadyStatus) {
+        errs.push({ id: 'open_status', message: 'Chiến dịch không ở trạng thái Chờ mở (READY).', target: null })
+      }
+
+      setOpenFieldErrors(nextOpenErrors)
       pushClientErrors('Chưa thể mở chiến dịch. Vui lòng hoàn thiện các điều kiện sau:', errs)
       return
     }
@@ -193,6 +496,15 @@ export default function AdminCampaignDetailPage() {
     if (!f) return
     try {
       await uploadCover(f)
+    } finally {
+      if (coverInputRef.current) coverInputRef.current.value = ''
+    }
+  }
+
+  async function handleDropCover(file) {
+    if (!file) return
+    try {
+      await uploadCover(file)
     } finally {
       if (coverInputRef.current) coverInputRef.current.value = ''
     }
@@ -219,6 +531,10 @@ export default function AdminCampaignDetailPage() {
     }
   }
 
+  if (isClosedView) {
+    return <AdminCampaignClosedDetailPage campaignId={campaignId} />
+  }
+
   return (
     <div className="admin-campaign-shell">
       <div className="page">
@@ -234,28 +550,30 @@ export default function AdminCampaignDetailPage() {
             <button type="button" className="btn btn-primary-solid" onClick={handleSave} disabled={saving}>
               Lưu thay đổi
             </button>
+            <button
+              type="button"
+              className="btn btn-red"
+              disabled={deletingCampaign}
+              onClick={() => setConfirmDeleteOpen(true)}
+            >
+              Xóa chiến dịch
+            </button>
           </div>
         </header>
 
         {error ? <div className="banner-error">{error}</div> : null}
         {saveError ? <div className="banner-error">{saveError}</div> : null}
         {openError ? <div className="banner-error">{openError}</div> : null}
+        {deleteCampaignError ? <div className="banner-error">{deleteCampaignError}</div> : null}
         {uploadCoverError ? <div className="banner-error">{uploadCoverError}</div> : null}
         {clearCoverError ? <div className="banner-error">{clearCoverError}</div> : null}
         {linkStagingPointError ? <div className="banner-error">{linkStagingPointError}</div> : null}
         {unlinkStagingPointError ? <div className="banner-error">{unlinkStagingPointError}</div> : null}
-        {clientErrors.length ? (
-          <div className="panel notice error" style={{ maxWidth: 1120, margin: '0 auto 12px' }}>
-            <strong>{clientErrorBanner || 'Có lỗi dữ liệu.'}</strong>
-            <ul style={{ margin: '10px 0 0', paddingLeft: 18 }}>
-              {clientErrors.map((e) => (
-                <li key={e} style={{ margin: '6px 0' }}>
-                  {e}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
+        {setPrimaryCategoryError ? <div className="banner-error">{setPrimaryCategoryError}</div> : null}
+        {needsError ? <div className="banner-error">{needsError}</div> : null}
+        {createNeedError ? <div className="banner-error">{createNeedError}</div> : null}
+        {updateNeedError ? <div className="banner-error">{updateNeedError}</div> : null}
+        {deleteNeedError ? <div className="banner-error">{deleteNeedError}</div> : null}
 
         {!loading && !error ? (
           <section className="layout">
@@ -267,11 +585,37 @@ export default function AdminCampaignDetailPage() {
                     <span>Mã chiến dịch</span>
                     <strong>{campaignCodeDisplay}</strong>
                   </div>
-                  <div className="meta-item">
+                  <div className="meta-item meta-item--status">
                     <span>Trạng thái</span>
-                    <strong>
-                      <span className={statusBadgeClass(status)}>{statusLabel}</span>
-                    </strong>
+                    <select
+                      className={statusSelectClass(status)}
+                      value={String(status || '')}
+                      disabled={saving || loading}
+                      onChange={async (e) => {
+                        const next = String(e.target.value || '')
+                        if (String(next) === String(status || '')) return
+                        // Optimistic: show selected option while API runs
+                        setForm((f) => ({ ...f, statusPatch: next }))
+                        try {
+                          await patchStatus(next)
+                        } catch {
+                          // errors will show in banner via saveError
+                        } finally {
+                          setForm((f) => ({ ...f, statusPatch: '' }))
+                        }
+                      }}
+                    >
+                      <option value={String(status || '')}>
+                        {statusLabel}
+                      </option>
+                      {statusOptions
+                        .filter((o) => String(o.value) !== String(status || ''))
+                        .map((o) => (
+                          <option key={o.value} value={o.value}>
+                            {o.label}
+                          </option>
+                        ))}
+                    </select>
                   </div>
                   <div className="meta-item">
                     <span>Địa bàn</span>
@@ -285,9 +629,25 @@ export default function AdminCampaignDetailPage() {
                     <span>Mục tiêu tổng</span>
                     <strong>{targetMoney}</strong>
                   </div>
-                  <div className="meta-item">
-                    <span>Người yêu cầu</span>
-                    <strong>{team[0]?.fullName || 'Chưa phân công'}</strong>
+                  <div className="meta-item" ref={teamSectionRef}>
+                    <span>Người phụ trách</span>
+                    <strong>
+                      {loadingResponsible
+                        ? 'Đang tải…'
+                        : (responsibleVolunteer.name || '').trim()
+                          ? responsibleVolunteer.name
+                          : 'Chưa gán volunteer'}
+                    </strong>
+                    {!loadingResponsible && (responsibleVolunteer.phone || '').trim() ? (
+                      <div className="small" style={{ marginTop: 6 }}>
+                        {responsibleVolunteer.phone}
+                      </div>
+                    ) : null}
+                    {attemptedOpen && openFieldErrors.team ? (
+                      <div className="field-error" style={{ marginTop: 6 }}>
+                        {openFieldErrors.team}
+                      </div>
+                    ) : null}
                   </div>
                   <div className="meta-item wide">
                     <span>Liên hệ nội bộ</span>
@@ -299,15 +659,20 @@ export default function AdminCampaignDetailPage() {
                   <div className="field">
                     <label>Tên chiến dịch</label>
                     <input
-                      className={attemptedSave && fieldErrors.name ? 'is-error' : ''}
+                      ref={nameInputRef}
+                      className={(attemptedSave && fieldErrors.name) || (attemptedOpen && openFieldErrors.name) ? 'is-error' : ''}
                       value={form.name}
                       onChange={(e) => {
                         const v = e.target.value
                         setForm((f) => ({ ...f, name: v }))
                         if (attemptedSave && String(v || '').trim()) clearFieldErr('name')
+                        if (attemptedOpen && String(v || '').trim()) setOpenFieldErrors((p) => ({ ...p, name: undefined }))
                       }}
                     />
                     {attemptedSave && fieldErrors.name ? <div className="field-error">{fieldErrors.name}</div> : null}
+                    {attemptedOpen && !fieldErrors.name && openFieldErrors.name ? (
+                      <div className="field-error">{openFieldErrors.name}</div>
+                    ) : null}
                   </div>
                   <div className="field">
                     <label>Slug</label>
@@ -332,38 +697,79 @@ export default function AdminCampaignDetailPage() {
                   </div>
                   <div className="field">
                     <label>Danh mục</label>
-                    <input value={campaign?.categoryLabel || ''} readOnly />
+                    <select
+                      value={campaign?.primaryCategoryId ? String(campaign.primaryCategoryId) : ''}
+                      disabled={settingPrimaryCategory || loading}
+                      onChange={async (e) => {
+                        const next = String(e.target.value || '').trim()
+                        try {
+                          await setPrimaryCategory(next || null)
+                        } catch {
+                          /* setPrimaryCategoryError */
+                        }
+                      }}
+                    >
+                      <option value="">— Chọn danh mục —</option>
+                      {(categoryOptions || []).map((o) => (
+                        <option key={String(o.id)} value={String(o.id)}>
+                          {o.name}
+                        </option>
+                      ))}
+                    </select>
+                    <div className="small">
+                      {campaign?.categoryLabel ? `Hiện tại: ${campaign.categoryLabel}` : 'Chưa phân loại'}
+                    </div>
                   </div>
                   <div className="field">
                     <label>Bắt đầu</label>
                     <input
+                      ref={scheduleStartRef}
                       type="datetime-local"
-                      className={attemptedSave && fieldErrors.fundraisingStartLocal ? 'is-error' : ''}
+                      className={
+                        (attemptedSave && fieldErrors.fundraisingStartLocal) ||
+                        (attemptedOpen && openFieldErrors.fundraisingStartLocal)
+                          ? 'is-error'
+                          : ''
+                      }
                       value={form.fundraisingStartLocal}
                       onChange={(e) => {
                         const v = e.target.value
                         setForm((f) => ({ ...f, fundraisingStartLocal: v }))
                         if (attemptedSave && v) clearFieldErr('fundraisingStartLocal')
+                        if (attemptedOpen && v) setOpenFieldErrors((p) => ({ ...p, fundraisingStartLocal: undefined }))
                       }}
                     />
                     {attemptedSave && fieldErrors.fundraisingStartLocal ? (
                       <div className="field-error">{fieldErrors.fundraisingStartLocal}</div>
                     ) : null}
+                    {attemptedOpen && !fieldErrors.fundraisingStartLocal && openFieldErrors.fundraisingStartLocal ? (
+                      <div className="field-error">{openFieldErrors.fundraisingStartLocal}</div>
+                    ) : null}
                   </div>
                   <div className="field">
                     <label>Kết thúc</label>
                     <input
+                      ref={scheduleEndRef}
                       type="datetime-local"
-                      className={attemptedSave && fieldErrors.fundraisingEndLocal ? 'is-error' : ''}
+                      className={
+                        (attemptedSave && fieldErrors.fundraisingEndLocal) ||
+                        (attemptedOpen && openFieldErrors.fundraisingEndLocal)
+                          ? 'is-error'
+                          : ''
+                      }
                       value={form.fundraisingEndLocal}
                       onChange={(e) => {
                         const v = e.target.value
                         setForm((f) => ({ ...f, fundraisingEndLocal: v }))
                         if (attemptedSave && v) clearFieldErr('fundraisingEndLocal')
+                        if (attemptedOpen && v) setOpenFieldErrors((p) => ({ ...p, fundraisingEndLocal: undefined }))
                       }}
                     />
                     {attemptedSave && fieldErrors.fundraisingEndLocal ? (
                       <div className="field-error">{fieldErrors.fundraisingEndLocal}</div>
+                    ) : null}
+                    {attemptedOpen && !fieldErrors.fundraisingEndLocal && openFieldErrors.fundraisingEndLocal ? (
+                      <div className="field-error">{openFieldErrors.fundraisingEndLocal}</div>
                     ) : null}
                   </div>
                   <div className="field" style={{ gridColumn: '1 / -1' }}>
@@ -385,58 +791,194 @@ export default function AdminCampaignDetailPage() {
                 </div>
 
                 <div className="cover-upload-box">
-                  <div className="cover-upload-grid">
-                    <img
-                      className="cover-preview"
-                      src={resolveMediaUrl(campaign?.coverImageUrl) || undefined}
-                      alt="Ảnh chiến dịch"
-                    />
-                    <div>
-                      <div className="field">
-                        <label>Ảnh chiến dịch (hiển thị ở danh sách chiến dịch)</label>
-                        <div className="cover-upload-actions">
-                          <input
-                            ref={coverInputRef}
-                            type="file"
-                            accept="image/*"
-                            disabled={uploadingCover || clearingCover}
-                            onChange={handlePickCover}
-                          />
-                          <button
-                            type="button"
-                            className="btn btn-light btn-sm"
-                            disabled={clearingCover || uploadingCover}
-                            onClick={handleClearCover}
-                          >
-                            Xóa ảnh
-                          </button>
+                  <div className="field">
+                    <label>Ảnh chiến dịch (hiển thị ở danh sách chiến dịch)</label>
+                    <div
+                      className={[
+                        'cover-dropzone',
+                        resolveMediaUrl(campaign?.coverImageUrl) ? 'has-image' : 'is-empty',
+                        coverDragOver ? 'is-dragover' : '',
+                        uploadingCover ? 'is-uploading' : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => coverInputRef.current?.click?.()}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') coverInputRef.current?.click?.()
+                      }}
+                      onDragEnter={(e) => {
+                        e.preventDefault()
+                        e.stopPropagation()
+                        setCoverDragOver(true)
+                      }}
+                      onDragOver={(e) => {
+                        e.preventDefault()
+                        e.stopPropagation()
+                        setCoverDragOver(true)
+                      }}
+                      onDragLeave={(e) => {
+                        e.preventDefault()
+                        e.stopPropagation()
+                        setCoverDragOver(false)
+                      }}
+                      onDrop={async (e) => {
+                        e.preventDefault()
+                        e.stopPropagation()
+                        setCoverDragOver(false)
+                        const f = e.dataTransfer?.files?.[0]
+                        if (!f) return
+                        await handleDropCover(f)
+                      }}
+                    >
+                      <input
+                        ref={coverInputRef}
+                        className="cover-dropzone-input"
+                        type="file"
+                        accept="image/*"
+                        disabled={uploadingCover || clearingCover}
+                        onChange={handlePickCover}
+                      />
+
+                      {resolveMediaUrl(campaign?.coverImageUrl) ? (
+                        <>
+                          <img className="cover-dropzone-image" src={resolveMediaUrl(campaign?.coverImageUrl)} alt="Ảnh chiến dịch" />
+                          <div className="cover-dropzone-actions" onClick={(e) => e.stopPropagation()}>
+                            <button
+                              type="button"
+                              className="cover-dropzone-icon-btn"
+                              aria-label="Đổi ảnh"
+                              disabled={uploadingCover || clearingCover}
+                              onClick={() => coverInputRef.current?.click?.()}
+                            >
+                              <i className="fa-solid fa-pen" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              className="cover-dropzone-icon-btn danger"
+                              aria-label="Xóa ảnh"
+                              disabled={uploadingCover || clearingCover}
+                              onClick={handleClearCover}
+                            >
+                              <i className="fa-solid fa-trash" aria-hidden="true" />
+                            </button>
+                          </div>
+                        </>
+                      ) : (
+                        <div className="cover-dropzone-empty">
+                          <div className="cover-dropzone-icon" aria-hidden="true">
+                            <i className="fa-solid fa-cloud-arrow-up" />
+                          </div>
+                          <div className="cover-dropzone-text">
+                            <strong>Kéo thả ảnh vào đây, hoặc bấm để tải lên</strong>
+                            <div className="cover-dropzone-note">Khuyến nghị ảnh ngang tỷ lệ 16:9, dưới 3MB.</div>
+                          </div>
                         </div>
-                      </div>
-                      <div className="cover-note">
-                        Khuyến nghị ảnh ngang tỷ lệ 16:9, dung lượng nhỏ hơn 3MB để hiển thị nhanh.
-                      </div>
+                      )}
+
+                      {uploadingCover ? (
+                        <div className="cover-dropzone-loading" aria-label="Đang tải ảnh">
+                          <div className="cover-dropzone-spinner" aria-hidden="true" />
+                        </div>
+                      ) : null}
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="panel">
+              <div className={attemptedOpen && openFieldErrors.needs ? 'panel is-error' : 'panel'} ref={needsPanelRef}>
                 <h2>Mục tiêu & hạng mục ưu tiên</h2>
+                {attemptedOpen && openFieldErrors.needs ? (
+                  <div className="field-error" style={{ marginBottom: 10 }}>
+                    {openFieldErrors.needs}
+                  </div>
+                ) : null}
+                <div className="need-toolbar">
+                  <div className="small">Khai báo các nguồn lực tài chính, vật phẩm và nhân sự cần thiết cho chiến dịch này.</div>
+                  <button type="button" className="btn btn-primary-solid btn-sm" onClick={openCreateNeed} disabled={needsLoading || creatingNeed || updatingNeed}>
+                    Thêm nhu cầu
+                  </button>
+                </div>
                 <div className="list">
-                  {needs.length ? (
-                    needs.map((n) => (
-                      <div key={n.id} className="item">
-                        <strong>{n.name}</strong>
-                        <div className="small">
-                          Yêu cầu:{' '}
-                          {n.kind === 'CASH'
-                            ? formatMoneyVnd(n.requiredAmount)
-                            : `${Number(n.requiredQty || 0).toLocaleString('vi-VN')} ${n.unit || ''}`}
+                  {needsLoading ? (
+                    <div className="small">Đang tải nhu cầu…</div>
+                  ) : needs.length ? (
+                    needs.map((n) => {
+                      const meta = needKindMeta(n.kind)
+                      const valueText =
+                        String(n.kind || '').toUpperCase() === 'CASH'
+                          ? formatMoneyVnd(n.amount)
+                          : `${Number(n.qty || 0).toLocaleString('vi-VN')} ${n.unit || ''}`
+                      const open = String(needActionMenuId || '') === String(n.id || '')
+                      return (
+                        <div key={n.id} className="need-row">
+                          <div className="need-main">
+                            <div className="need-title">
+                              <span className={meta.cls}>
+                                <i className={meta.icon} aria-hidden="true" />
+                                {meta.label}
+                              </span>
+                              <strong className="need-name">{n.name}</strong>
+                            </div>
+                            {String(n.note || '').trim() ? <div className="need-note">{n.note}</div> : null}
+                          </div>
+
+                          <div className="need-value">
+                            <div className="need-value-label">Yêu cầu</div>
+                            <div className="need-value-strong">{valueText}</div>
+                          </div>
+
+                          <div className="need-actions">
+                            <button
+                              type="button"
+                              className="need-kebab"
+                              aria-label="Thao tác"
+                              onClick={() => setNeedActionMenuId((cur) => (String(cur) === String(n.id) ? '' : String(n.id)))}
+                            >
+                              <i className="fa-solid fa-ellipsis-vertical" aria-hidden="true" />
+                            </button>
+                            {open ? (
+                              <div className="need-menu" role="menu">
+                                <button
+                                  type="button"
+                                  className="need-menu-item"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setNeedActionMenuId('')
+                                    openEditNeed(n)
+                                  }}
+                                  disabled={creatingNeed || updatingNeed || deletingNeed}
+                                >
+                                  <i className="fa-solid fa-pen" aria-hidden="true" />
+                                  Sửa
+                                </button>
+                                <button
+                                  type="button"
+                                  className="need-menu-item danger"
+                                  role="menuitem"
+                                  onClick={async () => {
+                                    setNeedActionMenuId('')
+                                    if (!window.confirm('Xóa nhu cầu này?')) return
+                                    try {
+                                      await deleteNeed(String(n.id))
+                                    } catch {
+                                      /* deleteNeedError */
+                                    }
+                                  }}
+                                  disabled={creatingNeed || updatingNeed || deletingNeed}
+                                >
+                                  <i className="fa-solid fa-trash" aria-hidden="true" />
+                                  Xóa
+                                </button>
+                              </div>
+                            ) : null}
+                          </div>
                         </div>
-                      </div>
-                    ))
+                      )
+                    })
                   ) : (
-                    <div className="small">Chưa có hạng mục nhu cầu chính.</div>
+                    <div className="small">Chưa có hạng mục nhu cầu. Hãy bấm “Thêm nhu cầu”.</div>
                   )}
                 </div>
                 <div className="meta-grid" style={{ marginTop: 12 }}>
@@ -453,14 +995,21 @@ export default function AdminCampaignDetailPage() {
                     <strong>
                       {campaign?.stagingPointCount ?? stagingPoints.length ?? 0} điểm tập kết
                     </strong>
-                    <div className="small" style={{ marginTop: 8 }}>
-                      Chọn điểm tập kết để liên kết với chiến dịch (chỉ hiện điểm chưa gắn chiến dịch hoặc đã gắn với chiến dịch này).
-                    </div>
+                    <div ref={stagingSectionRef} />
+                    {attemptedOpen && openFieldErrors.staging ? (
+                      <div className="field-error" style={{ marginTop: 6 }}>
+                        {openFieldErrors.staging}
+                      </div>
+                    ) : null}
                     <div className="field-grid" style={{ marginTop: 10 }}>
                       <div className="field" style={{ gridColumn: '1 / -1' }}>
                         <label>Liên kết điểm tập kết</label>
                         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: 10 }}>
-                          <select value={stagingSelectId} onChange={(e) => setStagingSelectId(e.target.value)}>
+                          <select
+                            className={attemptedOpen && openFieldErrors.staging ? 'is-error' : ''}
+                            value={stagingSelectId}
+                            onChange={(e) => setStagingSelectId(e.target.value)}
+                          >
                             <option value="">— Chọn điểm tập kết —</option>
                             {stagingPointOptions
                               .map((o) => (
@@ -512,15 +1061,17 @@ export default function AdminCampaignDetailPage() {
                 </div>
               </div>
 
-              <div className="page-end-actions">
-                <button
-                  type="button"
-                  className="btn btn-primary-solid"
-                  onClick={handleOpenClick}
-                  disabled={opening || String(status).toUpperCase() !== 'READY'}
-                >
-                  Mở chiến dịch
-                </button>
+              <div className="page-end-actions page-end-actions--right">
+                {!isOpen ? (
+                  <button
+                    type="button"
+                    className="btn btn-primary-solid"
+                    onClick={handleOpenClick}
+                    disabled={opening}
+                  >
+                    Mở chiến dịch
+                  </button>
+                ) : null}
                 <Link className="btn btn-light" to={`/campaigns/${campaignId}`} target="_blank" rel="noreferrer">
                   Xem trang công khai
                 </Link>
@@ -544,6 +1095,121 @@ export default function AdminCampaignDetailPage() {
         onClose={() => setSuccessOpen(false)}
         onContinue={handleSuccessContinue}
       />
+
+      {confirmDeleteOpen ? (
+        <div
+          className="modal-backdrop show"
+          role="presentation"
+          onClick={() => (deletingCampaign ? null : setConfirmDeleteOpen(false))}
+        >
+          <div className="success-modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+            <h2 className="success-title" style={{ fontSize: 22, marginBottom: 10 }}>
+              Xóa chiến dịch?
+            </h2>
+            <p className="success-meta" style={{ textAlign: 'left' }}>
+              Thao tác này sẽ xóa chiến dịch <strong>{campaign?.name || '—'}</strong> và dữ liệu liên quan.
+            </p>
+            <div className="success-divider" />
+            <div className="page-end-actions" style={{ marginTop: 0, maxWidth: 'none' }}>
+              <button
+                type="button"
+                className="btn btn-light"
+                disabled={deletingCampaign}
+                onClick={() => setConfirmDeleteOpen(false)}
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                className="btn btn-red"
+                disabled={deletingCampaign}
+                onClick={async () => {
+                  try {
+                    await deleteCampaign()
+                    setConfirmDeleteOpen(false)
+                    navigate('/admin/campaigns')
+                  } catch {
+                    /* deleteCampaignError */
+                  }
+                }}
+              >
+                {deletingCampaign ? 'Đang xóa…' : 'Xóa'}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {needModal.open ? (
+        <div className="modal-backdrop show" role="presentation" onClick={closeNeedModal}>
+          <div className="modal modal--need" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+            <div className="section-head" style={{ marginBottom: 10 }}>
+              <div>
+                <h2 style={{ margin: 0 }}>{needModal.mode === 'edit' ? 'Sửa nhu cầu' : 'Thêm nhu cầu'}</h2>
+              </div>
+            </div>
+
+            {needSubmitError ? <div className="banner-error">{needSubmitError}</div> : null}
+
+            <div className="field-grid">
+              <div className="field">
+                <label>Loại nhu cầu</label>
+                <select value={needModal.kind} onChange={(e) => setNeedModal((m) => ({ ...m, kind: e.target.value }))}>
+                  <option value="ITEM">Hiện vật (ITEM)</option>
+                  <option value="ASSET">Phương tiện (ASSET)</option>
+                  <option value="CASH">Tiền mặt (CASH)</option>
+                </select>
+              </div>
+              {String(needModal.kind).toUpperCase() === 'CASH' ? (
+                <>
+                  <div className="field">
+                    <label>Tên nhu cầu</label>
+                    <input value={needModal.name} onChange={(e) => setNeedModal((m) => ({ ...m, name: e.target.value }))} />
+                  </div>
+                  <div className="field">
+                    <label>Số tiền mục tiêu (đ)</label>
+                    <input
+                      type="number"
+                      min={0}
+                      value={needModal.amount}
+                      onChange={(e) => setNeedModal((m) => ({ ...m, amount: e.target.value }))}
+                    />
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="field" style={{ gridColumn: '1 / -1' }}>
+                    <label>Tên nhu cầu</label>
+                    <input value={needModal.name} onChange={(e) => setNeedModal((m) => ({ ...m, name: e.target.value }))} />
+                  </div>
+                  <div className="field">
+                    <label>Số lượng mục tiêu</label>
+                    <input
+                      type="number"
+                      min={0}
+                      value={needModal.qty}
+                      onChange={(e) => setNeedModal((m) => ({ ...m, qty: e.target.value }))}
+                    />
+                  </div>
+                  <div className="field">
+                    <label>Đơn vị</label>
+                    <input value={needModal.unit} onChange={(e) => setNeedModal((m) => ({ ...m, unit: e.target.value }))} />
+                  </div>
+                </>
+              )}
+            </div>
+
+            <div className="page-end-actions" style={{ marginTop: 16 }}>
+              <button type="button" className="btn btn-light" onClick={closeNeedModal} disabled={creatingNeed || updatingNeed}>
+                Hủy
+              </button>
+              <button type="button" className="btn btn-primary-solid" onClick={submitNeed} disabled={creatingNeed || updatingNeed}>
+                {creatingNeed || updatingNeed ? 'Đang lưu…' : 'Lưu'}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }

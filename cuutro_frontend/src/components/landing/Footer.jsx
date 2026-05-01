@@ -1,5 +1,5 @@
 import '../../assets/styles/landing/Footer.css'
-import logo from '../../assets/images/logos/logo_KL_tn.png'
+import logo from '../../assets/images/logos/logo.png'
 
 function Footer() {
   return (

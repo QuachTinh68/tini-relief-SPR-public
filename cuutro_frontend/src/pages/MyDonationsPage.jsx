@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import FloatingNavbar from '../components/shared/FloatingNavbar'
 import Footer from '../components/landing/Footer'
-import logo from '../assets/images/logos/logo_KL_tn.png'
+import logo from '../assets/images/logos/logo.png'
 import { resolveClientErrorMessage } from '../features/common/utils/apiError'
 import DonationSummaryCards from '../features/my-donations/components/DonationSummaryCards'
 import DonationFilters from '../features/my-donations/components/DonationFilters'

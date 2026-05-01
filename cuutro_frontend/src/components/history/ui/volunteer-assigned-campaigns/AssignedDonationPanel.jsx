@@ -1,0 +1,87 @@
+import PropTypes from 'prop-types'
+
+export default function AssignedDonationPanel({
+  tabs, activeTab, tabCounts, onTabChange, typeFilter, onTypeFilterChange, keyword, onKeywordChange, rows, onOpenDetail, onQuickAction, fmt, statusMeta,
+}) {
+  const rowAction = (row) => {
+    if (row.status === 'PLEDGED') return <button type="button" className="mini-btn solid" onClick={() => onQuickAction(row.id, 'CONTACT')}>Liên hệ</button>
+    if (row.status === 'SCHEDULED' || row.status === 'NEED_MORE_INFO') return <button type="button" className="mini-btn solid" onClick={() => onOpenDetail(row.id)}>Tiếp nhận</button>
+    if (row.status === 'RECEIVED_PENDING_CONFIRM') return <button type="button" className="mini-btn blue" onClick={() => onQuickAction(row.id, 'FINALIZE')}>Xác nhận</button>
+    return <button type="button" className="mini-btn" disabled>Đã đóng</button>
+  }
+
+  return (
+    <article className="panel">
+      <div className="process-toolbar">
+        <div className="tabs">
+          {tabs.map(([key, label]) => (
+            <button key={key} type="button" className={`tab ${activeTab === key ? 'active' : ''}`} onClick={() => onTabChange(key)}>
+              {label} ({tabCounts[key] || 0})
+            </button>
+          ))}
+        </div>
+        <div className="filters">
+          <select value={typeFilter} onChange={(event) => onTypeFilterChange(event.target.value)}>
+            <option value="ALL">Tất cả loại hỗ trợ</option>
+            <option value="ITEM">Hiện vật</option>
+            <option value="ASSET">Tài sản mượn</option>
+            <option value="SERVICE">Dịch vụ / vận chuyển</option>
+          </select>
+          <div className="search-box">
+            <span className="search-icon"><i className="fa-solid fa-magnifying-glass" /></span>
+            <input value={keyword} onChange={(event) => onKeywordChange(event.target.value)} placeholder="Tìm chiến dịch / mã phiếu / donor / vật phẩm..." />
+          </div>
+        </div>
+      </div>
+      <div className="section-head">
+        <div><h2>Danh sách đóng góp cần xử lý</h2></div>
+        <span className="pill">{rows.length} phiếu</span>
+      </div>
+      <div className="process-table">
+        <div className="process-head">
+          <div>Phiếu đóng góp</div>
+          <div>Hạng mục</div>
+          <div>Số mục</div>
+          <div>Trạng thái</div>
+          <div>Thông tin vận hành</div>
+          <div style={{ textAlign: 'right' }}>Thao tác</div>
+        </div>
+        {rows.map((row) => (
+          <div key={row.id} className="process-row">
+            <div className="cell-main">
+              <strong>{row.donor || 'Ẩn danh'} · {row.id}<span className="campaign-mini">{row.campaignId || ''}</span></strong>
+              <div className="cell-sub">{row.campaignName}<br />{row.donorNote || ''}</div>
+            </div>
+            <div className="cell-list">
+              {row.items.slice(0, 3).map((item) => <div key={item.id}>{item.name} <span>{item.kind === 'CASH' ? row.cash?.amount || 0 : item.pledged} {item.kind === 'CASH' ? 'đ' : item.unit}</span></div>)}
+            </div>
+            <div className="cell-center">{row.items.length}</div>
+            <div><span className={`status ${statusMeta[row.status]?.cls || 'status-blue'}`}>{statusMeta[row.status]?.label || row.status}</span></div>
+            <div className="cell-time">Tạo: {fmt(row.createdAt)}<br />Hẹn: {fmt(row.scheduledAt)}<br />Điểm: {row.point}<br />Role: {row.assignedRole}</div>
+            <div className="cell-actions">
+              <button type="button" className="mini-btn" onClick={() => onOpenDetail(row.id)}><i className="fa-solid fa-eye" /> Xem</button>
+              {rowAction(row)}
+            </div>
+          </div>
+        ))}
+        {!rows.length ? <div className="empty">Không có phiếu phù hợp bộ lọc.</div> : null}
+      </div>
+    </article>
+  )
+}
+
+AssignedDonationPanel.propTypes = {
+  tabs: PropTypes.arrayOf(PropTypes.array).isRequired,
+  activeTab: PropTypes.string.isRequired,
+  tabCounts: PropTypes.objectOf(PropTypes.number).isRequired,
+  onTabChange: PropTypes.func.isRequired,
+  typeFilter: PropTypes.string.isRequired,
+  onTypeFilterChange: PropTypes.func.isRequired,
+  keyword: PropTypes.string.isRequired,
+  onKeywordChange: PropTypes.func.isRequired,
+  rows: PropTypes.arrayOf(PropTypes.object).isRequired,
+  onOpenDetail: PropTypes.func.isRequired,
+  onQuickAction: PropTypes.func.isRequired,
+  fmt: PropTypes.func.isRequired,
+  statusMeta: PropTypes.object.isRequired,
+}

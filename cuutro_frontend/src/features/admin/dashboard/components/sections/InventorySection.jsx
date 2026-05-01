@@ -32,13 +32,13 @@ export default function InventorySection({ items = [] }) {
   return (
     <AidCard title="Kho & tồn kho" className="ad-col-6">
       <div className="ad-stacked-list">
-        {pageItems.map((row) => {
+        {pageItems.map((row, idx) => {
           const total = Number(row.totalIn || 0) + Number(row.totalOut || 0) + Number(row.stock || 0)
           const input = total > 0 ? (Number(row.totalIn || 0) / total) * 100 : 0
           const output = total > 0 ? (Number(row.totalOut || 0) / total) * 100 : 0
           const stock = total > 0 ? (Number(row.stock || 0) / total) * 100 : 0
           return (
-          <div key={row.name} className="ad-stacked-item">
+          <div key={String(row.id || `${row.name}-${idx}`)} className="ad-stacked-item">
             <strong>{row.name}</strong>
               <StackedProgress input={input} output={output} stock={stock} />
               <small>

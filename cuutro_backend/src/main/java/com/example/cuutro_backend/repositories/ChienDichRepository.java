@@ -24,7 +24,7 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
               c.id as id,
               c.name as name,
               c.description as description,
-              cover.file_url as imageUrl,
+              coalesce(cover_cd.file_url, cover_yc.file_url) as imageUrl,
               c.status as status,
               c.public_slug as publicSlug,
               c.fundraising_end_at as fundraisingEndAt,
@@ -60,11 +60,20 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
               select a.file_url
               from entity_attachment ea
               join attachment a on a.id = ea.attachment_id
+              where ea.entity_type = 'chien_dich'
+                and ea.entity_id = c.id
+              order by ea.created_at desc
+              limit 1
+            ) cover_cd on true
+            left join lateral (
+              select a.file_url
+              from entity_attachment ea
+              join attachment a on a.id = ea.attachment_id
               where ea.entity_type = 'yeu_cau'
                 and ea.entity_id = c.yeu_cau_id
               order by ea.created_at desc
               limit 1
-            ) cover on true
+            ) cover_yc on true
             where c.id = :campaignId
               and c.status <> 'DRAFT'
             """, nativeQuery = true)
@@ -104,7 +113,7 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
             from nhu_cau n
             left join vat_pham v on v.id = n.vat_pham_id
             where n.chien_dich_id = :campaignId
-              and n.status = 'OPEN'
+              and n.status in ('OPEN', 'PARTIAL', 'FULFILLED')
             order by n.priority asc, n.created_at asc
             """, nativeQuery = true)
     java.util.List<CampaignNeedProjection> findCampaignNeedsByCampaignId(@Param("campaignId") UUID campaignId);
@@ -303,14 +312,18 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
               c.verified_at as verifiedAt,
               coalesce(y.normalized_address, y.address_text, 'Chưa cập nhật địa điểm') as location,
               coalesce(dm_primary.name, 'Chưa phân loại') as categoryName,
-              cover.file_url as imageUrl,
+              coalesce(cover_cd.file_url, cover_yc.file_url) as imageUrl,
               c.fundraising_end_at as fundraisingEndAt,
               c.created_at as createdAt,
-              coalesce((
-                select sum(n.required_amount)
+              coalesce(nullif((
+                select sum(coalesce(n.required_amount, n.required_qty * n.estimated_unit_value, 0))
                 from nhu_cau n
                 where n.chien_dich_id = c.id
-                  and n.required_amount is not null
+              ), 0), (
+                select sum(coalesce(yc.amount, 0))
+                from yeu_cau_nhu_cau yc
+                where yc.yeu_cau_id = c.yeu_cau_id
+                  and yc.amount is not null
               ), 0) as requestedAmount,
               coalesce((
                 select sum(t.amount)
@@ -339,11 +352,20 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
               select a.file_url
               from entity_attachment ea
               join attachment a on a.id = ea.attachment_id
+              where ea.entity_type = 'chien_dich'
+                and ea.entity_id = c.id
+              order by ea.created_at desc
+              limit 1
+            ) cover_cd on true
+            left join lateral (
+              select a.file_url
+              from entity_attachment ea
+              join attachment a on a.id = ea.attachment_id
               where ea.entity_type = 'yeu_cau'
                 and ea.entity_id = c.yeu_cau_id
               order by ea.created_at desc
               limit 1
-            ) cover on true
+            ) cover_yc on true
             where c.status <> 'DRAFT'
               and (:status is null or :status = '' or c.status = cast(:status as chien_dich_status))
               and (
@@ -402,6 +424,127 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
             select
               c.id as id,
               c.name as name,
+              c.description as description,
+              cast(c.status as text) as status,
+              cast(c.support_status as text) as supportStatus,
+              c.is_sos as isSos,
+              c.verified_at as verifiedAt,
+              coalesce(y.normalized_address, y.address_text, 'Chưa cập nhật địa điểm') as location,
+              coalesce(dm_primary.name, 'Chưa phân loại') as categoryName,
+              coalesce(cover_cd.file_url, cover_yc.file_url) as imageUrl,
+              c.fundraising_end_at as fundraisingEndAt,
+              c.created_at as createdAt,
+              coalesce(nullif((
+                select sum(coalesce(n.required_amount, n.required_qty * n.estimated_unit_value, 0))
+                from nhu_cau n
+                where n.chien_dich_id = c.id
+              ), 0), (
+                select sum(coalesce(yc.amount, 0))
+                from yeu_cau_nhu_cau yc
+                where yc.yeu_cau_id = c.yeu_cau_id
+                  and yc.amount is not null
+              ), 0) as requestedAmount,
+              coalesce((
+                select sum(t.amount)
+                from giao_dich_tien t
+                join dong_gop d on d.id = t.dong_gop_id
+                where d.chien_dich_id = c.id
+                  and t.status = 'VERIFIED'
+              ), 0) as receivedAmount,
+              coalesce((
+                select count(distinct d.id)
+                from dong_gop d
+                where d.chien_dich_id = c.id
+                  and cast(d.status as text) not in ('REJECTED', 'CANCELLED')
+              ), 0) as donorCount
+            from chien_dich c
+            left join yeu_cau y on y.id = c.yeu_cau_id
+            left join lateral (
+              select dm.name
+              from chien_dich_danh_muc cdm
+              join danh_muc dm on dm.id = cdm.danh_muc_id
+              where cdm.chien_dich_id = c.id
+              order by cdm.is_primary desc, cdm.created_at asc
+              limit 1
+            ) dm_primary on true
+            left join lateral (
+              select a.file_url
+              from entity_attachment ea
+              join attachment a on a.id = ea.attachment_id
+              where ea.entity_type = 'chien_dich'
+                and ea.entity_id = c.id
+              order by ea.created_at desc
+              limit 1
+            ) cover_cd on true
+            left join lateral (
+              select a.file_url
+              from entity_attachment ea
+              join attachment a on a.id = ea.attachment_id
+              where ea.entity_type = 'yeu_cau'
+                and ea.entity_id = c.yeu_cau_id
+              order by ea.created_at desc
+              limit 1
+            ) cover_yc on true
+            where c.status <> 'DRAFT'
+              and c.status <> 'READY'
+              and (:status is null or :status = '' or c.status = cast(:status as chien_dich_status))
+              and (
+                :search is null or :search = ''
+                or c.name ilike concat('%', :search, '%')
+                or coalesce(c.description, '') ilike concat('%', :search, '%')
+              )
+              and (
+                :category is null or :category = ''
+                or exists (
+                  select 1
+                  from chien_dich_danh_muc cdm2
+                  join danh_muc dm2 on dm2.id = cdm2.danh_muc_id
+                  where cdm2.chien_dich_id = c.id
+                    and (
+                      dm2.code ilike concat('%', :category, '%')
+                      or dm2.name ilike concat('%', :category, '%')
+                    )
+                )
+              )
+            order by c.created_at desc
+            """,
+            countQuery = """
+            select count(*)
+            from chien_dich c
+            where c.status <> 'DRAFT'
+              and c.status <> 'READY'
+              and (:status is null or :status = '' or c.status = cast(:status as chien_dich_status))
+              and (
+                :search is null or :search = ''
+                or c.name ilike concat('%', :search, '%')
+                or coalesce(c.description, '') ilike concat('%', :search, '%')
+              )
+              and (
+                :category is null or :category = ''
+                or exists (
+                  select 1
+                  from chien_dich_danh_muc cdm2
+                  join danh_muc dm2 on dm2.id = cdm2.danh_muc_id
+                  where cdm2.chien_dich_id = c.id
+                    and (
+                      dm2.code ilike concat('%', :category, '%')
+                      or dm2.name ilike concat('%', :category, '%')
+                    )
+                )
+              )
+            """,
+            nativeQuery = true)
+    Page<CampaignListItemProjection> findCampaignListItemsPublic(
+            @Param("status") String status,
+            @Param("category") String category,
+            @Param("search") String search,
+            Pageable pageable
+    );
+
+    @Query(value = """
+            select
+              c.id as id,
+              c.name as name,
               cast(c.status as text) as status,
               cast(c.support_status as text) as supportStatus,
               coalesce(y.normalized_address, y.address_text, 'Chưa cập nhật địa điểm') as location,
@@ -410,7 +553,7 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
               cast(coalesce(ST_X(y.geom::geometry), y.lng) as double precision) as lng,
               coalesce(dm_primary.name, 'Chưa phân loại') as categoryName,
               coalesce(dm_codes.codes, '') as categoryCodes,
-              cover.file_url as imageUrl,
+              coalesce(cover_cd.file_url, cover_yc.file_url) as imageUrl,
               c.fundraising_end_at as fundraisingEndAt,
               greatest(c.updated_at, coalesce(y.updated_at, c.updated_at)) as updatedAt,
               coalesce((
@@ -459,11 +602,20 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
               select a.file_url
               from entity_attachment ea
               join attachment a on a.id = ea.attachment_id
+              where ea.entity_type = 'chien_dich'
+                and ea.entity_id = c.id
+              order by ea.created_at desc
+              limit 1
+            ) cover_cd on true
+            left join lateral (
+              select a.file_url
+              from entity_attachment ea
+              join attachment a on a.id = ea.attachment_id
               where ea.entity_type = 'yeu_cau'
                 and ea.entity_id = c.yeu_cau_id
               order by ea.created_at desc
               limit 1
-            ) cover on true
+            ) cover_yc on true
             where c.status <> 'DRAFT'
               and coalesce(ST_Y(y.geom::geometry), y.lat) is not null
               and coalesce(ST_X(y.geom::geometry), y.lng) is not null

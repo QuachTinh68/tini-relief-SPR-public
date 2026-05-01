@@ -160,7 +160,7 @@ function Step4Evidence({
           <i className="fa-solid fa-arrow-left" /> Quay lại
         </button>
         <button className="rr-btn rr-btn-primary" type="button" onClick={onNext} disabled={uploadingEvidence?.image || uploadingEvidence?.doc}>
-          <i className="fa-solid fa-arrow-right" /> Tiếp tục: Xem lại
+          <i className="fa-solid fa-arrow-right" /> Tiếp tục
         </button>
       </div>
     </>

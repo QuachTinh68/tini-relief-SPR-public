@@ -34,6 +34,7 @@ export default function useCampaignDonation({ goodsResources = [], vehicleResour
   const [campaignId, setCampaignId] = useState(null)
   const [activeMode, setActiveMode] = useState('cash')
   const [amountInput, setAmountInputState] = useState('500000')
+  const [donorNameInput, setDonorNameInput] = useState('')
 
   const setAmountInput = useCallback((value) => {
     if (typeof value === 'number' && Number.isFinite(value)) {
@@ -297,6 +298,7 @@ export default function useCampaignDonation({ goodsResources = [], vehicleResour
     campaignId,
     activeMode,
     amountInput,
+    donorNameInput,
     anonymous,
     cashPurpose,
     goodsCustom,
@@ -314,6 +316,7 @@ export default function useCampaignDonation({ goodsResources = [], vehicleResour
     setCampaignId,
     setActiveMode,
     setAmountInput,
+    setDonorNameInput,
     setCashPurpose,
     setGoodsCustom,
     setMessageInput,

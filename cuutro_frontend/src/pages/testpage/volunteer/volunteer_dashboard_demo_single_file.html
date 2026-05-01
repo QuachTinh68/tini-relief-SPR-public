@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TiNi Relief - Volunteer Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    :root{
+      --primary-color:#20B970;
+      --primary-dark:#15803d;
+      --primary-light-bg:rgba(32,185,112,.15);
+      --warning-custom:#FF7B38;
+      --warning-light-bg:rgba(255,123,56,.15);
+      --text-dark:#333333;
+      --text-gray:#6c757d;
+      --text-muted:#8898aa;
+      --bg-light:#f4f6f9;
+      --sidebar-width:240px;
+      --header-height:90px;
+      --admin-bg:var(--bg-light);
+      --admin-surface:#ffffff;
+      --admin-text:var(--text-dark);
+      --admin-muted:var(--text-gray);
+      --admin-border:rgba(51,51,51,.12);
+      --admin-shadow:0 10px 26px rgba(51,51,51,.06);
+      --admin-menu-bg:rgba(255,255,255,.92);
+      --admin-menu-text:var(--admin-text);
+      --admin-menu-muted:rgba(51,51,51,.62);
+      --admin-menu-active-bg:var(--primary-light-bg);
+      --admin-menu-active-text:var(--primary-color);
+      --admin-menu-border:rgba(51,51,51,.08);
+      --danger:#dc2626;
+      --danger-bg:rgba(220,38,38,.13);
+      --blue:#2563eb;
+      --blue-bg:rgba(37,99,235,.13);
+      --purple:#7c3aed;
+      --purple-bg:rgba(124,58,237,.13);
+      --radius:18px;
+      --font-body:'Inter','Segoe UI',sans-serif;
+    }
+    body.dark{
+      --admin-bg:#0f172a;
+      --admin-surface:#111827;
+      --admin-text:#e5e7eb;
+      --admin-muted:#9ca3af;
+      --admin-border:rgba(148,163,184,.3);
+      --admin-shadow:0 12px 30px rgba(2,6,23,.45);
+      --admin-menu-bg:rgba(15,23,42,.95);
+      --admin-menu-text:#e5e7eb;
+      --admin-menu-muted:#9ca3af;
+      --admin-menu-border:rgba(148,163,184,.22);
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    html,body{height:100%}
+    body{height:100%;background:var(--admin-bg);color:var(--admin-text);overflow:hidden;font-family:var(--font-body)}
+    button,input,select{font:inherit}button{cursor:pointer;border:0}a{text-decoration:none;color:inherit}
+    :focus-visible{outline:0;box-shadow:0 0 0 4px rgba(32,185,112,.18)!important}
+
+    .app-header{height:var(--header-height);background:var(--admin-surface);border-bottom:1px solid var(--admin-border);display:flex;align-items:center;padding:0 18px;gap:16px}
+    .brand{display:flex;align-items:center;gap:10px;min-width:260px}.brand-logo{width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,var(--primary-color),#22c55e);color:#fff;display:grid;place-items:center;font-weight:800;box-shadow:0 12px 24px rgba(32,185,112,.22)}.brand-name{font-weight:800;color:var(--primary-color);letter-spacing:.01em}.header-center{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}.header-meta{font-size:12px;color:var(--admin-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.header-greeting{font-size:13px;color:var(--admin-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.header-right{display:flex;align-items:center;gap:10px;position:relative}.icon-btn{width:42px;height:42px;border-radius:50%;background:rgba(6,6,32,.04);color:var(--admin-text);display:inline-flex;align-items:center;justify-content:center}.icon-btn:hover{background:rgba(32,185,112,.14)}.avatar-mini{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:999px;border:1px solid var(--admin-border);background:var(--admin-surface)}.avatar-mini .pic{width:34px;height:34px;border-radius:999px;background:var(--primary-light-bg);color:var(--primary-color);display:grid;place-items:center;font-weight:800}.avatar-mini .who{display:flex;flex-direction:column;line-height:1.15}.avatar-mini .name{font-size:12.5px;font-weight:700;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.avatar-mini .role{font-size:10.5px;font-weight:600;color:var(--admin-muted)}
+    .notif-panel{position:absolute;top:56px;right:54px;width:min(360px,85vw);background:var(--admin-surface);border:1px solid var(--admin-border);border-radius:14px;box-shadow:var(--admin-shadow);padding:10px;display:none;z-index:50}
+    .notif-panel.open{display:block}
+    .notif-item{padding:10px;border-radius:10px;display:grid;gap:3px}
+    .notif-item strong{font-size:13px}
+    .notif-item small{font-size:12px;color:var(--admin-muted)}
+    .notif-item.unread{background:rgba(32,185,112,.12)}
+    .notif-item.read{opacity:.68}
+
+    .dashboard{width:100%;min-height:100vh;height:100vh;display:grid;grid-template-columns:var(--sidebar-width) 1fr;background:var(--admin-bg);overflow:hidden;transition:grid-template-columns .26s ease}.dashboard.sidebar-collapsed{grid-template-columns:74px 1fr}.shell{height:calc(100vh - var(--header-height));overflow:hidden}.sidebar{background:var(--admin-menu-bg);color:var(--admin-menu-text);padding:22px 18px;display:flex;flex-direction:column;min-height:0;height:100%;border-right:1px solid var(--admin-menu-border);transition:.2s ease}.menu-tools{margin-bottom:12px}.hamburger-btn{width:100%;height:42px;border:1px solid var(--admin-border);border-radius:14px;background:#fff;color:var(--admin-menu-muted);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:900}.hamburger-btn:hover{background:rgba(32,185,112,.12);border-color:rgba(32,185,112,.34)}.profile{background:rgba(255,255,255,.65);border-radius:18px;padding:18px 14px;text-align:center;margin-bottom:22px;border:1px solid var(--admin-border)}.profile .avatar{width:72px;height:72px;border-radius:50%;margin:0 auto 12px;background:rgba(32,185,112,.18);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:var(--admin-menu-active-text);border:3px solid rgba(32,185,112,.28)}.profile h3{font-size:16px;margin-bottom:6px}.profile p{font-size:12px;color:var(--admin-muted);line-height:1.35}.status-dot{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;font-weight:800;color:#0f7c4c}.status-dot::before{content:'';width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.14)}.menu{list-style:none;display:flex;flex-direction:column;flex:1;gap:10px;margin-top:8px}.menu li a{display:flex;align-items:center;gap:12px;color:var(--admin-menu-muted);padding:12px 14px;border-radius:14px;transition:.25s ease;font-size:14px;font-weight:600}.menu li a:hover,.menu li a.active{background:var(--admin-menu-active-bg);color:var(--admin-menu-active-text);transform:translateX(4px)}.menu li a i{width:1.25rem;text-align:center}.logout-item a{color:#dc2626!important}.logout-item a:hover{background:rgba(220,38,38,.12)!important;color:#dc2626!important}.dashboard.sidebar-collapsed .sidebar{padding-left:10px;padding-right:10px}.dashboard.sidebar-collapsed .profile{display:none}.dashboard.sidebar-collapsed .menu-text{display:none}.dashboard.sidebar-collapsed .hamburger-btn{width:54px;margin:0 auto;padding:0}.dashboard.sidebar-collapsed .menu li a{justify-content:center;padding:12px 0;transform:none}.dashboard.sidebar-collapsed .menu li a i{width:auto;font-size:1.05rem}
+
+    .content{padding:20px;background:#ffffff;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px;background:var(--admin-surface);border-radius:16px;padding:16px 18px;border:1px solid var(--admin-border);box-shadow:var(--admin-shadow)}.topbar h2{font-size:24px;font-weight:700;color:var(--admin-text)}.topbar p{font-size:14px;color:var(--admin-muted);margin-top:4px}.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.search-box{position:relative}.search-box i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:14px;pointer-events:none}.search-box input{width:260px;padding:12px 16px 12px 40px;border-radius:999px;border:1px solid var(--admin-border);outline:none;background:var(--admin-surface);color:var(--admin-text)}.select-pill{padding:12px 14px;border-radius:999px;border:1px solid var(--admin-border);background:var(--admin-surface);color:var(--admin-muted);font-weight:700;outline:none}.aid-dashboard{display:flex;flex-direction:column;gap:16px;padding-bottom:18px}.aid-row{display:grid;gap:16px}.aid-row.kpi{grid-template-columns:repeat(5,minmax(0,1fr))}.aid-row.two-col-8-4,.aid-row.two-col-7-5,.aid-row.two-col-6-6{grid-template-columns:repeat(12,minmax(0,1fr))}.aid-col-8{grid-column:span 8}.aid-col-7{grid-column:span 7}.aid-col-6{grid-column:span 6}.aid-col-5{grid-column:span 5}.aid-col-4{grid-column:span 4}.aid-col-12{grid-column:span 12}.aid-card{background:var(--admin-surface);border:1px solid var(--admin-border);border-radius:18px;box-shadow:var(--admin-shadow);padding:16px;transition:transform .2s ease,box-shadow .2s ease}.aid-card:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(15,23,42,.09)}.aid-card-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.aid-title{font-size:16px;font-weight:600;color:var(--admin-text)}.aid-sub{font-size:12px;color:var(--admin-muted);font-weight:600}.aid-filter-tabs{display:inline-flex;gap:6px;border:1px solid var(--admin-border);border-radius:999px;padding:3px;background:var(--admin-surface)}.aid-filter-tabs button{background:transparent;padding:10px 14px;min-height:44px;border-radius:999px;font-size:12px;color:var(--admin-muted);font-weight:700}.aid-filter-tabs button.active{background:rgba(32,185,112,.16);color:#0f7c4c}
+
+    .kpi-card{border-radius:18px;padding:14px;min-height:156px;display:grid;grid-template-rows:auto 1fr auto;gap:8px;justify-items:center;position:relative;overflow:hidden;background:var(--admin-surface);border:1px solid var(--admin-border);border-left:5px solid #94a3b8}.kpi-card i{position:absolute;right:12px;top:12px;font-size:17px;opacity:.9}.kpi-label{font-size:12px;font-weight:600;width:100%;padding:0 34px 0 8px;text-align:center;align-self:start}.kpi-value{font-size:clamp(2rem,3vw,2.55rem);font-weight:700;line-height:1;width:100%;text-align:center;letter-spacing:.01em;align-self:center}.kpi-sub{font-size:12px;font-weight:600;text-align:center;color:var(--admin-muted)}.kpi-tasks{border-left-color:#f59e0b;color:#b45309}.kpi-verify{border-left-color:#ef4444;color:#b91c1c}.kpi-receive{border-left-color:#22c55e;color:#15803d}.kpi-overdue{border-left-color:#dc2626;color:#991b1b}.kpi-score{border-left-color:#10b981;color:#047857;cursor:pointer}
+
+    .line-chart{border:1px dashed rgba(15,23,42,.15);border-radius:14px;height:280px;padding:10px 10px 30px;background:repeating-linear-gradient(to top,rgba(15,23,42,.06) 0,rgba(15,23,42,.06) 1px,transparent 1px,transparent 48px);position:relative}.line-chart svg{width:100%;height:100%}.chart-legend{display:flex;gap:14px;margin-top:8px;font-size:12px;color:var(--admin-muted);font-weight:800;flex-wrap:wrap}.legend-dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px}.donut-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}.donut{width:170px;height:170px;border-radius:50%;background:conic-gradient(#22c55e 0 45%,#f59e0b 45% 70%,#3b82f6 70% 90%,#9ca3af 90% 100%);position:relative;box-shadow:0 8px 18px rgba(15,23,42,.16)}.donut::after{content:attr(data-center);position:absolute;inset:30px;background:#fff;border-radius:50%;display:grid;place-items:center;text-align:center;line-height:1.25;font-size:17px;font-weight:950;color:var(--admin-text)}.legend{display:grid;gap:8px;font-size:13px;color:var(--admin-muted);width:min(300px,100%);margin:0 auto}.legend-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+
+    .map-canvas{border:1px dashed rgba(15,23,42,.14);border-radius:14px;min-height:290px;position:relative;overflow:hidden;background:linear-gradient(135deg,#eef8f1,#fff)}.map-canvas::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,23,42,.045) 1px,transparent 1px) 0 0/42px 42px,linear-gradient(rgba(15,23,42,.045) 1px,transparent 1px) 0 0/42px 42px}.map-controls{position:absolute;right:10px;top:10px;z-index:3}.map-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--admin-border);background:var(--admin-surface);color:var(--admin-text)}.fake-marker{position:absolute;width:17px;height:17px;border-radius:50%;border:3px solid #fff;box-shadow:0 6px 14px rgba(15,23,42,.22);cursor:pointer}.fake-marker.request{background:#ef4444}.fake-marker.campaign{background:#22c55e}.fake-marker.warehouse{background:#3b82f6}.fake-marker.volunteer{background:#f59e0b}.map-tooltip-card{margin-top:10px;border:1px solid rgba(15,23,42,.1);border-radius:12px;background:var(--admin-surface);padding:10px 12px;font-size:12px;color:var(--admin-muted)}.map-filter{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}.map-filter button{font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--admin-border);background:var(--admin-surface);color:var(--admin-muted);font-weight:700;min-height:44px}.map-filter button.active{background:rgba(32,185,112,.14);border-color:rgba(32,185,112,.34);color:#0f7c4c}.map-filter button.inactive{opacity:.45}
+
+    .task-list{display:grid;gap:10px;margin-bottom:12px}.task-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;background:rgba(15,23,42,.04);font-size:13px;color:var(--admin-text);font-weight:700;position:relative;touch-action:pan-y}.task-item:hover{background:rgba(32,185,112,.08)}.task-main{display:grid;gap:3px}.task-item small{color:var(--admin-muted);font-weight:600}.task-chip{border-radius:999px;padding:4px 8px;font-size:11px;font-weight:800;white-space:nowrap}.chip-red{background:var(--danger-bg);color:#b91c1c}.chip-orange{background:var(--warning-light-bg);color:#b45309}.chip-green{background:var(--primary-light-bg);color:#0f7c4c}.chip-blue{background:var(--blue-bg);color:#1d4ed8}.task-actions{display:flex;align-items:center;gap:6px}.task-action-btn{width:32px;height:32px;border-radius:999px;background:var(--admin-surface);border:1px solid var(--admin-border);color:var(--admin-muted)}.task-swipe-hint{font-size:11px;color:var(--admin-muted);margin-bottom:8px}.cta-btn{width:100%;border-radius:12px;padding:12px 14px;color:#fff;background:linear-gradient(90deg,#16a34a,#22c55e);font-size:14px;font-weight:700;min-height:44px}.status-table{width:100%;border-collapse:collapse;font-size:13px}.status-table th,.status-table td{padding:10px 8px;border-bottom:1px solid rgba(15,23,42,.08);text-align:left}.status-table th{color:var(--admin-muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}.status-table tbody tr:hover{background:rgba(32,185,112,.06)}.severity{display:inline-block;border-radius:999px;padding:4px 8px;font-size:11px;font-weight:700}.sev-high{background:rgba(239,68,68,.16);color:#b91c1c}.sev-mid{background:rgba(245,158,11,.16);color:#b45309}.sev-low{background:rgba(34,197,94,.16);color:#15803d}.note-list{display:grid;gap:10px}.note-item{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid rgba(15,23,42,.08);border-radius:14px;background:var(--admin-surface)}.note-ico{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:rgba(37,99,235,.10);color:#1d4ed8;flex:0 0 34px}.note-item strong{display:block}.note-item small{display:block;color:var(--admin-muted);margin-top:2px;line-height:1.35}.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:700;border:1px solid rgba(15,23,42,.10);background:var(--admin-surface);color:var(--admin-muted)}.pill.ok{background:rgba(32,185,112,.14);border-color:rgba(32,185,112,.34);color:#0f7c4c}
+    .empty-state{display:grid;place-items:center;text-align:center;padding:24px;border:1px dashed var(--admin-border);border-radius:14px;background:rgba(32,185,112,.05)}
+    .empty-state .emoji{font-size:32px}
+    .skeleton{background:linear-gradient(110deg,rgba(148,163,184,.16) 8%,rgba(148,163,184,.28) 18%,rgba(148,163,184,.16) 33%);background-size:200% 100%;animation:shimmer 1.1s linear infinite}
+    .sk-line{height:12px;border-radius:8px}
+    .sk-block{height:110px;border-radius:12px}
+    @keyframes shimmer{to{background-position-x:-200%}}
+    .bottom-nav{display:none}
+
+    .mini-bar-list{display:grid;gap:10px}.mini-bar-item{display:grid;grid-template-columns:125px 1fr 80px;gap:10px;align-items:center;font-size:13px;color:var(--admin-muted)}.mini-bar-track{height:10px;background:rgba(15,23,42,.08);border-radius:999px;overflow:hidden}.mini-bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#22c55e,#16a34a)}.schedule-list{display:grid;gap:10px}.schedule-item{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid rgba(15,23,42,.08)}.schedule-item:last-child{border-bottom:0}.schedule-time{font-weight:900;color:#0f7c4c}.schedule-title{font-weight:800}.schedule-meta{font-size:12px;color:var(--admin-muted);margin-top:3px}.activity-table th:nth-child(1),.activity-table td:nth-child(1){width:74px;font-weight:800;color:#4b5563;white-space:nowrap}.activity-table th:nth-child(3),.activity-table td:nth-child(3){width:122px;white-space:nowrap}.badge{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:4px 8px;font-size:11px;font-weight:900}.badge-ok{background:var(--primary-light-bg);color:#0f7c4c}.badge-warn{background:var(--warning-light-bg);color:#b45309}.badge-info{background:var(--blue-bg);color:#1d4ed8}.badge-danger{background:var(--danger-bg);color:#b91c1c}.toast-area{position:fixed;right:18px;bottom:18px;z-index:90;display:grid;gap:10px}.toast{width:min(420px,calc(100vw - 36px));background:#132238;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 18px 45px rgba(15,23,42,.25)}.toast strong{display:block;margin-bottom:4px}.toast p{margin:0;color:#dbe6f3;font-size:13px;line-height:1.45}
+
+    @media(max-width:1100px){body{overflow-y:auto;overflow-x:hidden}.dashboard{grid-template-columns:1fr;height:auto;min-height:100dvh}.sidebar{min-height:auto;height:auto}.dashboard.sidebar-collapsed .sidebar{display:none}.content{overflow-y:visible}.aid-row.kpi{grid-template-columns:repeat(3,minmax(0,1fr))}.aid-col-8,.aid-col-7,.aid-col-6,.aid-col-5,.aid-col-4,.aid-col-12{grid-column:span 12}}
+    @media(max-width:768px){.app-header{height:auto;padding:10px 12px;flex-wrap:wrap}.brand{min-width:auto}.avatar-mini .who{display:none}.sidebar{display:none}.aid-row.kpi{grid-template-columns:1fr}.topbar{flex-direction:column;align-items:flex-start}.search-box{width:100%}.search-box input{width:100%}.toolbar{width:100%}.select-pill{width:100%;min-height:44px}.aid-filter-tabs{width:100%;justify-content:space-between}.mini-bar-item{grid-template-columns:1fr}.task-item{align-items:flex-start}.task-actions{width:100%;justify-content:flex-end}.content{padding:14px 14px 84px}.bottom-nav{display:grid;position:fixed;left:0;right:0;bottom:0;height:68px;background:var(--admin-surface);border-top:1px solid var(--admin-border);grid-template-columns:repeat(4,1fr);z-index:99}.bottom-nav button{background:transparent;color:var(--admin-muted);display:grid;place-items:center;gap:2px;font-size:11px;font-weight:700}.bottom-nav button i{font-size:16px}.bottom-nav button.active{color:var(--primary-color)}}
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-logo">TR</div>
+      <div class="brand-name">TiNi Relief</div>
+    </div>
+    <div class="header-center">
+      <div class="header-meta" id="todayText">Volunteer Dashboard</div>
+      <div class="header-greeting">Chào mừng quay trở lại, hôm nay hãy ưu tiên các nhiệm vụ khẩn và cập nhật báo cáo đúng hạn</div>
+    </div>
+    <div class="header-right">
+      <button type="button" class="icon-btn" aria-label="Thông báo" id="notifBtn"><i class="fa-solid fa-bell"></i></button>
+      <div class="notif-panel" id="notifPanel">
+        <div class="notif-item unread"><strong>YC-021 cần cập nhật ghi chú an toàn</strong><small>2 phút trước</small></div>
+        <div class="notif-item unread"><strong>TN-014 thiếu ảnh biên nhận</strong><small>10 phút trước</small></div>
+        <div class="notif-item read"><strong>Bạn đã hoàn thành GH-01</strong><small>1 giờ trước</small></div>
+      </div>
+      <button type="button" class="icon-btn" aria-label="Cài đặt nhanh"><i class="fa-solid fa-gear"></i></button>
+      <button type="button" class="icon-btn" aria-label="Dark mode" id="darkModeBtn"><i class="fa-solid fa-moon"></i></button>
+      <button type="button" class="avatar-mini" aria-label="Tài khoản">
+        <span class="pic">A</span>
+        <span class="who"><span class="name">Nguyễn Minh An</span><span class="role">VOLUNTEER · VERIFIED</span></span>
+        <i class="fa-solid fa-chevron-down"></i>
+      </button>
+    </div>
+  </header>
+
+  <div class="dashboard shell" id="dashboardShell">
+    <aside class="sidebar" id="dashboardSidebar">
+      <div class="menu-tools"><button type="button" class="hamburger-btn" id="sidebarToggleBtn" aria-label="Toggle menu" aria-expanded="true"><i class="fa-solid fa-bars"></i><span class="menu-text">Menu</span></button></div>
+      <ul class="menu">
+        <li><a href="#" class="active"><i class="fa-solid fa-gauge-high fa-fw"></i><span class="menu-text">Tổng quan</span></a></li>
+        <li><a href="#"><i class="fa-solid fa-list-check fa-fw"></i><span class="menu-text">Nhiệm vụ của tôi</span></a></li>
+        <li><a href="#"><i class="fa-solid fa-clipboard-check fa-fw"></i><span class="menu-text">Yêu cầu cần xác minh</span></a></li>
+        <li><a href="#"><i class="fa-solid fa-box-open fa-fw"></i><span class="menu-text">Tiếp nhận hàng</span></a></li>
+        <li><a href="#"><i class="fa-solid fa-file-lines fa-fw"></i><span class="menu-text">Báo cáo hiện trường</span></a></li>
+        <li><a href="#"><i class="fa-solid fa-map-location-dot fa-fw"></i><span class="menu-text">Bản đồ nhiệm vụ</span></a></li>
+        <li><a href="#"><i class="fa-solid fa-calendar-days fa-fw"></i><span class="menu-text">Lịch phân công</span></a></li>
+        <li class="logout-item"><a href="#"><i class="fa-solid fa-right-from-bracket fa-fw"></i><span class="menu-text">Đăng xuất</span></a></li>
+      </ul>
+    </aside>
+
+    <main class="content">
+      <div class="topbar">
+        <div>
+          <h2>Tổng quan tác nghiệp</h2>
+          <p>Tối ưu thao tác nhanh cho tình nguyện viên tuyến đầu</p>
+        </div>
+        <div class="toolbar">
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input id="taskSearch" type="text" placeholder="Tìm theo mã, địa điểm, nội dung..." oninput="filterTasks()">
+          </div>
+          <select id="taskFilter" class="select-pill" onchange="filterTasks()">
+            <option value="all">Tất cả nhiệm vụ</option>
+            <option value="today">Trong hôm nay</option>
+            <option value="urgent">Khẩn/SOS</option>
+            <option value="pending">Chưa hoàn thành</option>
+          </select>
+        </div>
+      </div>
+      <div class="aid-dashboard">
+        <section class="aid-row kpi">
+          <article class="kpi-card kpi-tasks" onclick="setTaskFilter('today')"><i class="fa-solid fa-calendar-day"></i><div class="kpi-label">Nhiệm vụ hôm nay</div><div class="kpi-value" id="kpiToday">6</div></article>
+          <article class="kpi-card kpi-verify" onclick="setTaskFilter('urgent')"><i class="fa-solid fa-triangle-exclamation"></i><div class="kpi-label">Xác minh khẩn</div><div class="kpi-value" id="kpiUrgent">2</div></article>
+          <article class="kpi-card kpi-receive"><i class="fa-solid fa-box-open"></i><div class="kpi-label">Phiếu tiếp nhận</div><div class="kpi-value">4</div></article>
+          <article class="kpi-card kpi-overdue" onclick="setTaskFilter('pending')"><i class="fa-solid fa-clock"></i><div class="kpi-label">Quá hạn</div><div class="kpi-value" id="kpiOverdue">1</div></article>
+          <article class="kpi-card kpi-score"><i class="fa-solid fa-star"></i><div class="kpi-label">Điểm hoàn thành</div><div class="kpi-value">92%</div></article>
+        </section>
+
+        <section class="aid-row two-col-8-4">
+          <article class="aid-card aid-col-8">
+            <div class="aid-card-header">
+              <div class="aid-title">Tiến độ nhiệm vụ trong tuần</div>
+              <div class="aid-filter-tabs"><button class="active" type="button" onclick="setChartRange(this,'week')">7 ngày</button><button type="button" onclick="setChartRange(this,'month')">30 ngày</button><button type="button" onclick="setChartRange(this,'campaign')">Theo chiến dịch</button></div>
+            </div>
+            <div class="line-chart">
+              <svg viewBox="0 0 1000 260" preserveAspectRatio="none" aria-label="Biểu đồ tiến độ Volunteer">
+                <rect x="0" y="0" width="1000" height="260" fill="#ffffff" />
+                <g stroke="#d7dee8" stroke-width="1">
+                  <line x1="80" y1="40" x2="910" y2="40"/><line x1="80" y1="80" x2="910" y2="80"/><line x1="80" y1="120" x2="910" y2="120"/><line x1="80" y1="160" x2="910" y2="160"/><line x1="80" y1="200" x2="910" y2="200"/>
+                </g>
+                <g fill="#4472c4" id="chartBars"><rect x="132" y="150" width="46" height="60"/><rect x="262" y="120" width="46" height="90"/><rect x="392" y="170" width="46" height="40"/><rect x="522" y="90" width="46" height="120"/><rect x="652" y="112" width="46" height="98"/><rect x="782" y="70" width="46" height="140"/></g>
+                <polyline id="chartLine" fill="none" stroke="#ed7d31" stroke-width="5" points="155,170 285,142 415,176 545,102 675,118 805,82" />
+                <g fill="#6b7280" font-size="12" text-anchor="middle"><text x="155" y="238">T2</text><text x="285" y="238">T3</text><text x="415" y="238">T4</text><text x="545" y="238">T5</text><text x="675" y="238">T6</text><text x="805" y="238">T7</text></g>
+              </svg>
+            </div>
+            <div class="chart-legend"><span><i class="legend-dot" style="background:#4472c4"></i>Nhiệm vụ hoàn tất</span><span><i class="legend-dot" style="background:#ed7d31"></i>Báo cáo đã gửi</span></div>
+          </article>
+
+          <article class="aid-card aid-col-4">
+            <div class="aid-card-header"><div class="aid-title">Cơ cấu nhiệm vụ</div><small class="aid-sub">Trong tuần này</small></div>
+            <div class="donut-wrap"><div class="donut" data-center="18\A Nhiệm vụ"></div><div class="legend"><div class="legend-row"><span><i class="legend-dot" style="background:#22c55e"></i>Xác minh</span><strong>45%</strong></div><div class="legend-row"><span><i class="legend-dot" style="background:#f59e0b"></i>Tiếp nhận</span><strong>25%</strong></div><div class="legend-row"><span><i class="legend-dot" style="background:#3b82f6"></i>Vận chuyển</span><strong>20%</strong></div><div class="legend-row"><span><i class="legend-dot" style="background:#9ca3af"></i>Báo cáo khác</span><strong>10%</strong></div></div></div>
+          </article>
+        </section>
+
+        <section class="aid-row two-col-6-6">
+          <article class="aid-card aid-col-12">
+            <div class="aid-card-header"><div class="aid-title">Bản đồ nhiệm vụ được giao</div><small class="aid-sub">Chỉ hiển thị phạm vi của Volunteer</small></div>
+            <div class="map-canvas" id="volunteerMap">
+              <div class="map-controls"><button class="map-btn" type="button" title="Vị trí của tôi" onclick="showMyLocation()"><i class="fa-solid fa-location-crosshairs"></i></button></div>
+              <span class="fake-marker request" data-layer="verify" style="left:48%;top:42%" onclick="showMapInfo('YC-2604-017','Hộ cần hỗ trợ sau ngập sâu · Thuận Hóa · cần xác minh hôm nay')"></span>
+              <span class="fake-marker request" data-layer="verify" style="left:56%;top:32%" onclick="showMapInfo('YC-2604-021','Điểm sạt lở Hương Long · SOS · không đi một mình')"></span>
+              <span class="fake-marker warehouse" data-layer="receipt" style="left:43%;top:57%" onclick="showMapInfo('ĐTK Thuận Hóa','Điểm tập kết · 4 phiếu tiếp nhận trong hôm nay')"></span>
+              <span class="fake-marker campaign" data-layer="campaign" style="left:65%;top:48%" onclick="showMapInfo('CD-06','Chiến dịch hỗ trợ nước sạch Phú Vang · đang vận hành')"></span>
+              <span class="fake-marker volunteer" data-layer="delivery" style="left:36%;top:39%" onclick="showMapInfo('Chuyến GH-02','Vận chuyển bạt và nước sạch · giao trước 16:30')"></span>
+            </div>
+            <div class="map-filter"><button class="active" data-layer="verify" onclick="toggleLayer(this)">Xác minh</button><button class="active" data-layer="receipt" onclick="toggleLayer(this)">Tiếp nhận</button><button class="active" data-layer="delivery" onclick="toggleLayer(this)">Vận chuyển</button><button class="active" data-layer="campaign" onclick="toggleLayer(this)">Chiến dịch</button></div>
+            <div id="mapInfoCard" class="map-tooltip-card">Chọn một marker để xem nhiệm vụ, địa điểm, mức ưu tiên và ghi chú an toàn.</div>
+          </article>
+        </section>
+
+        <section class="aid-row two-col-6-6">
+          <article class="aid-card aid-col-6">
+            <div class="aid-card-header"><div class="aid-title">Việc cần xử lý hôm nay</div><small class="aid-sub">Ưu tiên theo deadline</small></div>
+            <div class="task-swipe-hint">Mẹo mobile: vuốt trái để hoàn thành, vuốt phải để gọi điện.</div>
+            <div class="task-list" id="taskList"></div>
+            <button class="cta-btn" type="button" onclick="openNextTask()">Mở nhiệm vụ ưu tiên</button>
+          </article>
+
+          <article class="aid-card aid-col-6">
+            <div class="aid-card-header"><div class="aid-title">Nhiệm vụ xác minh gần đây</div><small class="aid-sub">Không có quyền duyệt cuối cùng</small></div>
+            <table class="status-table">
+              <thead><tr><th>Mã</th><th>Yêu cầu</th><th>Mức độ</th><th>Trạng thái</th></tr></thead>
+              <tbody>
+                <tr><td>YC-017</td><td>Hộ gia đình sau ngập sâu</td><td><span class="severity sev-mid">Cao</span></td><td><span class="badge badge-warn">Chờ báo cáo</span></td></tr>
+                <tr><td>YC-021</td><td>Sạt lở ven sông Hương Long</td><td><span class="severity sev-high">SOS</span></td><td><span class="badge badge-warn">Đã nhận</span></td></tr>
+                <tr><td>YC-013</td><td>Nhu cầu thuốc người cao tuổi</td><td><span class="severity sev-mid">Vừa</span></td><td><span class="badge badge-info">Cần bổ sung</span></td></tr>
+                <tr><td>YC-009</td><td>Nước sạch điểm trường</td><td><span class="severity sev-low">Thấp</span></td><td><span class="badge badge-ok">Đã gửi</span></td></tr>
+              </tbody>
+            </table>
+          </article>
+        </section>
+
+        <section class="aid-row two-col-6-6">
+          <article class="aid-card aid-col-6">
+            <div class="aid-card-header"><div class="aid-title">Nhắc việc từ Admin</div><small class="aid-sub">Cần phản hồi</small></div>
+            <div class="note-list">
+              <div class="note-item"><div class="note-ico"><i class="fa-solid fa-circle-exclamation"></i></div><div><strong>YC-013 cần bổ sung ảnh đơn thuốc</strong><small>Hạn 17:00 hôm nay · ưu tiên gọi lại người gửi để xin ảnh rõ nét.</small></div></div>
+              <div class="note-item"><div class="note-ico"><i class="fa-solid fa-file-circle-check"></i></div><div><strong>YC-021: thêm ghi chú an toàn</strong><small>Không đi một mình ở khu vực sạt lở · nên đi cùng đầu mối tổ dân phố.</small></div></div>
+              <div class="note-item"><div class="note-ico"><i class="fa-solid fa-camera"></i></div><div><strong>TN-014 thiếu ảnh biên nhận</strong><small>Chụp lại ảnh biên nhận và cập nhật trước khi kết thúc ca.</small></div></div>
+            </div>
+          </article>
+
+          <article class="aid-card aid-col-6">
+            <div class="aid-card-header"><div class="aid-title">Trạng thái tác nghiệp</div><small class="aid-sub">Hôm nay</small></div>
+            <div class="task-item" style="background:#fff;border:1px solid rgba(15,23,42,.08)">
+              <div class="task-main"><strong>Khu vực phụ trách</strong><small>Thuận Hóa · Phú Xuân</small></div>
+              <span class="pill ok"><i class="fa-solid fa-circle"></i> Sẵn sàng</span>
+            </div>
+            <div class="task-item" style="background:#fff;border:1px solid rgba(15,23,42,.08)">
+              <div class="task-main"><strong>Thiết bị</strong><small>GPS, pin dự phòng, áo mưa, bộ sơ cứu</small></div>
+              <span class="pill"><i class="fa-solid fa-list-check"></i> Checklist</span>
+            </div>
+            <div class="task-item" style="background:#fff;border:1px solid rgba(15,23,42,.08)">
+              <div class="task-main"><strong>Liên hệ khẩn</strong><small>Đầu mối địa phương + Admin điều phối</small></div>
+              <span class="pill"><i class="fa-solid fa-phone"></i> Sẵn</span>
+            </div>
+          </article>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast-area" id="toastArea" aria-live="polite"></div>
+  <nav class="bottom-nav" aria-label="Điều hướng nhanh">
+    <button class="active" type="button"><i class="fa-solid fa-gauge-high"></i><span>Tổng quan</span></button>
+    <button type="button"><i class="fa-solid fa-list-check"></i><span>Nhiệm vụ</span></button>
+    <button type="button"><i class="fa-solid fa-location-dot"></i><span>Bản đồ</span></button>
+    <button type="button" onclick="toast('Mở nhanh', 'Đang mở camera để quét QR')"><i class="fa-solid fa-camera"></i><span>Quét QR</span></button>
+  </nav>
+
+  <script>
+    const demoTasks = [
+      { id:'YC-017', title:'Xác minh hộ gia đình sau ngập sâu', meta:'Thuận Hóa · hạn 17:00', type:'urgent', status:'pending', chip:'Khẩn', chipClass:'chip-orange' },
+      { id:'YC-021', title:'Kiểm tra điểm sạt lở ven sông', meta:'Hương Long · đi cùng đầu mối địa phương', type:'urgent', status:'pending', chip:'SOS', chipClass:'chip-red' },
+      { id:'TN-014', title:'Tiếp nhận 80 thùng nước sạch', meta:'ĐTK Thuận Hóa · cần biên nhận ảnh', type:'today', status:'pending', chip:'Tiếp nhận', chipClass:'chip-green' },
+      { id:'GH-02', title:'Bàn giao bạt che mưa cho Phú Vang', meta:'Chuyến giao 16:30 · cần cập nhật ảnh', type:'today', status:'pending', chip:'Vận chuyển', chipClass:'chip-blue' },
+      { id:'BC-009', title:'Bổ sung báo cáo thuốc người cao tuổi', meta:'Admin yêu cầu thêm ảnh đơn thuốc', type:'today', status:'pending', chip:'Bổ sung', chipClass:'chip-orange' },
+      { id:'HT-03', title:'Bàn giao máy bơm hoàn trả', meta:'Kho trung tâm · kiểm tra tình trạng', type:'today', status:'done', chip:'Tài sản', chipClass:'chip-blue' }
+    ];
+
+    function init() {
+      const shell = document.getElementById('dashboardShell');
+      const btn = document.getElementById('sidebarToggleBtn');
+      btn.addEventListener('click', () => {
+        const collapsed = shell.classList.toggle('sidebar-collapsed');
+        btn.setAttribute('aria-expanded', String(!collapsed));
+      });
+      document.getElementById('todayText').textContent = new Date().toLocaleDateString('vi-VN', { weekday:'long', day:'2-digit', month:'2-digit', year:'numeric' });
+      bindHeaderActions();
+      renderSkeleton('taskList', 3);
+      setTimeout(() => renderTasks(demoTasks), 600);
+      updateKpi();
+      showMapSkeleton();
+    }
+    function bindHeaderActions() {
+      const notifBtn = document.getElementById('notifBtn');
+      const notifPanel = document.getElementById('notifPanel');
+      notifBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        notifPanel.classList.toggle('open');
+      });
+      document.addEventListener('click', () => notifPanel.classList.remove('open'));
+      document.getElementById('darkModeBtn').addEventListener('click', () => {
+        document.body.classList.toggle('dark');
+      });
+    }
+    function renderSkeleton(targetId, count) {
+      const el = document.getElementById(targetId);
+      el.innerHTML = Array.from({ length: count }).map(() => `
+        <div class="task-item">
+          <div class="task-main" style="width:100%">
+            <div class="sk-line skeleton" style="width:62%"></div>
+            <div class="sk-line skeleton" style="width:88%"></div>
+          </div>
+        </div>`).join('');
+    }
+    function showMapSkeleton() {
+      const map = document.getElementById('volunteerMap');
+      const old = map.innerHTML;
+      map.innerHTML = '<div class="sk-block skeleton" style="margin:14px"></div>';
+      setTimeout(() => { map.innerHTML = old; }, 550);
+    }
+
+    function updateKpi() {
+      document.getElementById('kpiToday').textContent = demoTasks.filter(t => t.type === 'today' || t.type === 'urgent').length;
+      document.getElementById('kpiUrgent').textContent = demoTasks.filter(t => t.type === 'urgent').length;
+      const overdue = demoTasks.filter(t => t.status !== 'done' && /hạn\s+\d{1,2}:\d{2}/i.test(t.meta)).slice(0, 1).length;
+      const el = document.getElementById('kpiOverdue');
+      if (el) el.textContent = String(overdue || 1);
+    }
+
+    function renderTasks(tasks) {
+      const list = document.getElementById('taskList');
+      if (!tasks.length) {
+        list.innerHTML = '<div class="empty-state"><div class="emoji">☕</div><strong>Tuyệt vời, bạn đã hoàn thành hết việc hôm nay!</strong><small>Hãy nghỉ một chút rồi tiếp tục theo dõi thông báo mới.</small></div>';
+        return;
+      }
+      list.innerHTML = tasks.map(t => `
+        <div class="task-item" data-task-id="${t.id}" onclick="toast('Mở nhiệm vụ ${t.id}', '${t.title}')">
+          <div class="task-main"><strong>${t.title}</strong><small>${t.id} · ${t.meta}</small></div>
+          <div class="task-actions">
+            <span class="task-chip ${t.chipClass}">${t.chip}</span>
+            <button class="task-action-btn" type="button" onclick="event.stopPropagation();taskCall('${t.id}')"><i class="fa-solid fa-phone"></i></button>
+            <button class="task-action-btn" type="button" onclick="event.stopPropagation();taskRoute('${t.id}')"><i class="fa-solid fa-location-arrow"></i></button>
+            <button class="task-action-btn" type="button" onclick="event.stopPropagation();taskDone('${t.id}')"><i class="fa-solid fa-check"></i></button>
+          </div>
+        </div>
+      `).join('');
+      enableSwipeActions();
+    }
+    function enableSwipeActions() {
+      if (window.innerWidth > 768) return;
+      document.querySelectorAll('.task-item').forEach(item => {
+        let startX = 0;
+        item.addEventListener('touchstart', (e) => { startX = e.changedTouches[0].screenX; }, { passive:true });
+        item.addEventListener('touchend', (e) => {
+          const dx = e.changedTouches[0].screenX - startX;
+          const taskId = item.dataset.taskId;
+          if (!taskId) return;
+          if (dx <= -65) taskDone(taskId);
+          if (dx >= 65) taskCall(taskId);
+        }, { passive:true });
+      });
+    }
+
+    function filterTasks() {
+      const q = document.getElementById('taskSearch').value.trim().toLowerCase();
+      const mode = document.getElementById('taskFilter').value;
+      let rows = demoTasks.filter(t => !q || [t.id, t.title, t.meta, t.chip].join(' ').toLowerCase().includes(q));
+      if (mode === 'urgent') rows = rows.filter(t => t.type === 'urgent');
+      if (mode === 'today') rows = rows.filter(t => t.type === 'today' || t.type === 'urgent');
+      if (mode === 'pending') rows = rows.filter(t => t.status !== 'done');
+      renderTasks(rows);
+    }
+
+    function setTaskFilter(mode) {
+      document.getElementById('taskFilter').value = mode;
+      filterTasks();
+      toast('Đã lọc nhiệm vụ', mode === 'urgent' ? 'Đang hiển thị nhiệm vụ khẩn.' : 'Đang hiển thị nhiệm vụ hôm nay.');
+    }
+    function taskCall(taskId) { toast('Gọi điện', 'Đang liên hệ người yêu cầu của nhiệm vụ ' + taskId); }
+    function taskRoute(taskId) { toast('Chỉ đường', 'Mở chỉ đường nhanh cho nhiệm vụ ' + taskId); }
+    function taskDone(taskId) { toast('Đã hoàn thành', 'Đã ghi nhận hoàn thành nhiệm vụ ' + taskId); }
+
+    function openNextTask() {
+      const urgent = demoTasks.find(t => t.type === 'urgent' && t.status !== 'done') || demoTasks.find(t => t.status !== 'done');
+      if (urgent) toast('Nhiệm vụ ưu tiên', urgent.id + ' · ' + urgent.title);
+    }
+
+    function resetDemo() {
+      document.getElementById('taskSearch').value = '';
+      document.getElementById('taskFilter').value = 'all';
+      renderTasks(demoTasks);
+      toast('Đã nạp lại dashboard', 'Dữ liệu mẫu đã được khôi phục.');
+    }
+
+    function setChartRange(button, range) {
+      button.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      button.classList.add('active');
+      toast('Đổi khoảng thời gian', range === 'week' ? 'Đang xem 7 ngày gần nhất.' : range === 'month' ? 'Đang xem 30 ngày gần nhất.' : 'Đang xem theo chiến dịch.');
+    }
+
+    function toggleLayer(button) {
+      const layer = button.dataset.layer;
+      const active = button.classList.toggle('active');
+      button.classList.toggle('inactive', !active);
+      document.querySelectorAll(`.fake-marker[data-layer="${layer}"]`).forEach(marker => marker.style.display = active ? 'block' : 'none');
+    }
+
+    function showMapInfo(title, text) {
+      const mapQuery = encodeURIComponent(title + ' cuu tro');
+      document.getElementById('mapInfoCard').innerHTML = `<strong>${title}</strong><br>${text}<br><br><a href="https://www.google.com/maps/search/?api=1&query=${mapQuery}" target="_blank" rel="noopener">Mở trong Google Maps</a>`;
+    }
+    function showMyLocation() {
+      toast('Vị trí của tôi', 'Đã định vị, bạn cách điểm gần nhất khoảng 1.2km.');
+    }
+
+    function toast(title, message) {
+      const area = document.getElementById('toastArea');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.innerHTML = `<strong>${title}</strong><p>${message}</p>`;
+      area.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        el.style.transition = '.18s ease';
+        setTimeout(() => el.remove(), 220);
+      }, 3000);
+    }
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,6 +1,10 @@
+import { useNavigate } from 'react-router-dom'
+
 import '../../assets/styles/landing/CtaBanner.css'
 
 function CtaBanner() {
+  const navigate = useNavigate()
+
   return (
     <div id="join" className="t3-cta-banner" data-aos="zoom-in" data-aos-offset="-100">
       <div className="t3-cta-text">
@@ -19,7 +23,11 @@ function CtaBanner() {
           alt="Tình nguyện viên"
         />
         <div className="t3-cta-btn-wrap">
-          <button className="t3-btn t3-btn-orange t3-cta-btn" type="button">
+          <button
+            className="t3-btn t3-btn-orange t3-cta-btn"
+            type="button"
+            onClick={() => navigate('/volunteer/register')}
+          >
             ĐĂNG KÝ NGAY
           </button>
         </div>

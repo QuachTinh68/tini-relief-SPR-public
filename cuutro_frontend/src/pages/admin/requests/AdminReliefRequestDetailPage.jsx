@@ -110,7 +110,7 @@ export default function AdminReliefRequestDetailPage() {
       await queryClient.invalidateQueries({ queryKey: queryKeys.admin.campaignsKpi() })
       await queryClient.invalidateQueries({ queryKey: ['admin', 'campaigns', 'list'] })
       const cid = data?.campaignId
-      if (cid) navigate(`/campaigns/${cid}`)
+      if (cid) navigate(`/admin/campaigns/${cid}`)
     },
     onError: (e) =>
       window.alert(resolveClientErrorMessage(e, 'Không thể tạo chiến dịch từ yêu cầu. Vui lòng thử lại.')),

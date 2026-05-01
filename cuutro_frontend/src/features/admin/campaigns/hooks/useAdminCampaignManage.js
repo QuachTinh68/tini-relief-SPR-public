@@ -5,9 +5,16 @@ import { queryKeys } from '../../../common/queryKeys'
 import { resolveClientErrorMessage } from '../../../common/utils/apiError'
 import {
   fetchAdminCampaignDetail,
+  fetchAdminCampaignCategoryOptions,
+  fetchAdminCampaignNeeds,
+  createAdminCampaignNeed,
+  patchAdminCampaignNeed,
+  deleteAdminCampaignNeed,
   patchAdminCampaign,
+  deleteAdminCampaign,
   postCampaignOpenNotification,
   postOpenCampaign,
+  setAdminCampaignPrimaryCategory,
   uploadCampaignCover,
   clearCampaignCover,
   linkCampaignStagingPoint,
@@ -26,6 +33,8 @@ export default function useAdminCampaignManage(campaignId) {
     name: '',
     description: '',
     publicSlug: '',
+    status: '',
+    statusPatch: '',
     fundraisingStartLocal: '',
     fundraisingEndLocal: '',
   })
@@ -36,6 +45,18 @@ export default function useAdminCampaignManage(campaignId) {
     queryFn: () => fetchAdminCampaignDetail(campaignId),
   })
 
+  const needsQuery = useQuery({
+    queryKey: ['admin', 'campaigns', String(campaignId || ''), 'needs'],
+    enabled: Boolean(campaignId),
+    queryFn: () => fetchAdminCampaignNeeds(campaignId),
+  })
+
+  const categoryOptionsQuery = useQuery({
+    queryKey: ['admin', 'campaigns', 'lookup', 'categories'],
+    queryFn: fetchAdminCampaignCategoryOptions,
+    staleTime: 60000,
+  })
+
   useEffect(() => {
     const c = q.data?.campaign
     if (!c) return
@@ -43,6 +64,8 @@ export default function useAdminCampaignManage(campaignId) {
       name: c.name || '',
       description: c.description || '',
       publicSlug: c.publicSlug || '',
+      status: c.status || '',
+      statusPatch: '',
       fundraisingStartLocal: instantToDatetimeLocal(c.fundraisingStartAt),
       fundraisingEndLocal: instantToDatetimeLocal(c.fundraisingEndAt),
     })
@@ -98,15 +121,68 @@ export default function useAdminCampaignManage(campaignId) {
     },
   })
 
+  const setPrimaryCategoryMut = useMutation({
+    mutationFn: (categoryId) => setAdminCampaignPrimaryCategory(campaignId, categoryId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.campaignManageDetail(campaignId) })
+    },
+  })
+
+  const deleteCampaignMut = useMutation({
+    mutationFn: () => deleteAdminCampaign(campaignId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'campaigns'] })
+    },
+  })
+
+  const createNeedMut = useMutation({
+    mutationFn: (body) => createAdminCampaignNeed(campaignId, body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'campaigns', String(campaignId || ''), 'needs'] })
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.campaignManageDetail(campaignId) })
+    },
+  })
+
+  const updateNeedMut = useMutation({
+    mutationFn: ({ needId, body }) => patchAdminCampaignNeed(campaignId, needId, body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'campaigns', String(campaignId || ''), 'needs'] })
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.campaignManageDetail(campaignId) })
+    },
+  })
+
+  const deleteNeedMut = useMutation({
+    mutationFn: (needId) => deleteAdminCampaignNeed(campaignId, needId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'campaigns', String(campaignId || ''), 'needs'] })
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.campaignManageDetail(campaignId) })
+    },
+  })
+
+  const allowedStatusPatch = useMemo(() => new Set(['READY', 'FUNDRAISING_CLOSED', 'CLOSED']), [])
+
   const save = useCallback(() => {
+    const statusPatch = String(form.statusPatch || '').trim().toUpperCase()
     return patchMut.mutateAsync({
       name: form.name,
       description: form.description,
       publicSlug: form.publicSlug,
+      status: allowedStatusPatch.has(statusPatch) ? statusPatch : null,
       fundraisingStartAt: datetimeLocalToInstantString(form.fundraisingStartLocal),
       fundraisingEndAt: datetimeLocalToInstantString(form.fundraisingEndLocal),
     })
-  }, [patchMut, form])
+  }, [patchMut, form, allowedStatusPatch])
+
+  const patchStatus = useCallback(
+    (nextStatus) => {
+      const s = String(nextStatus || '').trim().toUpperCase()
+      if (!allowedStatusPatch.has(s)) {
+        return Promise.reject(new Error('Trạng thái không hợp lệ.'))
+      }
+      return patchMut.mutateAsync({ status: s })
+    },
+    [patchMut, allowedStatusPatch]
+  )
 
   const detail = q.data
   const checklist = detail?.checklist
@@ -128,8 +204,12 @@ export default function useAdminCampaignManage(campaignId) {
     form,
     setForm,
     save,
+    patchStatus,
     saving: patchMut.isPending,
     saveError: patchMut.isError ? resolveClientErrorMessage(patchMut.error, 'Không lưu được.') : '',
+    deleteCampaign: () => deleteCampaignMut.mutateAsync(),
+    deletingCampaign: deleteCampaignMut.isPending,
+    deleteCampaignError: deleteCampaignMut.isError ? resolveClientErrorMessage(deleteCampaignMut.error, 'Không xóa được chiến dịch.') : '',
     openCampaign: () => openMut.mutateAsync(),
     opening: openMut.isPending,
     openError: openMut.isError ? resolveClientErrorMessage(openMut.error, 'Không mở được chiến dịch.') : '',
@@ -151,5 +231,25 @@ export default function useAdminCampaignManage(campaignId) {
     checklist,
     status,
     defaultWizardSubject,
+    categoryOptions: Array.isArray(categoryOptionsQuery.data) ? categoryOptionsQuery.data : [],
+    settingPrimaryCategory: setPrimaryCategoryMut.isPending,
+    setPrimaryCategoryError: setPrimaryCategoryMut.isError ? resolveClientErrorMessage(setPrimaryCategoryMut.error, 'Không cập nhật được danh mục.') : '',
+    setPrimaryCategory: (categoryId) => setPrimaryCategoryMut.mutateAsync(categoryId),
+
+    needs: Array.isArray(needsQuery.data) ? needsQuery.data : [],
+    needsLoading: needsQuery.isPending,
+    needsError: needsQuery.isError ? resolveClientErrorMessage(needsQuery.error, 'Không tải được danh sách nhu cầu.') : '',
+
+    createNeed: (body) => createNeedMut.mutateAsync(body),
+    creatingNeed: createNeedMut.isPending,
+    createNeedError: createNeedMut.isError ? resolveClientErrorMessage(createNeedMut.error, 'Không thêm được nhu cầu.') : '',
+
+    updateNeed: (needId, body) => updateNeedMut.mutateAsync({ needId, body }),
+    updatingNeed: updateNeedMut.isPending,
+    updateNeedError: updateNeedMut.isError ? resolveClientErrorMessage(updateNeedMut.error, 'Không cập nhật được nhu cầu.') : '',
+
+    deleteNeed: (needId) => deleteNeedMut.mutateAsync(needId),
+    deletingNeed: deleteNeedMut.isPending,
+    deleteNeedError: deleteNeedMut.isError ? resolveClientErrorMessage(deleteNeedMut.error, 'Không xóa được nhu cầu.') : '',
   }
 }

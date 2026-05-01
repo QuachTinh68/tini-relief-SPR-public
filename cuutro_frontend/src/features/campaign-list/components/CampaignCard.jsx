@@ -17,8 +17,6 @@ function statusChipClass(statusCode) {
 function CampaignCard({ campaign }) {
   const progress = getProgress(campaign.received, campaign.requested)
   const hasImage = Boolean(campaign.image)
-  const hasUrgency = typeof campaign.urgency === 'string' && campaign.urgency.trim().length > 0
-  const hasStatus = typeof campaign.status === 'string' && campaign.status.trim().length > 0
 
   const detailPath = `/campaigns/${campaign.id}`
 
@@ -32,14 +30,7 @@ function CampaignCard({ campaign }) {
         className={`cl-campaign-image ${hasImage ? '' : 'cl-campaign-image--placeholder'}`.trim()}
         style={hasImage ? { backgroundImage: `url(${campaign.image})` } : undefined}
       >
-        <div className="cl-overlay-row">
-          {hasStatus ? (
-            <span className={statusChipClass(campaign.statusCode)}>{campaign.status}</span>
-          ) : (
-            <span />
-          )}
-          {hasUrgency ? <span className="cl-urgency-chip">Mức ưu tiên: {campaign.urgency}</span> : null}
-        </div>
+        <div className="cl-overlay-row" />
       </div>
 
       <div className="cl-campaign-body">

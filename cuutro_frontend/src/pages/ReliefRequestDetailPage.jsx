@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 
-import logo from '../assets/images/logos/logo_KL_tn.png'
+import logo from '../assets/images/logos/logo.png'
 import Footer from '../components/landing/Footer'
 import FloatingNavbar from '../components/shared/FloatingNavbar'
 import { fetchRequestHistoryDetail } from '../features/request-history/api/requestHistoryApi'

@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TiNi Relief - Xem thông tin cá nhân Volunteer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    :root{
+      --primary-color:#20B970;--primary-dark:#15803d;--primary-light-bg:rgba(32,185,112,.15);
+      --warning:#FF7B38;--warning-bg:rgba(255,123,56,.15);--danger:#dc2626;--danger-bg:rgba(220,38,38,.13);
+      --blue:#2563eb;--blue-bg:rgba(37,99,235,.13);--purple:#7c3aed;--purple-bg:rgba(124,58,237,.13);
+      --cyan:#0891b2;--cyan-bg:rgba(8,145,178,.13);--amber:#f59e0b;--amber-bg:rgba(245,158,11,.15);
+      --text-dark:#333;--text-gray:#6c757d;--text-muted:#8898aa;--bg-light:#f4f6f9;--surface:#fff;
+      --border:rgba(51,51,51,.12);--shadow:0 10px 26px rgba(51,51,51,.06);--shadow-lg:0 22px 70px rgba(15,23,42,.16);
+      --header-height:88px;--radius:18px;--font:'Inter','Segoe UI',system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}html,body{min-height:100%}body{font-family:var(--font);background:var(--bg-light);color:var(--text-dark)}button,input,textarea{font:inherit}button{border:0;cursor:pointer}a{text-decoration:none;color:inherit}:focus-visible{outline:0;box-shadow:0 0 0 4px rgba(32,185,112,.18)!important;border-color:rgba(32,185,112,.45)!important}.hidden{display:none!important}
+    .app-header{height:var(--header-height);background:rgba(255,255,255,.96);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 22px;gap:16px;position:sticky;top:0;z-index:20;backdrop-filter:blur(14px)}.brand{display:flex;align-items:center;gap:10px;min-width:248px}.brand-mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--primary-color),#22c55e);color:#fff;display:grid;place-items:center;font-weight:900;box-shadow:0 12px 24px rgba(32,185,112,.22)}.brand-name{font-weight:900;color:var(--primary-color);letter-spacing:.01em}.header-center{flex:1;min-width:0}.header-meta{font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.header-greeting{font-size:13px;color:var(--text-dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}.header-right{display:flex;gap:10px;align-items:center}.icon-btn{width:42px;height:42px;border-radius:50%;background:rgba(6,6,32,.04);color:var(--text-dark);display:grid;place-items:center}.icon-btn:hover{background:rgba(32,185,112,.14)}.avatar-mini{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:999px;border:1px solid var(--border);background:#fff}.avatar-mini .pic{width:34px;height:34px;border-radius:999px;background:var(--primary-light-bg);color:var(--primary-color);display:grid;place-items:center;font-weight:900}.avatar-mini .who{display:flex;flex-direction:column;line-height:1.15}.avatar-mini .name{font-size:12.5px;font-weight:800;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.avatar-mini .role{font-size:10.5px;font-weight:700;color:var(--text-muted)}
+    .content{padding:22px 20px 30px;display:flex;justify-content:center}.page{width:100%;max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:16px;padding-bottom:30px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;background:var(--surface);border-radius:16px;padding:16px 18px;border:1px solid var(--border);box-shadow:var(--shadow)}.topbar h1{font-size:28px}.topbar p{font-size:14px;color:var(--text-gray);margin-top:4px;line-height:1.5}.toolbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}.btn{border-radius:12px;padding:10px 14px;color:#fff;background:#16a34a;font-size:14px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;transition:.18s ease}.btn:hover{filter:brightness(.98);transform:translateY(-1px)}.btn.secondary{background:#fff;color:var(--text-dark);border:1px solid var(--border)}.btn.blue{background:#2563eb}.btn.warning{background:#f97316}.btn.red{background:#dc2626}.btn-sm{padding:7px 10px;border-radius:10px;font-size:12px}.btn-block{width:100%}
+    .profile-hero{display:grid;grid-template-columns:112px 1fr auto;gap:16px;align-items:center;border-radius:18px;background:linear-gradient(135deg,rgba(32,185,112,.14),#fff 64%);border:1px solid rgba(32,185,112,.22);padding:18px;box-shadow:var(--shadow)}.profile-photo{position:relative;width:96px;height:96px;border-radius:28px;background:#fff;border:4px solid rgba(32,185,112,.18);display:grid;place-items:center;overflow:hidden;box-shadow:var(--shadow)}.initials{font-size:36px;font-weight:950;color:var(--primary-color)}.hero-name{font-size:26px;font-weight:950;letter-spacing:-.03em;margin-bottom:6px}.hero-meta{color:var(--text-gray);font-size:13px;line-height:1.55}.hero-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.hero-actions{display:grid;gap:8px;min-width:180px}.badge{display:inline-flex;align-items:center;justify-content:center;gap:5px;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:900;white-space:nowrap}.badge.green{background:rgba(34,197,94,.16);color:#15803d}.badge.red{background:rgba(239,68,68,.16);color:#b91c1c}.badge.orange{background:rgba(245,158,11,.16);color:#b45309}.badge.blue{background:rgba(59,130,246,.14);color:#1d4ed8}.badge.purple{background:rgba(124,58,237,.14);color:#6d28d9}.badge.gray{background:rgba(100,116,139,.12);color:#475569}.badge.cyan{background:rgba(8,145,178,.13);color:#0e7490}
+    .aid-row{display:grid;gap:16px}.aid-row.kpi{grid-template-columns:repeat(5,minmax(0,1fr))}.aid-row.two-col-8-4,.aid-row.two-col-7-5,.aid-row.two-col-6-6{grid-template-columns:repeat(12,minmax(0,1fr))}.aid-row.two-col-8-4 .aid-col-8{grid-column:1 / -1}.aid-col-8{grid-column:span 8}.aid-col-7{grid-column:span 7}.aid-col-6{grid-column:span 6}.aid-col-5{grid-column:span 5}.aid-col-4{grid-column:span 4}.aid-card{background:#fff;border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);padding:16px;transition:.2s}.aid-card:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(15,23,42,.09)}.aid-card-header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}.aid-title{font-size:16px;font-weight:900}.aid-sub{font-size:12px;color:var(--text-gray);font-weight:700;line-height:1.45;margin-top:3px}.kpi-card{border-radius:18px;padding:14px;color:#fff;min-height:124px;display:grid;grid-template-rows:auto 1fr auto;gap:8px;justify-items:center;position:relative;overflow:hidden}.kpi-card .ico{position:absolute;right:12px;top:12px;font-size:18px;opacity:.85}.kpi-label{font-size:12px;font-weight:800;opacity:.95;width:100%;padding:0 34px 0 8px;text-align:center}.kpi-value{font-size:clamp(1.55rem,2.3vw,2.1rem);font-weight:950;line-height:1;width:100%;text-align:center;align-self:center}.kpi-sub{font-size:12px;opacity:.95;font-weight:700;text-align:center}.kpi-green{background:linear-gradient(145deg,#22c55e,#16a34a)}.kpi-blue{background:linear-gradient(145deg,#3b82f6,#2563eb)}.kpi-amber{background:linear-gradient(145deg,#f97316,#fb923c)}.kpi-purple{background:linear-gradient(145deg,#4f46e5,#7c3aed)}.kpi-red{background:linear-gradient(145deg,#ef4444,#dc2626)}
+    .overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.overview-section{border:1px solid rgba(15,23,42,.08);border-radius:14px;padding:12px;background:#fbfcfd}.overview-heading{font-size:13px;font-weight:900;color:#111827;margin-bottom:6px}.overview-item{display:grid;grid-template-columns:34% 66%;gap:10px;padding:10px 0;border-bottom:1px solid rgba(15,23,42,.08)}.overview-item:last-child{border-bottom:0}.overview-label{color:#6b7280;font-size:12px;font-weight:800;display:flex;align-items:center;gap:6px}.overview-value{color:#111827;font-size:13px;font-weight:850;word-break:break-word}.chip-list{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid var(--border);border-radius:999px;background:#fff;color:#475569;padding:8px 11px;font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:7px}.chip.green{background:var(--primary-light-bg);border-color:rgba(32,185,112,.32);color:#0f7c4c}.chip.blue{background:var(--blue-bg);border-color:rgba(37,99,235,.25);color:#1d4ed8}.chip.orange{background:var(--warning-bg);border-color:rgba(255,123,56,.28);color:#b45309}.summary-list{display:grid;gap:8px}.summary-line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(15,23,42,.08);font-size:13px}.summary-line:last-child{border-bottom:0}.summary-line span{color:var(--text-gray)}.summary-line strong{text-align:right;word-break:break-word}.file-card{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid rgba(15,23,42,.08);border-radius:14px;background:#fbfcfd;padding:12px;margin-bottom:10px}.file-card strong{font-size:13px}.file-card span{display:block;color:var(--text-muted);font-size:12px;margin-top:3px}.timeline{display:grid;gap:10px}.timeline-item{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:start;padding:11px 12px;border-radius:14px;background:rgba(15,23,42,.04)}.timeline-icon{width:32px;height:32px;border-radius:12px;background:#fff;display:grid;place-items:center;color:var(--primary-color);box-shadow:0 4px 12px rgba(15,23,42,.06)}.timeline-item strong{display:block;font-size:13px;margin-bottom:3px}.timeline-item span{display:block;color:var(--text-gray);font-size:12px;line-height:1.4}.timeline-time{font-size:11px;color:var(--text-muted);white-space:nowrap;font-weight:800}.notice{border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.55;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8}.map-box{height:250px;border:1px dashed rgba(15,23,42,.16);border-radius:16px;background:linear-gradient(135deg,#edf8f1,#fff);position:relative;overflow:hidden}.map-box:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,23,42,.045) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(rgba(15,23,42,.045) 1px,transparent 1px) 0 0/40px 40px}.marker{position:absolute;width:18px;height:18px;border-radius:50%;border:3px solid #fff;background:#22c55e;box-shadow:0 6px 14px rgba(15,23,42,.24);transform:translate(-50%,-50%)}.marker.one{left:35%;top:42%}.marker.two{left:62%;top:56%;background:#f97316}.marker.three{left:48%;top:70%;background:#2563eb}.db-map{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:12px;background:#101827;color:#d1fae5;border-radius:16px;padding:14px;line-height:1.65;overflow:auto}.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:40}.modal-backdrop.show{display:flex}.modal{width:min(620px,100%);background:#fff;border-radius:18px;border:1px solid var(--border);box-shadow:var(--shadow-lg);padding:18px}.modal h3{font-size:22px;margin-bottom:8px}.modal p{color:var(--text-gray);font-size:13px;line-height:1.5;margin-bottom:12px}.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:12px;font-weight:900;color:var(--text-gray);text-transform:uppercase;letter-spacing:.04em}.field textarea{border:1px solid var(--border);border-radius:12px;padding:11px 12px;outline:none;width:100%;min-height:96px}.modal-footer{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;border-top:1px solid rgba(15,23,42,.08);padding-top:14px;margin-top:14px}.toast-area{position:fixed;right:18px;bottom:18px;z-index:90;display:grid;gap:10px}.toast{width:min(420px,calc(100vw - 36px));background:#132238;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 18px 45px rgba(15,23,42,.25)}.toast strong{display:block;margin-bottom:4px}.toast p{margin:0;color:#dbe6f3;font-size:13px;line-height:1.45}
+    #skillsChips .chip,
+    #areaChips .chip,
+    #dayChips .chip,
+    #slotChips .chip{
+      background: #16a34a;
+      color:#fff;
+      border-color: transparent;
+    }
+    @media(max-width:1080px){.aid-row.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.aid-col-8,.aid-col-7,.aid-col-6,.aid-col-5,.aid-col-4{grid-column:span 12}.profile-hero{grid-template-columns:90px 1fr}.hero-actions{grid-column:1/-1;display:flex;flex-direction:row}.overview-grid{grid-template-columns:1fr}}
+    @media(max-width:760px){.app-header{height:auto;padding:10px 12px;flex-wrap:wrap}.brand{min-width:auto}.avatar-mini .who{display:none}.content{padding:14px}.topbar{flex-direction:column;align-items:flex-start}.toolbar,.btn{width:100%}.aid-row.kpi{grid-template-columns:1fr}.profile-hero{grid-template-columns:1fr;text-align:center}.profile-photo{margin:0 auto}.hero-actions{display:grid}.overview-item{grid-template-columns:1fr}.summary-line{display:grid}.summary-line strong{text-align:left}.timeline-item{grid-template-columns:36px 1fr}.timeline-time{grid-column:2}.modal-footer{display:grid}.modal-footer .btn{width:100%}}
+  </style>
+  <style>
+    .vu-modal{
+      width: min(1180px, calc(100vw - 32px));
+      max-height: calc(100vh - 40px);
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .vu-modal-head{
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid rgba(15,23,42,.08);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fff;
+    }
+    .vu-modal-head h3{margin:0;font-size:22px}
+    .vu-modal-head p{margin:6px 0 0;color:var(--text-gray);font-size:13px;line-height:1.45}
+    .vu-progress-wrap{margin-top:10px}
+    .vu-progress-meta{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#64748b;font-weight:700}
+    .vu-progress-track{height:6px;border-radius:999px;background:#e2e8f0;overflow:hidden;margin-top:6px}
+    .vu-progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#14b8a6,#10b981);transition:width .2s ease}
+    .vu-close{
+      width: 34px;height: 34px;border-radius: 10px;border:1px solid var(--border);
+      background: #fff;color:#334155;display:grid;place-items:center;flex:0 0 auto;
+    }
+    .vu-close:hover{background:#f8fafc}
+    .vu-modal-body{
+      padding: 12px 14px;
+      overflow: auto;
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      align-items: start;
+      background: #fcfdfc;
+    }
+    .vu-section{
+      border: 1px solid rgba(15,23,42,.08);
+      border-radius: 14px;
+      padding: 10px;
+      background: #fff;
+      grid-column: span 12;
+      align-self: start;
+    }
+    .vu-section-personal{grid-column: span 12}
+    .vu-section-emergency{grid-column: span 12}
+    .vu-section-activity{grid-column: span 12}
+    .vu-section-title{
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 900;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+    .vu-chip-group-title{font-size:12px;font-weight:900;color:#334155}
+    .vu-chip-list{display:flex;flex-wrap:wrap;gap:8px}
+    .vu-chip{
+      border:1px solid rgba(15,23,42,.14);
+      border-radius:999px;
+      background:#fff;
+      color:#1f2937;
+      padding:8px 12px;
+      font-size:12px;
+      font-weight:700;
+      cursor:pointer;
+      user-select:none;
+      transition:.15s ease;
+    }
+    .vu-chip.is-selected{
+      background:#16a34a;
+      color:#fff;
+      border-color:#16a34a;
+    }
+    .vu-grid-2{
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 10px;
+    }
+    .vu-full{grid-column: 1 / -1}
+    .vu-span-8{grid-column: span 1}
+    .vu-span-4{grid-column: span 1}
+    .field{display:grid;gap:4px}
+    .field input,.field textarea{
+      border:1px solid var(--border);border-radius:10px;padding:9px 10px;outline:none;width:100%;
+      transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+      background:#fff;
+    }
+    .field textarea{line-height:1.4;resize:none;min-height:56px}
+    .field label{display:flex;align-items:center;gap:6px;font-size:11px}
+    .req{color:#dc2626;font-weight:900}
+    .optional{font-size:11px;color:#94a3b8;font-weight:700;text-transform:none;letter-spacing:0}
+    .field:focus-within label{color:#15803d}
+    .field input:focus,.field textarea:focus{border-color:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.16)}
+    .field.error input,.field.error textarea{border-color:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.12)}
+    .field-msg{font-size:11px;color:#64748b;min-height:14px;line-height:1.3}
+    .field.error .field-msg{color:#b91c1c}
+    .field.valid .field-msg{color:#15803d}
+    .vu-counter{font-size:10px;color:#94a3b8;text-align:right;margin-top:2px}
+    .vu-modal-foot{
+      position: sticky;
+      bottom: 0;
+      z-index: 1;
+      background: rgba(255,255,255,.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(15,23,42,.08);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .vu-dirty{font-size:12px;color:#475569;font-weight:700}
+    .vu-actions{display:flex;gap:8px;flex-wrap:wrap}
+    @media (max-width:760px){
+      .vu-grid-2{grid-template-columns:1fr}
+      .vu-modal{width: calc(100vw - 20px)}
+      .vu-modal-body{grid-template-columns:1fr}
+      .vu-section,.vu-section-personal,.vu-section-emergency,.vu-section-activity{grid-column:1 / -1}
+      .vu-modal-foot{display:grid}
+      .vu-actions{justify-content:stretch}
+      .vu-actions .btn{width:100%}
+    }
+  </style>
+</head>
+<body>
+  <main class="content"><div class="page">
+    <section class="profile-hero" id="profileHero"></section>
+    <section class="aid-row two-col-8-4">
+      <article class="aid-card aid-col-8"><div class="aid-card-header"><div><div class="aid-title">Thông tin cá nhân & hồ sơ xác minh</div><div class="aid-sub">Dữ liệu chính từ users + volunteer_profile. CCCD/GPLX được che một phần theo mặc định.</div></div><span class="badge green"><i class="fa-solid fa-circle-check"></i> VERIFIED</span></div><div class="overview-grid" id="overviewGrid"></div></article>
+    </section>
+    <section class="aid-row two-col-7-5">
+      <article class="aid-card aid-col-7"><div class="aid-card-header"><div><div class="aid-title">Kỹ năng, khu vực & lịch rảnh</div><div class="aid-sub">Dùng để Admin phân công đúng năng lực, đúng địa bàn và đảm bảo an toàn.</div></div></div><div class="overview-section"><div class="overview-heading">Kỹ năng có thể tham gia</div><div class="chip-list" id="skillsChips"></div></div><div style="height:12px"></div><div class="overview-section"><div class="overview-heading">Khu vực có thể hoạt động</div><div class="chip-list" id="areaChips"></div></div><div style="height:12px"></div><div class="overview-grid"><div class="overview-section"><div class="overview-heading">Lịch rảnh</div><div class="chip-list" id="dayChips"></div></div><div class="overview-section"><div class="overview-heading">Khung giờ</div><div class="chip-list" id="slotChips"></div></div></div></article>
+      <aside class="aid-card aid-col-5"><div class="aid-card-header"><div><div class="aid-title">Minh chứng hồ sơ</div><div class="aid-sub">Tệp CCCD/GPLX/chứng chỉ nên được lưu private qua attachment + entity_attachment.</div></div></div><div id="fileList"></div></aside>
+    </section>
+  </div></main>
+  <div class="modal-backdrop" id="modal" onclick="onBackdropClick(event)">
+    <div class="modal vu-modal">
+      <div class="vu-modal-head">
+        <div>
+          <h3 id="modalTitle">Cập nhật thông tin</h3>
+        </div>
+        <button class="vu-close" type="button" onclick="attemptCloseModal()" aria-label="Đóng">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="vu-modal-body">
+        <section class="vu-section vu-section-personal">
+          <div class="vu-section-title"><i class="fa-solid fa-user"></i> Thông tin cá nhân</div>
+          <div class="vu-grid-2">
+            <div class="field vu-span-8" id="group-editFullName">
+              <label for="editFullName">Họ tên <span class="req">*</span></label>
+              <input id="editFullName" type="text" placeholder="Nhập họ tên" />
+              <div class="field-msg" id="msg-editFullName"></div>
+            </div>
+            <div class="field vu-span-4" id="group-editDob">
+              <label for="editDob">Ngày sinh</label>
+              <input id="editDob" type="date" />
+              <div class="field-msg" id="msg-editDob"></div>
+            </div>
+            <div class="field" id="group-editEmail">
+              <label for="editEmail">Email <span class="req">*</span></label>
+              <input id="editEmail" type="email" placeholder="Nhập email" />
+              <div class="field-msg" id="msg-editEmail"></div>
+            </div>
+            <div class="field" id="group-editPhone">
+              <label for="editPhone">Số điện thoại <span class="req">*</span></label>
+              <input id="editPhone" type="text" placeholder="090 512 3456" />
+              <div class="field-msg" id="msg-editPhone"></div>
+            </div>
+            <div class="field vu-full" style="margin-top:4px">
+              <label class="vu-chip-group-title"><i class="fa-solid fa-phone-volume"></i> Liên hệ khẩn cấp</label>
+            </div>
+            <div class="field" id="group-editEmergencyName">
+              <label for="editEmergencyName">Người liên hệ</label>
+              <input id="editEmergencyName" type="text" placeholder="Tên liên hệ khẩn cấp" />
+              <div class="field-msg" id="msg-editEmergencyName"></div>
+            </div>
+            <div class="field" id="group-editEmergencyPhone">
+              <label for="editEmergencyPhone">Số điện thoại khẩn cấp</label>
+              <input id="editEmergencyPhone" type="text" placeholder="090 000 0090" />
+              <div class="field-msg" id="msg-editEmergencyPhone"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="vu-section vu-section-activity">
+          <div class="vu-section-title"><i class="fa-solid fa-award"></i> Năng lực & Kinh nghiệm</div>
+          <div class="vu-grid-2">
+            <div class="field vu-full" id="group-editSkillsCodes">
+              <label class="vu-chip-group-title">Kỹ năng có thể tham gia</label>
+              <div class="vu-chip-list" id="editSkillsCodesGroup"></div>
+              <div class="field-msg" id="msg-editSkillsCodes"></div>
+            </div>
+            <div class="field vu-full hidden" id="group-editSkillsOther">
+              <label for="editSkillsOther">Kỹ năng khác</label>
+              <input id="editSkillsOther" type="text" placeholder="Nhập kỹ năng khác..." />
+              <div class="field-msg" id="msg-editSkillsOther"></div>
+            </div>
+            <div class="field" id="group-editAreaCodes">
+              <label class="vu-chip-group-title">Khu vực có thể hoạt động</label>
+              <div class="vu-chip-list" id="editAreaCodesGroup"></div>
+              <div class="field-msg" id="msg-editAreaCodes"></div>
+            </div>
+            <div class="field hidden" id="group-editAreaOther">
+              <label for="editAreaOther">Khu vực khác</label>
+              <input id="editAreaOther" type="text" placeholder="Nhập khu vực khác..." />
+              <div class="field-msg" id="msg-editAreaOther"></div>
+            </div>
+            <div class="field vu-full" id="group-editAvailableDays">
+              <label class="vu-chip-group-title">Lịch rảnh</label>
+              <div class="vu-chip-list" id="editAvailableDaysGroup"></div>
+              <div class="field-msg" id="msg-editAvailableDays"></div>
+            </div>
+            <div class="field vu-full" id="group-editAvailableSlots">
+              <label class="vu-chip-group-title">Khung giờ</label>
+              <div class="vu-chip-list" id="editAvailableSlotsGroup"></div>
+              <div class="field-msg" id="msg-editAvailableSlots"></div>
+            </div>
+            <div class="field vu-full" id="group-editAddress">
+              <label for="editAddress">Địa chỉ hoạt động <span class="req">*</span></label>
+              <textarea id="editAddress" placeholder="Ví dụ: Phường Thuận Hóa, TP Huế"></textarea>
+              <div class="vu-counter" id="counter-editAddress"></div>
+              <div class="field-msg" id="msg-editAddress"></div>
+            </div>
+            <div class="field vu-full" id="group-editSkillsNote">
+              <label for="editSkillsNote">Ghi chú kỹ năng <span class="optional">không bắt buộc</span></label>
+              <textarea id="editSkillsNote" placeholder="Ví dụ: Lái xe, sơ cứu, điều phối đội nhỏ..."></textarea>
+              <div class="vu-counter" id="counter-editSkillsNote"></div>
+              <div class="field-msg" id="msg-editSkillsNote"></div>
+            </div>
+            <div class="field" id="group-editAreaNote">
+              <label for="editAreaNote">Ghi chú khu vực <span class="optional">không bắt buộc</span></label>
+              <textarea id="editAreaNote" placeholder="Ví dụ: Có thể đi Thuận Hóa, Hương Long..."></textarea>
+              <div class="vu-counter" id="counter-editAreaNote"></div>
+              <div class="field-msg" id="msg-editAreaNote"></div>
+            </div>
+            <div class="field" id="group-editExperienceNote">
+              <label for="editExperienceNote">Kinh nghiệm <span class="optional">không bắt buộc</span></label>
+              <textarea id="editExperienceNote" placeholder="Ví dụ: 2 năm hỗ trợ hậu cần thiện nguyện"></textarea>
+              <div class="vu-counter" id="counter-editExperienceNote"></div>
+              <div class="field-msg" id="msg-editExperienceNote"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="vu-modal-foot">
+        <div class="vu-dirty" id="dirtyIndicator">Chưa có thay đổi</div>
+        <div class="vu-actions">
+          <button class="btn secondary" type="button" onclick="attemptCloseModal()">Hủy</button>
+          <button class="btn" id="saveBtn" type="button" onclick="saveDirectEdit()">
+            <i class="fa-solid fa-floppy-disk"></i> Lưu cập nhật
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="toast-area" id="toastArea"></div>
+  <script>
+    const volunteer={id:'u-202',role:'VOLUNTEER',roles:['USER','VOLUNTEER'],full_name:'Nguyễn Minh An',email:'minhan.volunteer@example.com',phone:'0905123456',dob:'1998-06-12',avatar_url:'',status:'ACTIVE',created_at:'2026-03-20T11:10:00',updated_at:'2026-04-26T14:12:00',address:'Phường Thuận Hóa, TP Huế',email_verified:true,phone_verified:true,mfa:true,sessions:3,volunteerProfile:{address_text:'Phường Thuận Hóa, TP Huế',cccd_number:'046199900123',driver_license_no:'B2-4601234511',driver_license_class:'B2',emergency_name:'Nguyễn Thị Lan',emergency_phone:'0900000090',skills_codes:['FIELD_VERIFY','WAREHOUSE','DRIVER','REPORTING'],skills_other:'',skills_note:'Có xe bán tải nhỏ, từng hỗ trợ kiểm đếm hàng và lập biên bản hiện trường.',area_codes:['Huế','Quảng Trị'],area_other:'',area_note:'Có thể đi Thuận Hóa, Hương Long, Phú Xuân; vùng ngập cần đi theo đội.',available_status:'AVAILABLE',verified_status:'VERIFIED',experience_note:'Đã tham gia đội thanh niên tình nguyện địa phương 2 năm.',available_days:['Thứ bảy','Chủ nhật'],available_slots:['Buổi sáng','Buổi chiều'],preferred_shift:'WEEKEND',files:{cccd_front:'cccd_front.jpg',cccd_back:'cccd_back.jpg',driver_license:'gplx_b2.jpg',certificate:'so_cuu_co_ban.pdf'},consent_truth:true,consent_safety:true,consent_privacy:true,consent_contact:true,consents_accepted_at:'2026-04-20T09:30:00'},stats:{activeTasks:4,verifiedReports:12,receivedNotes:5,completedMissions:18}};
+    const SKILLS={FIELD_VERIFY:'Xác minh hiện trường',WAREHOUSE:'Tiếp nhận/kiểm đếm',DRIVER:'Lái xe/vận chuyển',FIRST_AID:'Sơ cứu cơ bản',REPORTING:'Lập báo cáo',COORDINATION:'Điều phối đội',OTHER:'Khác'};
+    const AREA_OPTIONS=['Huế','Đà Nẵng','Quảng Trị','Quảng Nam','Quảng Ngãi','Quảng Bình','Phú Yên','Khác'];
+    const DAY_OPTIONS=['Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy','Chủ nhật'];
+    const SLOT_OPTIONS=['Buổi sáng','Buổi chiều','Buổi tối','Cả ngày'];
+    let showSensitive = JSON.parse(localStorage.getItem('volunteer_show_sensitive') || 'false');
+    let modalInitialState = null;
+    let isSaving = false;
+    const MAX_TEXT = 500;
+
+    function $(id){return document.getElementById(id)}
+    function esc(v){return String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;')}
+    function initials(name){return (name||'?').split(' ').map(x=>x[0]).slice(-2).join('').toUpperCase()}
+    function fmt(iso){return new Date(iso).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'})}
+    function age(dob){const d=new Date(dob),n=new Date();let a=n.getFullYear()-d.getFullYear();const m=n.getMonth()-d.getMonth();if(m<0||(m===0&&n.getDate()<d.getDate()))a--;return a}
+    function mask(v){if(showSensitive||!v)return v||'—';const s=String(v);return s.length<=6?'••••••':s.slice(0,3)+'••••••'+s.slice(-3)}
+    function badge(t,cls,icon=''){return `<span class="badge ${cls}">${icon?`<i class="${icon}"></i>`:''}${esc(t)}</span>`}
+    function chip(t,cls=''){return `<span class="chip ${cls}">${esc(t)}</span>`}
+    function ov(label,value,icon){return `<div class="overview-item"><div class="overview-label"><i class="${icon}"></i>${esc(label)}</div><div class="overview-value">${esc(value||'—')}</div></div>`}
+
+    function render(){
+      const v=volunteer.volunteerProfile;
+      $('profileHero').innerHTML=`<div class="profile-photo"><span class="initials">${initials(volunteer.full_name)}</span></div><div><div class="hero-name">${esc(volunteer.full_name)}</div></div><div class="hero-actions"><button class="btn" onclick="openModal()"><i class="fa-solid fa-pen-to-square"></i> Cập nhật thông tin</button><button class="btn secondary" onclick="window.print()"><i class="fa-solid fa-file-pdf"></i> In / Lưu PDF</button></div>`;
+      renderOverview();renderChips();renderFiles();
+    }
+
+    function renderOverview(){
+      const v=volunteer.volunteerProfile;
+      $('overviewGrid').innerHTML=`<div class="overview-section"><div class="overview-heading">Thông tin tài khoản</div>${ov('User ID',volunteer.id,'fa-solid fa-fingerprint')}${ov('Họ tên',volunteer.full_name,'fa-solid fa-user')}${ov('Ngày sinh',volunteer.dob+' · '+age(volunteer.dob)+' tuổi','fa-solid fa-cake-candles')}${ov('Email',mask(volunteer.email),'fa-solid fa-envelope')}${ov('Số điện thoại',mask(volunteer.phone),'fa-solid fa-phone')}${ov('Trạng thái tài khoản',volunteer.status,'fa-solid fa-circle-check')}</div><div class="overview-section"><div class="overview-heading">Thông tin xác minh Volunteer</div>${ov('CCCD',mask(v.cccd_number),'fa-solid fa-id-card')}${ov('GPLX',v.driver_license_no?mask(v.driver_license_no):'Không có','fa-solid fa-car')}${ov('Hạng GPLX',v.driver_license_class||'—','fa-solid fa-road')}${ov('Địa chỉ hoạt động',v.address_text,'fa-solid fa-map-location-dot')}${ov('Liên hệ khẩn cấp',v.emergency_name+' · '+mask(v.emergency_phone),'fa-solid fa-triangle-exclamation')}${ov('Ngày chấp nhận cam kết',fmt(v.consents_accepted_at),'fa-solid fa-file-signature')}</div>`;
+    }
+
+    function renderChips(){
+      const v=volunteer.volunteerProfile;
+      $('skillsChips').innerHTML=v.skills_codes.map(k=>chip(SKILLS[k]||k,'green')).join('')+(v.skills_other?chip(v.skills_other,'green'):'');
+      $('areaChips').innerHTML=v.area_codes.map(a=>chip(a,'blue')).join('')+(v.area_other?chip(v.area_other,'blue'):'');
+      $('dayChips').innerHTML=v.available_days.map(d=>chip(d,'orange')).join('');
+      $('slotChips').innerHTML=v.available_slots.map(s=>chip(s,'orange')).join('');
+    }
+
+    function renderFiles(){
+      const f=volunteer.volunteerProfile.files;
+      const files=[['CCCD mặt trước',f.cccd_front,'fa-solid fa-id-card'],['CCCD mặt sau',f.cccd_back,'fa-solid fa-id-card'],['Giấy phép lái xe',f.driver_license,'fa-solid fa-car'],['Chứng chỉ/đào tạo',f.certificate,'fa-solid fa-certificate']];
+      $('fileList').innerHTML=files.map(x=>`<div class="file-card"><div><strong><i class="${x[2]}"></i> ${esc(x[0])}</strong><span>${x[1]?esc(x[1]):'Chưa có tệp'} · Private</span></div><button class="btn secondary btn-sm" onclick="toast('Minh chứng private','Trang xem chỉ hiển thị tên tệp. File thật nên mở qua signed URL hoặc API có phân quyền.')"><i class="fa-solid fa-lock"></i> Xem</button></div>`).join('');
+    }
+
+    function collectFormData(){
+      const selectedSkills = [...document.querySelectorAll('#editSkillsCodesGroup .vu-chip.is-selected')].map((n)=>n.dataset.value)
+      const selectedAreas = [...document.querySelectorAll('#editAreaCodesGroup .vu-chip.is-selected')].map((n)=>n.dataset.value)
+      const selectedDays = [...document.querySelectorAll('#editAvailableDaysGroup .vu-chip.is-selected')].map((n)=>n.dataset.value)
+      const selectedSlots = [...document.querySelectorAll('#editAvailableSlotsGroup .vu-chip.is-selected')].map((n)=>n.dataset.value)
+      return {
+        fullName: $('editFullName').value.trim(),
+        email: $('editEmail').value.trim(),
+        phone: $('editPhone').value.trim(),
+        dob: $('editDob').value.trim(),
+        skillsCodes: selectedSkills.join(','),
+        skillsOther: $('editSkillsOther') ? $('editSkillsOther').value.trim() : '',
+        areaCodes: selectedAreas.join(','),
+        areaOther: $('editAreaOther') ? $('editAreaOther').value.trim() : '',
+        availableDays: selectedDays.join(','),
+        availableSlots: selectedSlots.join(','),
+        address: $('editAddress').value.trim(),
+        emergencyName: $('editEmergencyName').value.trim(),
+        emergencyPhone: $('editEmergencyPhone').value.trim(),
+        skillsNote: $('editSkillsNote').value.trim(),
+        areaNote: $('editAreaNote').value.trim(),
+        experienceNote: $('editExperienceNote').value.trim(),
+      }
+    }
+
+    function normalizePhoneDigits(value){
+      return String(value || '').replace(/\D/g,'').slice(0,10)
+    }
+    function formatPhoneInput(value){
+      const d = normalizePhoneDigits(value)
+      if (d.length <= 3) return d
+      if (d.length <= 6) return `${d.slice(0,3)} ${d.slice(3)}`
+      return `${d.slice(0,3)} ${d.slice(3,6)} ${d.slice(6)}`
+    }
+
+    function setFieldError(id, message){
+      const group = $(`group-${id}`)
+      const msg = $(`msg-${id}`)
+      if (!group || !msg) return
+      group.classList.remove('valid')
+      if (message){
+        group.classList.add('error')
+        msg.textContent = message
+      } else {
+        group.classList.remove('error')
+        msg.textContent = ''
+      }
+    }
+    function setFieldValid(id, message){
+      const group = $(`group-${id}`)
+      const msg = $(`msg-${id}`)
+      if (!group || !msg) return
+      group.classList.remove('error')
+      group.classList.add('valid')
+      msg.textContent = message || ''
+    }
+
+    function validateForm(data){
+      const errors = {}
+      if (!data.fullName) errors.editFullName = 'Họ tên là bắt buộc.'
+      if (!data.email) errors.editEmail = 'Email là bắt buộc.'
+      else if (!/^\S+@\S+\.\S+$/.test(data.email)) errors.editEmail = 'Email không đúng định dạng.'
+      const phoneDigits = normalizePhoneDigits(data.phone)
+      if (!phoneDigits) errors.editPhone = 'Số điện thoại là bắt buộc.'
+      else if (phoneDigits.length !== 10) errors.editPhone = 'Số điện thoại phải có đúng 10 chữ số.'
+      if (!data.address) errors.editAddress = 'Địa chỉ hoạt động là bắt buộc.'
+      if (data.skillsCodes.split(',').map((x)=>x.trim()).includes('OTHER') && !data.skillsOther) {
+        errors.editSkillsOther = 'Vui lòng nhập kỹ năng khác.'
+      }
+      if (data.areaCodes.split(',').map((x)=>x.trim()).includes('Khác') && !data.areaOther) {
+        errors.editAreaOther = 'Vui lòng nhập khu vực khác.'
+      }
+      const emPhoneDigits = normalizePhoneDigits(data.emergencyPhone)
+      if (data.emergencyPhone && emPhoneDigits.length !== 10) errors.editEmergencyPhone = 'SĐT khẩn cấp phải có đúng 10 chữ số.'
+      if (data.dob){
+        const d = new Date(data.dob)
+        if (Number.isNaN(d.getTime())) errors.editDob = 'Ngày sinh không hợp lệ.'
+      }
+      return errors
+    }
+
+    function countChanges(data){
+      if (!modalInitialState) return 0
+      return Object.keys(modalInitialState).filter((k)=>String(modalInitialState[k]||'') !== String(data[k]||'')).length
+    }
+
+    function updateDirtyIndicator(){
+      const data = collectFormData()
+      const changes = countChanges(data)
+      const dirty = $('dirtyIndicator')
+      const saveBtn = $('saveBtn')
+      if (!dirty || !saveBtn) return
+      if (changes > 0){
+        dirty.textContent = `Bạn có ${changes} thay đổi chưa lưu`
+        saveBtn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Lưu ${changes} thay đổi`
+      } else {
+        dirty.textContent = 'Chưa có thay đổi'
+        saveBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Lưu cập nhật'
+      }
+    }
+
+    function autoResizeTextarea(el){
+      if (!el) return
+      el.style.height = 'auto'
+      el.style.height = `${Math.max(56, el.scrollHeight)}px`
+    }
+
+    function updateCounter(id){
+      const el = $(id)
+      const c = $(`counter-${id}`)
+      if (!el || !c) return
+      c.textContent = `${el.value.length}/${MAX_TEXT} ký tự`
+    }
+    function renderChipGroup(containerId, options, selectedValues, labelMap = null){
+      const el = $(containerId)
+      if (!el) return
+      const selected = new Set(selectedValues || [])
+      el.innerHTML = options.map((value)=>{
+        const label = labelMap ? (labelMap[value] || value) : value
+        const active = selected.has(value) ? 'is-selected' : ''
+        return `<button type="button" class="vu-chip ${active}" data-value="${esc(value)}">${esc(label)}</button>`
+      }).join('')
+      el.querySelectorAll('.vu-chip').forEach((chipEl)=>{
+        chipEl.addEventListener('click', ()=>{
+          chipEl.classList.toggle('is-selected')
+          syncOtherOptionFields()
+          updateDirtyIndicator()
+        })
+      })
+    }
+    function syncOtherOptionFields(){
+      const skillOtherWrap = $('group-editSkillsOther')
+      const areaOtherWrap = $('group-editAreaOther')
+      const hasSkillOther = Boolean(document.querySelector('#editSkillsCodesGroup .vu-chip[data-value="OTHER"]')?.classList.contains('is-selected'))
+      const hasAreaOther = Boolean(document.querySelector('#editAreaCodesGroup .vu-chip[data-value="Khác"]')?.classList.contains('is-selected'))
+      if (skillOtherWrap) skillOtherWrap.classList.toggle('hidden', !hasSkillOther)
+      if (areaOtherWrap) areaOtherWrap.classList.toggle('hidden', !hasAreaOther)
+      if (!hasSkillOther && $('editSkillsOther')) $('editSkillsOther').value = ''
+      if (!hasAreaOther && $('editAreaOther')) $('editAreaOther').value = ''
+    }
+
+    function openModal(){
+      const v = volunteer.volunteerProfile
+      $('editFullName').value = volunteer.full_name || ''
+      $('editEmail').value = volunteer.email || ''
+      $('editPhone').value = formatPhoneInput(volunteer.phone || '')
+      $('editDob').value = volunteer.dob || ''
+      renderChipGroup('editSkillsCodesGroup', Object.keys(SKILLS), v.skills_codes || [], SKILLS)
+      renderChipGroup('editAreaCodesGroup', AREA_OPTIONS, v.area_codes || [])
+      renderChipGroup('editAvailableDaysGroup', DAY_OPTIONS, v.available_days || [])
+      renderChipGroup('editAvailableSlotsGroup', SLOT_OPTIONS, v.available_slots || [])
+      if ($('editSkillsOther')) $('editSkillsOther').value = v.skills_other || ''
+      if ($('editAreaOther')) $('editAreaOther').value = v.area_other || ''
+      $('editAddress').value = v.address_text || ''
+      $('editEmergencyName').value = v.emergency_name || ''
+      $('editEmergencyPhone').value = formatPhoneInput(v.emergency_phone || '')
+      $('editSkillsNote').value = v.skills_note || ''
+      $('editAreaNote').value = v.area_note || ''
+      $('editExperienceNote').value = v.experience_note || ''
+
+      modalInitialState = collectFormData()
+      ;['editFullName','editEmail','editPhone','editDob','editSkillsCodes','editSkillsOther','editAreaCodes','editAreaOther','editAvailableDays','editAvailableSlots','editAddress','editEmergencyName','editEmergencyPhone','editSkillsNote','editAreaNote','editExperienceNote']
+        .forEach((id)=>setFieldError(id,''))
+      ;['editAddress','editSkillsNote','editAreaNote','editExperienceNote'].forEach((id)=>{
+        autoResizeTextarea($(id)); updateCounter(id)
+      })
+      syncOtherOptionFields()
+      updateDirtyIndicator()
+      $('modal').classList.add('show')
+      $('editFullName').focus()
+    }
+
+    function hasUnsavedChanges(){
+      return countChanges(collectFormData()) > 0
+    }
+
+    function attemptCloseModal(){
+      if (isSaving) return
+      if (hasUnsavedChanges()){
+        const shouldDiscard = window.confirm('Bạn có thay đổi chưa lưu. Bạn muốn bỏ thay đổi và đóng form?')
+        if (!shouldDiscard) return
+      }
+      closeModal()
+    }
+
+    function closeModal(){ $('modal').classList.remove('show') }
+    function onBackdropClick(event){
+      if (event.target && event.target.id === 'modal') attemptCloseModal()
+    }
+
+    function setSavingState(saving){
+      isSaving = saving
+      const saveBtn = $('saveBtn')
+      if (!saveBtn) return
+      saveBtn.disabled = saving
+      saveBtn.innerHTML = saving ? '<i class="fa-solid fa-spinner fa-spin"></i> Đang lưu...' : '<i class="fa-solid fa-floppy-disk"></i> Lưu cập nhật'
+    }
+
+    function saveDirectEdit(){
+      const data = collectFormData()
+      const errors = validateForm(data)
+      ;['editFullName','editEmail','editPhone','editDob','editAddress','editSkillsOther','editAreaOther','editEmergencyName','editEmergencyPhone'].forEach((id)=>{
+        setFieldError(id, errors[id] || '')
+      })
+      if (Object.keys(errors).length > 0){
+        toast('Dữ liệu chưa hợp lệ', Object.values(errors)[0])
+        return
+      }
+      setSavingState(true)
+      window.setTimeout(()=>{
+        volunteer.full_name = data.fullName
+        volunteer.email = data.email
+        volunteer.phone = normalizePhoneDigits(data.phone)
+        if (data.dob) volunteer.dob = data.dob
+        volunteer.volunteerProfile.skills_codes = data.skillsCodes
+          ? data.skillsCodes.split(',').map((x)=>x.trim()).filter(Boolean)
+          : []
+        volunteer.volunteerProfile.skills_other = data.skillsOther || ''
+        volunteer.volunteerProfile.area_codes = data.areaCodes
+          ? data.areaCodes.split(',').map((x)=>x.trim()).filter(Boolean)
+          : []
+        volunteer.volunteerProfile.area_other = data.areaOther || ''
+        volunteer.volunteerProfile.available_days = data.availableDays
+          ? data.availableDays.split(',').map((x)=>x.trim()).filter(Boolean)
+          : []
+        volunteer.volunteerProfile.available_slots = data.availableSlots
+          ? data.availableSlots.split(',').map((x)=>x.trim()).filter(Boolean)
+          : []
+        volunteer.volunteerProfile.address_text = data.address
+        volunteer.volunteerProfile.emergency_name = data.emergencyName
+        volunteer.volunteerProfile.emergency_phone = normalizePhoneDigits(data.emergencyPhone)
+        volunteer.volunteerProfile.skills_note = data.skillsNote
+        volunteer.volunteerProfile.area_note = data.areaNote
+        volunteer.volunteerProfile.experience_note = data.experienceNote
+        volunteer.updated_at = new Date().toISOString()
+        modalInitialState = data
+        setSavingState(false)
+        closeModal()
+        render()
+        toast('Đã cập nhật thông tin','Hồ sơ volunteer đã được cập nhật trực tiếp.')
+      }, 700)
+    }
+
+    function toast(title,msg){
+      const area=$('toastArea'),el=document.createElement('div')
+      el.className='toast'
+      el.innerHTML=`<strong>${esc(title)}</strong><p>${esc(msg)}</p>`
+      area.appendChild(el)
+      setTimeout(()=>{el.style.opacity='0';el.style.transform='translateY(8px)';el.style.transition='.18s ease';setTimeout(()=>el.remove(),220)},3300)
+    }
+
+    function bindModalEnhancements(){
+      const phone = $('editPhone')
+      const emPhone = $('editEmergencyPhone')
+      const textareas = ['editAddress','editSkillsNote','editAreaNote','editExperienceNote']
+      if (phone){
+        phone.addEventListener('input', ()=>{
+          phone.value = formatPhoneInput(phone.value)
+          const len = normalizePhoneDigits(phone.value).length
+          if (!len) setFieldError('editPhone','Số điện thoại là bắt buộc.')
+          else if (len !== 10) setFieldError('editPhone','Số điện thoại phải có đúng 10 chữ số.')
+          else setFieldValid('editPhone','✓ Số điện thoại hợp lệ')
+          updateDirtyIndicator()
+        })
+      }
+      if (emPhone){
+        emPhone.addEventListener('input', ()=>{
+          emPhone.value = formatPhoneInput(emPhone.value)
+          const len = normalizePhoneDigits(emPhone.value).length
+          if (!len) setFieldError('editEmergencyPhone','')
+          else if (len !== 10) setFieldError('editEmergencyPhone','SĐT khẩn cấp phải có đúng 10 chữ số.')
+          else setFieldValid('editEmergencyPhone','✓ SĐT khẩn cấp hợp lệ')
+          updateDirtyIndicator()
+        })
+      }
+      const fullName = $('editFullName')
+      if (fullName) fullName.addEventListener('input', ()=>{ setFieldError('editFullName', fullName.value.trim() ? '' : 'Họ tên là bắt buộc.'); updateDirtyIndicator() })
+      const email = $('editEmail')
+      if (email) email.addEventListener('input', ()=>{
+        const v = email.value.trim()
+        if (!v) setFieldError('editEmail','Email là bắt buộc.')
+        else if (!/^\S+@\S+\.\S+$/.test(v)) setFieldError('editEmail','Email không đúng định dạng.')
+        else setFieldValid('editEmail','✓ Email hợp lệ')
+        updateDirtyIndicator()
+      })
+      ;['editDob','editEmergencyName','editSkillsOther','editAreaOther'].forEach((id)=>{
+        const el = $(id); if (el) el.addEventListener('input', updateDirtyIndicator)
+      })
+      textareas.forEach((id)=>{
+        const el = $(id)
+        if (!el) return
+        el.setAttribute('maxlength', String(MAX_TEXT))
+        el.addEventListener('input', ()=>{ autoResizeTextarea(el); updateCounter(id); updateDirtyIndicator() })
+      })
+    }
+
+    document.addEventListener('keydown', e=>{ if (e.key==='Escape') attemptCloseModal() })
+    bindModalEnhancements()
+    render()
+  </script>
+</body>
+</html>

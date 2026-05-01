@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import logo from '../assets/images/logos/logo_KL_tn.png'
+import logo from '../assets/images/logos/logo.png'
 import FloatingNavbar from '../components/shared/FloatingNavbar'
 import CampaignMapCanvas from '../features/campaign-map/components/CampaignMapCanvas'
 import CampaignMapFilters from '../features/campaign-map/components/CampaignMapFilters'

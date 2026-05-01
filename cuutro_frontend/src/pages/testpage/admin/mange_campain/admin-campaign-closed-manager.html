@@ -1,0 +1,491 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản lý chiến dịch đã kết thúc</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    :root{
+      --bg:#f6fbf8;--card:#fff;--line:#d7e9de;--text:#132238;--muted:#5e6f89;
+      --primary:#16a34a;--primary-dark:#15803d;--primary-soft:#e7f8ed;
+      --blue:#2563eb;--blue-soft:#eef5ff;--amber:#d97706;--amber-soft:#fff4e8;
+      --red:#dc2626;--red-soft:#feeeee;--violet:#7c3aed;--violet-soft:#f3edff;
+      --shadow:0 18px 40px rgba(22,163,74,.09);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:linear-gradient(180deg,#fcfffd 0%,var(--bg) 100%);font-family:Inter,system-ui,sans-serif;color:var(--text)}
+    button,input,select,textarea{font:inherit}
+    a{text-decoration:none;color:inherit}
+    .page{max-width:1480px;margin:0 auto;padding:24px 18px 40px}
+    .topbar{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px}
+    .eyebrow{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--primary);margin-bottom:8px}
+    h1{margin:0 0 8px;font-size:34px;line-height:1.08}
+    .topbar p{margin:0;max-width:980px;color:var(--muted);line-height:1.6}
+    .actions{display:flex;gap:10px;flex-wrap:wrap}
+    .btn{border:0;border-radius:12px;padding:10px 14px;font-weight:800;cursor:pointer;transition:.18s ease;display:inline-flex;align-items:center;gap:8px}
+    .btn:hover{transform:translateY(-1px)}
+    .btn-primary{background:linear-gradient(90deg,var(--primary),var(--primary-dark));color:#fff}
+    .btn-light{background:#fff;border:1px solid var(--line);color:#334155}
+    .btn-amber{background:#fff;border:1px solid #efd39b;color:#8a5a00}
+    .btn-blue{background:var(--blue);color:#fff}
+    .kpi-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}
+    .kpi-card,.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+    .kpi-card{padding:14px 16px}
+    .kpi-label{font-size:12px;color:var(--muted);margin-bottom:8px}
+    .kpi-value{font-size:30px;font-weight:800;line-height:1;margin-bottom:6px;color:#163125}
+    .kpi-meta{font-size:12px;color:#64748b}
+    .layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(390px,.95fr);gap:18px}
+    .panel{padding:18px}
+    .section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+    .section-head h2{margin:0 0 6px;font-size:22px}
+    .lead{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+    .toolbar{display:grid;grid-template-columns:1.2fr 220px 220px 220px;gap:10px;margin-bottom:12px}
+    .search-wrap{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:0 12px}
+    .search-wrap input{border:0;background:transparent;padding:12px 0;outline:none}
+    .search-wrap:focus-within,input:focus,select:focus,textarea:focus{border-color:#9fd8b3;box-shadow:0 0 0 3px rgba(22,163,74,.12)}
+    select,input,textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px;color:#334155;outline:none}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    .tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 12px;font-weight:800;color:#475569;cursor:pointer}
+    .tab.active{background:var(--primary-soft);color:#166534;border-color:#c8dbcf}
+    .table-wrap{overflow:auto}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:12px 10px;border-bottom:1px solid #eef3ef;text-align:left;vertical-align:top}
+    th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#6b7b91}
+    tr.campaign-row{cursor:pointer}
+    tr.campaign-row:hover{background:#fbfefc}
+    .campaign-title{font-size:15px;font-weight:800;margin-bottom:4px}
+    .sub{font-size:12px;color:var(--muted);line-height:1.55}
+    .money{font-size:13px;font-weight:800}
+    .mini-dot{margin:0 5px;color:#cbd5e1}
+    .badge{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800}
+    .badge.closed{background:var(--blue-soft);color:#1d4ed8}
+    .badge.archived{background:#eef2f7;color:#475569}
+    .badge.success{background:var(--primary-soft);color:#166534}
+    .badge.warning{background:var(--amber-soft);color:#a16207}
+    .badge.red{background:var(--red-soft);color:#b91c1c}
+    .checklist{display:grid;gap:8px}
+    .check{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fbfefc}
+    .check.ok{border-color:#cce8d6;background:#f5fcf7}
+    .check.warn{border-color:#f1dfb7;background:#fffaf0}
+    .check.fail{border-color:#f6caca;background:#fff6f6}
+    .check span{font-size:13px}
+    .draw-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+    .draw-top h3{margin:0 0 6px;font-size:24px}
+    .info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+    .info-item{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fbfefc}
+    .info-item span{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+    .info-item strong{font-size:14px}
+    .stack{display:grid;gap:12px}
+    .module{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fff}
+    .module h4{margin:0 0 10px;font-size:16px}
+    .timeline{display:grid;gap:12px}
+    .timeline-item{position:relative;padding-left:16px}
+    .timeline-item::before{content:"";position:absolute;left:0;top:4px;bottom:-10px;width:2px;background:#dcebdc}
+    .timeline-item::after{content:"";position:absolute;left:-4px;top:3px;width:10px;height:10px;border-radius:50%;background:var(--primary)}
+    .timeline-item:last-child::before{display:none}
+    .note{padding:12px 14px;border-radius:14px;border:1px solid #f1dfb7;background:#fff9ee;color:#8a5a00;font-size:13px;line-height:1.55}
+    .bar{height:10px;background:#edf4ef;border-radius:999px;overflow:hidden}
+    .bar > span{display:block;height:100%;background:linear-gradient(90deg,var(--primary),#22c55e)}
+    .action-list{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+    .empty{padding:22px;border:1px dashed var(--line);border-radius:16px;text-align:center;color:var(--muted);background:#fbfefc}
+    @media (max-width:1240px){
+      .layout{grid-template-columns:1fr}
+      .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .toolbar{grid-template-columns:1fr 1fr}
+    }
+    @media (max-width:840px){
+      .kpi-grid,.toolbar,.info-grid{grid-template-columns:1fr}
+      h1{font-size:28px}
+      .page{padding:16px}
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <div>
+        <div class="eyebrow">Campaign Closing & Transparency</div>
+        <h1>Quản lý chiến dịch đã kết thúc</h1>
+        <p>
+          Màn hình này dành cho giai đoạn chốt chiến dịch: khóa phát sinh, kiểm tra checklist kết thúc,
+          hoàn trả tài sản mượn, xử lý tồn dư, tạo báo cáo tổng kết, công khai minh bạch và chuyển lưu trữ.
+        </p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-light" href="admin-campaign-open-closed-index.html"><i class="fa-solid fa-house"></i> Tổng quan</a>
+        <a class="btn btn-light" href="admin-campaign-open-manager.html"><i class="fa-solid fa-bolt"></i> Trang đang mở</a>
+        <button class="btn btn-amber" id="btnCreateFinalReport"><i class="fa-solid fa-file-circle-check"></i> Tạo báo cáo tổng kết</button>
+        <button class="btn btn-primary" id="btnPublishPack"><i class="fa-solid fa-share-nodes"></i> Công khai gói minh bạch</button>
+      </div>
+    </div>
+
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <div class="layout">
+      <section class="panel">
+        <div class="section-head">
+          <div>
+            <h2>Danh sách chiến dịch đã kết thúc</h2>
+            <p class="lead">Theo dõi những chiến dịch đã đóng và chiến dịch đã lưu trữ, với khả năng kiểm tra nhanh phần nào còn tồn đọng trước khi archive chính thức.</p>
+          </div>
+          <span class="badge closed" id="resultBadge">0 chiến dịch</span>
+        </div>
+
+        <div class="tabs" id="tabs"></div>
+
+        <div class="toolbar">
+          <div class="search-wrap">
+            <i class="fa-solid fa-magnifying-glass" style="color:#64748b"></i>
+            <input id="searchInput" type="text" placeholder="Tìm theo tên, mã chiến dịch, địa bàn..." />
+          </div>
+          <select id="areaFilter"><option value="ALL">Tất cả địa bàn</option></select>
+          <select id="reportFilter">
+            <option value="ALL">Tất cả trạng thái báo cáo</option>
+            <option value="draft">Tổng kết còn nháp</option>
+            <option value="published">Đã công khai</option>
+          </select>
+          <select id="assetFilter">
+            <option value="ALL">Tất cả tình trạng tài sản</option>
+            <option value="pending">Còn tài sản chưa trả</option>
+            <option value="clear">Đã hoàn tất tài sản</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Chiến dịch</th>
+                <th>Tổng kết tài chính</th>
+                <th>Checklist kết thúc</th>
+                <th>Minh bạch</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="campaignTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <aside class="panel" id="detailPanel">
+        <div class="empty">Chọn một chiến dịch đã kết thúc để xem checklist chốt chiến dịch, báo cáo tổng kết, audit trail và thao tác công khai.</div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const campaigns = [
+      {
+        id:"done-701", code:"CD-2301", name:"Hỗ trợ Nam Trà My sau bão số 10", area:"Quảng Nam",
+        status:"CLOSED", reportStatus:"draft", assetStatus:"pending", publicPack:false,
+        received:426000000, verified:421500000, disbursed:396000000, remaining:25500000,
+        reportVersion:"v2 nháp", unreturnedAssets:2, pendingIssues:3,
+        checklist:[
+          {label:"Chốt sao kê và đối soát ủng hộ", state:"ok"},
+          {label:"Chốt điều phối và tồn kho", state:"warn"},
+          {label:"Hoàn trả tài sản mượn", state:"fail"},
+          {label:"Duyệt báo cáo hiện trường cuối", state:"ok"},
+          {label:"Soạn báo cáo tổng kết", state:"warn"}
+        ],
+        summary:"Đã hoàn thành cứu trợ chính, còn 2 tài sản mượn chưa bàn giao lại và phần tồn kho cần quyết định xử lý.",
+        timeline:[
+          {time:"14/01", event:"Khóa phát sinh ủng hộ mới"},
+          {time:"16/01", event:"Chốt điều phối đợt cuối"},
+          {time:"18/01", event:"Phát hiện 2 tài sản mượn còn ở điểm cứu trợ số 3"},
+          {time:"19/01", event:"Tạo báo cáo tổng kết bản nháp v2"}
+        ],
+        transparency:[
+          "Chưa công khai gói minh bạch do còn chờ chốt biên bản hoàn trả xuồng và máy phát.",
+          "Bảng sao kê đã sạch, nhưng phụ lục xử lý tồn kho chưa chốt.",
+          "Cần thêm 1 chữ ký duyệt từ quản trị phụ trách tài sản."
+        ]
+      },
+      {
+        id:"done-702", code:"CD-2302", name:"Tiếp ứng A Lưới mùa mưa 2025", area:"Huế",
+        status:"CLOSED", reportStatus:"published", assetStatus:"clear", publicPack:true,
+        received:288000000, verified:288000000, disbursed:283500000, remaining:4500000,
+        reportVersion:"v4 công khai", unreturnedAssets:0, pendingIssues:0,
+        checklist:[
+          {label:"Chốt sao kê và đối soát ủng hộ", state:"ok"},
+          {label:"Chốt điều phối và tồn kho", state:"ok"},
+          {label:"Hoàn trả tài sản mượn", state:"ok"},
+          {label:"Duyệt báo cáo hiện trường cuối", state:"ok"},
+          {label:"Soạn báo cáo tổng kết", state:"ok"}
+        ],
+        summary:"Chiến dịch đã chốt sạch, đã công khai báo cáo tổng kết và đủ điều kiện chuyển archive.",
+        timeline:[
+          {time:"11/12", event:"Khóa chiến dịch"},
+          {time:"13/12", event:"Hoàn trả xong 100% tài sản mượn"},
+          {time:"15/12", event:"Phê duyệt báo cáo tổng kết v4"},
+          {time:"16/12", event:"Công khai gói minh bạch"}
+        ],
+        transparency:[
+          "Đã công khai sao kê, báo cáo tổng kết, danh sách điều phối và phụ lục hiện trường.",
+          "Còn 4,5 triệu tồn dư được chuyển sang quỹ dự phòng theo quyết định đã ký.",
+          "Đủ điều kiện chuyển archive ngay."
+        ]
+      },
+      {
+        id:"done-703", code:"CD-2209", name:"Hỗ trợ khẩn cấp Hòa Bắc 2025", area:"Đà Nẵng",
+        status:"ARCHIVED", reportStatus:"published", assetStatus:"clear", publicPack:true,
+        received:512000000, verified:509000000, disbursed:503000000, remaining:6000000,
+        reportVersion:"v5 archive", unreturnedAssets:0, pendingIssues:0,
+        checklist:[
+          {label:"Chốt sao kê và đối soát ủng hộ", state:"ok"},
+          {label:"Chốt điều phối và tồn kho", state:"ok"},
+          {label:"Hoàn trả tài sản mượn", state:"ok"},
+          {label:"Duyệt báo cáo hiện trường cuối", state:"ok"},
+          {label:"Soạn báo cáo tổng kết", state:"ok"}
+        ],
+        summary:"Chiến dịch đã lưu trữ; chỉ còn nhu cầu tra cứu lại hồ sơ, lịch sử phiên bản và dữ liệu audit.",
+        timeline:[
+          {time:"22/10", event:"Công khai báo cáo tổng kết chính thức"},
+          {time:"25/10", event:"Archive chiến dịch"},
+          {time:"02/11", event:"Truy xuất hồ sơ phục vụ kiểm tra nội bộ"}
+        ],
+        transparency:[
+          "Gói minh bạch đã khóa để tránh chỉnh sửa trái phép.",
+          "Audit trail và bản PDF tổng kết vẫn cho phép tải xuống.",
+          "Không còn công việc tồn đọng."
+        ]
+      },
+      {
+        id:"done-704", code:"CD-2311", name:"Cứu trợ Hải Lăng sau lũ 2025", area:"Quảng Trị",
+        status:"CLOSED", reportStatus:"draft", assetStatus:"pending", publicPack:false,
+        received:194000000, verified:191000000, disbursed:176500000, remaining:14500000,
+        reportVersion:"v1 nháp", unreturnedAssets:1, pendingIssues:2,
+        checklist:[
+          {label:"Chốt sao kê và đối soát ủng hộ", state:"ok"},
+          {label:"Chốt điều phối và tồn kho", state:"warn"},
+          {label:"Hoàn trả tài sản mượn", state:"warn"},
+          {label:"Duyệt báo cáo hiện trường cuối", state:"ok"},
+          {label:"Soạn báo cáo tổng kết", state:"fail"}
+        ],
+        summary:"Chiến dịch đã dừng vận hành nhưng chưa đủ điều kiện công khai vì còn quyết định xử lý vật phẩm dư và 1 xuồng chưa trả.",
+        timeline:[
+          {time:"03/12", event:"Đóng chiến dịch"},
+          {time:"05/12", event:"Ghi nhận tồn kho thực tế lệch 1 lô áo ấm"},
+          {time:"06/12", event:"Nhắc hoàn trả xuồng cứu trợ"},
+          {time:"07/12", event:"Tạo draft báo cáo tổng kết v1"}
+        ],
+        transparency:[
+          "Báo cáo tổng kết chưa thể công khai do tồn kho dư chưa có biên bản xử lý.",
+          "Cần cập nhật quyết định điều chuyển hoặc thanh lý vật phẩm tồn.",
+          "Khuyến nghị chưa archive cho tới khi tài sản mượn đã trả xong."
+        ]
+      }
+    ];
+
+    const tabs = ["ALL","CLOSED","ARCHIVED"];
+    const statusLabel = {
+      "ALL": {label:"Tất cả", cls:"closed"},
+      "CLOSED": {label:"Đã kết thúc", cls:"closed"},
+      "ARCHIVED": {label:"Đã lưu trữ", cls:"archived"}
+    };
+
+    let currentTab = "ALL";
+    let currentId = campaigns[0].id;
+    const $ = (id)=>document.getElementById(id);
+    const fmtMoney = (n)=> new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND',maximumFractionDigits:0}).format(n);
+    const closePct = (c)=> Math.round((c.disbursed / c.verified) * 100 || 0);
+
+    function renderAreaFilter(){
+      const areas = [...new Set(campaigns.map(x=>x.area))];
+      $('areaFilter').innerHTML = `<option value="ALL">Tất cả địa bàn</option>` + areas.map(a=>`<option value="${a}">${a}</option>`).join('');
+    }
+
+    function filteredCampaigns(){
+      const q = $('searchInput').value.trim().toLowerCase();
+      const area = $('areaFilter').value;
+      const reportFilter = $('reportFilter').value;
+      const assetFilter = $('assetFilter').value;
+
+      return campaigns.filter(c=>{
+        const textOk = !q || [c.name,c.code,c.area].join(' ').toLowerCase().includes(q);
+        const tabOk = currentTab==="ALL" || c.status===currentTab;
+        const areaOk = area==="ALL" || c.area===area;
+        const reportOk = reportFilter==="ALL" || c.reportStatus===reportFilter;
+        const assetOk = assetFilter==="ALL" || c.assetStatus===assetFilter;
+        return textOk && tabOk && areaOk && reportOk && assetOk;
+      });
+    }
+
+    function renderKpis(){
+      const list = filteredCampaigns();
+      const closedCount = list.filter(x=>x.status==="CLOSED").length;
+      const archivedCount = list.filter(x=>x.status==="ARCHIVED").length;
+      const publishedCount = list.filter(x=>x.publicPack).length;
+      const pendingAssets = list.reduce((s,x)=>s+x.unreturnedAssets,0);
+      const remaining = list.reduce((s,x)=>s+x.remaining,0);
+
+      $('kpiGrid').innerHTML = [
+        {label:"Chiến dịch đã kết thúc", value:closedCount, meta:"Cần checklist chốt chiến dịch"},
+        {label:"Chiến dịch đã lưu trữ", value:archivedCount, meta:"Sẵn sàng tra cứu lịch sử"},
+        {label:"Đã công khai minh bạch", value:publishedCount, meta:"Có thể chia sẻ cho nhà hảo tâm"},
+        {label:"Tài sản chưa hoàn trả", value:pendingAssets, meta:"Ưu tiên xử lý trước khi archive"},
+        {label:"Tồn dư / chờ xử lý", value:fmtMoney(remaining), meta:"Cần quyết định điều chuyển, hoàn quỹ hoặc thanh lý"}
+      ].map(k=>`
+        <article class="kpi-card">
+          <div class="kpi-label">${k.label}</div>
+          <div class="kpi-value">${k.value}</div>
+          <div class="kpi-meta">${k.meta}</div>
+        </article>
+      `).join('');
+    }
+
+    function renderTabs(){
+      $('tabs').innerHTML = tabs.map(tab=>`
+        <button class="tab ${tab===currentTab?'active':''}" data-tab="${tab}">${statusLabel[tab].label}</button>
+      `).join('');
+      document.querySelectorAll('.tab').forEach(btn => btn.onclick = ()=>{
+        currentTab = btn.dataset.tab;
+        renderAll();
+      });
+    }
+
+    function checklistSummary(c){
+      const ok = c.checklist.filter(x=>x.state==="ok").length;
+      return `${ok}/${c.checklist.length} mục đã chốt`;
+    }
+
+    function renderTable(){
+      const rows = filteredCampaigns();
+      $('resultBadge').textContent = `${rows.length} chiến dịch`;
+      $('campaignTable').innerHTML = rows.map(c=>`
+        <tr class="campaign-row" data-id="${c.id}">
+          <td>
+            <div class="campaign-title">${c.name}</div>
+            <div class="sub">Mã ${c.code}<span class="mini-dot">•</span>${c.area}<span class="mini-dot">•</span>${c.reportVersion}</div>
+          </td>
+          <td>
+            <div class="money">${fmtMoney(c.verified)}</div>
+            <div class="sub">Giải ngân ${fmtMoney(c.disbursed)}</div>
+            <div class="sub">Còn lại ${fmtMoney(c.remaining)}</div>
+          </td>
+          <td>
+            <div class="money">${checklistSummary(c)}</div>
+            <div class="bar" style="margin-top:8px"><span style="width:${Math.round((c.checklist.filter(x=>x.state==='ok').length / c.checklist.length)*100)}%"></span></div>
+          </td>
+          <td>
+            <span class="badge ${c.publicPack ? 'success':'warning'}">${c.publicPack ? 'Đã công khai' : 'Chưa công khai'}</span>
+            <div class="sub" style="margin-top:8px">${c.unreturnedAssets ? c.unreturnedAssets + ' tài sản chưa trả' : 'Không còn tài sản tồn đọng'}</div>
+          </td>
+          <td>
+            <span class="badge ${statusLabel[c.status].cls}">${statusLabel[c.status].label}</span>
+            <div class="sub" style="margin-top:8px">${c.pendingIssues ? c.pendingIssues + ' việc cần xử lý' : 'Không còn việc tồn'}</div>
+          </td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('.campaign-row').forEach(row => row.onclick = ()=>{
+        currentId = row.dataset.id;
+        renderDetail();
+      });
+    }
+
+    function renderChecklist(c){
+      return c.checklist.map(item=>{
+        const cls = item.state==="ok" ? "ok" : item.state==="warn" ? "warn" : "fail";
+        const label = item.state==="ok" ? "Đạt" : item.state==="warn" ? "Cần theo dõi" : "Chưa đạt";
+        return `<div class="check ${cls}"><span>${item.label}</span><strong>${label}</strong></div>`;
+      }).join('');
+    }
+
+    function renderDetail(){
+      const c = campaigns.find(x=>x.id===currentId) || filteredCampaigns()[0];
+      if(!c){ $('detailPanel').innerHTML = `<div class="empty">Không có dữ liệu phù hợp bộ lọc hiện tại.</div>`; return; }
+
+      $('detailPanel').innerHTML = `
+        <div class="draw-top">
+          <div>
+            <h3>${c.name}</h3>
+            <p class="lead">Trang chi tiết chốt chiến dịch: kiểm tra checklist, quyết toán, tài sản mượn, báo cáo tổng kết và gói minh bạch công khai.</p>
+          </div>
+          <span class="badge ${statusLabel[c.status].cls}">${statusLabel[c.status].label}</span>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-item"><span>Mã chiến dịch</span><strong>${c.code}</strong></div>
+          <div class="info-item"><span>Phiên bản tổng kết</span><strong>${c.reportVersion}</strong></div>
+          <div class="info-item"><span>Đã xác nhận</span><strong>${fmtMoney(c.verified)}</strong></div>
+          <div class="info-item"><span>Đã giải ngân / sử dụng</span><strong>${fmtMoney(c.disbursed)} • ${closePct(c)}%</strong></div>
+          <div class="info-item"><span>Tồn dư</span><strong>${fmtMoney(c.remaining)}</strong></div>
+          <div class="info-item"><span>Tài sản chưa hoàn trả</span><strong>${c.unreturnedAssets}</strong></div>
+        </div>
+
+        <div class="note">
+          ${c.summary}
+        </div>
+
+        <section class="module" style="margin-top:12px">
+          <h4>Checklist kết thúc chiến dịch</h4>
+          <div class="checklist">${renderChecklist(c)}</div>
+        </section>
+
+        <div class="stack" style="margin-top:12px">
+          <section class="module">
+            <h4>Gói minh bạch & công khai</h4>
+            <div class="timeline">
+              ${c.transparency.map((t,i)=>`
+                <div class="timeline-item">
+                  <strong>${i===0?'Trạng thái hiện tại':i===1?'Dữ liệu đính kèm':'Khuyến nghị'}</strong>
+                  <small>${t}</small>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="module">
+            <h4>Nhật ký chốt chiến dịch</h4>
+            <div class="timeline">
+              ${c.timeline.map(t=>`
+                <div class="timeline-item">
+                  <strong>${t.time}</strong>
+                  <small>${t.event}</small>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        </div>
+
+        <div class="action-list">
+          <button class="btn btn-primary" onclick="toast('Đã mở bản nháp báo cáo tổng kết của ${c.code}')"><i class="fa-solid fa-file-circle-check"></i> Mở báo cáo tổng kết</button>
+          <button class="btn btn-blue" onclick="toast('Đã xuất PDF/Excel cho ${c.code}')"><i class="fa-solid fa-file-export"></i> Xuất báo cáo</button>
+          <button class="btn btn-light" onclick="toast('Đã mở audit trail của ${c.code}')"><i class="fa-solid fa-clock-rotate-left"></i> Xem audit trail</button>
+          <button class="btn btn-amber" onclick="toast('Đã mở xử lý tồn kho/tài sản cho ${c.code}')"><i class="fa-solid fa-warehouse"></i> Xử lý tồn đọng</button>
+        </div>
+
+        <div class="action-list" style="margin-top:10px">
+          <button class="btn btn-light" onclick="toast('Đã tạo đường dẫn chia sẻ công khai cho ${c.code}')"><i class="fa-solid fa-link"></i> Tạo link công khai</button>
+          <button class="btn btn-light" onclick="toast('Đã mở luồng chuyển archive cho ${c.code}')"><i class="fa-solid fa-box-archive"></i> Chuyển archive</button>
+          <a class="btn btn-light" href="admin-campaign-open-manager.html"><i class="fa-solid fa-arrow-left"></i> Quay lại trang đang mở</a>
+        </div>
+      `;
+    }
+
+    function renderAll(){
+      renderKpis();
+      renderTabs();
+      renderTable();
+      const visible = filteredCampaigns();
+      if(!visible.some(x=>x.id===currentId) && visible[0]) currentId = visible[0].id;
+      renderDetail();
+    }
+
+    function toast(message){
+      alert(message);
+    }
+
+    renderAreaFilter();
+    ['searchInput','areaFilter','reportFilter','assetFilter'].forEach(id=>$(id).addEventListener('input', renderAll));
+    $('btnCreateFinalReport').onclick = ()=>toast('Đã mở luồng tạo báo cáo tổng kết mới.');
+    $('btnPublishPack').onclick = ()=>toast('Đã mở luồng công khai gói minh bạch.');
+    renderAll();
+  </script>
+</body>
+</html>

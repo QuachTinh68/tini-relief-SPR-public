@@ -25,6 +25,11 @@ import UsersListPage from '../pages/admin/users/UsersListPage'
 import MyDonationsPage from '../pages/MyDonationsPage'
 import MyDonationCampaignDetailPage from '../pages/MyDonationCampaignDetailPage'
 import CampaignMapPage from '../pages/CampaignMapPage'
+import VolunteerRegistrationPage from '../pages/VolunteerRegistrationPage'
+import VolunteerProfilePage from '../pages/VolunteerProfilePage'
+import VolunteerDashboardPage from '../pages/VolunteerDashboardPage'
+import UserProfilePage from '../pages/UserProfilePage'
+import ProtectedRoute from '../components/common/ProtectedRoute'
 
 export default function AppRoutes() {
   return (
@@ -33,6 +38,24 @@ export default function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route path="/volunteer/register" element={<VolunteerRegistrationPage />} />
+      <Route
+        path="/volunteer/profile"
+        element={(
+          <ProtectedRoute roles={['VOLUNTEER', 'ADMIN']}>
+            <VolunteerProfilePage />
+          </ProtectedRoute>
+        )}
+      />
+      <Route
+        path="/volunteer/dashboard"
+        element={(
+          <ProtectedRoute roles={['VOLUNTEER', 'ADMIN']} requireVerified>
+            <VolunteerDashboardPage />
+          </ProtectedRoute>
+        )}
+      />
+      <Route path="/profile" element={<UserProfilePage />} />
       <Route path="/campaigns" element={<CampaignListPage />} />
       <Route path="/campaign-map" element={<CampaignMapPage />} />
       <Route path="/relief-request/create" element={<ReliefRequestPage />} />

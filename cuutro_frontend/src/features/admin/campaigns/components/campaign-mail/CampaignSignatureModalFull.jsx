@@ -23,8 +23,8 @@ export default function CampaignSignatureModalFull({ open, onClose, onApply, def
     if (!canvas) return
     const ctx = canvas.getContext('2d')
     if (!ctx) return
-    ctx.fillStyle = '#ffffff'
-    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    // keep transparent background so exported PNG has no white box
+    ctx.clearRect(0, 0, canvas.width, canvas.height)
     ctx.strokeStyle = '#14532d'
     ctx.lineWidth = 2.2
     ctx.lineCap = 'round'
@@ -65,8 +65,7 @@ export default function CampaignSignatureModalFull({ open, onClose, onApply, def
     const canvas = canvasRef.current
     const ctx = canvas?.getContext('2d')
     if (!canvas || !ctx) return
-    ctx.fillStyle = '#ffffff'
-    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    ctx.clearRect(0, 0, canvas.width, canvas.height)
   }
 
   function onPickUpload(e) {
@@ -134,13 +133,13 @@ export default function CampaignSignatureModalFull({ open, onClose, onApply, def
             </div>
           </div>
           <div className={`tab-panel ${tab === 'draw' ? 'active' : ''}`}>
-            <div className="tab-title">Draw your signature in the box below:</div>
+            <div className="tab-title">Vẽ chữ ký của bạn trong khung bên dưới:</div>
             <div className="draw-wrap">
               <canvas
                 ref={canvasRef}
                 width={960}
                 height={340}
-                style={{ display: 'block', width: '100%', height: 340, touchAction: 'none', background: '#fff' }}
+                className="signature-canvas"
                 onMouseDown={start}
                 onMouseMove={move}
                 onMouseUp={end}
@@ -149,9 +148,9 @@ export default function CampaignSignatureModalFull({ open, onClose, onApply, def
                 onTouchMove={move}
                 onTouchEnd={end}
               />
-              <div style={{ padding: '10px 14px', borderTop: '1px solid #eef2ef', display: 'flex', justifyContent: 'center' }}>
+              <div className="draw-actions">
                 <button type="button" className="btn btn-light btn-sm" onClick={clearCanvas}>
-                  Clear
+                  Xóa nét vẽ
                 </button>
               </div>
             </div>
@@ -193,10 +192,10 @@ export default function CampaignSignatureModalFull({ open, onClose, onApply, def
           </label>
           <div className="toolbar">
             <button type="button" className="btn btn-light" onClick={onClose}>
-              Cancel
+              Hủy
             </button>
             <button type="button" className="btn btn-primary-solid" onClick={apply}>
-              Sign and lock document
+              Ký và khóa tài liệu
             </button>
           </div>
         </div>

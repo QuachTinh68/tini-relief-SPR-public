@@ -8,6 +8,10 @@ export function readReliefDraft() {
     return {
       ...DEFAULT_DRAFT,
       ...parsed,
+      beneficiary: {
+        ...DEFAULT_DRAFT.beneficiary,
+        ...(parsed?.beneficiary || {}),
+      },
       evidence: {
         ...DEFAULT_DRAFT.evidence,
         ...(parsed?.evidence || {}),

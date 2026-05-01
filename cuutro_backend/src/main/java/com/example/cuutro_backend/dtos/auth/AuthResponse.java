@@ -1,9 +1,11 @@
 package com.example.cuutro_backend.dtos.auth;
 
 public record AuthResponse(
+        String accessToken,
+        long accessTokenExpiresInSeconds,
         String refreshToken,
-        String tokenType,
         long refreshTokenExpiresInSeconds,
+        String tokenType,
         String message,
         AuthUserResponse user
 ) {

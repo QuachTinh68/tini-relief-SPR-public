@@ -31,6 +31,29 @@ public class UserRepository {
         return jdbcTemplate.query(sql, authUserRowMapper(), normalizedEmail).stream().findFirst();
     }
 
+    public Optional<AuthUserRow> findByPhone(String phone) {
+        String sql = """
+                select u.id, u.full_name, u.email, u.phone, u.password_hash, r.role
+                from users u
+                left join user_account_role r on r.user_id = u.id
+                where u.phone = ?
+                limit 1
+                """;
+        String normalizedPhone = phone == null ? "" : phone.trim();
+        return jdbcTemplate.query(sql, authUserRowMapper(), normalizedPhone).stream().findFirst();
+    }
+
+    public Optional<AuthUserRow> findById(UUID userId) {
+        String sql = """
+                select u.id, u.full_name, u.email, u.phone, u.password_hash, r.role
+                from users u
+                left join user_account_role r on r.user_id = u.id
+                where u.id = ?
+                limit 1
+                """;
+        return jdbcTemplate.query(sql, authUserRowMapper(), userId).stream().findFirst();
+    }
+
     public boolean existsByEmail(String email) {
         String sql = "select exists(select 1 from users where lower(email::text) = ?)";
         String normalizedEmail = email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
@@ -83,6 +106,15 @@ public class UserRepository {
                 """;
         String normalizedEmail = email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
         return jdbcTemplate.update(sql, passwordHash, OffsetDateTime.now(), normalizedEmail);
+    }
+
+    public int updatePasswordById(UUID userId, String passwordHash) {
+        String sql = """
+                update users
+                set password_hash = ?, updated_at = ?
+                where id = ?
+                """;
+        return jdbcTemplate.update(sql, passwordHash, OffsetDateTime.now(), userId);
     }
 
     private RowMapper<AuthUserRow> authUserRowMapper() {

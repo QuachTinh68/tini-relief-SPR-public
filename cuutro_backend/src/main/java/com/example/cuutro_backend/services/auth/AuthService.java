@@ -7,6 +7,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.cuutro_backend.constants.Roles;
 import com.example.cuutro_backend.dtos.auth.AuthResponse;
 import com.example.cuutro_backend.dtos.auth.AuthUserResponse;
 import com.example.cuutro_backend.dtos.auth.ForgotPasswordRequest;
@@ -70,7 +71,7 @@ public class AuthService {
 
     public String forgotPassword(ForgotPasswordRequest request) {
         String email = request.email().trim().toLowerCase(Locale.ROOT);
-        AuthUserRow user = userRepository.findByEmail(email)
+        userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Email không tồn tại"));
 
         String code = passwordResetCodeService.issueCode(email);
@@ -101,18 +102,21 @@ public class AuthService {
                 row.fullName(),
                 row.email(),
                 row.phone(),
-                row.role() == null || row.role().isBlank() ? "USER" : row.role()
+                row.role() == null || row.role().isBlank() ? Roles.USER : row.role()
         );
     }
 
     private AuthResponse buildAuthResponse(AuthUserRow user, String message) {
-        String role = user.role() == null || user.role().isBlank() ? "USER" : user.role();
+        String role = user.role() == null || user.role().isBlank() ? Roles.USER : user.role();
+        String accessToken = jwtService.generateAccessToken(user.id(), user.email(), role);
         String refreshToken = jwtService.generateRefreshToken(user.id(), user.email(), role);
 
         return new AuthResponse(
+                accessToken,
+                jwtService.getAccessExpirationSeconds(),
                 refreshToken,
-                "Bearer",
                 jwtService.getRefreshExpirationSeconds(),
+                "Bearer",
                 message,
                 toAuthUserResponse(user)
         );

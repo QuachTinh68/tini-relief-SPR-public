@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TiNi Relief - Volunteer xác minh yêu cầu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    :root{
+      --bg:#f4fbf6;
+      --card:#ffffff;
+      --line:#d7e9de;
+      --text:#132238;
+      --muted:#5e6f89;
+      --primary:#16a34a;
+      --primary-dark:#15803d;
+      --primary-soft:#e8f8ee;
+      --success:#15803d;
+      --blue:#2563eb;
+      --blue-soft:#edf5ff;
+      --amber:#d97706;
+      --amber-soft:#fff4e8;
+      --red:#dc2626;
+      --red-soft:#feeeee;
+      --violet:#7c3aed;
+      --violet-soft:#f3edff;
+      --cyan:#0f766e;
+      --cyan-soft:#ecfeff;
+      --shadow:0 18px 40px rgba(22,163,74,.10);
+      --shadow-sm:0 10px 26px rgba(22,163,74,.08);
+      --radius:18px;
+      --radius-sm:12px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:#fff;font-family:Inter,system-ui,sans-serif;color:var(--text)}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    a{text-decoration:none;color:inherit}
+    :focus-visible{outline:0;box-shadow:0 0 0 3px rgba(22,163,74,.16)!important;border-color:#9fd8b3!important}
+    .hidden{display:none!important}
+
+    .page{padding:22px 18px 34px;background:#fff;max-width:1360px;margin:0 auto}
+    .topbar{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px}
+    .eyebrow{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--primary);margin-bottom:8px}
+    .topbar h1{margin:0 0 8px;font-size:32px;line-height:1.1;letter-spacing:-.025em}
+    .topbar p{margin:0;max-width:940px;color:var(--muted);line-height:1.6}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+    .btn{border:0;border-radius:12px;padding:10px 14px;font-weight:800;cursor:pointer;transition:.18s ease;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+    .btn:hover{transform:translateY(-1px)}
+    .btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+    .btn-primary{background:linear-gradient(90deg,var(--primary),var(--primary-dark));color:#fff;border:1px solid var(--primary)}
+    .btn-primary-solid{background:var(--primary);color:#fff;border:1px solid var(--primary)}
+    .btn-light{background:#fff;border:1px solid var(--line);color:#334155}
+    .btn-amber{background:#fff;border:1px solid #efd39b;color:#8a5a00}
+    .btn-red{background:#fff;border:1px solid #f0c5c5;color:#b42318}
+    .btn-blue{background:#fff;border:1px solid #bfdbfe;color:#1d4ed8}
+    .btn-sm{padding:8px 11px;border-radius:10px;font-size:13px}
+    .btn-icon{width:34px;height:34px;padding:0;border-radius:10px}
+    .btn-block{width:100%}
+    .spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+
+    .nav-links{display:flex;gap:8px;flex-wrap:wrap}
+    .nav-link{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 12px;font-weight:700;color:#475569;cursor:pointer}
+    .nav-link.active{background:var(--primary-soft);color:#166534;border-color:#c8dbcf}
+
+    .summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+    .summary-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow-sm)}
+    .summary-card.blue{border-left:4px solid var(--blue)}
+    .summary-card.amber{border-left:4px solid var(--amber)}
+    .summary-card.green{border-left:4px solid var(--success)}
+    .summary-card.red{border-left:4px solid var(--red)}
+    .summary-card.violet{border-left:4px solid var(--violet)}
+    .summary-label{font-size:13px;color:var(--muted);margin-bottom:8px}
+    .summary-value{font-size:30px;font-weight:800;line-height:1;margin-bottom:6px;color:#1e3a2b}
+    .summary-meta{font-size:12px;color:#64748b;line-height:1.45}
+
+    .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+    .grid-2{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+    .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    .stack{display:grid;gap:16px}
+    .right-sticky{position:static;top:auto}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow-sm)}
+    .section-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px}
+    .section-head h2{margin:0 0 4px;font-size:22px;letter-spacing:-.02em}
+    .section-head p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+    .panel h3{margin:0 0 12px;font-size:18px}
+
+    .toolbar{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+    .filter-toolbar{display:grid;grid-template-columns:minmax(360px,1fr) 230px 210px;gap:10px;align-items:center;width:100%}
+    .search{position:relative;min-width:0}
+    .search i{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#64748b;font-size:13px;pointer-events:none}
+    .search input{padding-left:36px}
+    input,select,textarea{width:100%;border:1px solid var(--line);background:#fbfefc;border-radius:12px;padding:11px 12px;color:#334155;outline:none}
+    input:focus,select:focus,textarea:focus{border-color:#9fd8b3;box-shadow:0 0 0 3px rgba(22,163,74,.12)}
+    textarea{min-height:100px;resize:vertical}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap}
+    .tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 12px;font-weight:700;color:#475569;cursor:pointer}
+    .tab.active{background:var(--primary-soft);color:#166534;border-color:#c8dbcf}
+
+    .badge{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
+    .badge.status.assigned{background:#edf5ff;color:#1d4ed8}
+    .badge.status.accepted,.badge.status.in-field,.badge.status.draft,.badge.status.need-more{background:#fff4e8;color:var(--amber)}
+    .badge.status.submitted,.badge.status.reviewed{background:#eaf8ef;color:#166534}
+    .badge.urgency.critical{background:#feeeee;color:var(--red)}
+    .badge.urgency.high{background:#fff4e8;color:var(--amber)}
+    .badge.urgency.medium{background:#e7f8ed;color:#1f6f46}
+    .badge.urgency.low{background:#f5f7fa;color:#64748b}
+    .badge.blue{background:#edf5ff;color:#1d4ed8}
+    .badge.success{background:#eaf8ef;color:#166534}
+    .badge.warning{background:#fff4e8;color:#a16207}
+    .badge.danger{background:#feeeee;color:#b42318}
+    .badge.violet{background:#f3edff;color:#6d28d9}
+    .badge.muted{background:#f5f7fa;color:#64748b}
+    .badge.cyan{background:#ecfeff;color:#0f766e}
+
+    .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+    table{width:100%;border-collapse:collapse;min-width:1040px}
+    th,td{padding:12px 10px;border-bottom:1px solid #eef3ef;text-align:left;vertical-align:middle;font-size:14px}
+    th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#6b7b91;background:#f7fcf8}
+    tbody tr:hover{background:#fbfefc}
+    tr:last-child td{border-bottom:0}
+    .request-title{display:block;font-weight:800;margin-bottom:4px;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .sub{font-size:12px;color:var(--muted);line-height:1.45}
+    .td-actions{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+
+    .task-card-list{display:none;gap:12px}
+    .task-card{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fbfefc;box-shadow:0 8px 18px rgba(22,163,74,.04)}
+    .task-card-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}
+    .task-card h3{margin:0 0 6px;font-size:17px;line-height:1.35}
+    .task-card-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+    .mini-stat{border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px}
+    .mini-stat span{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+    .mini-stat strong{font-size:14px}
+
+    .info-box{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fbfefc}
+    .info-box span{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+    .info-box strong{font-size:15px;word-break:break-word}
+    .review-line{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #e2e8f0;font-size:14px;gap:12px}
+    .review-line:last-child{border-bottom:0}
+    .review-line span{color:var(--muted);flex-shrink:0}
+    .review-line strong{text-align:right;word-break:break-word}
+    .notice{padding:12px 14px;border-radius:12px;background:#fff8e8;border:1px solid #f3dfae;color:#8a5a00;line-height:1.55;font-size:13px}
+    .notice.success{background:#eefcf4;border-color:#d2f0dc;color:#166534}
+    .notice.error{background:#feeeee;border-color:#f3c5c5;color:#a61b1b}
+    .notice.blue{background:#edf5ff;border-color:#bfdbfe;color:#1d4ed8}
+
+    .need-item,.timeline-item,.evidence-item,.candidate-item,.mini-card{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fbfefc;margin-bottom:10px}
+    .mismatch-box{background:#fffbeb;border-radius:16px;padding:14px;margin-top:10px;border-left:4px solid #f59e0b}
+    .mismatch-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+    .mismatch-box h4{margin:0;font-size:14px}
+    .mismatch-tag{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:900;white-space:nowrap}
+    .mismatch-tag.partial{background:#fff7ed;color:#9a3412;border:1px solid #fed7aa}
+    .mismatch-tag.not-matched{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+    .mismatch-tag.reassess{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+    .mismatch-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .mismatch-grid .field{margin:0}
+    .mismatch-kv{border:1px solid #e5e7eb;border-radius:14px;padding:12px}
+    .mismatch-kv.readonly{background:#f8fafc}
+    .mismatch-kv.editable{background:#fff}
+    .mismatch-kv strong{display:block;margin-bottom:6px}
+    .mismatch-kv .sub{margin-top:2px}
+    .mismatch-box hr{border:0;border-top:1px solid #fde68a;margin:12px 0}
+    .mismatch-list{margin:10px 0 0;padding-left:18px;color:#334155}
+    .mismatch-list li{margin:6px 0}
+    .need-item strong,.evidence-item strong,.candidate-item strong,.mini-card strong{display:block;margin-bottom:4px}
+    .need-row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+    .timeline{display:grid;gap:10px}
+    .timeline-item{border-left:3px solid #d7e9de;margin-bottom:0}
+    .timeline-item strong{display:block;margin-bottom:4px}
+    .timeline-item time{display:block;margin-top:6px;color:#94a3b8;font-size:11px;font-weight:700}
+
+    /* Timeline v2 (vertical rail + cards) */
+    .vtl{position:relative;display:grid;gap:14px}
+    .vtl::before{content:'';position:absolute;left:88px;top:10px;bottom:10px;width:2px;background:#d7e9de}
+    .vtl-row{position:relative;display:grid;grid-template-columns:88px 1fr;gap:14px;align-items:start}
+    .vtl-time{padding-top:2px;text-align:right}
+    .vtl-date{font-weight:900;color:#0f172a;font-size:12px;letter-spacing:.02em}
+    .vtl-hour{margin-top:4px;color:#94a3b8;font-size:12px;font-weight:800}
+    .vtl-node{position:absolute;left:88px;top:12px;transform:translateX(-50%);width:12px;height:12px;border-radius:999px;background:var(--primary);border:3px solid #fff;box-shadow:0 10px 22px rgba(22,163,74,.18)}
+    .vtl-card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-sm);padding:12px 12px 12px 14px;position:relative}
+    .vtl-title{font-weight:900;letter-spacing:-.01em}
+    .vtl-desc{margin-top:4px;color:var(--muted);font-size:13px;line-height:1.55}
+    .vtl-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+    .kebab{border:1px solid var(--line);background:#fbfefc;border-radius:10px;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;color:#64748b}
+    .kebab:hover{background:#fff}
+    .menu{position:absolute;right:10px;top:46px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px rgba(15,23,42,.12);min-width:160px;overflow:hidden;display:none;z-index:5}
+    .menu.show{display:block}
+    .menu button{width:100%;text-align:left;border:0;background:#fff;padding:10px 12px;font-weight:800;color:#334155}
+    .menu button:hover{background:#f8fafc}
+    .badge.status-pill{position:absolute;right:12px;top:12px}
+    .badge.ok{background:#eaf8ef;color:#166534}
+    .badge.wait{background:#fff4e8;color:#a16207}
+
+    /* Gallery */
+    .gallery{display:grid;gap:10px}
+    .gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .g-item{position:relative;border:1px solid var(--line);border-radius:14px;background:#fbfefc;overflow:hidden;min-height:72px}
+    .g-item button{position:absolute;inset:0;border:0;background:transparent;padding:0;cursor:pointer}
+    .g-thumb{height:88px;background:linear-gradient(135deg,#e8f8ee,#edf5ff);display:flex;align-items:center;justify-content:center;color:#0f172a;font-weight:900}
+    .g-meta{padding:10px 10px 11px}
+    .g-name{font-weight:900;font-size:13px;line-height:1.25}
+    .g-sub{margin-top:4px;color:#94a3b8;font-size:12px;font-weight:700}
+    .g-more{position:absolute;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:18px}
+
+    /* Lightbox */
+    .lightbox .modal{width:min(920px,100%)}
+    .lightbox-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+    .lightbox-grid .g-item{min-height:92px}
+
+    .map-box{border:1px dashed #cfe2d5;border-radius:16px;background:
+      linear-gradient(45deg,#f8fbf9 25%,transparent 25%) 0 0/20px 20px,
+      linear-gradient(-45deg,#f8fbf9 25%,transparent 25%) 0 10px/20px 20px,
+      linear-gradient(45deg,transparent 75%,#f8fbf9 75%) 10px -10px/20px 20px,
+      linear-gradient(-45deg,transparent 75%,#f8fbf9 75%) -10px 0/20px 20px,#ffffff;
+      min-height:230px;padding:16px;position:relative;overflow:hidden}
+    .map-pin{position:absolute;width:16px;height:16px;background:var(--primary);border-radius:999px;border:3px solid #fff;box-shadow:0 8px 16px rgba(22,163,74,.26)}
+    .map-pin::after{content:'';position:absolute;left:50%;top:100%;width:2px;height:16px;background:var(--primary);transform:translateX(-50%)}
+    .map-label{position:absolute;right:16px;bottom:16px;max-width:260px}
+    .coord-chip{display:inline-flex;align-items:center;gap:6px;padding:8px 10px;border-radius:999px;background:#f3f4f6;border:1px solid #d1d5db;color:#374151;font-size:12px;font-weight:700}
+
+    /* Stepper (match reference image: circle row + labels) */
+    .progress-steps{display:flex;align-items:flex-start;gap:0;margin-bottom:14px}
+    .step{border:0;background:transparent;padding:0;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;flex:0 0 auto}
+    .step-label{font-size:12px;font-weight:800;line-height:1.15;color:#6b7280;text-align:center;white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis}
+    .step-circle{width:34px;height:34px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;flex:0 0 34px;border:2px solid #d1d5db;background:#fff;color:#9ca3af}
+    .step-connector{height:3px;flex:1 1 auto;border-radius:999px;margin:16px 0 0;background:#e5e7eb;min-width:20px}
+
+    .step.done .step-circle{background:var(--primary);border-color:var(--primary);color:#fff}
+    .step.done .step-label{color:#475569}
+
+    .step.active .step-circle{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 12px 26px rgba(22,163,74,.22)}
+    .step.active .step-label{color:#334155;font-weight:900}
+
+    .step.upcoming .step-circle{background:#fff;border-color:#d1d5db;color:#9ca3af}
+    .step.upcoming .step-label{color:#9ca3af}
+
+    .field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .field{display:flex;flex-direction:column;gap:6px}
+    .field.full{grid-column:1/-1}
+    .field label{font-size:13px;font-weight:800;color:#334155;letter-spacing:.01em}
+    .field small{font-size:12px;color:#94a3b8;line-height:1.45}
+    .field-error{display:none;color:#b91c1c;font-size:12px;font-weight:700}
+    .field.invalid input,.field.invalid select,.field.invalid textarea{border-color:#f0c5c5;box-shadow:0 0 0 3px rgba(220,38,38,.08)}
+    .field.invalid .field-error{display:block}
+    .required{color:#ef4444;margin-left:4px}
+    .wizard-body{border:1px solid var(--line);border-radius:16px;background:#fff;padding:16px}
+    .wizard-footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid #eef2f7}
+    .footer-left,.footer-right{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+    .btn-ghost{background:#fff;border:1px solid #cbd5e1;color:#334155}
+    .btn-ghost:hover{border-color:#94a3b8}
+
+    .textarea-wrap{position:relative}
+    .textarea-wrap textarea{padding-right:40px}
+    .textarea-icon{position:absolute;right:12px;top:12px;color:#94a3b8;font-size:14px;pointer-events:none}
+    .textarea-compact textarea{min-height:84px}
+    .checklist-list{display:grid}
+    .check-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #eef2f7}
+    .check-item:last-child{border-bottom:0}
+    .check-item input{width:18px;height:18px;margin-top:2px;accent-color:var(--primary);flex:0 0 auto}
+    .check-item strong{display:block;font-size:13px;margin-bottom:3px}
+    .check-item small{display:block;color:var(--muted);font-size:12px;line-height:1.45}
+
+    .inline{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .empty-state{min-height:260px;border:1px dashed #cfd8e3;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--muted);padding:24px}
+    .empty-icon{font-size:34px;margin-bottom:10px;color:var(--primary)}
+    .audit-log-details.panel{padding:0;overflow:hidden}
+    .audit-log-summary{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px;cursor:pointer;list-style:none;font:inherit}
+    .audit-log-summary::-webkit-details-marker{display:none}
+    .audit-log-title{display:block;font-size:18px;font-weight:700;margin:0 0 4px}
+    .audit-log-sub{display:block;font-size:13px;color:var(--muted);font-weight:500;line-height:1.45}
+    .audit-log-chevron{flex-shrink:0;width:28px;height:28px;border-radius:10px;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);background:#fbfefc;transition:transform .2s ease}
+    .audit-log-details[open] .audit-log-chevron{transform:rotate(180deg)}
+    .audit-log-body{padding:0 16px 16px;border-top:1px solid var(--line)}
+
+    .modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:30}
+    .modal-backdrop.show{display:flex}
+    .modal{width:min(680px,100%);background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 24px 60px rgba(15,23,42,.18);max-height:90vh;overflow:auto}
+    .modal h3{margin:0 0 8px;font-size:24px}
+    .modal p{margin:0;color:var(--muted);line-height:1.55;font-size:13px}
+    .modal-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:14px;flex-wrap:wrap;border-top:1px solid #eef2f7;padding-top:14px}
+    .toast-area{position:fixed;right:18px;bottom:18px;z-index:60;display:grid;gap:10px}
+    .toast{width:min(420px,calc(100vw - 36px));background:#132238;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 18px 45px rgba(15,23,42,.25)}
+    .toast strong{display:block;margin-bottom:4px}.toast p{margin:0;color:#dbe6f3;font-size:13px;line-height:1.45}
+
+    @media (max-width:1200px){.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}.right-sticky{position:static}.filter-toolbar{grid-template-columns:1fr 1fr 1fr}}
+    @media (max-width:860px){.page{padding:16px}.summary-grid,.filter-toolbar,.field-grid,.progress-steps,.task-card-meta{grid-template-columns:1fr}.topbar,.toolbar,.section-head{align-items:stretch}.actions{justify-content:flex-start}.table-wrap{display:none}.task-card-list{display:grid}.btn{width:100%}.td-actions,.footer-left,.footer-right,.wizard-footer{display:grid;width:100%}.modal-footer{display:grid}.review-line{display:grid}.review-line strong{text-align:left}}
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div>
+        <h1 id="pageTitle">Xác minh yêu cầu được giao</h1>
+        <p id="pageSubtitle"></p>
+      </div>
+      <div class="actions">
+        <nav class="nav-links" id="navLinks" aria-label="Điều hướng demo"></nav>
+      </div>
+    </header>
+    <main id="app"></main>
+  </div>
+
+  <div class="modal-backdrop" id="actionModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <h3 id="modalTitle">Xác nhận thao tác</h3>
+      <p id="modalDesc">Thao tác này sẽ được lưu vào nhật ký nhiệm vụ.</p>
+      <div class="field" style="margin-top:12px">
+        <label for="modalNote">Ghi chú</label>
+        <textarea id="modalNote" placeholder="Nhập ghi chú nếu cần..."></textarea>
+      </div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+  <div class="modal-backdrop lightbox" id="galleryModal" role="dialog" aria-modal="true" aria-labelledby="galleryTitle">
+    <div class="modal">
+      <h3 id="galleryTitle">Bộ sưu tập</h3>
+      <p id="galleryDesc">Xem tất cả minh chứng của mục này.</p>
+      <div id="galleryBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-light" onclick="closeGallery()">Đóng</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast-area" id="toastArea" aria-live="polite"></div>
+
+<script>
+const STORE_KEY='tini_volunteer_assigned_verification_v3';
+const CURRENT_VOLUNTEER={id:'u-vol-01',name:'Nguyễn Minh An',phone:'0905 123 456',area:'Thuận Hóa · Phú Xuân · Hương Long',verified:true};
+const STATUS={ASSIGNED:{label:'Được giao',cls:'assigned',step:0,next:'Nhận nhiệm vụ để bắt đầu xác minh.'},ACCEPTED:{label:'Đã nhận',cls:'accepted',step:1,next:'Bắt đầu xác minh hoặc điền báo cáo.'},IN_FIELD:{label:'Đang xác minh',cls:'in-field',step:2,next:'Hoàn thiện báo cáo theo các bước.'},DRAFT:{label:'Bản nháp',cls:'draft',step:2,next:'Kiểm tra và gửi báo cáo cho Admin.'},NEED_MORE_INFO:{label:'Cần bổ sung',cls:'need-more',step:2,next:'Bổ sung theo phản hồi Admin.'},SUBMITTED:{label:'Đã gửi báo cáo',cls:'submitted',step:3,next:'Chờ Admin kết luận yêu cầu.'},REVIEWED:{label:'Admin đã ghi nhận',cls:'reviewed',step:3,next:'Nhiệm vụ đã hoàn tất.'}};
+const SEVERITY={CRITICAL:{label:'Đặc biệt khẩn',cls:'critical'},HIGH:{label:'Cao',cls:'high'},MEDIUM:{label:'Vừa',cls:'medium'},LOW:{label:'Thấp',cls:'low'}};
+const RECOMMEND={VERIFIED_RECOMMENDED:'Đề xuất hợp lệ',NEED_MORE_INFO_RECOMMENDED:'Đề xuất yêu cầu bổ sung',REJECT_RECOMMENDED:'Đề xuất từ chối',DUPLICATE_SUSPECTED:'Nghi ngờ trùng yêu cầu',CANNOT_REACH:'Không liên lạc/không tiếp cận được',SAFETY_RISK:'Có rủi ro an toàn'};
+const WIZARD=['Tiếp nhận','Thực địa','Kết quả','Minh chứng & gửi'];
+function emptyReport(seed={}){return{visitMethod:'',contactStatus:'',contactedName:seed.contactedName||'',contactedPhone:'',actualAddress:seed.actualAddress||'',lat:seed.lat||'',lng:seed.lng||'',actualAffectedPeople:seed.actualAffectedPeople||'',actualHouseholds:seed.actualHouseholds||'',observedSeverity:seed.observedSeverity||'',damageLevel:'',needsMatched:'',mismatchReason:'',mismatchAction:'',actualNeedsText:'',mismatchNote:'',authorityContact:'',safetyNote:'',note:'',recommendation:'',confidence:'',attachments:[],checklist:{identity:false,location:false,evidence:false,authority:false,safety:false}}}
+const SEED={filter:{status:'ALL',severity:'ALL',q:''},selectedId:'VR-2604-001',wizardStep:0,submitting:false,tasks:[
+{id:'VR-2604-001',requestCode:'YC-2604-017',title:'Hộ gia đình cần hỗ trợ sau ngập sâu tại Thuận Hóa',status:'ASSIGNED',requestStatus:'FIELD_VERIFYING',severity:'HIGH',assignedAt:'2026-04-26T08:15:00+07:00',dueAt:'2026-04-27T18:00:00+07:00',assignedBy:'Admin điều phối · Trần Hạ Vy',requesterName:'Nguyễn Thị Mai',requesterPhone:'0905 221 338',sourceType:'Đại diện hộ dân',beneficiary:'Hộ bà Lê Thị Hoa · 5 người · có 2 trẻ em',addressText:'Kiệt 38 Nguyễn Sinh Cung, phường Thuận Hóa, TP Huế',lat:16.4728,lng:107.5953,incidentType:'Lũ lụt / ngập',affectedPeople:5,households:1,displayLevel:'Giới hạn thông tin nhạy cảm',duplicateRisk:'LOW',locationNote:'Đường kiệt nhỏ, xe tải không vào được; nên đi xe máy hoặc đi bộ khoảng 120m.',description:'Nhà bị ngập trong đợt mưa lớn, đồ dùng sinh hoạt hư hỏng, hiện thiếu gạo, nước sạch và thuốc men cơ bản. Người gửi là hàng xóm hỗ trợ khai báo vì gia đình chưa quen dùng hệ thống.',evidence:['Ảnh nhà ngập 26-04.jpg','Video khu vực nước rút.mp4'],needs:[{kind:'ITEM',name:'Gạo tẻ',qty:'30',unit:'kg'},{kind:'ITEM',name:'Nước sạch',qty:'8',unit:'thùng'},{kind:'CASH',name:'Chi phí thuốc men',qty:'1.500.000',unit:'VNĐ'}],report:emptyReport({lat:16.4728,lng:107.5953,actualAddress:'Kiệt 38 Nguyễn Sinh Cung, phường Thuận Hóa',contactedName:'Nguyễn Thị Mai',actualAffectedPeople:5,actualHouseholds:1,observedSeverity:'HIGH'}),audit:[{at:'2026-04-26T08:15:00+07:00',by:'Admin',action:'Giao nhiệm vụ xác minh',note:'Phân công Volunteer Minh An xác minh trong 24h.'}]},
+{id:'VR-2604-002',requestCode:'YC-2604-021',title:'Xác minh điểm sạt lở ven sông tại Hương Long',status:'ACCEPTED',requestStatus:'FIELD_VERIFYING',severity:'CRITICAL',assignedAt:'2026-04-26T09:40:00+07:00',dueAt:'2026-04-27T10:00:00+07:00',assignedBy:'Admin điều phối · Trần Hạ Vy',requesterName:'Tổ dân phố Hương Long 2',requesterPhone:'0234 382 1122',sourceType:'Đầu mối địa phương',beneficiary:'12 hộ dân khu vực ven sông',addressText:'Bờ sông Hương, tổ 2, phường Hương Long, TP Huế',lat:16.4899,lng:107.5529,incidentType:'Sạt lở',affectedPeople:42,households:12,displayLevel:'Giới hạn thông tin nhạy cảm',duplicateRisk:'LOW',locationNote:'Ưu tiên đi cùng cán bộ tổ dân phố; không đứng sát mép bờ sông.',description:'Khu vực có dấu hiệu nứt nền và sạt mép bờ sông sau mưa. Địa phương đề nghị khảo sát nhanh để xác nhận nhu cầu gia cố tạm và di dời một số hộ.',evidence:['Biên bản tổ dân phố.pdf','Ảnh vết nứt nền.jpg'],needs:[{kind:'SERVICE',name:'Khảo sát an toàn',qty:'1',unit:'đội'},{kind:'ITEM',name:'Bạt che mưa',qty:'20',unit:'tấm'},{kind:'ASSET',name:'Máy bơm nước mượn',qty:'2',unit:'máy'}],report:emptyReport({lat:16.4899,lng:107.5529,actualAddress:'Bờ sông Hương, tổ 2, Hương Long',contactedName:'Ông Phạm Văn Lộc',actualAffectedPeople:42,actualHouseholds:12,observedSeverity:'CRITICAL'}),audit:[{at:'2026-04-26T09:40:00+07:00',by:'Admin',action:'Giao nhiệm vụ xác minh',note:'Yêu cầu phối hợp với đầu mối phường Hương Long.'},{at:'2026-04-26T10:05:00+07:00',by:'Volunteer',action:'Nhận nhiệm vụ',note:'Volunteer xác nhận có thể đi thực địa chiều nay.'}]},
+{id:'VR-2604-003',requestCode:'YC-2604-013',title:'Bổ sung xác minh nhu cầu thuốc cho nhóm người cao tuổi',status:'NEED_MORE_INFO',requestStatus:'NEED_MORE_INFO',severity:'MEDIUM',assignedAt:'2026-04-25T14:30:00+07:00',dueAt:'2026-04-28T17:00:00+07:00',assignedBy:'Admin điều phối · Hoàng Nhật',requesterName:'Cô Nguyễn Thị Hạnh',requesterPhone:'0935 778 119',sourceType:'Cá nhân',beneficiary:'Nhóm 7 người cao tuổi sống một mình',addressText:'Đường Lê Huân, phường Phú Xuân, TP Huế',lat:16.4711,lng:107.5761,incidentType:'Y tế khẩn cấp',affectedPeople:7,households:5,displayLevel:'Riêng tư',duplicateRisk:'MEDIUM',locationNote:'Gọi trước vì có người nghe kém. Nên đi vào buổi sáng.',description:'Cần kiểm tra lại danh sách thuốc thiết yếu và giấy xác nhận tình trạng sức khỏe trước khi Admin quyết định mở chiến dịch hỗ trợ.',evidence:['Danh sách thuốc cũ.pdf'],needs:[{kind:'ITEM',name:'Thuốc huyết áp',qty:'7',unit:'bộ'},{kind:'SERVICE',name:'Tư vấn y tế',qty:'1',unit:'buổi'}],adminFeedback:'Cần bổ sung ảnh đơn thuốc mới nhất và xác nhận số lượng người dùng thuốc thường xuyên.',report:{...emptyReport({lat:16.4711,lng:107.5761,actualAddress:'Đường Lê Huân, Phú Xuân',contactedName:'Cô Nguyễn Thị Hạnh',actualAffectedPeople:7,actualHouseholds:5,observedSeverity:'MEDIUM'}),visitMethod:'CALL_AND_ONSITE',contactStatus:'CONTACTED',damageLevel:'MODERATE',needsMatched:'PARTIAL',confidence:'MEDIUM',recommendation:'NEED_MORE_INFO_RECOMMENDED',note:'Đã gọi được người gửi yêu cầu nhưng cần kiểm tra lại giấy tờ thuốc tại nhà. Admin yêu cầu bổ sung ảnh đơn thuốc mới nhất.',attachments:['Ảnh đơn thuốc cũ.jpg'],checklist:{identity:true,location:true,evidence:false,authority:false,safety:true}},audit:[{at:'2026-04-25T14:30:00+07:00',by:'Admin',action:'Giao nhiệm vụ xác minh',note:'Cần xác minh nhóm người cao tuổi.'},{at:'2026-04-26T15:20:00+07:00',by:'Admin',action:'Yêu cầu bổ sung báo cáo',note:'Cần ảnh đơn thuốc mới và số lượng người dùng thuốc.'}]},
+{id:'VR-2604-004',requestCode:'YC-2604-009',title:'Kiểm tra lại yêu cầu hỗ trợ nước sạch tại Phú Vang',status:'SUBMITTED',requestStatus:'FIELD_VERIFYING',severity:'LOW',assignedAt:'2026-04-24T16:10:00+07:00',dueAt:'2026-04-27T17:00:00+07:00',assignedBy:'Admin điều phối · Hoàng Nhật',requesterName:'Trương Văn Minh',requesterPhone:'0914 667 221',sourceType:'Tổ chức',beneficiary:'Điểm trường mầm non xã Phú Vang',addressText:'Xã Phú Vang, TP Huế',lat:16.4734,lng:107.7142,incidentType:'Thiếu nước sạch',affectedPeople:120,households:0,displayLevel:'Công khai yêu cầu',duplicateRisk:'LOW',locationNote:'Liên hệ bảo vệ trường trước khi đến.',description:'Đơn vị gửi yêu cầu hỗ trợ nước sạch cho điểm trường sau khi bồn chứa bị hỏng. Cần xác minh tình trạng bồn và khả năng tự khắc phục.',evidence:['Ảnh bồn nước.jpg','Công văn đề nghị.pdf'],needs:[{kind:'ITEM',name:'Nước sạch đóng bình',qty:'100',unit:'bình'},{kind:'SERVICE',name:'Sửa bồn chứa',qty:'1',unit:'lần'}],report:{...emptyReport({lat:16.4734,lng:107.7142,actualAddress:'Điểm trường mầm non xã Phú Vang',contactedName:'Bảo vệ trường',actualAffectedPeople:120,actualHouseholds:0,observedSeverity:'LOW'}),visitMethod:'ONSITE',contactStatus:'CONTACTED',damageLevel:'MINOR',needsMatched:'PARTIAL',confidence:'HIGH',recommendation:'VERIFIED_RECOMMENDED',note:'Đã xác minh tại trường, bồn chứa bị hỏng van xả. Nhu cầu nước sạch trong 2 ngày là có thật, nhưng có thể ưu tiên sửa bồn trước.',attachments:['Ảnh van bồn nước.jpg','Ảnh điểm trường.jpg'],checklist:{identity:true,location:true,evidence:true,authority:true,safety:true}},audit:[{at:'2026-04-24T16:10:00+07:00',by:'Admin',action:'Giao nhiệm vụ xác minh',note:'Kiểm tra tại điểm trường.'},{at:'2026-04-25T09:30:00+07:00',by:'Volunteer',action:'Gửi báo cáo xác minh',note:'Đề xuất hợp lệ, ưu tiên sửa bồn và cấp nước tạm.'}]}
+]};
+let state=readStore();let pendingAction=null;
+function readStore(){try{return JSON.parse(localStorage.getItem(STORE_KEY))||structuredClone(SEED)}catch{return structuredClone(SEED)}}
+function writeStore(){localStorage.setItem(STORE_KEY,JSON.stringify(state))}
+function resetDemo(){state=structuredClone(SEED);writeStore();toast('Đã nạp lại demo','Dữ liệu nhiệm vụ xác minh đã được khôi phục.');render()}
+function $(id){return document.getElementById(id)}
+function esc(v){return String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;')}
+function fmtDate(iso){if(!iso)return'—';return new Date(iso).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'})}
+function getTask(id=state.selectedId){return state.tasks.find(t=>t.id===id)||state.tasks[0]}
+function isClosed(t){return ['SUBMITTED','REVIEWED'].includes(t.status)}
+function isOverdue(t){return !isClosed(t)&&new Date(t.dueAt).getTime()<Date.now()}
+function statusBadge(s){const x=STATUS[s]||{label:s,cls:'assigned'};return `<span class="badge status ${x.cls}">${esc(x.label)}</span>`}
+function severityBadge(s){const x=SEVERITY[s]||{label:s,cls:'low'};return `<span class="badge urgency ${x.cls}">${esc(x.label)}</span>`}
+function duplicateBadge(r){return `<span class="badge ${r==='HIGH'?'danger':r==='MEDIUM'?'warning':'success'}">Trùng ${esc(r||'LOW')}</span>`}
+function updateTask(id,patch,audit){state.tasks=state.tasks.map(t=>t.id!==id?t:{...t,...patch,audit:audit?[{at:new Date().toISOString(),...audit},...(t.audit||[])]:t.audit});writeStore()}
+function setTitle(title,sub){$('pageTitle').textContent=title;$('pageSubtitle').textContent=sub||''}
+function renderNav(){const h=location.hash||'#/volunteer/verification-tasks';$('navLinks').innerHTML=`<a class="nav-link ${h.startsWith('#/volunteer/verification-tasks')?'active':''}" href="#/volunteer/verification-tasks"><i class="fa-solid fa-list-check"></i> Nhiệm vụ</a><a class="nav-link ${h==='#/volunteer/reports'?'active':''}" href="#/volunteer/reports"><i class="fa-solid fa-file-circle-check"></i> Báo cáo</a><button class="nav-link" type="button" onclick="resetDemo()"><i class="fa-solid fa-rotate-left"></i> Nạp demo</button>`}
+function kpi(label,value,meta,cls=''){return `<article class="summary-card ${cls}"><div class="summary-label">${label}</div><div class="summary-value">${value}</div><div class="summary-meta">${meta}</div></article>`}
+function renderListPage(){setTitle('Xác minh yêu cầu được giao','');const rows=filteredTasks();const stats={total:state.tasks.length,active:state.tasks.filter(t=>['ASSIGNED','ACCEPTED','IN_FIELD','DRAFT','NEED_MORE_INFO'].includes(t.status)).length,submitted:state.tasks.filter(t=>['SUBMITTED','REVIEWED'].includes(t.status)).length,urgent:state.tasks.filter(t=>['CRITICAL','HIGH'].includes(t.severity)&&!isClosed(t)).length,overdue:state.tasks.filter(isOverdue).length};$('app').innerHTML=`<section class="summary-grid">${kpi('Tổng nhiệm vụ',stats.total,'Yêu cầu được giao','blue')}${kpi('Cần xử lý',stats.active,'Chưa gửi báo cáo','amber')}${kpi('Đã gửi',stats.submitted,'Chờ Admin kết luận','green')}${kpi('Quá hạn',stats.overdue,'Cần cập nhật ngay','violet')}</section><section class="panel"><div class="section-head"><div><h2>Danh sách nhiệm vụ xác minh</h2></div></div><div class="toolbar"><div class="filter-toolbar"><div class="search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="searchInput" value="${esc(state.filter.q)}" oninput="setSearch(this.value)" placeholder="Mã, tiêu đề, địa chỉ, người liên hệ..."></div><select id="statusFilter" onchange="setStatusFilter(this.value)"><option value="ALL">Mọi trạng thái</option>${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${state.filter.status===k?'selected':''}>${v.label}</option>`).join('')}</select><select id="severityFilter" onchange="setSeverityFilter(this.value)"><option value="ALL">Mọi mức độ</option>${Object.entries(SEVERITY).map(([k,v])=>`<option value="${k}" ${state.filter.severity===k?'selected':''}>${v.label}</option>`).join('')}</select></div></div><div class="table-wrap"><table><thead><tr><th>Mã</th><th>Yêu cầu</th><th>Khẩn</th><th>Trạng thái</th><th>Liên hệ</th><th>Hạn</th><th></th></tr></thead><tbody>${rows.length?rows.map(rowHtml).join(''):`<tr><td colspan="7">${emptyHtml('Không có nhiệm vụ phù hợp bộ lọc.')}</td></tr>`}</tbody></table></div><div class="task-card-list">${rows.length?rows.map(cardHtml).join(''):emptyHtml('Không có nhiệm vụ phù hợp bộ lọc.')}</div></section>`}
+function tab(v,l){return `<button class="tab ${state.filter.status===v?'active':''}" onclick="setStatusFilter('${v}')">${l}</button>`}
+function filteredTasks(){const q=state.filter.q.trim().toLowerCase();return state.tasks.filter(t=>(!q||[t.id,t.requestCode,t.title,t.addressText,t.requesterName,t.incidentType].join(' ').toLowerCase().includes(q))&&(state.filter.status==='ALL'||t.status===state.filter.status)&&(state.filter.severity==='ALL'||t.severity===state.filter.severity))}
+function setSearch(v){state.filter.q=v;writeStore();renderListPage()}function setStatusFilter(v){state.filter.status=v;writeStore();renderListPage()}function setSeverityFilter(v){state.filter.severity=v;writeStore();renderListPage()}
+function openFirstPending(){const t=state.tasks.find(x=>!isClosed(x))||state.tasks[0];if(t)openDetail(t.id)}
+function rowHtml(t){return `<tr><td><strong>${esc(t.requestCode)}</strong><div class="sub">${esc(t.id)}</div></td><td><span class="request-title">${esc(t.title)}</span><div class="sub">${esc(t.addressText)}</div></td><td>${severityBadge(t.severity)}${isOverdue(t)?'<div style="margin-top:6px"><span class="badge danger">Quá hạn</span></div>':''}</td><td>${statusBadge(t.status)}</td><td><strong>${esc(t.requesterName)}</strong><div class="sub">${esc(t.requesterPhone)}</div></td><td><strong>${fmtDate(t.dueAt)}</strong><div class="sub">${esc(t.assignedBy)}</div></td><td><div class="td-actions"><button class="btn ${nextAction(t).cls} btn-sm" onclick="openDetail('${t.id}')">${nextAction(t).label}</button></div></td></tr>`}
+function cardHtml(t){return `<article class="task-card"><div class="task-card-head"><div><div class="inline" style="margin-bottom:8px">${statusBadge(t.status)}${severityBadge(t.severity)}${isOverdue(t)?'<span class="badge danger">Quá hạn</span>':''}</div><h3>${esc(t.title)}</h3><div class="sub">${esc(t.requestCode)} · ${esc(t.addressText)}</div></div></div><div class="task-card-meta"><div class="mini-stat"><span>Liên hệ</span><strong>${esc(t.requesterName)}</strong></div><div class="mini-stat"><span>Người ảnh hưởng</span><strong>${esc(t.affectedPeople)}</strong></div><div class="mini-stat"><span>Hạn</span><strong>${fmtDate(t.dueAt)}</strong></div><div class="mini-stat"><span>Minh chứng</span><strong>${esc(t.evidence.length)} tệp</strong></div></div><button class="btn ${nextAction(t).cls} btn-block" style="margin-top:12px" onclick="openDetail('${t.id}')">${nextAction(t).label}</button></article>`}
+function nextAction(t){if(t.status==='ASSIGNED')return{label:'Nhận nhiệm vụ',cls:'btn-primary'};if(t.status==='ACCEPTED')return{label:'Bắt đầu xác minh',cls:'btn-amber'};if(['IN_FIELD','DRAFT','NEED_MORE_INFO'].includes(t.status))return{label:'Tiếp tục báo cáo',cls:'btn-primary'};return{label:'Xem báo cáo',cls:'btn-light'}}
+function openDetail(id){state.selectedId=id;state.wizardStep=0;writeStore();location.hash='#/volunteer/verification-tasks/'+id;render()}
+function renderDetailPage(id){const t=getTask(id);setTitle('Chi tiết nhiệm vụ xác minh','');const ready=formReady(t);$('app').innerHTML=`<section class="summary-grid">${kpi('Mã yêu cầu',t.requestCode,'Hồ sơ cần xác minh','blue')}${kpi('Trạng thái',STATUS[t.status].label,STATUS[t.status].next,'amber')}${kpi('Mức độ',SEVERITY[t.severity].label,t.incidentType,['CRITICAL','HIGH'].includes(t.severity)?'red':'')}${kpi('Hạn xử lý',isOverdue(t)?'Quá hạn':fmtDate(t.dueAt),'Deadline do Admin giao',isOverdue(t)?'red':'green')}</section><section class="grid-2"><div class="stack"><div class="panel"><div class="section-head"><div><h2>${esc(t.title)}</h2></div><div class="inline">${statusBadge(t.status)}${severityBadge(t.severity)}${duplicateBadge(t.duplicateRisk)}</div></div><div class="grid-3" style="margin-top:12px"><div class="info-box"><span>Người liên hệ</span><strong>${esc(t.requesterName)} · ${esc(t.requesterPhone)}</strong></div><div class="info-box"><span>Đối tượng thụ hưởng</span><strong>${esc(t.beneficiary)}</strong></div><div class="info-box"><span>Địa bàn</span><strong>${esc(t.addressText)}</strong></div><div class="info-box"><span>Nguồn gửi</span><strong>${esc(t.sourceType)}</strong></div><div class="info-box"><span>Ảnh hưởng</span><strong>${esc(t.affectedPeople)} người · ${esc(t.households)} hộ</strong></div></div></div><div class="panel"><h3>Minh chứng gốc</h3>${gallery(t.evidence,'Minh chứng người gửi')}</div><div class="panel"><div class="section-head"><div><h2>Nhu cầu sơ bộ cần đối chiếu</h2><p>Volunteer xác minh nhu cầu có đúng thực tế hay không.</p></div><span class="badge blue">${t.needs.length} nhu cầu</span></div>${t.needs.map(n=>`<div class="need-item"><div class="need-row"><div><strong>${esc(n.name)}</strong><div class="sub">${esc(n.kind)} · ${esc(n.qty)} ${esc(n.unit)}</div></div><span class="badge blue">Cần đối chiếu</span></div></div>`).join('')}</div><div class="panel"><div class="section-head"><div><h2>Báo cáo xác minh</h2></div><span class="badge ${ready.ok?'success':'warning'}">${ready.ok?'Đủ điều kiện gửi':'Chưa đủ'}</span></div>${renderWizard(t)}</div></div><aside class="stack right-sticky">${t.adminFeedback?`<div class="panel"><h3>Phản hồi Admin</h3><div class="notice">${esc(t.adminFeedback)}</div></div>`:''}</aside></section>`}
+function osmEmbed(lat,lng){
+  const d=0.01;
+  const left=lng-d, right=lng+d, top=lat+d, bottom=lat-d;
+  const src=`https://www.openstreetmap.org/export/embed.html?bbox=${left}%2C${bottom}%2C${right}%2C${top}&layer=mapnik&marker=${lat}%2C${lng}`;
+  return `<iframe title="Bản đồ" style="width:100%;height:230px;border:0;border-radius:16px" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${src}"></iframe>`;
+}
+
+function mapBox(lat,lng){
+  const la=Number(lat),lo=Number(lng);
+  const link=`https://www.openstreetmap.org/?mlat=${la}&mlon=${lo}#map=16/${la}/${lo}`;
+  return `${osmEmbed(la,lo)}<div class="inline" style="margin-top:10px;justify-content:space-between;gap:10px"><span class="coord-chip"><i class="fa-solid fa-location-dot"></i> ${la.toFixed(6)}, ${lo.toFixed(6)}</span><a class="btn btn-light btn-sm" href="${link}" target="_blank" rel="noreferrer">Mở trên bản đồ</a></div>`;
+}
+function renderWizard(t){const locked=isClosed(t);const steps=WIZARD.map((s,i)=>{const active=state.wizardStep===i;const passed=state.wizardStep>i;const done=stepComplete(t,i)||passed;const cls=active?'active':done?'done':'upcoming';const circle=done?'<i class="fa-solid fa-check"></i>':(i+1);const node=`<button type="button" class="step ${cls}" onclick="goStep(${i})" aria-current="${active?'step':'false'}"><span class="step-circle">${circle}</span><span class="step-label">${esc(s)}</span></button>`;if(i===WIZARD.length-1)return node;const connector=`<span class="step-connector" style="background:${passed?'var(--primary)':'#e5e7eb'}"></span>`;return node+connector}).join('');return `<div class="progress-steps">${steps}</div><div class="wizard-body"><form id="reportForm" onsubmit="event.preventDefault();saveDraft()">${wizardBody(t,locked)}</form></div>`}
+function stepComplete(t,i){const r=t.report;if(i===0)return !!(r.visitMethod&&r.contactStatus&&r.contactedName);if(i===1)return !!(r.actualAffectedPeople&&r.damageLevel&&r.needsMatched);if(i===2)return !!(r.note&&r.recommendation&&r.confidence&&r.checklist.identity&&r.checklist.location&&r.checklist.safety);if(i===3)return isClosed(t);return false}
+function wizardBody(t,locked){const r=t.report;let body='';if(state.wizardStep===0){body=`<div class="field-grid">${selectField('visitMethod','Hình thức xác minh',r.visitMethod,[['CALL','Gọi điện'],['ONSITE','Đi thực địa'],['CALL_AND_ONSITE','Gọi điện + thực địa'],['AUTHORITY_CONFIRM','Qua chính quyền/đầu mối']],locked,true,'Chọn phương thức...')}${selectField('contactStatus','Tình trạng liên hệ',r.contactStatus,[['CONTACTED','Đã liên hệ'],['NO_ANSWER','Không nghe máy'],['WRONG_NUMBER','Sai số'],['CANNOT_ACCESS','Không tiếp cận được'],['AUTHORITY_ONLY','Chỉ xác minh qua địa phương']],locked,true,'Chọn trạng thái...')}${inputField('contactedName','Người đã trao đổi',r.contactedName,locked,true)}${inputField('contactedPhone','SĐT thực tế (nếu khác)',r.contactedPhone,locked,false)}<div class="field full"><label>Địa chỉ thực tế</label><div class="textarea-wrap"><textarea name="actualAddress" ${locked?'disabled':''} placeholder="Nhập địa chỉ thực tế...">${esc(r.actualAddress)}</textarea><i class="fa-solid fa-map-location-dot textarea-icon" aria-hidden="true"></i></div><small>Điều chỉnh nếu thực tế khác khai báo.</small></div></div>`}
+if(state.wizardStep===1){
+  const lat=r.lat||t.lat, lng=r.lng||t.lng;
+  const mismatch = ['PARTIAL','NOT_MATCHED','NEED_REASSESS'].includes(r.needsMatched);
+  const declaredNeedLines = (t.needs||[]).map(n=>`${n.name}: ${n.qty} ${n.unit}`);
+  const mismatchLabel = r.needsMatched==='PARTIAL'?'Khớp một phần':r.needsMatched==='NOT_MATCHED'?'Không khớp':r.needsMatched==='NEED_REASSESS'?'Cần đánh giá lại':'';
+  const mismatchTagCls = r.needsMatched==='PARTIAL'?'partial':r.needsMatched==='NOT_MATCHED'?'not-matched':'reassess';
+  body=`<div class="field-grid">
+    ${inputField('actualAffectedPeople','Số người ảnh hưởng thực tế',r.actualAffectedPeople,locked,true,'number')}
+    ${inputField('actualHouseholds','Số hộ ảnh hưởng thực tế',r.actualHouseholds,locked,false,'number')}
+    ${selectField('observedSeverity','Mức độ quan sát',r.observedSeverity,[['CRITICAL','Đặc biệt khẩn'],['HIGH','Cao'],['MEDIUM','Vừa'],['LOW','Thấp']],locked,true)}
+    ${selectField('damageLevel','Mức thiệt hại',r.damageLevel,[['NONE','Không đáng kể'],['MINOR','Nhẹ'],['MODERATE','Trung bình'],['SEVERE','Nặng'],['UNKNOWN','Chưa rõ']],locked,true)}
+    <div class="field" data-name="needsMatched">
+      <label>Nhu cầu có khớp khai báo? <span class="required">*</span></label>
+      <select name="needsMatched" ${locked?'disabled':''} onchange="onNeedsMatchedChange(this.value)">
+        <option value="">Chọn...</option>
+        <option value="MATCHED" ${r.needsMatched==='MATCHED'?'selected':''}>Khớp khai báo</option>
+        <option value="PARTIAL" ${r.needsMatched==='PARTIAL'?'selected':''}>Khớp một phần</option>
+        <option value="NOT_MATCHED" ${r.needsMatched==='NOT_MATCHED'?'selected':''}>Không khớp</option>
+        <option value="NEED_REASSESS" ${r.needsMatched==='NEED_REASSESS'?'selected':''}>Cần đánh giá lại</option>
+      </select>
+      <div class="sub" style="margin-top:6px;color:#64748b">Chọn “khớp” để bỏ qua phần sai lệch; chọn các trạng thái còn lại để ghi nhận sai lệch.</div>
+    </div>
+
+    ${mismatch?`
+    <div class="field full">
+      <div class="mismatch-box">
+        <div class="mismatch-head">
+          <div>
+            <h4>Nhu cầu không khớp hoàn toàn</h4>
+          </div>
+          <span class="mismatch-tag ${mismatchTagCls}"><i class="fa-solid fa-triangle-exclamation"></i> ${esc(mismatchLabel)}</span>
+        </div>
+        <div class="mismatch-grid">
+          <div class="mismatch-kv readonly">
+            <strong>So sánh nhanh</strong>
+            <div class="sub">Nhu cầu khai báo ban đầu</div>
+            ${declaredNeedLines.length?`<ul class="mismatch-list">${declaredNeedLines.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<div class="sub" style="margin-top:8px">—</div>`}
+          </div>
+          <div class="mismatch-kv editable">
+            <strong>Nhu cầu thực tế sau xác minh</strong>
+            <div class="sub">Ghi lại nhu cầu đúng thực tế</div>
+            <textarea name="actualNeedsText" ${locked?'disabled':''} placeholder="Ví dụ: Gạo 20kg, Nước sạch 6 thùng..." style="margin-top:8px;min-height:92px">${esc(r.actualNeedsText)}</textarea>
+          </div>
+        </div>
+
+        <hr>
+
+        <div class="mismatch-grid" style="margin-top:12px">
+          ${selectField('mismatchReason','Lý do sai lệch',r.mismatchReason,[
+            ['QTY_MISMATCH','Sai lệch số lượng'],
+            ['KIND_MISMATCH','Sai loại nhu cầu'],
+            ['ALREADY_SUPPORTED','Đã được hỗ trợ một phần/toàn bộ'],
+            ['NO_LONGER_NEEDED','Không còn nhu cầu thực tế'],
+            ['ACTUAL_HIGHER','Nhu cầu thực tế cao hơn khai báo'],
+            ['ACTUAL_LOWER','Nhu cầu thực tế thấp hơn khai báo'],
+            ['OTHER','Khác']
+          ],locked,true,'Chọn lý do...')}
+          ${selectField('mismatchAction','Đề xuất xử lý sai lệch',r.mismatchAction,[
+            ['ADMIN_UPDATE_NEEDS','Admin cập nhật lại nhu cầu'],
+            ['ASK_MORE_INFO','Yêu cầu người gửi bổ sung'],
+            ['REJECT_CLOSE','Từ chối/đóng yêu cầu'],
+            ['MERGE_DUP','Gộp với yêu cầu trùng'],
+            ['RAISE_PRIORITY','Nâng mức ưu tiên']
+          ],locked,true,'Chọn đề xuất...')}
+        </div>
+
+        <div class="field full" style="margin-top:12px">
+          <label>Ghi chú giải trình sai lệch</label>
+          <small>Ghi nguồn xác minh, ai xác nhận, vì sao khác khai báo, có ảnh/biên bản không.</small>
+          <textarea name="mismatchNote" ${locked?'disabled':''} placeholder="Ghi nguồn xác minh, ai xác nhận, vì sao khác khai báo, có ảnh/biên bản không..." style="min-height:92px">${esc(r.mismatchNote)}</textarea>
+        </div>
+      </div>
+    </div>`:''}
+
+    <div class="field">
+      <label>Ghi chú an toàn / rủi ro</label>
+      <div class="textarea-wrap textarea-compact">
+        <textarea name="safetyNote" ${locked?'disabled':''} placeholder="Ví dụ: đường ngập sâu, khu vực sạt lở, không nên đi một mình..." rows="3">${esc(r.safetyNote)}</textarea>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Địa chỉ hiện trường <span class="required">*</span></label>
+      <div class="textarea-wrap textarea-compact">
+        <textarea name="actualAddress" ${locked?'disabled':''} placeholder="Nhập địa chỉ hiện trường..." rows="3">${esc(r.actualAddress)}</textarea>
+        <i class="fa-solid fa-map-location-dot textarea-icon" aria-hidden="true"></i>
+      </div>
+      <div class="inline" style="margin-top:8px;justify-content:flex-start;gap:10px">
+        <button type="button" class="btn btn-light btn-sm" ${locked?'disabled':''} onclick="pinAddressOnMap()">
+          <i class="fa-solid fa-thumbtack"></i> Ghim địa chỉ
+        </button>
+        <button type="button" class="btn btn-light btn-sm" ${locked?'disabled':''} onclick="useCurrentLocation()">
+          <i class="fa-solid fa-location-crosshairs"></i> Vị trí hiện tại
+        </button>
+        <button type="button" class="btn btn-light btn-sm" ${locked?'disabled':''} onclick="fillAddressFromRequest()">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Dùng địa chỉ yêu cầu
+        </button>
+      </div>
+      <small style="margin:8px 0 0;display:block">Có thể dùng địa chỉ gốc rồi chỉnh lại.</small>
+      <input type="hidden" name="lat" value="${esc(r.lat||'')}">
+      <input type="hidden" name="lng" value="${esc(r.lng||'')}">
+    </div>
+
+    <div class="field full">
+      <label>Bản đồ vị trí</label>
+      ${mapBox(lat,lng)}
+    </div>
+  </div>`;
+}
+if(state.wizardStep===2){body=`<div class="field-grid"><div class="field full" data-name="note"><label>Nội dung báo cáo <span class="required">*</span></label><textarea name="note" ${locked?'disabled':''} placeholder="Ghi rõ đã xác minh ai, tại đâu, kết quả thực tế, nhu cầu có thật không, có cần bổ sung/từ chối/trùng không...">${esc(r.note)}</textarea><div class="field-error">Báo cáo cần ít nhất 30 ký tự.</div></div>${selectField('recommendation','Đề xuất gửi Admin',r.recommendation,Object.entries(RECOMMEND),locked,true)}${selectField('confidence','Mức tin cậy',r.confidence,[['HIGH','Cao'],['MEDIUM','Trung bình'],['LOW','Thấp']],locked,true)}${inputField('authorityContact','Đầu mối địa phương nếu có',r.authorityContact,locked,false)}</div><div class="checklist-list" style="margin-top:14px">${checkItem('identity','Đã xác nhận người gửi/người thụ hưởng','Đối chiếu tên, số điện thoại hoặc đầu mối địa phương.',r.checklist.identity,locked)}${checkItem('location','Địa điểm khớp hoặc đã ghi rõ sai lệch','Có GPS hoặc mô tả vị trí đủ rõ.',r.checklist.location,locked)}${checkItem('evidence','Đã xem minh chứng và bổ sung ảnh nếu cần','Ảnh/video/tài liệu không mâu thuẫn với thực tế.',r.checklist.evidence,locked)}${checkItem('authority','Đã liên hệ chính quyền/đầu mối nếu cần','Áp dụng với tình huống nhiều hộ hoặc khẩn cấp.',r.checklist.authority,locked)}${checkItem('safety','Đã đánh giá an toàn hiện trường','Không tự đi vào khu vực nguy hiểm khi chưa có hỗ trợ.',r.checklist.safety,locked)}</div>`}
+if(state.wizardStep===3){const ready=formReady(t);body=`<div class="field"><label>Thêm minh chứng bổ sung</label><input type="file" multiple ${locked?'disabled':''} onchange="addAttachments(this.files)"><small>Demo chỉ lưu tên file. Nên có ảnh hiện trường, ảnh GPS, biên bản hoặc giấy tờ liên quan.</small></div><div style="margin-top:12px">${r.attachments.length?r.attachments.map((f,i)=>evidenceHtml(f,i,'Minh chứng Volunteer',!locked)).join(''):'<div class="notice">Chưa có minh chứng bổ sung từ Volunteer.</div>'}</div><div class="${ready.ok?'notice success':'notice'}" style="margin-top:12px"><strong>${ready.ok?'Báo cáo đã đủ điều kiện gửi':'Chưa thể gửi báo cáo'}</strong><br>${esc(ready.message)}</div>`}
+return body+wizardFooter(t,locked)}
+function inputField(name,label,value,locked,required,type='text'){return `<div class="field" data-name="${name}"><label>${label} ${required?'<span class="required">*</span>':''}</label><input name="${name}" type="${type}" value="${esc(value)}" ${locked?'disabled':''}><div class="field-error">Trường này chưa hợp lệ.</div></div>`}
+function selectField(name,label,value,opts,locked,required,placeholder){return `<div class="field" data-name="${name}"><label>${label} ${required?'<span class="required">*</span>':''}</label><select name="${name}" ${locked?'disabled':''}><option value="">${esc(placeholder||'Chọn...')}</option>${opts.map(o=>`<option value="${esc(o[0])}" ${value===o[0]?'selected':''}>${esc(o[1])}</option>`).join('')}</select><div class="field-error">Vui lòng chọn thông tin.</div></div>`}
+function checkItem(k,title,desc,checked,locked){return `<label class="check-item"><input type="checkbox" name="check_${k}" ${checked?'checked':''} ${locked?'disabled':''}><span><strong>${title}</strong><small>${desc}</small></span></label>`}
+function wizardFooter(t,locked){const ready=formReady(t);return `<div class="wizard-footer"><div class="footer-left">${state.wizardStep>0?`<button type="button" class="btn btn-light" onclick="moveStep(-1)"><i class="fa-solid fa-arrow-left"></i> Quay lại</button>`:''}${!locked?`<button type="button" class="btn btn-ghost" onclick="saveDraft()"><i class="fa-solid fa-floppy-disk"></i> Lưu nháp</button>`:''}</div><div class="footer-right">${state.wizardStep<3?`<button type="button" class="btn btn-primary" onclick="moveStep(1)">Tiếp tục <i class="fa-solid fa-arrow-right"></i></button>`:!locked?`<button type="button" class="btn btn-primary" onclick="submitReport()" ${ready.ok?'':'disabled'}>${state.submitting?'<span class="spinner"></span> Đang gửi...':'Gửi báo cáo cho Admin'}</button>`:''}</div></div>`}
+function goStep(i){collectReport(false);state.wizardStep=i;writeStore();render()}function moveStep(d){collectReport(false);state.wizardStep=Math.max(0,Math.min(3,state.wizardStep+d));writeStore();render()}
+function collectReport(showErrors){const form=$('reportForm');if(!form)return null;const fd=new FormData(form);const t=getTask();const r={...t.report,checklist:{...t.report.checklist}};['visitMethod','contactStatus','contactedName','contactedPhone','actualAddress','lat','lng','actualAffectedPeople','actualHouseholds','observedSeverity','damageLevel','needsMatched','mismatchReason','mismatchAction','actualNeedsText','mismatchNote','authorityContact','safetyNote','note','recommendation','confidence'].forEach(k=>{if(fd.has(k))r[k]=String(fd.get(k)||'').trim()});['identity','location','evidence','authority','safety'].forEach(k=>{if(state.wizardStep===2)r.checklist[k]=Boolean(fd.get('check_'+k))});updateTask(t.id,{report:r});return r}
+function saveDraft(){const t=getTask();collectReport(false);const next=['ASSIGNED','ACCEPTED'].includes(t.status)?t.status:'DRAFT';updateTask(t.id,{status:next},{by:'Volunteer',action:'Lưu nháp báo cáo',note:'Volunteer lưu nháp báo cáo xác minh.'});toast('Đã lưu nháp','Báo cáo được lưu trong localStorage demo.');render()}
+function formReady(t){const r=t.report,miss=[];if(!r.visitMethod)miss.push('hình thức xác minh');if(!r.contactStatus)miss.push('tình trạng liên hệ');if(!r.contactedName)miss.push('người đã trao đổi');if(!r.actualAffectedPeople)miss.push('số người ảnh hưởng thực tế');if(!r.damageLevel)miss.push('mức thiệt hại');if(!r.needsMatched)miss.push('đối chiếu nhu cầu');if(['PARTIAL','NOT_MATCHED','NEED_REASSESS'].includes(r.needsMatched)){if(!r.mismatchReason)miss.push('lý do sai lệch');if(!r.mismatchAction)miss.push('đề xuất xử lý sai lệch');if(!r.actualNeedsText)miss.push('nhu cầu thực tế sau xác minh');}if(!r.note||r.note.length<30)miss.push('báo cáo tối thiểu 30 ký tự');if(!r.recommendation)miss.push('đề xuất gửi Admin');if(!r.confidence)miss.push('mức tin cậy');if(!r.checklist.identity||!r.checklist.location||!r.checklist.safety)miss.push('checklist danh tính, vị trí và an toàn');return{ok:miss.length===0,message:miss.length?'Cần bổ sung: '+miss.join(', ')+'.':'Có thể gửi báo cáo. Admin sẽ dựa trên báo cáo để kết luận yêu cầu.'}}
+
+async function pinAddressOnMap(){
+  const form=$('reportForm'); if(!form) return;
+  const t=getTask();
+  const address=String(form.elements.actualAddress?.value||'').trim();
+  if(!address){toast('Thiếu địa chỉ','Vui lòng nhập địa chỉ hiện trường trước.');return;}
+  try{
+    const url=`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(address)}`;
+    const res=await fetch(url,{headers:{'Accept':'application/json'}});
+    if(!res.ok) throw new Error('Nominatim error');
+    const data=await res.json();
+    if(!Array.isArray(data)||!data[0]) throw new Error('No result');
+    form.elements.lat.value=data[0].lat;
+    form.elements.lng.value=data[0].lon;
+    collectReport(false);
+    toast('Đã ghim lên bản đồ','Bản đồ đã cập nhật theo địa chỉ bạn nhập.');
+    render();
+  }catch{
+    const fallback=`https://www.openstreetmap.org/search?query=${encodeURIComponent(address)}`;
+    window.open(fallback,'_blank','noopener,noreferrer');
+    toast('Mở tìm kiếm bản đồ','Không thể tự ghim, đã mở trang tìm kiếm OpenStreetMap.');
+  }
+}
+
+function useCurrentLocation(){
+  const form=$('reportForm'); if(!form) return;
+  if(!navigator.geolocation){toast('Không hỗ trợ','Trình duyệt không hỗ trợ định vị.');return;}
+  navigator.geolocation.getCurrentPosition(
+    (pos)=>{
+      form.elements.lat.value=String(pos.coords.latitude);
+      form.elements.lng.value=String(pos.coords.longitude);
+      collectReport(false);
+      toast('Đã lấy vị trí','Bản đồ đã cập nhật theo vị trí hiện tại.');
+      render();
+    },
+    ()=>toast('Không lấy được vị trí','Vui lòng cấp quyền định vị và thử lại.'),
+    {enableHighAccuracy:true,timeout:8000}
+  );
+}
+
+function onNeedsMatchedChange(v){
+  const t=getTask();
+  const patch = { report: { ...t.report, needsMatched: v } };
+  if(v==='MATCHED' || !v){
+    patch.report = { ...patch.report, mismatchReason:'', mismatchAction:'', actualNeedsText:'', mismatchNote:'' };
+  }
+  updateTask(t.id, patch, { by:'Volunteer', action:'Cập nhật đối chiếu nhu cầu', note:`needsMatched=${v||'—'}` });
+  render();
+}
+
+function fillAddressFromRequest(){const form=$('reportForm');const t=getTask();if(form&&form.elements.actualAddress){form.elements.actualAddress.value=t.addressText||'';toast('Đã điền địa chỉ','Địa chỉ thực tế dùng địa chỉ từ yêu cầu gốc.');}}
+function submitReport(){collectReport(false);const t=getTask(),ready=formReady(t);if(!ready.ok){toast('Chưa thể gửi báo cáo',ready.message);return}openModal('SUBMIT')}
+function performSubmit(){const t=getTask();state.submitting=true;writeStore();render();setTimeout(()=>{const current=getTask(t.id);updateTask(current.id,{status:'SUBMITTED'},{by:'Volunteer',action:'Gửi báo cáo xác minh',note:`${RECOMMEND[current.report.recommendation]||'Đã gửi báo cáo'} · mức tin cậy ${current.report.confidence}.`});state.submitting=false;writeStore();toast('Đã gửi báo cáo','Admin sẽ xem báo cáo để kết luận. Volunteer không duyệt cuối cùng.');location.hash='#/volunteer/reports';render()},700)}
+function fillGpsFromRequest(){const form=$('reportForm');const t=getTask();if(form&&form.elements.lat&&form.elements.lng){form.elements.lat.value=t.lat;form.elements.lng.value=t.lng;toast('Đã điền tọa độ','GPS báo cáo dùng tọa độ của yêu cầu gốc.')}}function addAttachments(files){const t=getTask();const names=Array.from(files||[]).map(f=>f.name).filter(Boolean);if(!names.length)return;updateTask(t.id,{report:{...t.report,attachments:[...t.report.attachments,...names]}},{by:'Volunteer',action:'Thêm minh chứng',note:`Đã thêm ${names.length} tệp minh chứng.`});toast('Đã thêm minh chứng',`${names.length} tệp đã được thêm vào báo cáo.`);render()}function removeAttachment(i){const t=getTask();const list=[...t.report.attachments];list.splice(i,1);updateTask(t.id,{report:{...t.report,attachments:list}},{by:'Volunteer',action:'Xóa minh chứng',note:'Volunteer xóa một tệp minh chứng khỏi bản nháp.'});render()}
+function evidenceHtml(f,i,kind,remove=false){return `<div class="evidence-item"><div class="need-row"><div><strong><i class="fa-regular fa-file-lines"></i> ${esc(f)}</strong><div class="sub">${esc(kind)} · demo file</div></div>${remove?`<button class="btn btn-light btn-sm" onclick="removeAttachment(${i})">Xóa</button>`:`<button class="btn btn-light btn-sm">Xem</button>`}</div></div>`}
+function kebab(id){return `<button class="kebab" type="button" aria-label="Menu" onclick="toggleMenu('${id}')"><i class="fa-solid fa-ellipsis-vertical"></i></button>`}
+function menu(id){return `<div class="menu" id="${id}"><button type="button" onclick="toast('Demo','Chức năng Sửa (demo).');hideMenu('${id}')">Sửa</button><button type="button" onclick="toast('Demo','Chức năng Xóa (demo).');hideMenu('${id}')">Xóa</button></div>`}
+function statusPill(by){const isAdmin=(by||'').toLowerCase().includes('admin');return `<span class="badge status-pill ${isAdmin?'ok':'wait'}">${isAdmin?'Đã duyệt':'Chờ duyệt'}</span>`}
+function fmtDateOnly(iso){if(!iso)return'—';return new Date(iso).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'})}
+function fmtHourOnly(iso){if(!iso)return'—';return new Date(iso).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}
+function vtimeline(items){if(!items||!items.length)return emptyHtml('Chưa có cập nhật.');return `<div class="vtl">${items.map((x,i)=>{const id='m_'+i;return `<div class="vtl-row"><div class="vtl-time"><div class="vtl-date">${esc(fmtDateOnly(x.at))}</div><div class="vtl-hour">${esc(fmtHourOnly(x.at))}</div></div><span class="vtl-node" aria-hidden="true"></span><div class="vtl-card">${statusPill(x.by)}<div class="vtl-top"><div><div class="vtl-title">${esc(x.action||'Cập nhật')}</div><div class="vtl-desc">${esc(x.note||'')}</div></div><div style="position:relative">${kebab(id)}${menu(id)}</div></div></div></div>`}).join('')}</div>`}
+function guessIcon(name){const n=(name||'').toLowerCase();if(n.endsWith('.jpg')||n.endsWith('.jpeg')||n.endsWith('.png')||n.endsWith('.webp'))return 'fa-regular fa-image';if(n.endsWith('.mp4')||n.endsWith('.mov'))return 'fa-solid fa-film';if(n.endsWith('.pdf'))return 'fa-regular fa-file-pdf';return 'fa-regular fa-file-lines'}
+function gallery(files,kind){const list=(files||[]).filter(Boolean);if(!list.length)return `<div class="notice">Chưa có minh chứng.</div>`;const show=list.slice(0,3);const more=list.length-show.length;const grid=show.map((f,i)=>`<div class="g-item"><div class="g-thumb"><i class="${guessIcon(f)}"></i></div><div class="g-meta"><div class="g-name">${esc(f)}</div><div class="g-sub">${esc(kind)} · demo</div></div><button type="button" onclick="openGallery('${esc(kind)}',${JSON.stringify(list).replaceAll('\"','&quot;')})" aria-label="Xem"></button>${more&&i===2?`<div class="g-more">+${more}</div>`:''}</div>`).join('');return `<div class="gallery"><div class="gallery-grid">${grid}</div></div>`}
+function openGallery(title,files){const list=Array.isArray(files)?files:[];$('galleryTitle').textContent=title||'Bộ sưu tập';$('galleryDesc').textContent=`Tổng ${list.length} tệp (demo).`;const body=`<div class="lightbox-grid">${list.map((f,i)=>`<div class="g-item"><div class="g-thumb"><i class="${guessIcon(f)}"></i></div><div class="g-meta"><div class="g-name">${esc(f)}</div><div class="g-sub">demo</div></div><button type="button" onclick="toast('Xem (demo)','${esc(f)}')"></button></div>`).join('')}</div>`;$('galleryBody').innerHTML=body;$('galleryModal').classList.add('show')}
+function closeGallery(){$('galleryModal').classList.remove('show')}
+function toggleMenu(id){const el=$(id);if(!el)return;document.querySelectorAll('.menu.show').forEach(x=>{if(x!==el)x.classList.remove('show')});el.classList.toggle('show')}
+function hideMenu(id){const el=$(id);if(el)el.classList.remove('show')}
+document.addEventListener('click',e=>{const t=e.target;const inMenu=t&&t.closest&&t.closest('.menu');const inKebab=t&&t.closest&&t.closest('.kebab');if(!inMenu&&!inKebab)document.querySelectorAll('.menu.show').forEach(x=>x.classList.remove('show'))})
+function timeline(items){return items&&items.length?`<div class="timeline">${items.map(x=>`<div class="timeline-item"><strong>${esc(x.action)} · ${esc(x.by)}</strong><div class="sub">${esc(x.note)}</div><time>${fmtDate(x.at)}</time></div>`).join('')}</div>`:emptyHtml('Chưa có lịch sử.')}
+function openModal(action){pendingAction=action;const cfg={ACCEPT:['Nhận nhiệm vụ','Xác nhận bạn đã xem thông tin và có thể thực hiện đúng hạn.','Nhận nhiệm vụ','btn-primary'],START:['Bắt đầu xác minh','Trạng thái nhiệm vụ chuyển sang đang xác minh.','Bắt đầu','btn-amber'],SUBMIT:['Gửi báo cáo cho Admin','Sau khi gửi, báo cáo bị khóa chỉnh sửa cho đến khi Admin yêu cầu bổ sung.','Gửi báo cáo','btn-primary']}[action];$('modalTitle').textContent=cfg[0];$('modalDesc').textContent=cfg[1];$('modalNote').value=action==='ACCEPT'?'Tôi đã xem thông tin yêu cầu và có thể thực hiện nhiệm vụ.':action==='START'?'Bắt đầu xác minh theo thông tin được giao.':'Tôi xác nhận báo cáo đã đầy đủ và gửi Admin xem xét.';$('modalFooter').innerHTML=`<button class="btn btn-light" onclick="closeModal()">Hủy</button><button class="btn ${cfg[3]}" onclick="applyModal()">${cfg[2]}</button>`;$('actionModal').classList.add('show')}
+function closeModal(){$('actionModal').classList.remove('show');pendingAction=null}function applyModal(){const t=getTask();const note=$('modalNote').value.trim();if(pendingAction==='ACCEPT'){updateTask(t.id,{status:'ACCEPTED'},{by:'Volunteer',action:'Nhận nhiệm vụ',note:note||'Volunteer nhận nhiệm vụ xác minh.'});toast('Đã nhận nhiệm vụ','Bước tiếp theo: bắt đầu xác minh.')}if(pendingAction==='START'){updateTask(t.id,{status:'IN_FIELD'},{by:'Volunteer',action:'Bắt đầu xác minh',note:note||'Volunteer bắt đầu xác minh.'});state.wizardStep=0;toast('Đang xác minh','Hãy điền báo cáo theo 4 bước.')}if(pendingAction==='SUBMIT'){closeModal();performSubmit();return}closeModal();writeStore();render()}
+function actionButtons(t){if(t.status==='ASSIGNED')return `<button class="btn btn-primary" onclick="openModal('ACCEPT')"><i class="fa-solid fa-hand"></i> Nhận nhiệm vụ</button>`;if(t.status==='ACCEPTED')return `<button class="btn btn-amber" onclick="openModal('START')"><i class="fa-solid fa-location-crosshairs"></i> Bắt đầu xác minh</button>`;if(['IN_FIELD','DRAFT','NEED_MORE_INFO'].includes(t.status))return `<button class="btn btn-light" onclick="saveDraft()">Lưu nháp</button><button class="btn btn-primary" onclick="submitReport()" ${formReady(t).ok?'':'disabled'}>Gửi báo cáo</button>`;return `<button class="btn btn-light" onclick="toast('Báo cáo đã khóa','Admin sẽ mở lại nếu cần bổ sung.')">Đã gửi</button>`}
+function renderReports(){setTitle('Báo cáo xác minh đã gửi','Theo dõi các báo cáo Volunteer đã gửi cho Admin. Đây là căn cứ tác nghiệp, không phải quyết định duyệt cuối cùng.');const rows=state.tasks.filter(isClosed);$('app').innerHTML=`<section class="summary-grid">${kpi('Đã gửi',rows.length,'Tổng báo cáo đã gửi','green')}${kpi('Đề xuất hợp lệ',rows.filter(t=>t.report.recommendation==='VERIFIED_RECOMMENDED').length,'Chờ Admin kết luận','blue')}${kpi('Cần bổ sung',rows.filter(t=>t.report.recommendation==='NEED_MORE_INFO_RECOMMENDED').length,'Đề xuất từ Volunteer','amber')}${kpi('Minh chứng',rows.reduce((s,t)=>s+t.report.attachments.length,0),'Tệp Volunteer gửi','violet')}${kpi('Quyền kết luận','Admin','Volunteer không duyệt','red')}</section><section class="panel"><div class="section-head"><div><h2>Danh sách báo cáo</h2><p>Mở lại để xem nội dung đã gửi và audit trail.</p></div><button class="btn btn-light" onclick="location.hash='#/volunteer/verification-tasks'">Quay lại nhiệm vụ</button></div>${rows.length?rows.map(t=>`<div class="need-item"><div class="need-row"><div><div class="inline" style="margin-bottom:8px">${statusBadge(t.status)}${severityBadge(t.severity)}<span class="badge violet">${esc(RECOMMEND[t.report.recommendation]||'Chưa có đề xuất')}</span></div><strong>${esc(t.title)}</strong><div class="sub">${esc(t.requestCode)} · ${esc(t.addressText)} · Tin cậy: ${esc(t.report.confidence||'—')} · Minh chứng: ${t.report.attachments.length} tệp</div></div><button class="btn btn-light btn-sm" onclick="openDetail('${t.id}')">Xem báo cáo</button></div></div>`).join(''):emptyHtml('Chưa có báo cáo nào được gửi.')}</section>`}
+function emptyHtml(text){return `<div class="empty-state"><div class="empty-icon"><i class="fa-regular fa-folder-open"></i></div><div>${esc(text)}</div></div>`}
+function render(){renderNav();const h=location.hash||'#/volunteer/verification-tasks';if(h.startsWith('#/volunteer/verification-tasks/'))renderDetailPage(h.split('/').pop());else if(h==='#/volunteer/reports')renderReports();else renderListPage()}
+function toast(title,msg){const area=$('toastArea');const el=document.createElement('div');el.className='toast';el.innerHTML=`<strong>${esc(title)}</strong><p>${esc(msg)}</p>`;area.appendChild(el);setTimeout(()=>{el.style.opacity='0';el.style.transform='translateY(8px)';el.style.transition='.18s ease';setTimeout(()=>el.remove(),220)},3300)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});window.addEventListener('hashchange',render);if(!location.hash)location.hash='#/volunteer/verification-tasks';render();
+</script>
+</body>
+</html>

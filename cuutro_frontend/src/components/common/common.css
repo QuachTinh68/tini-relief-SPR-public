@@ -25,6 +25,36 @@
   box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
 }
 
+.cm-input-wrap {
+  position: relative;
+  display: block;
+}
+
+.cm-input-wrap .cm-input {
+  padding-right: 42px;
+}
+
+.cm-password-toggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: #64748b;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.cm-password-toggle:hover {
+  background: #f1f5f9;
+  color: #334155;
+}
+
 .cm-input-invalid {
   border-color: #fca5a5 !important;
   background: #fef2f2;

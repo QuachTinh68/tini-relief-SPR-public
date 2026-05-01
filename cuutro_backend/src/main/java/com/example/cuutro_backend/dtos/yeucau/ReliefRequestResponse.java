@@ -12,11 +12,11 @@ public record ReliefRequestResponse(
         String description,
         String severity,
         String senderType,
-        String displayLevel,
         String contactName,
         String contactPhone,
         String contactEmail,
         String contactAddress,
+        String contactRole,
         String contactNote,
         String addressText,
         String lat,
@@ -31,6 +31,7 @@ public record ReliefRequestResponse(
         OffsetDateTime updatedAt,
         UUID campaignId,
         EditPermission editPermission,
+        List<BeneficiarySummary> beneficiaries,
         List<NeedSummary> needs,
         EvidenceSummary evidence
 ) {
@@ -49,6 +50,19 @@ public record ReliefRequestResponse(
             String qty,
             String amount,
             String note
+    ) {
+    }
+
+    public record BeneficiarySummary(
+            UUID id,
+            String kind,
+            String name,
+            String phone,
+            String addressText,
+            Integer affectedPeople,
+            String relation,
+            String note,
+            Boolean isPrimary
     ) {
     }
 

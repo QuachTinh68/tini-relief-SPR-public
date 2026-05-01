@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campaign Admin Suite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    :root{
+      --bg:#f6fbf8;--card:#fff;--line:#d7e9de;--text:#132238;--muted:#5e6f89;
+      --primary:#16a34a;--primary-dark:#15803d;--primary-soft:#e7f8ed;
+      --blue:#2563eb;--blue-soft:#eef5ff;--amber:#d97706;--amber-soft:#fff4e8;
+      --red:#dc2626;--red-soft:#feeeee;--violet:#7c3aed;--violet-soft:#f3edff;
+      --shadow:0 18px 40px rgba(22,163,74,.09);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:linear-gradient(180deg,#fcfffd 0%,var(--bg) 100%);font-family:Inter,system-ui,sans-serif;color:var(--text)}
+    a{text-decoration:none;color:inherit}
+    .page{max-width:1280px;margin:0 auto;padding:28px 20px 48px}
+    .hero{display:grid;grid-template-columns:1.25fr .95fr;gap:18px;align-items:stretch}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}
+    .hero-main{padding:28px}
+    .eyebrow{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--primary);margin-bottom:12px}
+    h1{margin:0 0 12px;font-size:42px;line-height:1.05}
+    .lead{margin:0;color:var(--muted);line-height:1.7;font-size:15px;max-width:850px}
+    .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+    .btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:14px;padding:12px 16px;font-weight:800;cursor:pointer}
+    .btn-primary{background:linear-gradient(90deg,var(--primary),var(--primary-dark));color:#fff}
+    .btn-light{background:#fff;border:1px solid var(--line);color:#334155}
+    .hero-side{padding:22px}
+    .metric{border:1px solid var(--line);border-radius:18px;padding:16px;background:#fbfefc}
+    .metric + .metric{margin-top:12px}
+    .metric span{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+    .metric strong{font-size:26px}
+    .section{margin-top:18px}
+    .section-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+    .card{padding:20px}
+    .card h2{margin:0 0 8px;font-size:22px}
+    .card p{margin:0;color:var(--muted);line-height:1.65;font-size:14px}
+    .tag-row{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 18px}
+    .tag{display:inline-flex;align-items:center;padding:7px 10px;border-radius:999px;font-size:12px;font-weight:800}
+    .tag.green{background:var(--primary-soft);color:#166534}
+    .tag.blue{background:var(--blue-soft);color:#1d4ed8}
+    .tag.amber{background:var(--amber-soft);color:#a16207}
+    .tag.violet{background:var(--violet-soft);color:#6d28d9}
+    .go{display:inline-flex;align-items:center;gap:8px;font-weight:800;color:#166534}
+    .flow{padding:22px}
+    .flow h2{margin:0 0 14px;font-size:24px}
+    .flow-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    .step{border:1px solid var(--line);border-radius:18px;padding:14px;background:#fbfefc}
+    .step .num{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--primary-soft);color:#166534;font-weight:800;margin-bottom:10px}
+    .step strong{display:block;margin-bottom:6px}
+    .step p{margin:0;color:var(--muted);font-size:13px;line-height:1.55}
+    .footer-note{margin-top:18px;padding:16px 18px;border:1px solid #f1dfb7;background:#fff9ee;color:#8a5a00;border-radius:18px;line-height:1.65;font-size:14px}
+    @media (max-width:1080px){
+      .hero,.section-grid,.flow-grid{grid-template-columns:1fr}
+      h1{font-size:34px}
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="hero">
+      <section class="panel hero-main">
+        <div class="eyebrow">Campaign Admin Suite</div>
+        <h1>Giao diện quản lý chiến dịch “Đang mở” và “Đã kết thúc”</h1>
+        <p class="lead">
+          Bộ giao diện này được thiết kế để nối tiếp phong cách quản trị hiện có: ưu tiên minh bạch, dễ theo dõi theo trạng thái,
+          bám sát luồng nghiệp vụ cứu trợ nhiều tác nhân và tách rõ hai giai đoạn vận hành quan trọng nhất của vòng đời chiến dịch.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="admin-campaign-open-manager.html"><i class="fa-solid fa-bolt"></i> Mở trang “Đang mở”</a>
+          <a class="btn btn-light" href="admin-campaign-closed-manager.html"><i class="fa-solid fa-flag-checkered"></i> Mở trang “Đã kết thúc”</a>
+          <a class="btn btn-light" href="admin-campaign-manager(1).html"><i class="fa-solid fa-link"></i> Tham chiếu giao diện hiện có</a>
+        </div>
+      </section>
+
+      <aside class="panel hero-side">
+        <div class="metric">
+          <span>Tư duy thiết kế</span>
+          <strong>2 màn hình lõi</strong>
+          <div class="lead" style="margin-top:8px">Tách rõ điều hành real-time và giai đoạn quyết toán/tổng kết.</div>
+        </div>
+        <div class="metric">
+          <span>Điểm nhấn nghiệp vụ</span>
+          <strong>Kho • Điều phối • Báo cáo</strong>
+          <div class="lead" style="margin-top:8px">Theo dõi nhu cầu, đóng góp, tồn kho, điều phối, hoàn trả tài sản và audit trail.</div>
+        </div>
+        <div class="metric">
+          <span>Kết quả giao</span>
+          <strong>3 file HTML độc lập</strong>
+          <div class="lead" style="margin-top:8px">Mỗi file đã gom chung HTML, CSS, JS trong cùng một trang để dễ dùng ngay.</div>
+        </div>
+      </aside>
+    </div>
+
+    <section class="section section-grid">
+      <article class="panel card">
+        <h2>Trang “Đang mở”</h2>
+        <p>Quản lý các chiến dịch đang nhận ủng hộ hoặc đang vận hành ngoài hiện trường, với trọng tâm là tiến độ nhu cầu, xác nhận đóng góp, cảnh báo điều phối và hoạt động volunteer.</p>
+        <div class="tag-row">
+          <span class="tag green">Fundraising open</span>
+          <span class="tag amber">Fundraising closed</span>
+          <span class="tag violet">Operating</span>
+        </div>
+        <a class="go" href="admin-campaign-open-manager.html">Đi tới trang <i class="fa-solid fa-arrow-right"></i></a>
+      </article>
+
+      <article class="panel card">
+        <h2>Trang “Đã kết thúc”</h2>
+        <p>Tập trung vào chốt sao kê, chốt điều phối, xử lý tồn dư, hoàn trả tài sản mượn, tạo báo cáo tổng kết, công khai minh bạch và chuyển lưu trữ.</p>
+        <div class="tag-row">
+          <span class="tag blue">Closed</span>
+          <span class="tag green">Published report</span>
+          <span class="tag amber">Needs follow-up</span>
+        </div>
+        <a class="go" href="admin-campaign-closed-manager.html">Đi tới trang <i class="fa-solid fa-arrow-right"></i></a>
+      </article>
+
+      <article class="panel card">
+        <h2>Giữ đồng bộ với giao diện cũ</h2>
+        <p>Giữ lại ngôn ngữ hiển thị dạng KPI + danh sách + chi tiết, màu xanh chủ đạo, badge trạng thái rõ ràng, và tiếp nối luồng email/thông báo đã có ở màn hình “chờ mở”.</p>
+        <div class="tag-row">
+          <span class="tag green">KPI cards</span>
+          <span class="tag blue">Detail drawer</span>
+          <span class="tag amber">Workflow actions</span>
+        </div>
+        <a class="go" href="admin-campaign-detail-v2.html">Mở giao diện chi tiết hiện có <i class="fa-solid fa-arrow-right"></i></a>
+      </article>
+    </section>
+
+    <section class="section panel flow">
+      <h2>Luồng nghiệp vụ được phản ánh trong bộ giao diện</h2>
+      <div class="flow-grid">
+        <div class="step">
+          <div class="num">1</div>
+          <strong>Chiến dịch được mở</strong>
+          <p>Admin công bố kêu gọi, gửi thông báo, theo dõi tiến độ nhu cầu và xử lý các ủng hộ cần xác nhận.</p>
+        </div>
+        <div class="step">
+          <div class="num">2</div>
+          <strong>Vận hành ngoài hiện trường</strong>
+          <p>Điều phối từ điểm tập kết tới điểm cứu trợ, cập nhật tồn kho, nhiệm vụ volunteer và báo cáo hiện trường.</p>
+        </div>
+        <div class="step">
+          <div class="num">3</div>
+          <strong>Đóng chiến dịch</strong>
+          <p>Chốt số liệu, chốt phiếu điều phối, xử lý tài sản mượn và tổng hợp hiệu suất chiến dịch.</p>
+        </div>
+        <div class="step">
+          <div class="num">4</div>
+          <strong>Tổng kết & lưu trữ</strong>
+          <p>Xuất báo cáo, công khai minh bạch, xử lý phần tồn dư và chuyển chiến dịch sang trạng thái archive.</p>
+        </div>
+      </div>
+      <div class="footer-note">
+        Gợi ý sử dụng: mở trang “Đang mở” khi cần điều hành realtime, còn trang “Đã kết thúc” dùng cho giai đoạn quyết toán, tổng kết và công khai báo cáo.
+      </div>
+    </section>
+  </div>
+</body>
+</html>

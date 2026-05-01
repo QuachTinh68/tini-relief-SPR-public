@@ -1,4 +1,4 @@
-import logo from '../assets/images/logos/logo_KL_tn.png'
+import logo from '../assets/images/logos/logo.png'
 import Footer from '../components/landing/Footer'
 import FloatingNavbar from '../components/shared/FloatingNavbar'
 import CampaignListFilters from '../features/campaign-list/components/CampaignListFilters'

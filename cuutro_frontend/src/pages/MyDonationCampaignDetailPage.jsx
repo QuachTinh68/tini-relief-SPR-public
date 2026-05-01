@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
 
 import FloatingNavbar from '../components/shared/FloatingNavbar'
-import logo from '../assets/images/logos/logo_KL_tn.png'
+import logo from '../assets/images/logos/logo.png'
 import { resolveClientErrorMessage } from '../features/common/utils/apiError'
 import { queryKeys } from '../features/common/queryKeys'
 import { confirmMyDonationSent } from '../features/donations/api/donationApi'

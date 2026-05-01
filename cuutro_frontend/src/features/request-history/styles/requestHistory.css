@@ -11,7 +11,9 @@
 .rh-btn:hover,.rd-btn:hover{transform:translateY(-1px)}
 .rh-btn{font-weight:800}
 .rd-btn{font-weight:700}
-.rh-btn-primary{background:linear-gradient(90deg,#16a34a,#15803d);color:#fff}
+.rh-btn-primary{background:#16a34a;color:#fff}
+.rh-btn-primary:hover{background:#16a34a;transform:translateY(-1px)}
+.rh-btn-primary:active{background:#16a34a}
 .rd-btn-primary{background:linear-gradient(90deg,#16a34a,#15803d);color:#fff}
 .rh-btn-light,.rd-btn-light{background:#fff;border:1px solid #d7e9de;color:#334155}
 .rh-btn-detail{background:#16a34a;color:#fff;border:1px solid #15803d}

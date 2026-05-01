@@ -11,6 +11,31 @@ function Step1Contact({
   onSaveDraft,
   onNext,
 }) {
+  const isIndividual = draft.senderType === 'individual'
+  const submitterType = String(draft.requestSubmitterType || 'SELF').toUpperCase()
+  const isRepresentative = isIndividual && submitterType !== 'SELF'
+  const beneficiary = draft.beneficiary || {}
+  const beneficiaryKind = String(beneficiary.kind || 'INDIVIDUAL').toUpperCase()
+
+  const beneficiaryNameLabel = (() => {
+    if (beneficiaryKind === 'HOUSEHOLD') return 'Chủ hộ'
+    if (beneficiaryKind === 'GROUP') return 'Tên nhóm'
+    if (beneficiaryKind === 'ORGANIZATION') return 'Tên tổ chức'
+    return 'Họ tên'
+  })()
+
+  const beneficiaryNamePlaceholder = (() => {
+    if (beneficiaryKind === 'HOUSEHOLD') return 'Ví dụ: Ông Trần Văn C (chủ hộ)'
+    if (beneficiaryKind === 'GROUP') return 'Ví dụ: Nhóm thiện nguyện ABC'
+    if (beneficiaryKind === 'ORGANIZATION') return 'Ví dụ: UBND xã..., Hội chữ thập đỏ...'
+    return 'Ví dụ: Bà Nguyễn Thị B'
+  })()
+
+  const contactNameLabel = isIndividual ? 'Họ tên' : 'Người đại diện'
+  const contactNamePlaceholder = isIndividual
+    ? 'Ví dụ: Nguyễn Thị Thanh Hà'
+    : 'Ví dụ: Công ty ABC (bà Nguyễn Thị Thanh Hà)'
+
   return (
     <>
       <div className="rr-section-title">
@@ -21,24 +46,52 @@ function Step1Contact({
 
       <div className="rr-grid">
         <div className="rr-field">
-          <label>Loại người gửi</label>
+          <label>Loại người gửi <span className="rr-required">*</span></label>
           <select value={draft.senderType} onChange={(e) => onChange('senderType', e.target.value)}>
             <option value="individual">Cá nhân</option>
             <option value="organization">Tổ chức</option>
           </select>
         </div>
+        {!isIndividual ? (
+          <div className="rr-field">
+            <label>Vai trò</label>
+            <input
+              value={draft.contactRole || ''}
+              onChange={(e) => onChange('contactRole', e.target.value)}
+              placeholder="Ví dụ: Đại diện tổ chức, điều phối viên, trưởng nhóm..."
+            />
+          </div>
+        ) : null}
+        {isIndividual ? (
+          <>
+            <div className="rr-field">
+              <label>Tạo yêu cầu cho</label>
+              <select
+                value={draft.requestSubmitterType || 'SELF'}
+                onChange={(e) => onChange('requestSubmitterType', e.target.value)}
+              >
+                <option value="SELF">Chính tôi</option>
+                <option value="REPRESENTATIVE">Đại diện cho người khác</option>
+              </select>
+            </div>
+          </>
+        ) : null}
         <div className="rr-field">
-          <label>Mức công khai</label>
-          <select value={draft.displayLevel} onChange={(e) => onChange('displayLevel', e.target.value)}>
-            <option value="public">Công khai yêu cầu</option>
-            <option value="limited">Giới hạn thông tin nhạy cảm</option>
-            <option value="private">Riêng tư, chỉ đội xử lý thấy</option>
-          </select>
+          <label className={errors.contactName ? 'rr-label-error' : ''}>
+            {contactNameLabel} <span className="rr-required">*</span>
+          </label>
+          <input
+            className={errors.contactName ? 'rr-input-error' : ''}
+            value={draft.contactName}
+            onChange={(e) => onChange('contactName', e.target.value)}
+            placeholder={contactNamePlaceholder}
+          />
+          {errors.contactName ? <div className="rr-error-text">Vui lòng nhập {contactNameLabel.toLowerCase()}.</div> : null}
         </div>
-        <div className="rr-field full">
-          <label className={errors.contactName ? 'rr-label-error' : ''}>Họ tên / người đại diện <span className="rr-required">*</span></label>
-          <input className={errors.contactName ? 'rr-input-error' : ''} value={draft.contactName} onChange={(e) => onChange('contactName', e.target.value)} placeholder="Ví dụ: Nguyễn Thị Thanh Hà" />
-          {errors.contactName ? <div className="rr-error-text">Vui lòng nhập họ tên/người đại diện.</div> : null}
+
+        <div className="rr-field">
+          <label>Địa chỉ liên hệ</label>
+          <input value={draft.contactAddress} onChange={(e) => onChange('contactAddress', e.target.value)} placeholder="Số nhà, thôn/xóm, xã/phường..." />
         </div>
 
         <div className={`rr-field full rr-phone ${errors.contactPhone ? 'rr-block-error' : ''}`}>
@@ -79,15 +132,94 @@ function Step1Contact({
             </div>
           ) : null}
         </div>
-
-        <div className="rr-field">
-          <label>Địa chỉ liên hệ (tuỳ chọn)</label>
-          <input value={draft.contactAddress} onChange={(e) => onChange('contactAddress', e.target.value)} placeholder="Số nhà, thôn/xóm, xã/phường..." />
-        </div>
         <div className="rr-field full">
           <label>Ghi chú liên hệ</label>
           <textarea value={draft.contactNote} onChange={(e) => onChange('contactNote', e.target.value)} placeholder="Khung giờ dễ liên hệ, đầu mối địa phương, số điện thoại phụ..." />
         </div>
+
+        {isRepresentative ? (
+          <>
+            <div className="rr-section-title" style={{ gridColumn: '1 / -1', marginTop: 10 }}>
+              <h2>
+                <i className="fa-solid fa-hand-holding-heart" /> Thông tin người được hỗ trợ
+              </h2>
+            </div>
+
+            <div className="rr-field">
+              <label>Đối tượng <span className="rr-required">*</span></label>
+              <select value={beneficiary.kind || 'INDIVIDUAL'} onChange={(e) => onChange('beneficiary.kind', e.target.value)}>
+                <option value="INDIVIDUAL">Cá nhân</option>
+                <option value="HOUSEHOLD">Hộ gia đình</option>
+                <option value="GROUP">Nhóm</option>
+                <option value="ORGANIZATION">Tổ chức</option>
+              </select>
+            </div>
+
+            <div className="rr-field">
+              <label className={errors.beneficiaryName ? 'rr-label-error' : ''}>
+                {beneficiaryNameLabel} <span className="rr-required">*</span>
+              </label>
+              <input
+                className={errors.beneficiaryName ? 'rr-input-error' : ''}
+                value={beneficiary.name || ''}
+                onChange={(e) => onChange('beneficiary.name', e.target.value)}
+                placeholder={beneficiaryNamePlaceholder}
+              />
+              {errors.beneficiaryName ? <div className="rr-error-text">Vui lòng nhập tên người/nhóm được hỗ trợ.</div> : null}
+            </div>
+
+            <div className="rr-field">
+              <label className={errors.beneficiaryPhone ? 'rr-label-error' : ''}>
+                Số điện thoại <span className="rr-required">*</span>
+              </label>
+              <input
+                className={errors.beneficiaryPhone ? 'rr-input-error' : ''}
+                value={beneficiary.phone || ''}
+                onChange={(e) => onChange('beneficiary.phone', e.target.value)}
+                placeholder="09xxxxxxxx"
+              />
+              {errors.beneficiaryPhone ? <div className="rr-error-text">Vui lòng nhập số điện thoại người được hỗ trợ.</div> : null}
+            </div>
+
+            <div className="rr-field">
+              <label>Số người ảnh hưởng</label>
+              <input
+                type="number"
+                min={0}
+                value={beneficiary.affectedPeople || ''}
+                onChange={(e) => onChange('beneficiary.affectedPeople', e.target.value)}
+                placeholder="Ví dụ: 5"
+              />
+            </div>
+
+            <div className="rr-field">
+              <label>Địa chỉ đối tượng</label>
+              <input
+                value={beneficiary.addressText || ''}
+                onChange={(e) => onChange('beneficiary.addressText', e.target.value)}
+                placeholder="Số nhà, thôn/xóm, xã/phường..."
+              />
+            </div>
+
+            <div className="rr-field">
+              <label>Mối quan hệ</label>
+              <input
+                value={beneficiary.relation || ''}
+                onChange={(e) => onChange('beneficiary.relation', e.target.value)}
+                placeholder="Ví dụ: người thân, trưởng thôn, đại diện nhóm..."
+              />
+            </div>
+
+            <div className="rr-field full">
+              <label>Ghi chú</label>
+              <textarea
+                value={beneficiary.note || ''}
+                onChange={(e) => onChange('beneficiary.note', e.target.value)}
+                placeholder="Thông tin bổ sung để admin xác minh nhanh hơn..."
+              />
+            </div>
+          </>
+        ) : null}
       </div>
 
       <div className="rr-actions">
@@ -95,7 +227,7 @@ function Step1Contact({
           <i className="fa-regular fa-floppy-disk" /> Lưu nháp
         </button>
         <button className="rr-btn rr-btn-primary" type="button" onClick={onNext}>
-          <i className="fa-solid fa-arrow-right" /> Tiếp tục: Tình huống
+          <i className="fa-solid fa-arrow-right" /> Tiếp tục
         </button>
       </div>
     </>

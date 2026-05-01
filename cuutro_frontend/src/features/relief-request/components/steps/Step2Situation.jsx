@@ -342,7 +342,7 @@ function Step2Situation({
           <i className="fa-solid fa-arrow-left" /> Quay lại
         </button>
         <button className="rr-btn rr-btn-primary" type="button" onClick={onNext}>
-          <i className="fa-solid fa-arrow-right" /> Tiếp tục: Nhu cầu
+          <i className="fa-solid fa-arrow-right" /> Tiếp tục
         </button>
       </div>
     </>

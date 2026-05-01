@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 
-import logo from '../assets/images/logos/logo_KL_tn.png'
+import logo from '../assets/images/logos/logo.png'
 import FloatingNavbar from '../components/shared/FloatingNavbar'
 import Footer from '../components/landing/Footer'
 import CampaignActivityTabs from '../features/campaign-detail/components/CampaignActivityTabs'

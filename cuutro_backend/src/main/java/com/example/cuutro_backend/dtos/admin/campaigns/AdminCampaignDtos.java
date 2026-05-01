@@ -33,6 +33,7 @@ public final class AdminCampaignDtos {
             Instant fundraisingEndAt,
             String coverImageUrl,
             BigDecimal targetAmount,
+            UUID primaryCategoryId,
             int stagingPointCount,
             int reliefPointCount,
             String categoryLabel,
@@ -118,6 +119,7 @@ public final class AdminCampaignDtos {
             String name,
             String description,
             String publicSlug,
+            String status,
             Instant fundraisingStartAt,
             Instant fundraisingEndAt
     ) {
@@ -162,6 +164,60 @@ public final class AdminCampaignDtos {
     public record CampaignStagingPointLinkRequest(
             UUID stagingPointId,
             boolean forceReassign
+    ) {
+    }
+
+    public record CategoryOption(
+            UUID id,
+            String name
+    ) {
+    }
+
+    public record CampaignPrimaryCategorySetRequest(
+            UUID categoryId
+    ) {
+    }
+
+    public record CampaignNeedRow(
+            UUID id,
+            String kind,
+            String name,
+            String unit,
+            BigDecimal requiredQty,
+            BigDecimal requiredAmount,
+            Integer priority,
+            String status
+    ) {
+    }
+
+    public record CampaignNeedUpsertRequest(
+            String kind,
+            String name,
+            String unit,
+            BigDecimal requiredQty,
+            BigDecimal requiredAmount,
+            Integer priority
+    ) {
+    }
+
+    public record RequestNeedRow(
+            UUID id,
+            String kind,
+            String name,
+            String unit,
+            BigDecimal qty,
+            BigDecimal amount,
+            String note
+    ) {
+    }
+
+    public record RequestNeedUpsertRequest(
+            String kind,
+            String name,
+            String unit,
+            BigDecimal qty,
+            BigDecimal amount,
+            String note
     ) {
     }
 }

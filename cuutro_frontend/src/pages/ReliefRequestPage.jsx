@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
 
-import logo from '../assets/images/logos/logo_KL_tn.png'
+import logo from '../assets/images/logos/logo.png'
 import FloatingNavbar from '../components/shared/FloatingNavbar'
 import Footer from '../components/landing/Footer'
 import {
@@ -24,6 +24,8 @@ import '../features/relief-request/styles/reliefRequest.css'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080').replace(/\/+$/, '')
 const MAX_EVIDENCE_FILE_SIZE = 30 * 1024 * 1024
+const MAX_NEED_AMOUNT_DIGITS = 16 // DB: numeric(18,2) => up to 16 integer digits when scale=2
+const MAX_NEED_QTY_DIGITS = 15 // DB: numeric(18,3) => up to 15 integer digits when scale=3
 
 function ensureStep(raw) {
   const parsed = Number(raw || 1)
@@ -96,6 +98,8 @@ export default function ReliefRequestPage() {
     contactPhoneFormat: false,
     contactAddress: false,
     otpVerified: false,
+    beneficiaryName: false,
+    beneficiaryPhone: false,
   })
   const [step2Errors, setStep2Errors] = useState({
     title: false,
@@ -184,9 +188,10 @@ export default function ReliefRequestPage() {
         const mapped = {
           ...DEFAULT_DRAFT,
           senderType: detail.senderType || DEFAULT_DRAFT.senderType,
-          displayLevel: detail.displayLevel || DEFAULT_DRAFT.displayLevel,
+          requestSubmitterType: detail.requestSubmitterType || DEFAULT_DRAFT.requestSubmitterType,
           contactEmail: detail.contactEmail || '',
           contactAddress: detail.contactAddress || '',
+          contactRole: detail.contactRole || '',
           contactNote: detail.contactNote || '',
           title: detail.title || '',
           description: detail.description || '',
@@ -217,6 +222,20 @@ export default function ReliefRequestPage() {
             }))
             : [],
         }
+        if (Array.isArray(detail.beneficiaries) && detail.beneficiaries.length) {
+          const primary = detail.beneficiaries.find((b) => b?.isPrimary) || detail.beneficiaries[0]
+          mapped.beneficiary = {
+            ...DEFAULT_DRAFT.beneficiary,
+            kind: primary?.kind || DEFAULT_DRAFT.beneficiary.kind,
+            name: primary?.name || '',
+            phone: primary?.phone || '',
+            addressText: primary?.addressText || '',
+            affectedPeople: primary?.affectedPeople == null ? '' : String(primary.affectedPeople),
+            relation: primary?.relation || '',
+            note: primary?.note || '',
+            isPrimary: true,
+          }
+        }
         saveDraft(mapped)
         setImagePreviews((mapped.evidence?.imageNames || []).map(resolveMediaPreviewUrl))
         setToast({ show: true, type: 'success', message: 'Đang chỉnh sửa yêu cầu hiện có.' })
@@ -238,6 +257,22 @@ export default function ReliefRequestPage() {
   const setField = (key, value) => {
     if (key === 'otpCode') {
       setOtpState((prev) => ({ ...prev, code: value.replace(/[^\d]/g, '') }))
+      return
+    }
+    if (key === 'contactRole') {
+      saveDraft({ ...draft, contactRole: value })
+      return
+    }
+    if (key.startsWith('beneficiary.')) {
+      const subKey = key.slice('beneficiary.'.length)
+      setStep1Errors((prev) => ({ ...prev, beneficiaryName: false, beneficiaryPhone: false }))
+      saveDraft({
+        ...draft,
+        beneficiary: {
+          ...(draft.beneficiary || {}),
+          [subKey]: value,
+        },
+      })
       return
     }
     if (key === 'contactPhone') {
@@ -295,7 +330,9 @@ export default function ReliefRequestPage() {
     }
     if (key === 'qty') {
       setNeedFormErrors((prev) => ({ ...prev, qty: '' }))
-      setNeedForm((prev) => ({ ...prev, qty: String(value || '').replace(/[^\d]/g, '') }))
+      const digits = String(value || '').replace(/[^\d]/g, '')
+      const maxDigits = needForm.kind === 'CASH' ? MAX_NEED_AMOUNT_DIGITS : MAX_NEED_QTY_DIGITS
+      setNeedForm((prev) => ({ ...prev, qty: digits.slice(0, maxDigits) }))
       return
     }
     setNeedForm((prev) => ({ ...prev, [key]: value }))
@@ -303,7 +340,17 @@ export default function ReliefRequestPage() {
 
   const onAddNeed = () => {
     const qtyDigits = String(needForm.qty || '').replace(/[^\d]/g, '')
+    const maxDigits = needForm.kind === 'CASH' ? MAX_NEED_AMOUNT_DIGITS : MAX_NEED_QTY_DIGITS
     const qtyValue = Number(qtyDigits || 0)
+    if (qtyDigits.length > maxDigits) {
+      setNeedFormErrors((prev) => ({
+        ...prev,
+        qty: needForm.kind === 'CASH'
+          ? 'Giá trị quá lớn (tối đa 16 chữ số).'
+          : 'Số lượng quá lớn (tối đa 15 chữ số).',
+      }))
+      return
+    }
     if (!qtyDigits || qtyValue <= 0) {
       setNeedFormErrors((prev) => ({ ...prev, qty: 'Vui lòng nhập số hợp lệ lớn hơn 0.' }))
       return
@@ -452,9 +499,9 @@ export default function ReliefRequestPage() {
     try {
       const payload = {
         senderType: draft.senderType,
-        displayLevel: draft.displayLevel,
         contactEmail: draft.contactEmail,
         contactAddress: draft.contactAddress,
+        contactRole: (draft.contactRole || '').trim() || null,
         contactNote: draft.contactNote,
         title: draft.title,
         description: draft.description ?? '',
@@ -471,6 +518,19 @@ export default function ReliefRequestPage() {
         urgent: draft.urgent,
         vulnerableGroups: draft.vulnerableGroups,
         evidence: draft.evidence,
+        requestSubmitterType: draft.requestSubmitterType || 'SELF',
+        beneficiaries: (draft.senderType === 'individual' && String(draft.requestSubmitterType || 'SELF').toUpperCase() !== 'SELF')
+          ? [{
+              kind: (draft.beneficiary?.kind || 'INDIVIDUAL'),
+              name: (draft.beneficiary?.name || '').trim(),
+              phone: (draft.beneficiary?.phone || '').trim() || null,
+              addressText: (draft.beneficiary?.addressText || '').trim() || null,
+              affectedPeople: draft.beneficiary?.affectedPeople ? Number(String(draft.beneficiary.affectedPeople).replace(/[^\d]/g, '')) : null,
+              relation: (draft.beneficiary?.relation || '').trim() || null,
+              note: (draft.beneficiary?.note || '').trim() || null,
+              isPrimary: true,
+            }]
+          : null,
         needs: draft.needs.map((item) => ({
           kind: item.kind,
           name: item.name,
@@ -528,15 +588,20 @@ export default function ReliefRequestPage() {
         onSaveDraft={() => alert('Đã lưu nháp bước 1.')}
         onNext={() => {
           const invalidPhoneFormat = Boolean(draft.contactPhone?.trim()) && !isValidVietnamPhone(draft.contactPhone)
+          const isRep = draft.senderType === 'individual' && String(draft.requestSubmitterType || 'SELF').toUpperCase() !== 'SELF'
+          const beneficiaryNameMissing = isRep && !(draft.beneficiary?.name || '').trim()
+          const beneficiaryPhoneMissing = isRep && !(draft.beneficiary?.phone || '').trim()
           const nextErrors = {
             contactName: !draft.contactName?.trim(),
             contactPhone: !draft.contactPhone?.trim() || invalidPhoneFormat,
             contactPhoneFormat: invalidPhoneFormat,
             contactAddress: false,
             otpVerified: !draft.otpVerified,
+            beneficiaryName: beneficiaryNameMissing,
+            beneficiaryPhone: beneficiaryPhoneMissing,
           }
           setStep1Errors(nextErrors)
-          if (nextErrors.contactName || nextErrors.contactPhone) {
+          if (nextErrors.contactName || nextErrors.contactPhone || nextErrors.beneficiaryName || nextErrors.beneficiaryPhone) {
             alert('Vui lòng nhập đầy đủ các trường bắt buộc.')
             return
           }

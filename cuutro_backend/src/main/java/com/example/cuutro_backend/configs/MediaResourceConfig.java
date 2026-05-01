@@ -24,6 +24,8 @@ public class MediaResourceConfig implements WebMvcConfigurer {
         Files.createDirectories(mediaRoot);
         Files.createDirectories(mediaRoot.resolve("campaigns"));
         Files.createDirectories(mediaRoot.resolve("requests"));
+        Files.createDirectories(mediaRoot.resolve("avatars"));
+        Files.createDirectories(mediaRoot.resolve("volunteer"));
     }
 
     @Override

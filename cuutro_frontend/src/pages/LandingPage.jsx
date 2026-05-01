@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import AOS from 'aos'
 import 'aos/dist/aos.css'
 
-import logo from '../assets/images/logos/logo_KL_tn.png'
+import logo from '../assets/images/logos/logo.png'
 
 import FloatingNavbar from '../components/shared/FloatingNavbar'
 import HeroSection from '../components/landing/HeroSection'

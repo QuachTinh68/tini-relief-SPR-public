@@ -39,9 +39,16 @@
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  align-items: flex-start;
+  align-items: center;
   flex-wrap: wrap;
-  margin-bottom: 16px;
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto 16px;
+}
+
+.admin-campaign-shell .topbar--full {
+  max-width: none;
+  margin: 0 0 16px;
 }
 
 .admin-campaign-shell .topbar h1 {
@@ -185,6 +192,11 @@
   padding: 16px;
   box-shadow: 0 10px 26px rgba(22, 163, 74, 0.08);
 }
+.admin-campaign-shell .panel.is-error {
+  border-color: #fecaca;
+  background: #fff1f2;
+  box-shadow: 0 10px 26px rgba(239, 68, 68, 0.08);
+}
 .admin-campaign-shell .panel--rounded-20 {
   border-radius: 20px;
 }
@@ -215,6 +227,12 @@
   max-width: 1120px;
   margin: 0 auto;
 }
+.admin-campaign-shell .page-end-actions--right {
+  width: 100%;
+  justify-self: end;
+  margin-left: auto;
+  margin-right: 0;
+}
 
 .admin-campaign-shell .meta-grid {
   display: grid;
@@ -237,6 +255,60 @@
 .admin-campaign-shell .meta-item strong {
   font-size: 14px;
   word-break: break-word;
+}
+.admin-campaign-shell .meta-item .meta-select {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 12px;
+  padding: 7px 34px 7px 10px;
+  color: #334155;
+  outline: none;
+  font: inherit;
+  font-size: 12px;
+  min-height: 30px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #64748b 50%),
+    linear-gradient(135deg, #64748b 50%, transparent 50%),
+    linear-gradient(to right, transparent, transparent);
+  background-position:
+    calc(100% - 16px) 50%,
+    calc(100% - 11px) 50%,
+    0 0;
+  background-size:
+    5px 5px,
+    5px 5px,
+    100% 100%;
+  background-repeat: no-repeat;
+}
+.admin-campaign-shell .meta-item .meta-select:focus {
+  border-color: #9fd8b3;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
+}
+.admin-campaign-shell .meta-item .meta-select:disabled {
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
+.admin-campaign-shell .meta-item .meta-select.meta-select--ready {
+  background-color: #edf5ff;
+  border-color: #c7ddff;
+  color: #1d4ed8;
+}
+.admin-campaign-shell .meta-item .meta-select.meta-select--open {
+  background-color: #eaf8ef;
+  border-color: #b8e2c7;
+  color: #166534;
+}
+.admin-campaign-shell .meta-item .meta-select.meta-select--closed {
+  background-color: #eef2f7;
+  border-color: #dbe4ee;
+  color: #334155;
 }
 .admin-campaign-shell .meta-item.wide {
   grid-column: 1 / -1;
@@ -328,29 +400,120 @@
   background: #fbfefc;
   padding: 12px;
 }
-.admin-campaign-shell .cover-upload-grid {
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 12px;
-  align-items: start;
-}
-.admin-campaign-shell .cover-preview {
-  width: 100%;
-  height: 132px;
-  border-radius: 10px;
-  object-fit: cover;
-  border: 1px solid #deebe3;
-  background: #f1f5f9;
-}
-.admin-campaign-shell .cover-upload-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.admin-campaign-shell .cover-note {
+
+/* Cover drag & drop (admin campaign detail) */
+.admin-campaign-shell .cover-dropzone {
   margin-top: 8px;
+  border: 2px dashed #cfe6d8;
+  border-radius: 14px;
+  background: #f9fffb;
+  min-height: 160px;
+  padding: 12px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: 0.18s ease;
+}
+.admin-campaign-shell .cover-dropzone.is-dragover {
+  border-color: #16a34a;
+  background: #f0fdf4;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
+}
+.admin-campaign-shell .cover-dropzone.has-image {
+  padding: 0;
+  overflow: hidden;
+  background: #f1f5f9;
+  border-style: solid;
+}
+.admin-campaign-shell .cover-dropzone-input {
+  display: none;
+}
+.admin-campaign-shell .cover-dropzone-empty {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  text-align: left;
+  padding: 18px 10px;
+}
+.admin-campaign-shell .cover-dropzone-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: #ecfdf5;
+  color: #15803d;
+  border: 1px solid #a7f3d0;
+  font-size: 20px;
+  flex: 0 0 auto;
+}
+.admin-campaign-shell .cover-dropzone-text strong {
+  display: block;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.admin-campaign-shell .cover-dropzone-note {
+  margin-top: 4px;
   font-size: 12px;
   color: #64748b;
+}
+.admin-campaign-shell .cover-dropzone-image {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  display: block;
+}
+.admin-campaign-shell .cover-dropzone-actions {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 8px;
+}
+.admin-campaign-shell .cover-dropzone-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  background: rgba(255, 255, 255, 0.92);
+  color: #475569;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: 0.18s ease;
+}
+.admin-campaign-shell .cover-dropzone-icon-btn:hover {
+  background: #fff;
+  color: #0f172a;
+}
+.admin-campaign-shell .cover-dropzone-icon-btn.danger:hover {
+  color: #b91c1c;
+  border-color: #fecaca;
+  background: #fff1f2;
+}
+.admin-campaign-shell .cover-dropzone-icon-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.admin-campaign-shell .cover-dropzone-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(15, 23, 42, 0.25);
+}
+.admin-campaign-shell .cover-dropzone-spinner {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.55);
+  border-top-color: #fff;
+  animation: coverSpin 0.8s linear infinite;
+}
+@keyframes coverSpin {
+  to { transform: rotate(360deg); }
 }
 
 .admin-campaign-shell .list {
@@ -362,6 +525,143 @@
   border-radius: 12px;
   background: #fbfefc;
   padding: 10px;
+}
+
+/* Needs list (admin campaign detail) */
+.admin-campaign-shell .need-row {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fbfefc;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px auto;
+  gap: 12px;
+  align-items: start;
+}
+.admin-campaign-shell .need-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.admin-campaign-shell .need-main {
+  min-width: 0;
+}
+.admin-campaign-shell .need-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.admin-campaign-shell .need-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.admin-campaign-shell .need-note {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.4;
+}
+.admin-campaign-shell .kind-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  border: 1px solid transparent;
+  flex: 0 0 auto;
+}
+.admin-campaign-shell .kind-badge.cash {
+  background: #047857;
+  color: #fff;
+  border-color: #047857;
+}
+.admin-campaign-shell .kind-badge.item {
+  background: #c2410c;
+  color: #fff;
+  border-color: #c2410c;
+}
+.admin-campaign-shell .kind-badge.asset {
+  background: #6d28d9;
+  color: #fff;
+  border-color: #6d28d9;
+}
+.admin-campaign-shell .need-value {
+  text-align: right;
+  display: grid;
+  gap: 2px;
+}
+.admin-campaign-shell .need-value-label {
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 700;
+}
+.admin-campaign-shell .need-value-strong {
+  font-weight: 900;
+  color: #0f172a;
+}
+.admin-campaign-shell .need-actions {
+  position: relative;
+}
+.admin-campaign-shell .need-kebab {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 10px;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: #64748b;
+}
+.admin-campaign-shell .need-kebab:hover {
+  color: #334155;
+  border-color: #cfe6d8;
+}
+.admin-campaign-shell .need-menu {
+  position: absolute;
+  top: 44px;
+  right: 0;
+  min-width: 140px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+  padding: 6px;
+  z-index: 20;
+}
+.admin-campaign-shell .need-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-weight: 800;
+  color: #334155;
+  text-align: left;
+  font: inherit;
+}
+.admin-campaign-shell .need-menu-item:hover {
+  background: #f8fafc;
+}
+.admin-campaign-shell .need-menu-item.danger:hover {
+  background: #fff1f2;
+  color: #b91c1c;
+}
+.admin-campaign-shell .need-menu-item:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 .admin-campaign-shell .small {
   font-size: 12px;
@@ -585,11 +885,22 @@
   max-height: 92vh;
   overflow: auto;
 }
+.admin-campaign-shell .modal.modal--need {
+  width: min(760px, 100%);
+  padding: 20px;
+}
+.admin-campaign-shell .modal.modal--need .field-grid {
+  grid-template-columns: 1fr;
+  margin-top: 10px;
+}
 .admin-campaign-shell .modal--wide {
-  width: min(1040px, 100%);
+  width: min(1020px, 100%);
   padding: 0;
   border-radius: 22px;
   overflow: hidden;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
 }
 .admin-campaign-shell .modal--preview {
   width: min(1000px, 100%);
@@ -598,27 +909,30 @@
   overflow: hidden;
 }
 .admin-campaign-shell .modal-head {
-  padding: 16px 18px;
+  padding: 4px 14px;
   background: #0f172a;
   color: #fff;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex: 0 0 auto;
 }
 .admin-campaign-shell .modal-title {
-  font-size: 24px;
+  font-size: 18px;
   font-weight: 800;
 }
 .admin-campaign-shell .modal-close {
   background: transparent;
   border: 0;
   color: #fff;
-  font-size: 28px;
+  font-size: 22px;
   line-height: 1;
   cursor: pointer;
 }
 .admin-campaign-shell .modal-body {
   padding: 18px;
+  flex: 1 1 auto;
+  overflow: hidden;
 }
 .admin-campaign-shell .modal-footer {
   padding: 14px 18px;
@@ -628,6 +942,7 @@
   gap: 12px;
   flex-wrap: wrap;
   align-items: center;
+  flex: 0 0 auto;
 }
 
 .admin-campaign-shell .success-modal {
@@ -974,6 +1289,27 @@
   border-radius: 18px;
   background: #fff;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.admin-campaign-shell .signature-canvas {
+  display: block;
+  width: 100%;
+  height: clamp(220px, 38vh, 340px);
+  touch-action: none;
+  background: #fff;
+  flex: 1 1 auto;
+}
+.admin-campaign-shell .draw-actions {
+  padding: 10px 14px;
+  border-top: 1px solid #eef2ef;
+  display: flex;
+  justify-content: center;
+  background: #fff;
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
 }
 .admin-campaign-shell .auto-sign-box {
   min-height: 150px;
@@ -1092,5 +1428,11 @@
   .admin-campaign-shell .field-grid,
   .admin-campaign-shell .cover-upload-grid {
     grid-template-columns: 1fr;
+  }
+  .admin-campaign-shell .need-row {
+    grid-template-columns: 1fr;
+  }
+  .admin-campaign-shell .need-value {
+    text-align: left;
   }
 }

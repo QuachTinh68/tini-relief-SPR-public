@@ -25,6 +25,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.cuutro_backend.constants.Roles;
 import com.example.cuutro_backend.dtos.admin.campaigns.AdminCampaignDtos;
 import com.example.cuutro_backend.dtos.admin.campaigns.AdminCampaignDtos.AdminCampaignDetailResponse;
 import com.example.cuutro_backend.dtos.admin.campaigns.AdminCampaignDtos.AdminCampaignPatchRequest;
@@ -60,6 +61,241 @@ public class AdminCampaignService {
         return loadDetailInternal(campaignId);
     }
 
+    public List<AdminCampaignDtos.CategoryOption> listCategoryOptions(String authorizationHeader) {
+        requireAdmin(authorizationHeader);
+        return adminCampaignJdbcRepository.listCategoryOptions();
+    }
+
+    @Transactional
+    public void setPrimaryCategory(UUID campaignId, UUID categoryId, String authorizationHeader) {
+        requireAdmin(authorizationHeader);
+        if (adminCampaignJdbcRepository.findCampaignCore(campaignId).isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy chiến dịch");
+        }
+        // allow null => clear categories
+        if (categoryId != null) {
+            boolean exists = adminCampaignJdbcRepository.listCategoryOptions()
+                    .stream()
+                    .anyMatch(o -> categoryId.equals(o.id()));
+            if (!exists) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Danh mục không hợp lệ");
+            }
+        }
+        adminCampaignJdbcRepository.setPrimaryCategory(campaignId, categoryId);
+    }
+
+    public List<AdminCampaignDtos.CampaignNeedRow> listNeeds(UUID campaignId, String authorizationHeader) {
+        requireAdmin(authorizationHeader);
+        if (adminCampaignJdbcRepository.findCampaignCore(campaignId).isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy chiến dịch");
+        }
+        return adminCampaignJdbcRepository.listCampaignNeeds(campaignId);
+    }
+
+    public List<AdminCampaignDtos.RequestNeedRow> listRequestNeeds(UUID campaignId, String authorizationHeader) {
+        requireAdmin(authorizationHeader);
+        UUID yeuCauId = adminCampaignJdbcRepository.findYeuCauId(campaignId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chiến dịch chưa gắn yêu cầu gốc"));
+        return adminCampaignJdbcRepository.listRequestNeeds(yeuCauId);
+    }
+
+    @Transactional
+    public AdminCampaignDtos.RequestNeedRow createRequestNeed(
+            UUID campaignId,
+            AdminCampaignDtos.RequestNeedUpsertRequest body,
+            String authorizationHeader
+    ) {
+        requireAdmin(authorizationHeader);
+        requireRequestNeedBody(body);
+        requireEditableNeeds(campaignId);
+        UUID yeuCauId = adminCampaignJdbcRepository.findYeuCauId(campaignId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chiến dịch chưa gắn yêu cầu gốc"));
+        UUID id = adminCampaignJdbcRepository.createRequestNeed(yeuCauId, normalizeRequestNeedBody(body));
+        adminCampaignJdbcRepository.replaceCampaignNeedsFromRequest(campaignId, yeuCauId);
+        return adminCampaignJdbcRepository.listRequestNeeds(yeuCauId)
+                .stream()
+                .filter(r -> id.equals(r.id()))
+                .findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Không thể tải nhu cầu sau khi tạo"));
+    }
+
+    @Transactional
+    public AdminCampaignDtos.RequestNeedRow updateRequestNeed(
+            UUID campaignId,
+            UUID requestNeedId,
+            AdminCampaignDtos.RequestNeedUpsertRequest body,
+            String authorizationHeader
+    ) {
+        requireAdmin(authorizationHeader);
+        requireRequestNeedBody(body);
+        requireEditableNeeds(campaignId);
+        UUID yeuCauId = adminCampaignJdbcRepository.findYeuCauId(campaignId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chiến dịch chưa gắn yêu cầu gốc"));
+        int updated = adminCampaignJdbcRepository.updateRequestNeed(requestNeedId, yeuCauId, normalizeRequestNeedBody(body));
+        if (updated <= 0) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy nhu cầu để cập nhật");
+        }
+        adminCampaignJdbcRepository.replaceCampaignNeedsFromRequest(campaignId, yeuCauId);
+        return adminCampaignJdbcRepository.listRequestNeeds(yeuCauId)
+                .stream()
+                .filter(r -> requestNeedId.equals(r.id()))
+                .findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Không thể tải nhu cầu sau khi cập nhật"));
+    }
+
+    @Transactional
+    public void deleteRequestNeed(UUID campaignId, UUID requestNeedId, String authorizationHeader) {
+        requireAdmin(authorizationHeader);
+        requireEditableNeeds(campaignId);
+        UUID yeuCauId = adminCampaignJdbcRepository.findYeuCauId(campaignId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chiến dịch chưa gắn yêu cầu gốc"));
+        int deleted = adminCampaignJdbcRepository.deleteRequestNeed(requestNeedId, yeuCauId);
+        if (deleted <= 0) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy nhu cầu để xóa");
+        }
+        adminCampaignJdbcRepository.replaceCampaignNeedsFromRequest(campaignId, yeuCauId);
+    }
+
+    @Transactional
+    public AdminCampaignDtos.CampaignNeedRow createNeed(
+            UUID campaignId,
+            AdminCampaignDtos.CampaignNeedUpsertRequest body,
+            String authorizationHeader
+    ) {
+        requireAdmin(authorizationHeader);
+        requireNeedBody(body);
+        if (adminCampaignJdbcRepository.findCampaignCore(campaignId).isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy chiến dịch");
+        }
+        UUID id = adminCampaignJdbcRepository.createCampaignNeed(campaignId, normalizeNeedBody(body));
+        return adminCampaignJdbcRepository.listCampaignNeeds(campaignId)
+                .stream()
+                .filter(r -> id.equals(r.id()))
+                .findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Không thể tải nhu cầu sau khi tạo"));
+    }
+
+    @Transactional
+    public AdminCampaignDtos.CampaignNeedRow updateNeed(
+            UUID campaignId,
+            UUID needId,
+            AdminCampaignDtos.CampaignNeedUpsertRequest body,
+            String authorizationHeader
+    ) {
+        requireAdmin(authorizationHeader);
+        requireNeedBody(body);
+        if (adminCampaignJdbcRepository.findCampaignCore(campaignId).isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy chiến dịch");
+        }
+        int updated = adminCampaignJdbcRepository.updateCampaignNeed(needId, campaignId, normalizeNeedBody(body));
+        if (updated <= 0) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy nhu cầu để cập nhật");
+        }
+        return adminCampaignJdbcRepository.listCampaignNeeds(campaignId)
+                .stream()
+                .filter(r -> needId.equals(r.id()))
+                .findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Không thể tải nhu cầu sau khi cập nhật"));
+    }
+
+    @Transactional
+    public void deleteNeed(UUID campaignId, UUID needId, String authorizationHeader) {
+        requireAdmin(authorizationHeader);
+        if (adminCampaignJdbcRepository.findCampaignCore(campaignId).isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy chiến dịch");
+        }
+        int deleted = adminCampaignJdbcRepository.deleteCampaignNeed(needId, campaignId);
+        if (deleted <= 0) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy nhu cầu để xóa");
+        }
+    }
+
+    private void requireNeedBody(AdminCampaignDtos.CampaignNeedUpsertRequest body) {
+        if (body == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Dữ liệu nhu cầu không hợp lệ");
+        }
+        String kind = body.kind() == null ? "" : body.kind().trim().toUpperCase(Locale.ROOT);
+        if (!("CASH".equals(kind) || "ITEM".equals(kind) || "ASSET".equals(kind))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Loại nhu cầu không hợp lệ");
+        }
+        String name = body.name() == null ? "" : body.name().trim();
+        if (name.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập tên nhu cầu");
+        }
+        if ("CASH".equals(kind)) {
+            if (body.requiredAmount() == null || body.requiredAmount().signum() <= 0) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập số tiền mục tiêu (> 0)");
+            }
+        } else {
+            if (body.requiredQty() == null || body.requiredQty().signum() <= 0) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập số lượng mục tiêu (> 0)");
+            }
+            String unit = body.unit() == null ? "" : body.unit().trim();
+            if (unit.isBlank()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập đơn vị");
+            }
+        }
+    }
+
+    private AdminCampaignDtos.CampaignNeedUpsertRequest normalizeNeedBody(AdminCampaignDtos.CampaignNeedUpsertRequest body) {
+        String kind = body.kind() == null ? "" : body.kind().trim().toUpperCase(Locale.ROOT);
+        String name = body.name() == null ? "" : body.name().trim();
+        String unit = body.unit() == null ? "" : body.unit().trim();
+        int pr = body.priority() == null ? 3 : body.priority();
+        if ("CASH".equals(kind)) {
+            return new AdminCampaignDtos.CampaignNeedUpsertRequest(kind, name, "đ", null, body.requiredAmount(), pr);
+        }
+        return new AdminCampaignDtos.CampaignNeedUpsertRequest(kind, name, unit, body.requiredQty(), null, pr);
+    }
+
+    private void requireRequestNeedBody(AdminCampaignDtos.RequestNeedUpsertRequest body) {
+        if (body == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Dữ liệu nhu cầu không hợp lệ");
+        }
+        String kind = body.kind() == null ? "" : body.kind().trim().toUpperCase(Locale.ROOT);
+        if (!("CASH".equals(kind) || "ITEM".equals(kind) || "ASSET".equals(kind))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Loại nhu cầu không hợp lệ");
+        }
+        String name = body.name() == null ? "" : body.name().trim();
+        if (name.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập tên nhu cầu");
+        }
+        if ("CASH".equals(kind)) {
+            if (body.amount() == null || body.amount().signum() <= 0) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập số tiền mục tiêu (> 0)");
+            }
+        } else {
+            if (body.qty() == null || body.qty().signum() <= 0) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập số lượng mục tiêu (> 0)");
+            }
+            String unit = body.unit() == null ? "" : body.unit().trim();
+            if (unit.isBlank()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập đơn vị");
+            }
+        }
+    }
+
+    private AdminCampaignDtos.RequestNeedUpsertRequest normalizeRequestNeedBody(AdminCampaignDtos.RequestNeedUpsertRequest body) {
+        String kind = body.kind() == null ? "" : body.kind().trim().toUpperCase(Locale.ROOT);
+        String name = body.name() == null ? "" : body.name().trim();
+        String unit = body.unit() == null ? "" : body.unit().trim();
+        String note = body.note() == null ? "" : body.note();
+        if ("CASH".equals(kind)) {
+            return new AdminCampaignDtos.RequestNeedUpsertRequest(kind, name, "đ", null, body.amount(), note);
+        }
+        return new AdminCampaignDtos.RequestNeedUpsertRequest(kind, name, unit, body.qty(), null, note);
+    }
+
+    private void requireEditableNeeds(UUID campaignId) {
+        Optional<String> st = adminCampaignJdbcRepository.findCampaignStatus(campaignId);
+        if (st.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy chiến dịch");
+        }
+        if (!"READY".equalsIgnoreCase(st.get())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chỉ cho phép chỉnh nhu cầu khi chiến dịch đang ở trạng thái READY");
+        }
+    }
+
     private AdminCampaignDetailResponse loadDetailInternal(UUID campaignId) {
         var coreOpt = adminCampaignJdbcRepository.findCampaignCore(campaignId);
         if (coreOpt.isEmpty()) {
@@ -71,10 +307,15 @@ public class AdminCampaignService {
                 .flatMap(adminCampaignJdbcRepository::findYeuCauBlock)
                 .orElse(new AdminCampaignDtos.YeuCauBlock(null, "", "", "", null, null));
 
-        var needs = adminCampaignJdbcRepository.findTopOpenNeeds(campaignId, 5);
+        var needs = yeuCauId.isPresent()
+                ? adminCampaignJdbcRepository.findTopRequestNeeds(yeuCauId.get(), 5)
+                : List.<AdminCampaignDtos.NeedLine>of();
         var team = adminCampaignJdbcRepository.findTeamMembers(campaignId);
-        long needCount = adminCampaignJdbcRepository.countOpenNeeds(campaignId);
-        long teamCount = adminCampaignJdbcRepository.countTeamMembers(campaignId);
+        long needCount = yeuCauId.isPresent()
+                ? adminCampaignJdbcRepository.countRequestNeeds(yeuCauId.get())
+                : 0;
+        // "Đầu mối phụ trách" được hiểu là volunteer quản lý điểm tập kết của chiến dịch.
+        long teamCount = adminCampaignJdbcRepository.countStagingPointVolunteers(campaignId);
 
         boolean hasName = core.name() != null && !core.name().isBlank();
         boolean hasSchedule = core.fundraisingStartAt() != null
@@ -177,17 +418,39 @@ public class AdminCampaignService {
     @Transactional
     public void patchCampaign(UUID campaignId, AdminCampaignPatchRequest req, String authorizationHeader) {
         requireAdmin(authorizationHeader);
+        String rawStatus = req.status() == null ? null : req.status().trim().toUpperCase(Locale.ROOT);
+        String nextStatus = null;
+        if (rawStatus != null && !rawStatus.isBlank()) {
+            // FUNDRAISING_OPEN phải đi qua flow "Mở chiến dịch" để check checklist + opened_at.
+            if ("FUNDRAISING_OPEN".equals(rawStatus)) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Không thể set trạng thái FUNDRAISING_OPEN bằng PATCH. Vui lòng dùng nút “Mở chiến dịch”.");
+            }
+            if (!isAllowedCampaignStatus(rawStatus)) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Trạng thái không hợp lệ: " + rawStatus);
+            }
+            nextStatus = rawStatus;
+        }
         int n = adminCampaignJdbcRepository.updateCampaignFields(
                 campaignId,
                 req.name(),
                 req.description(),
                 req.publicSlug(),
+                nextStatus,
                 req.fundraisingStartAt(),
                 req.fundraisingEndAt()
         );
         if (n == 0) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không cập nhật được chiến dịch");
         }
+    }
+
+    private boolean isAllowedCampaignStatus(String status) {
+        return status != null && switch (status) {
+            case "READY",
+                 "FUNDRAISING_CLOSED",
+                 "CLOSED" -> true;
+            default -> false;
+        };
     }
 
     @Transactional
@@ -215,6 +478,18 @@ public class AdminCampaignService {
         }
         Instant openedAt = adminCampaignJdbcRepository.findOpenedAt(campaignId).orElse(Instant.now());
         return new CampaignOpenResponse(campaignId, "FUNDRAISING_OPEN", openedAt);
+    }
+
+    @Transactional
+    public void deleteCampaign(UUID campaignId, String authorizationHeader) {
+        requireAdmin(authorizationHeader);
+        if (adminCampaignJdbcRepository.findCampaignCore(campaignId).isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy chiến dịch");
+        }
+        int n = adminCampaignJdbcRepository.deleteCampaign(campaignId);
+        if (n == 0) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không xóa được chiến dịch");
+        }
     }
 
     @Transactional
@@ -484,11 +759,11 @@ public class AdminCampaignService {
         }
         JwtService.TokenPrincipal p;
         try {
-            p = jwtService.validateRefreshToken(token);
+            p = jwtService.validateAccessToken(token);
         } catch (Exception ex) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Phiên đăng nhập không hợp lệ");
         }
-        if (p.role() == null || !"ADMIN".equalsIgnoreCase(p.role())) {
+        if (p.role() == null || !Roles.ADMIN.equalsIgnoreCase(p.role())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Chỉ quản trị viên được thao tác");
         }
         return p;

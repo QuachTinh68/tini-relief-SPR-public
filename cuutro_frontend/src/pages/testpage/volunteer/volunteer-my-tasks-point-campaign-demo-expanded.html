@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TiNi Relief - Volunteer | Nhiệm vụ của tôi theo điểm tập kết</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    :root{
+      --primary:#20B970;--primary-dark:#15803d;--primary-soft:rgba(32,185,112,.15);
+      --orange:#FF7B38;--orange-soft:rgba(255,123,56,.15);
+      --blue:#2563eb;--blue-soft:rgba(37,99,235,.13);
+      --purple:#7c3aed;--purple-soft:rgba(124,58,237,.13);
+      --red:#dc2626;--red-soft:rgba(220,38,38,.13);
+      --cyan:#0891b2;--cyan-soft:rgba(8,145,178,.13);
+      --text:#333;--muted:#6c757d;--subtle:#8898aa;--bg:#f4f6f9;--card:#fff;--border:rgba(51,51,51,.12);
+      --shadow:0 10px 26px rgba(51,51,51,.06);--shadow-lg:0 24px 70px rgba(15,23,42,.18);
+      --sidebar:244px;--header:88px;--radius:18px;--font:'Inter','Segoe UI',system-ui,sans-serif;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{font-family:var(--font);background:var(--bg);color:var(--text);overflow:hidden}
+    button,input,select,textarea{font:inherit}button{border:0;cursor:pointer}a{text-decoration:none;color:inherit}
+    :focus-visible{outline:0;box-shadow:0 0 0 4px rgba(32,185,112,.18)!important;border-color:rgba(32,185,112,.42)!important}
+
+    .app-header{height:var(--header);background:rgba(255,255,255,.96);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 18px;gap:16px;position:relative;z-index:5}
+    .brand{display:flex;align-items:center;gap:10px;min-width:265px}.brand-mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--primary),#22c55e);color:#fff;display:grid;place-items:center;font-weight:900;box-shadow:0 12px 24px rgba(32,185,112,.22)}.brand-name{font-weight:900;color:var(--primary);letter-spacing:.01em}
+    .header-center{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}.header-meta{font-size:12px;color:var(--subtle);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.header-greeting{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .header-right{display:flex;align-items:center;gap:10px}.icon-btn{width:42px;height:42px;border-radius:50%;background:rgba(6,6,32,.04);color:var(--text);display:grid;place-items:center}.icon-btn:hover{background:rgba(32,185,112,.14)}
+    .avatar-mini{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:999px;border:1px solid var(--border);background:#fff}.avatar-mini .pic{width:34px;height:34px;border-radius:999px;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;font-weight:900}.avatar-mini .who{display:flex;flex-direction:column;line-height:1.15}.avatar-mini .name{font-size:12.5px;font-weight:800;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.avatar-mini .role{font-size:10.5px;font-weight:700;color:var(--subtle)}
+    .shell{width:100%;height:calc(100vh - var(--header));height:calc(100dvh - var(--header));display:grid;grid-template-columns:var(--sidebar) 1fr;overflow:hidden;transition:grid-template-columns .25s ease}.shell.collapsed{grid-template-columns:74px 1fr}
+    .sidebar{background:rgba(255,255,255,.92);border-right:1px solid rgba(51,51,51,.08);padding:22px 18px;display:flex;flex-direction:column;min-height:0}
+    .hamburger{width:100%;height:42px;border:1px solid var(--border);border-radius:14px;background:#fff;color:rgba(51,51,51,.62);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:900;margin-bottom:14px}
+    .side-profile{background:rgba(255,255,255,.70);border:1px solid var(--border);border-radius:18px;padding:18px 14px;text-align:center;margin-bottom:18px}.side-profile .avatar{width:72px;height:72px;border-radius:50%;margin:0 auto 12px;background:rgba(32,185,112,.18);display:grid;place-items:center;font-size:28px;font-weight:900;color:var(--primary);border:3px solid rgba(32,185,112,.28)}.side-profile h3{font-size:16px;margin-bottom:6px}.side-profile p{font-size:12px;color:var(--muted);line-height:1.35}.status-dot{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;font-weight:800;color:#0f7c4c}.status-dot::before{content:'';width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.14)}
+    .menu{list-style:none;display:flex;flex-direction:column;gap:10px;flex:1}.menu a{display:flex;align-items:center;gap:12px;color:rgba(51,51,51,.62);padding:12px 14px;border-radius:14px;transition:.2s ease;font-size:14px;font-weight:700}.menu a:hover,.menu a.active{background:var(--primary-soft);color:var(--primary);transform:translateX(4px)}.menu i{width:1.25rem;text-align:center}.logout a{color:var(--red)!important}.logout a:hover{background:var(--red-soft)!important}
+    .shell.collapsed .sidebar{padding-left:10px;padding-right:10px}.shell.collapsed .side-profile{display:none}.shell.collapsed .menu-text{display:none}.shell.collapsed .hamburger{width:54px;margin:0 auto 14px}.shell.collapsed .menu a{justify-content:center;padding:12px 0;transform:none}.shell.collapsed .menu i{width:auto}
+
+    .content{padding:20px;overflow-y:auto;min-height:0}.page{display:flex;flex-direction:column;gap:16px;padding-bottom:18px}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow)}.topbar h1{font-size:28px;letter-spacing:-.025em}.topbar p{font-size:14px;color:var(--muted);line-height:1.5;margin-top:4px}.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}.search{position:relative}.search i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--subtle);font-size:14px}.search input{width:310px;padding:11px 15px 11px 40px;border:1px solid var(--border);border-radius:999px;outline:none;background:#fff}.select-pill{padding:10px 13px;border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--muted);font-weight:800;outline:none;max-width:220px}
+    .btn{border-radius:12px;padding:10px 14px;color:#fff;background:linear-gradient(90deg,#16a34a,#22c55e);font-size:14px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;transition:.18s}.btn:hover{filter:brightness(.98);transform:translateY(-1px)}.btn.secondary{background:#fff;color:var(--text);border:1px solid var(--border)}.btn.blue{background:linear-gradient(90deg,#2563eb,#3b82f6)}.btn.orange{background:linear-gradient(90deg,#f97316,#fb923c)}.btn.purple{background:linear-gradient(90deg,#7c3aed,#8b5cf6)}.btn.red{background:linear-gradient(90deg,#dc2626,#ef4444)}.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}.btn-sm{padding:7px 10px;border-radius:10px;font-size:12px}.btn-block{width:100%}
+
+    .grid{display:grid;gap:16px}.grid.kpi{grid-template-columns:repeat(6,minmax(0,1fr))}.grid.cols{grid-template-columns:repeat(12,minmax(0,1fr))}.col-8{grid-column:span 8}.col-7{grid-column:span 7}.col-6{grid-column:span 6}.col-5{grid-column:span 5}.col-4{grid-column:span 4}.col-12{grid-column:span 12}
+    .card{background:#fff;border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);padding:16px;transition:.18s}.card:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(15,23,42,.09)}.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}.title{font-size:16px;font-weight:900}.sub{font-size:12px;color:var(--muted);font-weight:700;line-height:1.45;margin-top:3px}
+    .kpi-card{border-radius:18px;padding:14px;color:#fff;min-height:130px;display:grid;grid-template-rows:auto 1fr auto;gap:8px;justify-items:center;position:relative;overflow:hidden}.kpi-card i{position:absolute;right:12px;top:12px;font-size:18px;opacity:.85}.kpi-label{font-size:12px;font-weight:800;opacity:.95;width:100%;padding:0 34px 0 8px;text-align:center}.kpi-value{font-size:clamp(1.65rem,2.6vw,2.35rem);font-weight:950;line-height:1;text-align:center;align-self:center}.kpi-sub{font-size:12px;opacity:.95;font-weight:700;text-align:center}.kg{background:linear-gradient(145deg,#22c55e,#16a34a)}.kb{background:linear-gradient(145deg,#3b82f6,#2563eb)}.ko{background:linear-gradient(145deg,#f97316,#fb923c)}.kp{background:linear-gradient(145deg,#4f46e5,#7c3aed)}.kr{background:linear-gradient(145deg,#ef4444,#dc2626)}.kc{background:linear-gradient(145deg,#06b6d4,#0891b2)}
+    .badge{display:inline-flex;align-items:center;justify-content:center;gap:5px;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:900;white-space:nowrap}.green{background:rgba(34,197,94,.16);color:#15803d}.red{background:rgba(239,68,68,.16);color:#b91c1c}.orange-b{background:rgba(245,158,11,.16);color:#b45309}.blue-b{background:rgba(59,130,246,.14);color:#1d4ed8}.purple-b{background:rgba(124,58,237,.14);color:#6d28d9}.gray{background:rgba(100,116,139,.12);color:#475569}.cyan-b{background:rgba(8,145,178,.13);color:#0e7490}
+
+    .scope-card{display:grid;grid-template-columns:78px 1fr auto;gap:14px;align-items:center;background:linear-gradient(135deg,rgba(32,185,112,.14),#fff 64%);border:1px solid rgba(32,185,112,.24);border-radius:18px;padding:16px}.scope-icon{width:68px;height:68px;border-radius:20px;display:grid;place-items:center;background:#fff;color:var(--primary);font-size:28px;box-shadow:var(--shadow)}.scope-title{font-size:21px;font-weight:950;margin-bottom:6px}.scope-desc{color:var(--muted);font-size:13px;line-height:1.5}.scope-actions{display:grid;gap:8px;min-width:185px}
+    .campaign-mini{display:grid;gap:10px}.campaign-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border:1px solid rgba(15,23,42,.08);border-radius:14px;padding:10px;background:#fbfcfd}.campaign-row strong{display:block;font-size:13px}.campaign-row span{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+    .tabs{display:inline-flex;gap:6px;border:1px solid var(--border);border-radius:999px;padding:3px;background:#fff;flex-wrap:wrap}.tabs button{background:transparent;padding:6px 10px;border-radius:999px;font-size:12px;color:var(--muted);font-weight:800}.tabs button.active{background:rgba(32,185,112,.16);color:#0f7c4c}
+    .table-wrap{overflow:auto;border:1px solid rgba(15,23,42,.08);border-radius:14px}.task-table{width:100%;border-collapse:collapse;font-size:13px;min-width:1180px}.task-table th,.task-table td{padding:12px 10px;border-bottom:1px solid rgba(15,23,42,.08);text-align:left;vertical-align:middle}.task-table th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:#fbfcfd}.task-table tbody tr:hover{background:rgba(32,185,112,.06)}.task-title{font-weight:900;margin-bottom:4px;max-width:360px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.task-meta{color:var(--subtle);font-size:12px;line-height:1.4}.actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}.progress-track{height:9px;background:rgba(15,23,42,.08);border-radius:999px;overflow:hidden;margin-top:5px}.progress-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#22c55e,#16a34a)}.progress-fill.wait{background:linear-gradient(90deg,#7c3aed,#8b5cf6)}.progress-fill.warn{background:linear-gradient(90deg,#f97316,#fb923c)}
+    .mobile-list{display:none;gap:12px}.task-card{border:1px solid rgba(15,23,42,.08);border-radius:16px;padding:14px;background:#fff;box-shadow:0 8px 18px rgba(15,23,42,.035)}.task-card-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:10px}.task-card h3{font-size:16px;margin-bottom:6px;line-height:1.35}.task-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.mini{background:rgba(15,23,42,.04);border-radius:12px;padding:9px}.mini span{display:block;color:var(--subtle);font-size:11px;margin-bottom:3px;font-weight:700}.mini strong{font-size:13px}
+    .timeline{display:grid;gap:10px}.tl-item{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:start;padding:10px 12px;border-radius:12px;background:rgba(15,23,42,.04);font-size:13px}.tl-icon{width:30px;height:30px;border-radius:11px;background:#fff;display:grid;place-items:center;color:var(--primary);box-shadow:0 4px 12px rgba(15,23,42,.06)}.tl-title{font-weight:900;margin-bottom:2px}.tl-desc{color:var(--muted);font-size:12px;line-height:1.4}.tl-time{font-size:11px;color:var(--subtle);font-weight:900;white-space:nowrap}
+    .map{border:1px dashed rgba(15,23,42,.14);border-radius:14px;min-height:310px;position:relative;overflow:hidden;background:linear-gradient(135deg,#eef8f1,#fff)}.map::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,23,42,.045) 1px,transparent 1px) 0 0/42px 42px,linear-gradient(rgba(15,23,42,.045) 1px,transparent 1px) 0 0/42px 42px}.marker{position:absolute;width:18px;height:18px;border-radius:50%;border:3px solid #fff;box-shadow:0 6px 14px rgba(15,23,42,.24);transform:translate(-50%,-50%);cursor:pointer;z-index:2}.marker.point{background:#22c55e}.marker.campaign{background:#7c3aed}.marker.verify{background:#ef4444}.marker.delivery{background:#2563eb}.marker.report{background:#f59e0b}.map-info{margin-top:10px;border:1px solid rgba(15,23,42,.1);border-radius:12px;background:rgba(255,255,255,.92);padding:10px 12px;font-size:12px;color:var(--muted);line-height:1.45}
+    .notice{border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.55;border:1px solid #f2d6a5;background:#fff9ec;color:#8a5a00}.notice.green{border-color:#bbf7d0;background:#f0fdf4;color:#166534}.notice.blue{border-color:#bfdbfe;background:#eff6ff;color:#1d4ed8}.notice.red{border-color:#fecaca;background:#fef2f2;color:#991b1b}
+    .checklist{display:grid;gap:9px}.check-item{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:rgba(15,23,42,.04);border-radius:12px;font-size:13px}.check-item input{margin-top:2px;accent-color:var(--primary)}.check-item strong{display:block;margin-bottom:3px}.check-item span{display:block;color:var(--muted);font-size:12px;line-height:1.4}
+    .drawer-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:35;display:none}.drawer-backdrop.show{display:block}.drawer{position:fixed;right:0;top:0;bottom:0;width:min(760px,100%);background:#fff;z-index:40;box-shadow:-20px 0 50px rgba(15,23,42,.18);transform:translateX(100%);transition:.22s;display:flex;flex-direction:column}.drawer.show{transform:translateX(0)}.drawer-head{padding:18px;border-bottom:1px solid rgba(15,23,42,.08);display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.drawer-head h2{font-size:24px;margin-bottom:6px}.drawer-head p{color:var(--muted);font-size:13px;line-height:1.45}.close{width:38px;height:38px;border-radius:12px;background:#fff;border:1px solid var(--border);font-size:18px}.drawer-body{padding:18px;overflow:auto;display:grid;gap:16px}.drawer-foot{padding:14px 18px;border-top:1px solid rgba(15,23,42,.08);display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.box{border:1px solid rgba(15,23,42,.08);border-radius:12px;padding:10px;background:#fbfcfd}.box span{display:block;font-size:11px;color:var(--subtle);font-weight:800;margin-bottom:4px;text-transform:uppercase}.box strong{font-size:13px}.field{display:grid;gap:6px}.field label{font-size:12px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.field textarea,.field input,.field select{border:1px solid var(--border);border-radius:12px;padding:11px 12px;outline:none;width:100%;background:#fff}.field textarea{min-height:94px;resize:vertical}.mini-table{border:1px solid rgba(15,23,42,.08);border-radius:12px;overflow:hidden}.mini-table table{width:100%;border-collapse:collapse;font-size:13px}.mini-table th,.mini-table td{padding:9px;border-bottom:1px solid rgba(15,23,42,.08);text-align:left}.mini-table th{font-size:11px;color:var(--muted);background:#fbfcfd;text-transform:uppercase}.mini-table tr:last-child td{border-bottom:0}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:60}.modal-backdrop.show{display:flex}.modal{width:min(640px,100%);background:#fff;border-radius:18px;border:1px solid var(--border);box-shadow:var(--shadow-lg);padding:18px}.modal h3{font-size:22px;margin-bottom:8px}.modal p{color:var(--muted);font-size:13px;line-height:1.5;margin-bottom:12px}.modal-footer{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;border-top:1px solid rgba(15,23,42,.08);padding-top:14px;margin-top:14px}
+    .toast-area{position:fixed;right:18px;bottom:18px;z-index:90;display:grid;gap:10px}.toast{width:min(420px,calc(100vw - 36px));background:#132238;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 18px 45px rgba(15,23,42,.25)}.toast strong{display:block;margin-bottom:4px}.toast p{margin:0;color:#dbe6f3;font-size:13px;line-height:1.45}.empty{border:1px dashed rgba(15,23,42,.16);border-radius:14px;padding:28px;text-align:center;color:var(--subtle);font-size:13px;background:#fff}
+    @media(max-width:1180px){body{overflow-y:auto;overflow-x:hidden}.shell{grid-template-columns:1fr;height:auto;min-height:calc(100dvh - var(--header))}.sidebar{min-height:auto}.shell.collapsed .sidebar{display:none}.content{overflow-y:visible}.grid.kpi{grid-template-columns:repeat(3,minmax(0,1fr))}.col-8,.col-7,.col-6,.col-5,.col-4,.col-12{grid-column:span 12}.scope-card{grid-template-columns:1fr}.scope-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:780px){.app-header{height:auto;padding:10px 12px;flex-wrap:wrap}.brand{min-width:auto}.avatar-mini .who{display:none}.content{padding:14px}.topbar{flex-direction:column;align-items:flex-start}.toolbar,.search,.search input,.select-pill{width:100%;max-width:none}.grid.kpi{grid-template-columns:1fr}.card-head{flex-direction:column}.tabs,.tabs button{width:100%;justify-content:center}.table-wrap{display:none}.mobile-list{display:grid}.scope-actions{grid-template-columns:1fr}.detail-grid,.task-card-grid{grid-template-columns:1fr}.tl-item{grid-template-columns:36px 1fr}.tl-time{grid-column:2}.drawer-foot,.modal-footer{display:grid}.btn{width:100%}}
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand"><div class="brand-mark">TR</div><div class="brand-name">TiNi Relief</div></div>
+    <div class="header-center">
+      <div class="header-meta" id="todayText">Volunteer · Nhiệm vụ của tôi</div>
+      <div class="header-greeting">Mô hình: một Volunteer phụ trách một điểm tập kết, có thể tham gia nhiều chiến dịch gắn với điểm đó và nhận thêm nhiệm vụ xác minh/yêu cầu/báo cáo.</div>
+    </div>
+    <div class="header-right">
+      <button class="icon-btn" onclick="focusPanel('mapPanel')" aria-label="Bản đồ"><i class="fa-solid fa-map-location-dot"></i></button>
+      <button class="icon-btn" onclick="focusPanel('alertsPanel')" aria-label="Nhắc việc"><i class="fa-regular fa-bell"></i></button>
+      <button class="avatar-mini" aria-label="Tài khoản"><span class="pic">A</span><span class="who"><span class="name">Nguyễn Minh An</span><span class="role">VOLUNTEER · warehouse_keeper</span></span><span>⌄</span></button>
+    </div>
+  </header>
+
+  <div class="shell" id="shell">
+    <aside class="sidebar">
+      <button class="hamburger" id="toggle"><i class="fa-solid fa-bars"></i><span class="menu-text">Menu</span></button>
+      <ul class="menu">
+        <li><a href="#" onclick="toast('Tổng quan','Demo: quay lại dashboard Volunteer.')"><i class="fa-solid fa-gauge-high"></i><span class="menu-text">Tổng quan</span></a></li>
+        <li><a class="active" href="#"><i class="fa-solid fa-list-check"></i><span class="menu-text">Nhiệm vụ của tôi</span></a></li>
+        <li><a href="#" onclick="setScope('POINT')"><i class="fa-solid fa-warehouse"></i><span class="menu-text">Điểm tập kết của tôi</span></a></li>
+        <li><a href="#" onclick="setScope('CAMPAIGN')"><i class="fa-solid fa-people-carry-box"></i><span class="menu-text">Chiến dịch được giao</span></a></li>
+        <li><a href="#" onclick="setScope('VERIFY')"><i class="fa-solid fa-magnifying-glass-location"></i><span class="menu-text">Xác minh yêu cầu</span></a></li>
+        <li><a href="#" onclick="setScope('REPORT')"><i class="fa-solid fa-file-signature"></i><span class="menu-text">Báo cáo / tổng kết</span></a></li>
+        <li><a href="#" onclick="focusPanel('mapPanel')"><i class="fa-solid fa-map-location-dot"></i><span class="menu-text">Bản đồ nhiệm vụ</span></a></li>
+        <li><a href="#" onclick="toast('Hồ sơ Volunteer','Demo: mở /profile/volunteer')"><i class="fa-solid fa-id-card"></i><span class="menu-text">Hồ sơ Volunteer</span></a></li>
+        <li class="logout"><a href="#"><i class="fa-solid fa-right-from-bracket"></i><span class="menu-text">Đăng xuất</span></a></li>
+      </ul>
+    </aside>
+
+    <main class="content">
+      <div class="page">
+        <section class="topbar">
+          <div>
+            <h1>Nhiệm vụ của tôi</h1>
+          </div>
+          <div class="toolbar">
+            <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="searchInput" placeholder="Tìm mã, chiến dịch, điểm tập kết..." oninput="renderTasks()"></div>
+            <select class="select-pill" id="scopeFilter" onchange="renderTasks()">
+              <option value="ALL">Tất cả phạm vi</option><option value="POINT">Điểm tập kết</option><option value="CAMPAIGN">Chiến dịch</option><option value="VERIFY">Xác minh</option><option value="REPORT">Báo cáo/Tổng kết</option>
+            </select>
+            <select class="select-pill" id="statusFilter" onchange="renderTasks()">
+              <option value="ALL">Mọi trạng thái</option><option value="ASSIGNED">Được giao</option><option value="IN_PROGRESS">Đang xử lý</option><option value="SUBMITTED">Chờ Admin</option><option value="NEED_MORE_INFO">Cần bổ sung</option><option value="APPROVED">Đã xác nhận</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="grid kpi" id="kpis"></section>
+
+        <section class="scope-card">
+          <div class="scope-icon"><i class="fa-solid fa-warehouse"></i></div>
+          <div>
+            <div class="scope-title">Điểm tập kết Thuận Hóa</div>
+          </div>
+          <div class="scope-actions">
+            <button class="btn" onclick="setScope('POINT')"><i class="fa-solid fa-boxes-stacked"></i> Việc tại điểm</button>
+            <button class="btn secondary" onclick="focusPanel('mapPanel')"><i class="fa-solid fa-location-dot"></i> Xem bản đồ</button>
+          </div>
+        </section>
+
+        <section class="grid cols">
+          <article class="card col-12">
+            <div class="card-head"><div><div class="title">Chiến dịch gắn với điểm tập kết</div><div class="sub">Một điểm tập kết có thể phục vụ nhiều chiến dịch qua bảng liên kết campaign-staging-point.</div></div></div>
+            <div class="campaign-mini" id="campaignList"></div>
+          </article>
+        </section>
+
+        <section class="grid cols">
+          <article class="card col-12">
+            <div class="card-head">
+              <div><div class="title">Danh sách nhiệm vụ</div><div class="sub">Không hiển thị nhiệm vụ ngoài điểm tập kết/chiến dịch/yêu cầu được giao cho Volunteer.</div></div>
+              <div class="tabs" id="tabs"></div>
+            </div>
+            <div class="table-wrap">
+              <table class="task-table">
+                <thead><tr><th>Nhiệm vụ</th><th>Phạm vi</th><th>Chiến dịch/Điểm</th><th>Hạn</th><th>Tiến độ</th><th>Trạng thái</th><th></th></tr></thead>
+                <tbody id="taskRows"></tbody>
+              </table>
+            </div>
+            <div class="mobile-list" id="mobileRows"></div>
+          </article>
+        </section>
+
+        <section class="grid cols">
+          <article class="card col-7" id="mapPanel">
+            <div class="card-head"><div><div class="title">Bản đồ phạm vi được giao</div><div class="sub">Marker gồm điểm tập kết, chiến dịch, yêu cầu xác minh, tuyến giao hàng.</div></div></div>
+            <div class="map" id="map"></div>
+            <div class="map-info" id="mapInfo">Chọn marker để xem nghiệp vụ liên quan.</div>
+          </article>
+          <article class="card col-5">
+            <div class="card-head"><div><div class="title">Checklist quản lý chiến dịch được giao</div><div class="sub">Volunteer chỉ quản lý phần tác nghiệp/hiện trường, không thay Admin phê duyệt cuối cùng.</div></div></div>
+            <div class="checklist" id="checklist"></div>
+          </article>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-head"><div><h2 id="drawerTitle">Chi tiết nhiệm vụ</h2><p id="drawerDesc"></p></div><button class="close" onclick="closeDrawer()"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="drawer-body" id="drawerBody"></div>
+    <div class="drawer-foot" id="drawerFoot"></div>
+  </aside>
+
+  <div class="modal-backdrop" id="modal">
+    <div class="modal">
+      <h3 id="modalTitle">Xác nhận thao tác</h3>
+      <p id="modalDesc"></p>
+      <div class="field"><label>Ghi chú</label><textarea id="modalNote" placeholder="Ghi chú kết quả, số lượng, rủi ro, đề xuất..."></textarea></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <div class="toast-area" id="toastArea"></div>
+
+<script>
+const STORE='tini_volunteer_tasks_point_campaign_v1';
+const TYPES={
+ POINT:{label:'Điểm tập kết',icon:'fa-solid fa-warehouse',color:'green'},
+ CAMPAIGN:{label:'Chiến dịch',icon:'fa-solid fa-people-carry-box',color:'purple-b'},
+ VERIFY:{label:'Xác minh',icon:'fa-solid fa-magnifying-glass-location',color:'red'},
+ REPORT:{label:'Báo cáo/Tổng kết',icon:'fa-solid fa-file-signature',color:'orange-b'}
+};
+const STATUS={
+ ASSIGNED:{label:'Được giao',color:'blue-b',progress:10,next:'Nhận nhiệm vụ để bắt đầu.'},
+ ACCEPTED:{label:'Đã nhận',color:'orange-b',progress:25,next:'Bắt đầu xử lý và ghi nhận thực tế.'},
+ IN_PROGRESS:{label:'Đang xử lý',color:'orange-b',progress:55,next:'Cập nhật minh chứng, số liệu và gửi Admin.'},
+ NEED_MORE_INFO:{label:'Cần bổ sung',color:'orange-b',progress:65,next:'Bổ sung theo phản hồi Admin.'},
+ SUBMITTED:{label:'Chờ Admin xác nhận',color:'purple-b',progress:88,next:'Chờ Admin duyệt cuối cùng.'},
+ APPROVED:{label:'Đã xác nhận',color:'green',progress:100,next:'Đã hoàn tất bởi Admin.'},
+ REJECTED:{label:'Không được chấp nhận',color:'red',progress:80,next:'Admin từ chối kết quả hoặc yêu cầu phân công lại.'},
+ CANCELLED:{label:'Đã hủy',color:'gray',progress:0,next:'Nhiệm vụ đã bị hủy hoặc đổi kế hoạch.'}
+};
+const seed={
+ activeTab:'ALL',
+ campaigns:[
+  {id:'CD-TH-04',name:'Lũ Thuận Hóa - tiếp nhận nước sạch',status:'FUNDRAISING_OPEN',support:'PARTIAL',point:'Điểm tập kết Thuận Hóa',role:'warehouse_keeper',needs:'Nước sạch, gạo, thuốc cơ bản',progress:42},
+  {id:'CD-PX-02',name:'Hỗ trợ Phú Xuân sau mưa lớn',status:'OPERATING',support:'PARTIAL',point:'Điểm tập kết Thuận Hóa',role:'team_lead',needs:'Bàn giao gạo, bạt, suất quà',progress:68},
+  {id:'CD-HL-01',name:'Sạt lở ven sông Hương Long',status:'CLOSED',support:'COMPLETED',point:'Điểm tập kết Thuận Hóa',role:'field_inspector',needs:'Cần tổng kết minh chứng',progress:96},
+  {id:'CD-PV-07',name:'Nước sạch Phú Vang - đợt 2',status:'FUNDRAISING_CLOSED',support:'PARTIAL',point:'Điểm tập kết Thuận Hóa',role:'logistics_coordinator',needs:'Chốt nhận hàng, chuẩn bị xuất kho',progress:55},
+  {id:'CD-YT-03',name:'Túi thuốc cho người cao tuổi',status:'READY',support:'PENDING',point:'Điểm tập kết Thuận Hóa',role:'warehouse_keeper',needs:'Chờ Admin mở chiến dịch nhận hàng',progress:18},
+  {id:'CD-ARCH-01',name:'Hỗ trợ bão cũ - đã lưu trữ',status:'ARCHIVED',support:'COMPLETED',point:'Điểm tập kết Thuận Hóa',role:'viewer',needs:'Chỉ đọc lịch sử, không phát sinh nhiệm vụ mới',progress:100}
+ ],
+ tasks:[
+  {id:'VT-POINT-01',scope:'POINT',title:'Trực và quản lý điểm tập kết Thuận Hóa',campaign:'Nhiều chiến dịch',point:'Điểm tập kết Thuận Hóa',status:'IN_PROGRESS',priority:'HIGH',due:'2026-04-27T18:00:00+07:00',role:'warehouse_keeper',db:'volunteer_diem_tap_ket + diem_tap_ket + kho',desc:'Kiểm soát hàng vào/ra, sức chứa, phiếu tiếp nhận và biên nhận tại điểm tập kết.',required:['Kiểm tra sức chứa còn lại','Đối chiếu phiếu tiếp nhận','Báo cáo hàng sai lệch','Ảnh cuối ca'],evidence:['Ảnh kho sáng.jpg'],draft:'Sáng nay đã nhận 118 thùng nước, còn thiếu 2 thùng so với phiếu hẹn.',x:45,y:55},
+  {id:'VT-POINT-02',scope:'POINT',title:'Kiểm kê tồn kho cuối ca cho CD-TH-04',campaign:'CD-TH-04',point:'Điểm tập kết Thuận Hóa',status:'ASSIGNED',priority:'MEDIUM',due:'2026-04-27T21:00:00+07:00',role:'warehouse_keeper',db:'ton_kho + kho_giao_dich + audit_log',desc:'Đếm tồn kho cuối ca, đối chiếu với nhập/xuất trong ngày và ghi chênh lệch nếu có.',required:['Tồn gạo/nước/thuốc','Ảnh kệ hàng cuối ca','Lý do chênh lệch','Đề xuất điều chuyển nếu thiếu'],evidence:['Danh mục tồn đầu ngày.xlsx'],draft:'',x:43,y:57},
+  {id:'VT-POINT-03',scope:'POINT',title:'Xử lý hàng lỗi: 2 thùng nước rách vỏ',campaign:'CD-TH-04',point:'Điểm tập kết Thuận Hóa',status:'NEED_MORE_INFO',priority:'HIGH',due:'2026-04-27T14:00:00+07:00',role:'warehouse_keeper',db:'tiep_nhan_item + attachment + admin_review',desc:'Admin yêu cầu bổ sung ảnh hàng lỗi và đề xuất xử lý trước khi xác nhận phiếu tiếp nhận.',required:['Ảnh từng thùng lỗi','Số lượng hỏng','Đề xuất loại khỏi kho hoặc dùng nội bộ','Biên bản người giao xác nhận'],evidence:['Phiếu tiếp nhận TN-041.pdf'],draft:'Có 2 thùng nước bị rách vỏ ngoài, chưa rõ có ảnh hưởng chất lượng không.',x:47,y:56},
+  {id:'VT-POINT-04',scope:'POINT',title:'Điểm tập kết quá tải, đề xuất chuyển bớt hàng',campaign:'CD-PV-07',point:'Điểm tập kết Thuận Hóa',status:'SUBMITTED',priority:'HIGH',due:'2026-04-26T17:30:00+07:00',role:'warehouse_keeper',db:'diem_tap_ket.capacity_json + kho_giao_dich',desc:'Volunteer đã gửi đề xuất chuyển một phần nước sạch sang kho phụ để tránh quá tải.',required:['Ảnh khu vực chứa hàng','Tỷ lệ sức chứa','Đề xuất kho nhận','Admin xác nhận'],evidence:['Ảnh quá tải kho.jpg','Đề xuất chuyển kho.pdf'],draft:'Đề xuất chuyển 60 thùng nước sang kho Phú Xuân, chờ Admin xác nhận.',x:44,y:52},
+  {id:'VT-POINT-05',scope:'POINT',title:'Tiếp nhận thuốc y tế cho CD-TH-04',campaign:'CD-TH-04',point:'Điểm tập kết Thuận Hóa',status:'NEED_MORE_INFO',priority:'MEDIUM',due:'2026-04-27T15:00:00+07:00',role:'warehouse_keeper',db:'tiep_nhan + tiep_nhan_item',desc:'Bổ sung ảnh biên nhận và hạn sử dụng thuốc trước khi Admin xác nhận.',required:['Ảnh biên nhận','Hạn sử dụng','Số lượng thực nhận','Tình trạng bảo quản'],evidence:['Phiếu giao thuốc.pdf'],draft:'Admin yêu cầu ảnh rõ hạn sử dụng.',x:46,y:57},
+  {id:'VT-POINT-06',scope:'POINT',title:'Tiếp nhận hàng đến nhầm chiến dịch',campaign:'CD-YT-03',point:'Điểm tập kết Thuận Hóa',status:'CANCELLED',priority:'LOW',due:'2026-04-27T13:00:00+07:00',role:'warehouse_keeper',db:'tiep_nhan.status=CANCELLED + audit_log',desc:'Lô hàng được xác định gửi nhầm chiến dịch; Admin hủy phiếu và tạo phiếu mới.',required:['Không xử lý tiếp','Lưu audit lý do hủy'],evidence:['Thông báo hủy phiếu.pdf'],draft:'Phiếu bị hủy vì donor chọn nhầm chiến dịch.',x:40,y:60},
+
+  {id:'VT-CAMP-01',scope:'CAMPAIGN',title:'Theo dõi vận hành chiến dịch CD-PX-02',campaign:'CD-PX-02',point:'Điểm tập kết Thuận Hóa',status:'ACCEPTED',priority:'HIGH',due:'2026-04-27T20:00:00+07:00',role:'team_lead',db:'chien_dich_user_role + hoat_dong + bao_cao_hien_truong',desc:'Điều phối phần hiện trường được giao: theo dõi nhu cầu mở, tiến độ bàn giao, báo cáo ngày.',required:['Cập nhật tiến độ nhu cầu','Ghi vấn đề tồn đọng','Báo cáo ngày cho Admin'],evidence:['Kế hoạch CD-PX-02.pdf'],draft:'',x:62,y:48},
+  {id:'VT-CAMP-02',scope:'CAMPAIGN',title:'Điều phối bàn giao 120 suất quà tại Phú Xuân',campaign:'CD-PX-02',point:'Tuyến từ điểm tập kết Thuận Hóa',status:'IN_PROGRESS',priority:'HIGH',due:'2026-04-27T16:30:00+07:00',role:'logistics_coordinator',db:'kho_giao_dich + hoat_dong + entity_attachment',desc:'Theo dõi xuất kho, bàn giao tại điểm cứu trợ, ghi số suất thực tế và chênh lệch.',required:['Ảnh xuất kho','Danh sách hộ nhận','Ảnh bàn giao','Ghi chú chênh lệch'],evidence:['Lệnh xuất kho.pdf'],draft:'Đã xuất kho 120 suất, đang giao đợt 1.',x:70,y:61},
+  {id:'VT-CAMP-03',scope:'CAMPAIGN',title:'Chuẩn bị mở nhận hàng cho CD-YT-03',campaign:'CD-YT-03',point:'Điểm tập kết Thuận Hóa',status:'ASSIGNED',priority:'LOW',due:'2026-04-28T09:30:00+07:00',role:'warehouse_keeper',db:'chien_dich.status=READY + diem_tap_ket',desc:'Chiến dịch chưa mở nhận hàng. Volunteer chuẩn bị khu vực chứa thuốc, checklist bảo quản và kệ riêng.',required:['Khu vực bảo quản khô ráo','Bảng phân khu thuốc','Checklist hạn sử dụng','Chờ Admin mở chiến dịch'],evidence:['Checklist bảo quản thuốc.docx'],draft:'',x:50,y:63},
+  {id:'VT-CAMP-04',scope:'CAMPAIGN',title:'Đóng nhận đóng góp CD-PV-07 và chốt tồn tạm',campaign:'CD-PV-07',point:'Điểm tập kết Thuận Hóa',status:'IN_PROGRESS',priority:'MEDIUM',due:'2026-04-27T19:30:00+07:00',role:'logistics_coordinator',db:'chien_dich.status=FUNDRAISING_CLOSED + tiep_nhan',desc:'Chiến dịch đã đóng nhận cam kết. Cần chốt hàng thực nhận, hàng thiếu, hàng đang trên đường.',required:['Danh sách cam kết chưa giao','Hàng thực nhận','Hàng còn thiếu','Đề xuất kế hoạch phân phối'],evidence:['Danh sách cam kết CD-PV-07.xlsx'],draft:'Có 3 donor chưa giao hàng, dự kiến 28/04.',x:58,y:64},
+  {id:'VT-CAMP-05',scope:'CAMPAIGN',title:'Theo dõi sự cố thiếu 3 suất quà CD-PX-02',campaign:'CD-PX-02',point:'Điểm cứu trợ Phú Xuân',status:'NEED_MORE_INFO',priority:'HIGH',due:'2026-04-27T18:30:00+07:00',role:'team_lead',db:'hoat_dong + bao_cao_hien_truong + admin_feedback',desc:'Admin yêu cầu giải thích chênh lệch 120 suất xuất kho nhưng 117 suất đã phát.',required:['Lý do 3 suất chưa phát','Danh sách hộ vắng mặt','Kế hoạch phát bù','Ảnh lưu kho tạm'],evidence:['Danh sách phát quà đợt 1.xlsx'],draft:'3 hộ vắng mặt, đã hẹn phát bù ngày 28/04.',x:68,y:59},
+  {id:'VT-CAMP-06',scope:'CAMPAIGN',title:'Bàn giao bạt che mưa cho 12 hộ',campaign:'CD-HL-01',point:'Hương Long',status:'APPROVED',priority:'MEDIUM',due:'2026-04-25T16:00:00+07:00',role:'field_inspector',db:'kho_giao_dich + entity_attachment + admin_approved',desc:'Nhiệm vụ đã được Admin xác nhận, dùng để minh họa trạng thái APPROVED.',required:['Hoàn tất'],evidence:['Ảnh bàn giao bạt.jpg','Biên bản ký nhận.pdf'],draft:'Hoàn tất 20 tấm bạt cho 12 hộ.',x:55,y:35},
+  {id:'VT-CAMP-07',scope:'CAMPAIGN',title:'Đề xuất điều phối thêm Volunteer cho CD-PX-02',campaign:'CD-PX-02',point:'Điểm cứu trợ Phú Xuân',status:'SUBMITTED',priority:'MEDIUM',due:'2026-04-27T12:00:00+07:00',role:'team_lead',db:'chien_dich_user_role + notification',desc:'Volunteer gửi đề xuất thêm người hỗ trợ phát quà ca chiều.',required:['Admin xác nhận điều phối nhân lực'],evidence:['Đề xuất nhân lực.pdf'],draft:'Cần thêm 2 người hỗ trợ kiểm danh sách trong ca chiều.',x:72,y:58},
+
+  {id:'VT-VERIFY-01',scope:'VERIFY',title:'Xác minh yêu cầu sạt lở Hương Long',campaign:'CD-HL-01',point:'Ngoài điểm tập kết',status:'ASSIGNED',priority:'CRITICAL',due:'2026-04-27T10:30:00+07:00',role:'field_inspector',db:'tien_tram.assigned_user_id + yeu_cau',desc:'Đi thực địa/call xác minh, gửi kết quả hiện trường. Volunteer không tự kết luận duyệt yêu cầu.',required:['Ảnh khu vực','GPS','Liên hệ chính quyền/đầu mối','Đề xuất gửi Admin'],evidence:['Ảnh người dân gửi.jpg'],draft:'',x:55,y:30},
+  {id:'VT-VERIFY-02',scope:'VERIFY',title:'Gọi xác minh hộ cần thuốc cho người cao tuổi',campaign:'CD-YT-03',point:'Ngoài điểm tập kết',status:'ACCEPTED',priority:'MEDIUM',due:'2026-04-27T11:00:00+07:00',role:'field_inspector',db:'tien_tram + yeu_cau.contact_phone',desc:'Xác minh nhu cầu thuốc qua điện thoại trước khi chiến dịch mở nhận hàng.',required:['Ghi âm/ghi chú cuộc gọi nếu được phép','Danh sách thuốc cần','Mức độ khẩn','Đề xuất Admin'],evidence:['Ảnh đơn thuốc mờ.jpg'],draft:'Đã gọi lần 1 chưa bắt máy.',x:60,y:26},
+  {id:'VT-VERIFY-03',scope:'VERIFY',title:'Xác minh trùng lặp yêu cầu nước sạch',campaign:'CD-PV-07',point:'Phú Vang',status:'IN_PROGRESS',priority:'HIGH',due:'2026-04-27T13:15:00+07:00',role:'field_inspector',db:'yeu_cau + tien_tram.result_json',desc:'Kiểm tra hai yêu cầu có cùng địa chỉ/người đại diện, tránh cấp trùng vật phẩm.',required:['Đối chiếu số điện thoại','Đối chiếu địa chỉ','Ảnh hiện trường','Kết luận đề xuất'],evidence:['Danh sách yêu cầu nghi trùng.xlsx'],draft:'Hai yêu cầu có cùng đại diện tổ dân phố, cần hỏi thêm danh sách hộ.',x:63,y:42},
+  {id:'VT-VERIFY-04',scope:'VERIFY',title:'Yêu cầu bị từ chối do không liên hệ được',campaign:'Yêu cầu cá nhân',point:'Ngoài điểm tập kết',status:'REJECTED',priority:'LOW',due:'2026-04-24T17:00:00+07:00',role:'field_inspector',db:'tien_tram.status=REJECTED + admin_note',desc:'Admin không chấp nhận báo cáo vì thiếu bằng chứng liên hệ và thiếu ảnh hiện trường.',required:['Lưu lý do từ chối','Có thể tạo lại nhiệm vụ nếu cần'],evidence:['Ghi chú cũ.txt'],draft:'Không liên hệ được sau 3 lần gọi.',x:40,y:27},
+  {id:'VT-VERIFY-05',scope:'VERIFY',title:'Xác minh nhu cầu sau khi donor đã hỗ trợ riêng',campaign:'CD-TH-04',point:'Thuận Hóa',status:'SUBMITTED',priority:'MEDIUM',due:'2026-04-26T20:00:00+07:00',role:'field_inspector',db:'tien_tram.status=SUBMITTED',desc:'Volunteer đã gửi kết quả: nhu cầu giảm vì donor khác đã hỗ trợ một phần.',required:['Admin quyết định cập nhật nhu cầu'],evidence:['Ảnh hàng đã nhận.jpg','Ghi chú gọi điện.pdf'],draft:'Hộ đã nhận 5 thùng nước từ nhóm khác, còn cần gạo.',x:48,y:44},
+
+  {id:'VT-REPORT-01',scope:'REPORT',title:'Tổng kết chiến dịch CD-HL-01 sau khi đóng',campaign:'CD-HL-01',point:'Điểm tập kết Thuận Hóa',status:'ASSIGNED',priority:'MEDIUM',due:'2026-04-28T12:00:00+07:00',role:'field_inspector',db:'chien_dich_tong_ket + bao_cao_hien_truong',desc:'Tổng hợp số liệu tác nghiệp, minh chứng, vấn đề tồn đọng để Admin đóng chiến dịch.',required:['Tổng số nhiệm vụ đã xử lý','Tồn kho/còn lại nếu có','Danh sách minh chứng','Vấn đề và bài học kinh nghiệm'],evidence:['Biên bản bàn giao bạt.pdf','Ảnh hiện trường.zip'],draft:'',x:52,y:36},
+  {id:'VT-REPORT-02',scope:'REPORT',title:'Báo cáo ngày cho CD-PX-02',campaign:'CD-PX-02',point:'Điểm tập kết Thuận Hóa',status:'SUBMITTED',priority:'LOW',due:'2026-04-26T19:00:00+07:00',role:'team_lead',db:'bao_cao_hien_truong',desc:'Báo cáo ngày đã gửi, đang chờ Admin xác nhận.',required:['Admin xác nhận'],evidence:['Báo cáo ngày 26-04.pdf'],draft:'Đã gửi báo cáo ngày kèm ảnh bàn giao.',x:65,y:49},
+  {id:'VT-REPORT-03',scope:'REPORT',title:'Báo cáo sự cố an toàn khi khảo sát sạt lở',campaign:'CD-HL-01',point:'Hương Long',status:'IN_PROGRESS',priority:'CRITICAL',due:'2026-04-27T09:30:00+07:00',role:'field_inspector',db:'bao_cao_hien_truong + severity_level=CRITICAL',desc:'Ghi nhận rủi ro an toàn, vị trí sạt lở và đề xuất không cho Volunteer đi một mình.',required:['GPS','Ảnh nguy cơ','Khuyến cáo an toàn','Đề xuất Admin'],evidence:['Ảnh vết nứt.jpg'],draft:'Khu vực mép sông có vết nứt dài, cần cắm cảnh báo.',x:54,y:31},
+  {id:'VT-REPORT-04',scope:'REPORT',title:'Tổng kết CD-PV-07 trước khi chuyển sang vận hành',campaign:'CD-PV-07',point:'Điểm tập kết Thuận Hóa',status:'NEED_MORE_INFO',priority:'MEDIUM',due:'2026-04-28T16:00:00+07:00',role:'logistics_coordinator',db:'chien_dich_tong_ket.status=NEED_MORE_INFO',desc:'Admin yêu cầu bổ sung thống kê hàng đã cam kết nhưng chưa giao.',required:['Hàng đã nhận','Hàng chưa nhận','Donor còn nợ giao','Kế hoạch xuất kho'],evidence:['Báo cáo chốt nhận hàng.xlsx'],draft:'Cần bổ sung danh sách donor chưa giao đủ.',x:57,y:65},
+  {id:'VT-REPORT-05',scope:'REPORT',title:'Báo cáo tổng kết đã được duyệt',campaign:'CD-ARCH-01',point:'Điểm tập kết Thuận Hóa',status:'APPROVED',priority:'LOW',due:'2026-04-20T15:00:00+07:00',role:'viewer',db:'chien_dich_tong_ket.status=APPROVED',desc:'Báo cáo cũ đã được duyệt, chỉ hiển thị để minh họa lịch sử.',required:['Hoàn tất'],evidence:['Tổng kết CD-ARCH-01.pdf'],draft:'Báo cáo đã được duyệt và lưu trữ.',x:42,y:67}
+ ],
+ activity:[
+  {at:'2026-04-26T15:05:00+07:00',title:'Admin yêu cầu bổ sung VT-POINT-03',desc:'Cần ảnh 2 thùng nước rách vỏ.'},
+  {at:'2026-04-26T14:40:00+07:00',title:'Admin yêu cầu bổ sung TN-TH-04',desc:'Thiếu ảnh hạn sử dụng thuốc.'},
+  {at:'2026-04-26T13:15:00+07:00',title:'Nhận nhiệm vụ điều phối CD-PX-02',desc:'Vai trò team_lead tại hiện trường.'},
+  {at:'2026-04-26T11:00:00+07:00',title:'Chiến dịch CD-HL-01 đã đóng',desc:'Cần gửi tổng kết trong 24 giờ.'},
+  {at:'2026-04-25T16:20:00+07:00',title:'Bạt che mưa đã được Admin xác nhận',desc:'VT-CAMP-06 chuyển APPROVED.'}
+ ]
+};
+let state=load();let activeId=null;let pending=null;
+function load(){try{return JSON.parse(localStorage.getItem(STORE))||structuredClone(seed)}catch{return structuredClone(seed)}}
+function save(){localStorage.setItem(STORE,JSON.stringify(state))}
+function $(id){return document.getElementById(id)}
+function esc(v){return String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#039;")}
+function fmt(iso){return new Date(iso).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})}
+function typeBadge(s){let t=TYPES[s];return `<span class="badge ${t.color}"><i class="${t.icon}"></i> ${t.label}</span>`}
+function statusBadge(s){let x=STATUS[s];return `<span class="badge ${x.color}">${x.label}</span>`}
+function priorityBadge(p){return `<span class="badge ${p==='CRITICAL'?'red':p==='HIGH'?'orange-b':p==='MEDIUM'?'blue-b':'gray'}">${p==='CRITICAL'?'SOS':p==='HIGH'?'Cao':p==='MEDIUM'?'Vừa':'Thấp'}</span>`}
+function closed(t){return ['SUBMITTED','APPROVED','REJECTED','CANCELLED'].includes(t.status)}
+function progress(t){return STATUS[t.status]?.progress||0}
+function render(){
+ $('todayText').textContent=new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'});
+ renderKpi();renderCampaigns();renderTabs();renderTasks();renderAlerts();renderSchedule();renderMap();renderChecklist();
+}
+function renderKpi(){
+ let point=state.tasks.filter(t=>t.scope==='POINT'&&!closed(t)).length;
+ let camp=state.tasks.filter(t=>t.scope==='CAMPAIGN'&&!closed(t)).length;
+ let verify=state.tasks.filter(t=>t.scope==='VERIFY'&&!closed(t)).length;
+ let report=state.tasks.filter(t=>t.scope==='REPORT'&&!closed(t)).length;
+ let wait=state.tasks.filter(t=>t.status==='SUBMITTED').length;
+ let overdue=state.tasks.filter(t=>new Date(t.due)<new Date()&&!['APPROVED','SUBMITTED'].includes(t.status)).length;
+ $('kpis').innerHTML=[
+  kpi('kg','fa-solid fa-warehouse','Việc tại điểm',point,'điểm tập kết được giao'),
+  kpi('kp','fa-solid fa-people-carry-box','Chiến dịch',camp,'đang mở/vận hành'),
+  kpi('kr','fa-solid fa-magnifying-glass-location','Xác minh',verify,'yêu cầu được giao'),
+  kpi('ko','fa-solid fa-file-signature','Báo cáo/Tổng kết',report,'cần gửi/hoàn thiện'),
+  kpi('kb','fa-solid fa-hourglass-half','Chờ Admin',wait,'đã gửi xác nhận'),
+  kpi('kc','fa-solid fa-clock','Quá hạn',overdue,'cần xử lý ngay')
+ ].join('');
+}
+function kpi(cls,icon,label,val,sub){return `<article class="kpi-card ${cls}"><i class="${icon}"></i><div class="kpi-label">${label}</div><div class="kpi-value">${val}</div><div class="kpi-sub">${sub}</div></article>`}
+function renderCampaigns(){
+ $('campaignList').innerHTML=state.campaigns.map(c=>`<div class="campaign-row"><div><strong>${esc(c.id)} · ${esc(c.name)}</strong><span>${esc(c.point)} · Vai trò: ${esc(c.role)} · Nhu cầu: ${esc(c.needs)}</span><div class="progress-track" style="margin-top:8px"><div class="progress-fill ${c.status==='CLOSED'?'wait':''}" style="width:${c.progress}%"></div></div></div><div style="display:grid;gap:6px;justify-items:end"><span class="badge ${c.status==='CLOSED'?'gray':c.status==='OPERATING'?'purple-b':'green'}">${c.status}</span><span class="badge blue-b">${c.support}</span></div></div>`).join('');
+}
+function renderTabs(){
+ let tabs=[['ALL','Tất cả'],['CAMPAIGN','Chiến dịch'],['VERIFY','Xác minh'],['REPORT','Báo cáo/Tổng kết']];
+ $('tabs').innerHTML=tabs.map(([k,l])=>`<button class="${state.activeTab===k?'active':''}" onclick="setTab('${k}')">${l}</button>`).join('');
+}
+function setTab(k){state.activeTab=k;save();renderTabs();renderTasks()}
+function setScope(k){state.activeTab=k;$('scopeFilter').value=k;save();renderTabs();renderTasks();document.querySelector('.content').scrollTo({top:0,behavior:'smooth'});toast('Đã lọc',TYPES[k].label)}
+function rows(){
+ let q=$('searchInput').value.trim().toLowerCase(), scope=$('scopeFilter').value, status=$('statusFilter').value;
+ return state.tasks.filter(t=>(state.activeTab==='ALL'||t.scope===state.activeTab)&&(scope==='ALL'||t.scope===scope)&&(status==='ALL'||t.status===status)&&(!q||[t.id,t.title,t.campaign,t.point,t.role,t.db].join(' ').toLowerCase().includes(q))).sort((a,b)=>new Date(a.due)-new Date(b.due));
+}
+function renderTasks(){
+ let r=rows();
+ $('taskRows').innerHTML=r.length?r.map(row).join(''):`<tr><td colspan="7"><div class="empty">Không có nhiệm vụ phù hợp.</div></td></tr>`;
+ $('mobileRows').innerHTML=r.length?r.map(card).join(''):`<div class="empty">Không có nhiệm vụ phù hợp.</div>`;
+ renderMap();
+}
+function row(t){return `<tr><td><div class="task-title">${esc(t.title)}</div><div class="task-meta">${esc(t.id)} · role ${esc(t.role)} · ${esc(t.db)}</div></td><td>${typeBadge(t.scope)}</td><td><strong>${esc(t.campaign)}</strong><div class="task-meta">${esc(t.point)}</div></td><td><strong>${fmt(t.due)}</strong><div style="margin-top:4px">${priorityBadge(t.priority)}</div></td><td><div class="task-meta">${progress(t)}%</div><div class="progress-track"><div class="progress-fill ${t.status==='SUBMITTED'?'wait':t.status==='NEED_MORE_INFO'?'warn':''}" style="width:${progress(t)}%"></div></div></td><td>${statusBadge(t.status)}</td><td><div class="actions">${actionBtn(t,true)}<button class="btn secondary btn-sm" onclick="openDrawer('${t.id}')"><i class="fa-solid fa-eye"></i> Chi tiết</button></div></td></tr>`}
+function card(t){return `<article class="task-card"><div class="task-card-head"><div><h3>${esc(t.title)}</h3><div class="task-meta">${esc(t.id)} · ${esc(t.campaign)}</div></div>${statusBadge(t.status)}</div><div style="display:flex;gap:6px;flex-wrap:wrap">${typeBadge(t.scope)}${priorityBadge(t.priority)}</div><div class="task-card-grid"><div class="mini"><span>Điểm</span><strong>${esc(t.point)}</strong></div><div class="mini"><span>Hạn</span><strong>${fmt(t.due)}</strong></div><div class="mini"><span>Vai trò</span><strong>${esc(t.role)}</strong></div><div class="mini"><span>Tiến độ</span><strong>${progress(t)}%</strong></div></div><div style="display:grid;gap:8px">${actionBtn(t)}<button class="btn secondary" onclick="openDrawer('${t.id}')">Xem chi tiết</button></div></article>`}
+function actionBtn(t,sm=false){let c=sm?'btn-sm':'';if(t.status==='ASSIGNED')return `<button class="btn ${c}" onclick="openAction('${t.id}','ACCEPT')"><i class="fa-solid fa-hand"></i> Nhận</button>`;if(t.status==='ACCEPTED')return `<button class="btn orange ${c}" onclick="openAction('${t.id}','START')"><i class="fa-solid fa-play"></i> Bắt đầu</button>`;if(['IN_PROGRESS','NEED_MORE_INFO'].includes(t.status))return `<button class="btn blue ${c}" onclick="openDrawer('${t.id}')"><i class="fa-solid fa-paper-plane"></i> Gửi</button>`;if(t.status==='SUBMITTED')return `<button class="btn secondary ${c}" disabled><i class="fa-solid fa-hourglass-half"></i> Chờ Admin</button>`;return `<button class="btn secondary ${c}" disabled>Đã xong</button>`}
+function renderAlerts(){
+ let arr=[];
+ state.campaigns.filter(c=>c.status==='CLOSED').forEach(c=>arr.push({t:'Chiến dịch đã đóng',d:`${c.id} cần tổng kết và đối chiếu minh chứng.`,c:'orange-b'}));
+ state.tasks.filter(t=>t.status==='NEED_MORE_INFO').forEach(t=>arr.push({t:'Cần bổ sung',d:`${t.id} · ${t.title}`,c:'orange-b'}));
+ state.tasks.filter(t=>t.priority==='CRITICAL'&&!closed(t)).forEach(t=>arr.push({t:'Rủi ro/SOS',d:`${t.id} · không đi một mình nếu hiện trường nguy hiểm.`,c:'red'}));
+ $('alerts').innerHTML=(arr.length?arr:[{t:'Ổn định',d:'Không có cảnh báo lớn.',c:'green'}]).map(a=>`<div class="tl-item"><div class="tl-icon"><i class="fa-solid fa-circle-info"></i></div><div><div class="tl-title">${esc(a.t)}</div><div class="tl-desc">${esc(a.d)}</div></div><span class="badge ${a.c}">Theo dõi</span></div>`).join('');
+}
+function renderSchedule(){
+ let r=[...state.tasks].sort((a,b)=>new Date(a.due)-new Date(b.due)).slice(0,5);
+ $('schedule').innerHTML=r.map(t=>`<div class="tl-item"><div class="tl-icon"><i class="${TYPES[t.scope].icon}"></i></div><div><div class="tl-title">${esc(t.title)}</div><div class="tl-desc">${esc(t.campaign)} · hạn ${fmt(t.due)}</div></div>${statusBadge(t.status)}</div>`).join('');
+}
+function renderMap(){
+ const map=$('map');map.innerHTML='';
+ map.innerHTML += `<button class="marker point" style="left:45%;top:55%" onclick="mapInfo('Điểm tập kết Thuận Hóa','Một điểm tập kết phục vụ nhiều chiến dịch, có kho TAP_KET và phiếu tiếp nhận.')"></button>`;
+ state.tasks.filter(t=>rows().some(r=>r.id===t.id)).forEach(t=>{
+  let cls=t.scope==='VERIFY'?'verify':t.scope==='REPORT'?'report':t.scope==='CAMPAIGN'?'campaign':'delivery';
+  map.innerHTML += `<button class="marker ${cls}" style="left:${t.x}%;top:${t.y}%" onclick="mapInfo('${esc(t.id)}','${esc(t.title)} · ${esc(t.campaign)} · ${STATUS[t.status].label}')"></button>`;
+ });
+}
+function mapInfo(t,d){$('mapInfo').innerHTML=`<strong>${t}</strong><br>${d}`}
+
+function renderChecklist(){
+ const checks=[
+  ['Phạm vi quyền rõ ràng','Volunteer chỉ quản lý phần được giao tại điểm/chiến dịch, không thay Admin duyệt cuối cùng.',true],
+  ['Điểm tập kết có sức chứa','Theo dõi capacity_json, hàng vào/ra, phiếu tiếp nhận và tình trạng bảo quản.',false],
+  ['Chiến dịch đang mở/vận hành','Chỉ nhận tác vụ khi chiến dịch FUNDRAISING_OPEN hoặc OPERATING; khi CLOSED thì chuyển sang tổng kết.',true],
+  ['Báo cáo cuối chiến dịch','Tổng hợp số liệu, tồn kho, minh chứng, sự cố và bài học kinh nghiệm để Admin đóng chiến dịch.',false]
+ ];
+ $('checklist').innerHTML=checks.map(c=>`<label class="check-item"><input type="checkbox" ${c[2]?'checked':''}><div><strong>${c[0]}</strong><span>${c[1]}</span></div></label>`).join('');
+}
+
+function openDrawer(id){
+ activeId=id;const t=state.tasks.find(x=>x.id===id);if(!t)return;
+ $('drawerTitle').textContent=t.title;$('drawerDesc').textContent=`${t.id} · ${t.campaign} · ${t.db}`;
+ $('drawerBody').innerHTML=`<div style="display:flex;gap:6px;flex-wrap:wrap">${typeBadge(t.scope)}${priorityBadge(t.priority)}${statusBadge(t.status)}<span class="badge gray">${esc(t.role)}</span></div>
+ <div class="detail-grid"><div class="box"><span>Chiến dịch</span><strong>${esc(t.campaign)}</strong></div><div class="box"><span>Điểm/Phạm vi</span><strong>${esc(t.point)}</strong></div><div class="box"><span>Hạn xử lý</span><strong>${fmt(t.due)}</strong></div><div class="box"><span>DB mapping</span><strong>${esc(t.db)}</strong></div></div>
+ <div class="notice blue"><strong>Ý nghĩa nghiệp vụ:</strong> ${esc(t.desc)}</div>
+ ${t.scope==='REPORT'?'<div class="notice"><strong>Lưu ý tổng kết:</strong> Volunteer tổng hợp số liệu và minh chứng; Admin là người xác nhận đóng chiến dịch/chia sẻ công khai.</div>':''}
+ ${t.scope==='CAMPAIGN'?'<div class="notice green"><strong>Quản lý chiến dịch được giao:</strong> đây là quản lý tác nghiệp hiện trường, không phải quyền sửa toàn bộ chiến dịch.</div>':''}
+ <div><div class="title" style="margin-bottom:10px">Yêu cầu đầu ra</div><div class="checklist">${t.required.map(r=>`<label class="check-item"><input type="checkbox"><div><strong>${esc(r)}</strong><span>Bắt buộc trước khi gửi Admin xác nhận.</span></div></label>`).join('')}</div></div>
+ <div><div class="title" style="margin-bottom:10px">Minh chứng</div><div class="mini-table"><table><thead><tr><th>Tệp</th><th>Loại</th></tr></thead><tbody>${t.evidence.map(e=>`<tr><td><strong>${esc(e)}</strong></td><td>entity_attachment</td></tr>`).join('')}</tbody></table></div></div>
+ <div class="field"><label>Báo cáo / ghi chú cập nhật</label><textarea id="noteInput">${esc(t.draft||'')}</textarea></div>
+ <div class="field"><label>Thêm minh chứng demo</label><input type="file" multiple onchange="addEvidence(this.files)"></div>`;
+ $('drawerFoot').innerHTML=drawerActions(t);
+ $('drawerBackdrop').classList.add('show');$('drawer').classList.add('show');
+}
+function drawerActions(t){if(t.status==='ASSIGNED')return `<button class="btn secondary" onclick="closeDrawer()">Đóng</button><button class="btn" onclick="openAction('${t.id}','ACCEPT')">Nhận nhiệm vụ</button>`;if(t.status==='ACCEPTED')return `<button class="btn secondary" onclick="closeDrawer()">Đóng</button><button class="btn orange" onclick="openAction('${t.id}','START')">Bắt đầu xử lý</button>`;if(['IN_PROGRESS','NEED_MORE_INFO'].includes(t.status))return `<button class="btn secondary" onclick="saveDraft()">Lưu nháp</button><button class="btn blue" onclick="openAction('${t.id}','SUBMIT')">Gửi Admin xác nhận</button>`;return `<button class="btn secondary" onclick="closeDrawer()">Đóng</button>`}
+function closeDrawer(){$('drawerBackdrop').classList.remove('show');$('drawer').classList.remove('show');activeId=null}
+function openAction(id,action){activeId=id;pending=action;let t=state.tasks.find(x=>x.id===id);let title={ACCEPT:'Nhận nhiệm vụ',START:'Bắt đầu xử lý',SUBMIT:'Gửi Admin xác nhận'}[action];$('modalTitle').textContent=title;$('modalDesc').textContent=`${t.id} · ${t.title}. Thao tác này sẽ ghi audit log ở backend thật.`;$('modalNote').value=action==='SUBMIT'?'Tôi đã cập nhật đủ số liệu/minh chứng cần thiết, gửi Admin xác nhận.':'Tôi đã xem và có thể thực hiện nhiệm vụ.';$('modalFooter').innerHTML=`<button class="btn secondary" onclick="closeModal()">Hủy</button><button class="btn ${action==='SUBMIT'?'blue':action==='START'?'orange':''}" onclick="applyAction()">Xác nhận</button>`;$('modal').classList.add('show')}
+function applyAction(){let t=state.tasks.find(x=>x.id===activeId);if(!t)return;let note=$('modalNote').value.trim();if(pending==='ACCEPT')t.status='ACCEPTED';if(pending==='START')t.status='IN_PROGRESS';if(pending==='SUBMIT'){saveDraft(false);if(!t.draft||t.draft.length<20){toast('Chưa thể gửi','Cần ghi chú/báo cáo tối thiểu 20 ký tự.');return}t.status='SUBMITTED'}state.activity.unshift({at:new Date().toISOString(),title:`${STATUS[t.status].label}: ${t.id}`,desc:note});save();closeModal();closeDrawer();render();toast('Đã cập nhật',`${t.id} chuyển sang ${STATUS[t.status].label}.`)}
+function saveDraft(show=true){let t=state.tasks.find(x=>x.id===activeId);let n=$('noteInput');if(t&&n){t.draft=n.value.trim();save();if(show)toast('Đã lưu nháp','Báo cáo/ghi chú đã được lưu trong demo.')}}
+function addEvidence(files){let t=state.tasks.find(x=>x.id===activeId);let names=[...files].map(f=>f.name);t.evidence.push(...names);save();openDrawer(t.id);toast('Đã thêm minh chứng',`${names.length} tệp đã thêm vào nhiệm vụ.`)}
+function closeModal(){$('modal').classList.remove('show');pending=null}
+function focusPanel(id){$(id)?.scrollIntoView({behavior:'smooth',block:'start'})}
+function toast(title,msg){let area=$('toastArea'),el=document.createElement('div');el.className='toast';el.innerHTML=`<strong>${esc(title)}</strong><p>${esc(msg)}</p>`;area.appendChild(el);setTimeout(()=>{el.style.opacity='0';el.style.transform='translateY(8px)';el.style.transition='.18s';setTimeout(()=>el.remove(),220)},3300)}
+$('toggle').addEventListener('click',()=>$('shell').classList.toggle('collapsed'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeDrawer()}});
+render();
+</script>
+</body>
+</html>

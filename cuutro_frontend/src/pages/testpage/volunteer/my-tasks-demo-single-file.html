@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nhiệm Vụ Của Tôi - TiNi Relief</title>
+
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Open+Sans:wght@400;500;600&family=Playfair+Display:wght@700;800&display=swap"
+        rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Open Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: #fafbff;
+            color: #555555;
+            min-height: 100vh;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+            color: #1f2933;
+        }
+
+        /* ========== HEADER & NAVBAR ========== */
+        .navbar {
+            background: linear-gradient(135deg, #143d31 0%, #1e5a43 100%);
+            color: white;
+            padding: 16px 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .navbar-brand {
+            font-size: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .navbar-brand i {
+            font-size: 24px;
+        }
+
+        .navbar-spacer {
+            flex: 1;
+        }
+
+        .navbar-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+        }
+
+        /* ========== MAIN CONTAINER ========== */
+        .page-container {
+            width: min(1240px, 94vw);
+            margin: 0 auto;
+            padding: 32px 0;
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-title {
+            font-size: clamp(1.7rem, 2.1vw, 2.2rem);
+            font-weight: 900;
+            color: #143d31;
+            margin-bottom: 8px;
+            letter-spacing: -0.01em;
+        }
+
+        .page-subtitle {
+            font-size: 14px;
+            color: #888;
+        }
+
+        /* ========== SUMMARY CARDS ========== */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-left: 4px solid #143d31;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .summary-card.pending {
+            border-left-color: #ff9800;
+        }
+
+        .summary-card.in-progress {
+            border-left-color: #2196f3;
+        }
+
+        .summary-card.completed {
+            border-left-color: #66bb6a;
+        }
+
+        .summary-card.rejected {
+            border-left-color: #f44336;
+        }
+
+        .summary-card-icon {
+            font-size: 28px;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+        }
+
+        .summary-card.pending .summary-card-icon {
+            background: #fff3e0;
+            color: #ff9800;
+        }
+
+        .summary-card.in-progress .summary-card-icon {
+            background: #e3f2fd;
+            color: #2196f3;
+        }
+
+        .summary-card.completed .summary-card-icon {
+            background: #e8f5e9;
+            color: #66bb6a;
+        }
+
+        .summary-card.rejected .summary-card-icon {
+            background: #ffebee;
+            color: #f44336;
+        }
+
+        .summary-card-content {
+            flex: 1;
+        }
+
+        .summary-card-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .summary-card-value {
+            font-size: 28px;
+            font-weight: 900;
+            color: #1f2933;
+            line-height: 1;
+        }
+
+        /* ========== CONTROLS PANEL ========== */
+        .controls-panel {
+            background: white;
+            border: 1px solid #e6ebea;
+            border-radius: 14px;
+            box-shadow: 0 10px 24px rgba(18, 36, 32, 0.08);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .controls-tabs {
+            display: flex;
+            gap: 0;
+            padding: 12px;
+            border-bottom: 1px solid #e6ebea;
+            overflow-x: auto;
+        }
+
+        .control-tab {
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #666;
+            transition: all 0.2s;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .control-tab:hover {
+            background: #f5f5f5;
+        }
+
+        .control-tab.active {
+            background: #143d31;
+            color: white;
+            border-color: #143d31;
+        }
+
+        .controls-filters {
+            padding: 12px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            border-bottom: 1px solid #e6ebea;
+            flex-wrap: wrap;
+        }
+
+        .filter-input,
+        .filter-select {
+            padding: 10px 14px;
+            border: 1px solid #d5dddb;
+            border-radius: 10px;
+            font-size: 13px;
+            background: white;
+            color: #21342f;
+            min-height: 40px;
+            font-family: inherit;
+        }
+
+        .filter-input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-select {
+            min-width: 150px;
+            cursor: pointer;
+        }
+
+        .filter-input::placeholder {
+            color: #ccc;
+        }
+
+        .filter-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 13px;
+            pointer-events: none;
+        }
+
+        .filter-input-wrapper {
+            position: relative;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-input-wrapper .filter-input {
+            padding-left: 38px;
+        }
+
+        .filter-btn {
+            padding: 10px 16px;
+            background: #143d31;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .filter-btn:hover {
+            background: #0f2b21;
+        }
+
+        .filter-reset-btn {
+            padding: 10px 12px;
+            background: transparent;
+            color: #666;
+            border: 1px solid #d5dddb;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-reset-btn:hover {
+            background: #f5f5f5;
+        }
+
+        /* ========== TASK LIST ========== */
+        .tasks-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .task-card {
+            background: white;
+            border: 1px solid #e6ebea;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.2s;
+            cursor: pointer;
+            display: flex;
+            gap: 16px;
+            align-items: stretch;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+        }
+
+        .task-card:hover {
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+            border-color: #d0d8d6;
+            transform: translateY(-1px);
+        }
+
+        .task-card-left {
+            padding-right: 16px;
+            border-right: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            min-width: 4px;
+        }
+
+        .task-card.pending .task-card-left {
+            border-right-color: #ff9800;
+        }
+
+        .task-card.in-progress .task-card-left {
+            border-right-color: #2196f3;
+        }
+
+        .task-card.completed .task-card-left {
+            border-right-color: #66bb6a;
+        }
+
+        .task-card.rejected .task-card-left {
+            border-right-color: #f44336;
+        }
+
+        .task-card-content {
+            flex: 1;
+        }
+
+        .task-card-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .task-card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1f2933;
+            flex: 1;
+        }
+
+        .task-card-priority {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            white-space: nowrap;
+            letter-spacing: 0.5px;
+        }
+
+        .task-card-priority.high {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .task-card-priority.medium {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .task-card-priority.low {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .task-card-meta {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .task-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .task-meta-item i {
+            width: 16px;
+            text-align: center;
+            color: #999;
+        }
+
+        .task-card-description {
+            font-size: 13px;
+            color: #777;
+            line-height: 1.4;
+            margin-bottom: 12px;
+        }
+
+        .task-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .task-card-role {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: #f0f4f2;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #143d31;
+        }
+
+        .task-card-role i {
+            font-size: 11px;
+        }
+
+        .task-card-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .task-card-status.pending {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .task-card-status.in-progress {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .task-card-status.completed {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .task-card-status.rejected {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        /* ========== PAGINATION ========== */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-top: 32px;
+        }
+
+        .pagination-btn {
+            padding: 8px 12px;
+            border: 1px solid #d5dddb;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.2s;
+        }
+
+        .pagination-btn:hover {
+            background: #f5f5f5;
+            border-color: #999;
+        }
+
+        .pagination-btn.active {
+            background: #143d31;
+            color: white;
+            border-color: #143d31;
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* ========== EMPTY STATE ========== */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            color: #ddd;
+            margin-bottom: 16px;
+        }
+
+        .empty-state-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .empty-state-text {
+            font-size: 14px;
+            color: #999;
+        }
+
+        /* ========== LOADING STATE ========== */
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #143d31;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .task-card-skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+
+        @keyframes loading {
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        /* ========== FOOTER ========== */
+        .footer {
+            background: #f5f5f5;
+            padding: 40px 0;
+            margin-top: 60px;
+            border-top: 1px solid #e6ebea;
+            text-align: center;
+            color: #999;
+            font-size: 12px;
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 768px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .controls-filters {
+                flex-direction: column;
+            }
+
+            .filter-input,
+            .filter-select {
+                width: 100%;
+            }
+
+            .task-card {
+                flex-direction: column;
+            }
+
+            .task-card-left {
+                border-right: none;
+                border-bottom: 3px solid;
+                padding-right: 0;
+                padding-bottom: 12px;
+                min-width: 100%;
+                height: auto;
+            }
+
+            .task-card-footer {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .controls-tabs {
+                overflow-x: auto;
+            }
+
+            .control-tab {
+                font-size: 12px;
+                padding: 8px 14px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .page-container {
+                padding: 16px 0;
+            }
+
+            .page-title {
+                font-size: 1.4rem;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .task-card-meta {
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- NAVBAR -->
+    <div class="navbar">
+        <div class="navbar-brand">
+            <i class="fas fa-hand-holding-heart"></i>
+            TiNi Relief
+        </div>
+        <div class="navbar-spacer"></div>
+        <div class="navbar-user">
+            <span>Xin chào, <strong>Nguyễn Văn A</strong></span>
+            <i class="fas fa-circle-user" style="font-size: 20px;"></i>
+        </div>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <div class="page-container">
+        <!-- PAGE HEADER -->
+        <div class="page-header">
+            <h1 class="page-title">Nhiệm Vụ Của Tôi</h1>
+            <p class="page-subtitle">Quản lý và theo dõi các nhiệm vụ được giao</p>
+        </div>
+
+        <!-- SUMMARY CARDS -->
+        <div class="summary-grid">
+            <div class="summary-card pending">
+                <div class="summary-card-icon">
+                    <i class="fas fa-exclamation-circle"></i>
+                </div>
+                <div class="summary-card-content">
+                    <div class="summary-card-label">Chờ xử lý</div>
+                    <div class="summary-card-value" id="countPending">3</div>
+                </div>
+            </div>
+
+            <div class="summary-card in-progress">
+                <div class="summary-card-icon">
+                    <i class="fas fa-spinner"></i>
+                </div>
+                <div class="summary-card-content">
+                    <div class="summary-card-label">Đang thực hiện</div>
+                    <div class="summary-card-value" id="countInProgress">2</div>
+                </div>
+            </div>
+
+            <div class="summary-card completed">
+                <div class="summary-card-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="summary-card-content">
+                    <div class="summary-card-label">Hoàn thành</div>
+                    <div class="summary-card-value" id="countCompleted">18</div>
+                </div>
+            </div>
+
+            <div class="summary-card rejected">
+                <div class="summary-card-icon">
+                    <i class="fas fa-times-circle"></i>
+                </div>
+                <div class="summary-card-content">
+                    <div class="summary-card-label">Từ chối</div>
+                    <div class="summary-card-value" id="countRejected">1</div>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-card-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="summary-card-content">
+                    <div class="summary-card-label">Hôm nay</div>
+                    <div class="summary-card-value" id="countToday">5</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTROLS PANEL -->
+        <div class="controls-panel">
+            <!-- TABS -->
+            <div class="controls-tabs">
+                <button class="control-tab active" data-filter="all" onclick="filterTasks('all')">
+                    <i class="fas fa-th-large"></i> Tất cả
+                </button>
+                <button class="control-tab" data-filter="pending" onclick="filterTasks('pending')">
+                    <i class="fas fa-clock"></i> Chờ xử lý
+                </button>
+                <button class="control-tab" data-filter="in-progress" onclick="filterTasks('in-progress')">
+                    <i class="fas fa-play-circle"></i> Đang thực hiện
+                </button>
+                <button class="control-tab" data-filter="completed" onclick="filterTasks('completed')">
+                    <i class="fas fa-check-square"></i> Hoàn thành
+                </button>
+                <button class="control-tab" data-filter="rejected" onclick="filterTasks('rejected')">
+                    <i class="fas fa-ban"></i> Từ chối
+                </button>
+            </div>
+
+            <!-- FILTERS -->
+            <div class="controls-filters">
+                <div class="filter-input-wrapper">
+                    <i class="fas fa-search filter-icon"></i>
+                    <input type="text" class="filter-input" placeholder="Tìm theo tên nhiệm vụ, chiến dịch..."
+                        id="searchInput" onkeyup="applyFilters()">
+                </div>
+
+                <select class="filter-select" id="roleFilter" onchange="applyFilters()">
+                    <option value="">Tất cả vai trò</option>
+                    <option value="field_inspector">Khảo sát hiện trường</option>
+                    <option value="warehouse_keeper">Quản lý kho</option>
+                    <option value="driver">Tài xế</option>
+                    <option value="team_lead">Trưởng nhóm</option>
+                </select>
+
+                <select class="filter-select" id="sortFilter" onchange="applyFilters()">
+                    <option value="due-date">Sắp hết hạn</option>
+                    <option value="priority">Độ ưu tiên cao</option>
+                    <option value="newest">Mới nhất</option>
+                </select>
+
+                <button class="filter-reset-btn" onclick="resetFilters()" title="Đặt lại bộ lọc">
+                    <i class="fas fa-redo"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- TASKS CONTAINER -->
+        <div class="tasks-container" id="tasksContainer">
+            <!-- Task cards will be inserted here -->
+        </div>
+
+        <!-- PAGINATION -->
+        <div class="pagination" id="paginationContainer"></div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <p>&copy; 2024 TiNi Relief. Tất cả quyền được bảo lưu.</p>
+    </div>
+
+    <script>
+        // Mock Data
+        const mockTasks = [
+            {
+                id: 1,
+                title: 'Khảo sát điểm cứu trợ Phú Bình',
+                campaign: 'Hỗ trợ khẩn cấp sau lũ Thừa Thiên Huế',
+                description: 'Verify supplies and living conditions at Phu Binh relief point',
+                role: 'field_inspector',
+                status: 'pending',
+                priority: 'high',
+                dueDate: '2024-05-15',
+                location: 'Phú Bình, Thừa Thiên Huế',
+                campaignId: 'camp-001',
+                createdAt: '2024-05-14'
+            },
+            {
+                id: 2,
+                title: 'Ghi nhận tiếp nhận hàng cứu trợ',
+                campaign: 'Hỗ trợ khẩn cấp sau lũ Thừa Thiên Huế',
+                description: 'Record received relief supplies at warehouse point A',
+                role: 'warehouse_keeper',
+                status: 'pending',
+                priority: 'high',
+                dueDate: '2024-05-15',
+                location: 'Điểm tập kết A, Huế',
+                campaignId: 'camp-001',
+                createdAt: '2024-05-14'
+            },
+            {
+                id: 3,
+                title: 'Vận chuyển hàng đến điểm cứu trợ',
+                campaign: 'Hỗ trợ khẩn cấp sau lũ Quảng Trị',
+                description: 'Transport supplies from warehouse to relief point C',
+                role: 'driver',
+                status: 'in-progress',
+                priority: 'high',
+                dueDate: '2024-05-15',
+                location: 'Đông Hà, Quảng Trị',
+                campaignId: 'camp-002',
+                createdAt: '2024-05-14'
+            },
+            {
+                id: 4,
+                title: 'Kiểm tra điều kiện lưu trữ kho 2',
+                campaign: 'Hỗ trợ khẩn cấp sau lũ Quảng Trị',
+                description: 'Check storage conditions and inventory at warehouse 2',
+                role: 'warehouse_keeper',
+                status: 'in-progress',
+                priority: 'medium',
+                dueDate: '2024-05-16',
+                location: 'Kho 2, Đông Hà',
+                campaignId: 'camp-002',
+                createdAt: '2024-05-13'
+            },
+            {
+                id: 5,
+                title: 'Báo cáo tình hình nhóm hôm nay',
+                campaign: 'Hỗ trợ khẩn cấp sau lũ Thừa Thiên Huế',
+                description: 'Submit daily team report and activity summary',
+                role: 'team_lead',
+                status: 'pending',
+                priority: 'medium',
+                dueDate: '2024-05-15 18:00',
+                location: 'Văn phòng điều hành',
+                campaignId: 'camp-001',
+                createdAt: '2024-05-14'
+            },
+            {
+                id: 6,
+                title: 'Xác minh báo cáo hiện trường tại điểm D',
+                campaign: 'Hỗ trợ khẩn cấp sau lũ Quảng Bình',
+                description: 'Verify field report submitted for point D',
+                role: 'field_inspector',
+                status: 'completed',
+                priority: 'medium',
+                dueDate: '2024-05-13',
+                location: 'Điểm D, Quảng Bình',
+                campaignId: 'camp-003',
+                createdAt: '2024-05-12'
+            },
+            {
+                id: 7,
+                title: 'Vận chuyển thiết bị y tế',
+                campaign: 'Hỗ trợ khẩn cấp sau lũ Hà Tĩnh',
+                description: 'Transport medical equipment to health center',
+                role: 'driver',
+                status: 'completed',
+                priority: 'low',
+                dueDate: '2024-05-13',
+                location: 'Hà Tĩnh',
+                campaignId: 'camp-004',
+                createdAt: '2024-05-12'
+            },
+            {
+                id: 8,
+                title: 'Khảo sát tình trạng điểm E',
+                campaign: 'Hỗ trợ khẩn cấp sau lũ Quảng Bình',
+                description: 'Survey condition at point E - priority assessment',
+                role: 'field_inspector',
+                status: 'completed',
+                priority: 'high',
+                dueDate: '2024-05-12',
+                location: 'Điểm E, Quảng Bình',
+                campaignId: 'camp-003',
+                createdAt: '2024-05-10'
+            },
+            {
+                id: 9,
+                title: 'Ghi nhận phân phối hàng cứu trợ',
+                campaign: 'Hỗ trợ khẩn cấp sau lũ Thừa Thiên Huế',
+                description: 'Record distribution of relief items at point A',
+                role: 'warehouse_keeper',
+                status: 'completed',
+                priority: 'high',
+                dueDate: '2024-05-12',
+                location: 'Điểm A, Huế',
+                campaignId: 'camp-001',
+                createdAt: '2024-05-10'
+            },
+            {
+                id: 10,
+                title: 'Kiểm tra thiết bị vận chuyển',
+                campaign: 'Hỗ trợ khẩn cấp sau lũ Hà Tĩnh',
+                description: 'Inspect transport vehicle before departure',
+                role: 'driver',
+                status: 'rejected',
+                priority: 'medium',
+                dueDate: '2024-05-14',
+                location: 'Bãi đậu xe, Hà Tĩnh',
+                campaignId: 'camp-004',
+                createdAt: '2024-05-13'
+            },
+            {
+                id: 11,
+                title: 'Khảo sát nhu cầu tại khu vực B',
+                campaign: 'Hỗ trợ khẩn cấp sau lũ Quảng Trị',
+                description: 'Field survey to assess needs in area B',
+                role: 'field_inspector',
+                status: 'completed',
+                priority: 'medium',
+                dueDate: '2024-05-11',
+                location: 'Khu vực B, Quảng Trị',
+                campaignId: 'camp-002',
+                createdAt: '2024-05-09'
+            },
+            {
+                id: 12,
+                title: 'Báo cáo tình hình tuần trước',
+                campaign: 'Hỗ trợ khẩn cấp sau lũ Thừa Thiên Huế',
+                description: 'Submit weekly summary report',
+                role: 'team_lead',
+                status: 'completed',
+                priority: 'low',
+                dueDate: '2024-05-14',
+                location: 'Văn phòng',
+                campaignId: 'camp-001',
+                createdAt: '2024-05-14'
+            }
+        ];
+
+        // Current State
+        let currentFilter = 'all';
+        let currentPage = 1;
+        let itemsPerPage = 6;
+        let filteredTasks = mockTasks;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function () {
+            updateSummary();
+            applyFilters();
+        });
+
+        // Filter Tasks
+        function filterTasks(status) {
+            currentFilter = status;
+            currentPage = 1;
+            document.querySelectorAll('.control-tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.closest('.control-tab').classList.add('active');
+            applyFilters();
+        }
+
+        // Apply All Filters
+        function applyFilters() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const roleFilter = document.getElementById('roleFilter').value;
+            const sortFilter = document.getElementById('sortFilter').value;
+
+            // Filter by status
+            let filtered = mockTasks.filter(task => {
+                if (currentFilter === 'all') return true;
+                return task.status === currentFilter;
+            });
+
+            // Filter by search term
+            if (searchTerm) {
+                filtered = filtered.filter(task =>
+                    task.title.toLowerCase().includes(searchTerm) ||
+                    task.campaign.toLowerCase().includes(searchTerm) ||
+                    task.description.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            // Filter by role
+            if (roleFilter) {
+                filtered = filtered.filter(task => task.role === roleFilter);
+            }
+
+            // Sort
+            switch (sortFilter) {
+                case 'due-date':
+                    filtered.sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
+                    break;
+                case 'priority':
+                    const priorityOrder = { high: 0, medium: 1, low: 2 };
+                    filtered.sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]);
+                    break;
+                case 'newest':
+                    filtered.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+                    break;
+            }
+
+            filteredTasks = filtered;
+            currentPage = 1;
+            renderTasks();
+            renderPagination();
+        }
+
+        // Reset Filters
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('roleFilter').value = '';
+            document.getElementById('sortFilter').value = 'due-date';
+            currentFilter = 'all';
+            currentPage = 1;
+            document.querySelectorAll('.control-tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector('[data-filter="all"]').classList.add('active');
+            applyFilters();
+        }
+
+        // Render Tasks
+        function renderTasks() {
+            const container = document.getElementById('tasksContainer');
+
+            if (filteredTasks.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">
+                            <i class="fas fa-clipboard"></i>
+                        </div>
+                        <div class="empty-state-title">Không có nhiệm vụ nào</div>
+                        <div class="empty-state-text">
+                            ${currentFilter === 'all' && document.getElementById('searchInput').value === ''
+                        ? 'Bạn sẽ nhận được thông báo khi được giao nhiệm vụ mới'
+                        : 'Thử điều chỉnh các bộ lọc của bạn'}
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            const start = (currentPage - 1) * itemsPerPage;
+            const paged = filteredTasks.slice(start, start + itemsPerPage);
+
+            const html = paged.map(task => `
+                <div class="task-card ${task.status}" onclick="viewTaskDetail(${task.id})">
+                    <div class="task-card-left"></div>
+                    <div class="task-card-content">
+                        <div class="task-card-header">
+                            <div class="task-card-title">${escapeHtml(task.title)}</div>
+                            <div class="task-card-priority ${task.priority}">
+                                ${getPriorityLabel(task.priority)}
+                            </div>
+                        </div>
+                        <div class="task-card-meta">
+                            <div class="task-meta-item">
+                                <i class="fas fa-building"></i>
+                                <span>${escapeHtml(task.campaign)}</span>
+                            </div>
+                            <div class="task-meta-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>${escapeHtml(task.location)}</span>
+                            </div>
+                            <div class="task-meta-item">
+                                <i class="fas fa-clock"></i>
+                                <span>${formatDueDate(task.dueDate)}</span>
+                            </div>
+                        </div>
+                        <div class="task-card-description">${escapeHtml(task.description)}</div>
+                        <div class="task-card-footer">
+                            <div class="task-card-role">
+                                <i class="${getRoleIcon(task.role)}"></i>
+                                ${getRoleLabel(task.role)}
+                            </div>
+                            <div class="task-card-status ${task.status}">
+                                <i class="${getStatusIcon(task.status)}"></i>
+                                ${getStatusLabel(task.status)}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = html;
+        }
+
+        // Render Pagination
+        function renderPagination() {
+            const totalPages = Math.ceil(filteredTasks.length / itemsPerPage);
+            if (totalPages <= 1) {
+                document.getElementById('paginationContainer').innerHTML = '';
+                return;
+            }
+
+            let html = '';
+
+            // Previous button
+            html += `<button class="pagination-btn" ${currentPage === 1 ? 'disabled' : ''} onclick="setPage(${currentPage - 1})">
+                <i class="fas fa-chevron-left"></i> Trước
+            </button>`;
+
+            // Page buttons
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === currentPage) {
+                    html += `<button class="pagination-btn active" onclick="setPage(${i})">${i}</button>`;
+                } else if (i <= 3 || i > totalPages - 2 || Math.abs(i - currentPage) <= 1) {
+                    html += `<button class="pagination-btn" onclick="setPage(${i})">${i}</button>`;
+                } else if (i === 4 || i === totalPages - 2) {
+                    html += `<span style="color: #999;">...</span>`;
+                }
+            }
+
+            // Next button
+            html += `<button class="pagination-btn" ${currentPage === totalPages ? 'disabled' : ''} onclick="setPage(${currentPage + 1})">
+                Tiếp <i class="fas fa-chevron-right"></i>
+            </button>`;
+
+            document.getElementById('paginationContainer').innerHTML = html;
+        }
+
+        // Set Page
+        function setPage(page) {
+            currentPage = page;
+            renderTasks();
+            renderPagination();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // View Task Detail
+        function viewTaskDetail(taskId) {
+            const task = mockTasks.find(t => t.id === taskId);
+            alert(`Chi tiết nhiệm vụ:\n\nTiêu đề: ${task.title}\nChiến dịch: ${task.campaign}\nVai trò: ${getRoleLabel(task.role)}\nHạn: ${task.dueDate}\nMô tả: ${task.description}`);
+        }
+
+        // Update Summary
+        function updateSummary() {
+            const counts = {
+                pending: mockTasks.filter(t => t.status === 'pending').length,
+                'in-progress': mockTasks.filter(t => t.status === 'in-progress').length,
+                completed: mockTasks.filter(t => t.status === 'completed').length,
+                rejected: mockTasks.filter(t => t.status === 'rejected').length,
+                today: mockTasks.filter(t => {
+                    const dueDate = new Date(t.dueDate);
+                    const today = new Date();
+                    return dueDate.toDateString() === today.toDateString();
+                }).length
+            };
+
+            document.getElementById('countPending').textContent = counts.pending;
+            document.getElementById('countInProgress').textContent = counts['in-progress'];
+            document.getElementById('countCompleted').textContent = counts.completed;
+            document.getElementById('countRejected').textContent = counts.rejected;
+            document.getElementById('countToday').textContent = counts.today;
+        }
+
+        // Helper Functions
+        function getPriorityLabel(priority) {
+            const labels = { high: 'Cao', medium: 'Trung bình', low: 'Thấp' };
+            return labels[priority] || priority;
+        }
+
+        function getStatusLabel(status) {
+            const labels = {
+                pending: 'Chờ xử lý',
+                'in-progress': 'Đang thực hiện',
+                completed: 'Hoàn thành',
+                rejected: 'Từ chối'
+            };
+            return labels[status] || status;
+        }
+
+        function getStatusIcon(status) {
+            const icons = {
+                pending: 'fas fa-hourglass-half',
+                'in-progress': 'fas fa-spinner',
+                completed: 'fas fa-check-circle',
+                rejected: 'fas fa-times-circle'
+            };
+            return icons[status] || 'fas fa-circle';
+        }
+
+        function getRoleLabel(role) {
+            const labels = {
+                field_inspector: 'Khảo sát',
+                warehouse_keeper: 'Quản lý kho',
+                driver: 'Tài xế',
+                team_lead: 'Trưởng nhóm'
+            };
+            return labels[role] || role;
+        }
+
+        function getRoleIcon(role) {
+            const icons = {
+                field_inspector: 'fas fa-search',
+                warehouse_keeper: 'fas fa-warehouse',
+                driver: 'fas fa-truck',
+                team_lead: 'fas fa-users'
+            };
+            return icons[role] || 'fas fa-briefcase';
+        }
+
+        function formatDueDate(dateStr) {
+            const date = new Date(dateStr);
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+
+            if (date.toDateString() === today.toDateString()) {
+                return 'Hôm nay';
+            } else if (date.toDateString() === tomorrow.toDateString()) {
+                return 'Ngày mai';
+            } else {
+                return date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            }
+        }
+
+        function escapeHtml(unsafe) {
+            return unsafe
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+
+</html>

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
-import brandLogo from '../assets/images/logos/logo_KL_tn.png'
+import brandLogo from '../assets/images/logos/logo.png'
 import loginImg from '../assets/images/usefull/login.jpg'
 import { forgotPassword, resetPassword } from '../features/auth/api/authApi'
 import { resolveClientErrorMessage } from '../features/common/utils/apiError'

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -36,13 +37,19 @@ public class ChienDichController {
     private final ChienDichService chienDichService;
 
     @GetMapping
-    public PageResponse<CampaignListItemResponse> getCampaigns(@ModelAttribute CampaignListFilterRequest filter) {
-        return chienDichService.findCampaigns(filter);
+    public PageResponse<CampaignListItemResponse> getCampaigns(
+            @ModelAttribute CampaignListFilterRequest filter,
+            @RequestHeader(value = "Authorization", required = false) String authorization
+    ) {
+        return chienDichService.findCampaigns(filter, authorization);
     }
 
     @GetMapping("/{campaignId}")
-    public CampaignDetailResponse getCampaignDetail(@PathVariable UUID campaignId) {
-        return chienDichService.findCampaignDetail(campaignId);
+    public CampaignDetailResponse getCampaignDetail(
+            @PathVariable UUID campaignId,
+            @RequestHeader(value = "Authorization", required = false) String authorization
+    ) {
+        return chienDichService.findCampaignDetail(campaignId, authorization);
     }
 
     @GetMapping("/{campaignId}/donations")

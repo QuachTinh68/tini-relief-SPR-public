@@ -51,7 +51,7 @@ public class DongGopService {
             return null;
         }
         try {
-            return jwtService.validateRefreshToken(token).userId();
+            return jwtService.validateAccessToken(token).userId();
         } catch (Exception ex) {
             return null;
         }
@@ -113,7 +113,7 @@ public class DongGopService {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Cần đăng nhập để thực hiện chức năng này");
         }
         try {
-            return jwtService.validateRefreshToken(token).userId();
+            return jwtService.validateAccessToken(token).userId();
         } catch (Exception ex) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Token không hợp lệ hoặc đã hết hạn");
         }

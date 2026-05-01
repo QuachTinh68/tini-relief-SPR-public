@@ -12,9 +12,9 @@ import jakarta.validation.constraints.Size;
 
 public record CreateReliefRequestRequest(
         @NotBlank String senderType,
-        @NotBlank String displayLevel,
         String contactEmail,
         String contactAddress,
+        String contactRole,
         String contactNote,
         @NotBlank @Size(min = 5, max = 255) String title,
         @Size(max = 5000) String description,
@@ -31,8 +31,22 @@ public record CreateReliefRequestRequest(
         boolean urgent,
         List<String> vulnerableGroups,
         @Valid EvidencePayload evidence,
+        String requestSubmitterType,
+        List<@Valid BeneficiaryPayload> beneficiaries,
         @NotEmpty List<@Valid NeedPayload> needs
 ) {
+    public record BeneficiaryPayload(
+            @NotBlank String kind,
+            @NotBlank String name,
+            String phone,
+            String addressText,
+            Integer affectedPeople,
+            String relation,
+            String note,
+            Boolean isPrimary
+    ) {
+    }
+
     public record NeedPayload(
             @NotBlank String kind,
             @NotBlank String name,

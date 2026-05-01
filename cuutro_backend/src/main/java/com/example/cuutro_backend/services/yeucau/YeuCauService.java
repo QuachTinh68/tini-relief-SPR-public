@@ -145,7 +145,7 @@ public class YeuCauService {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Cần đăng nhập để thực hiện chức năng này");
         }
         try {
-            return jwtService.validateRefreshToken(token).userId();
+            return jwtService.validateAccessToken(token).userId();
         } catch (Exception ex) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Token không hợp lệ hoặc đã hết hạn");
         }
@@ -171,6 +171,7 @@ public class YeuCauService {
         if (!equalsText(current.lng(), toPlainText(request.lng()))) return true;
         if (!equalsText(current.incidentType(), request.incidentType())) return true;
         if (needsSignature(current) != requestedNeedsSignature(request)) return true;
+        if (beneficiariesSignature(current) != requestedBeneficiariesSignature(request)) return true;
         return false;
     }
 
@@ -179,7 +180,8 @@ public class YeuCauService {
         if (!equalsText(current.lat(), toPlainText(request.lat()))) return true;
         if (!equalsText(current.lng(), toPlainText(request.lng()))) return true;
         if (!equalsText(current.incidentType(), request.incidentType())) return true;
-        return needsSignature(current) != requestedNeedsSignature(request);
+        if (needsSignature(current) != requestedNeedsSignature(request)) return true;
+        return beneficiariesSignature(current) != requestedBeneficiariesSignature(request);
     }
 
     private long needsSignature(ReliefRequestResponse current) {
@@ -193,6 +195,24 @@ public class YeuCauService {
     private long requestedNeedsSignature(CreateReliefRequestRequest request) {
         return request.needs().stream()
                 .map(n -> normalizeStatus(n.kind()) + "|" + normalizeText(n.name()))
+                .sorted()
+                .reduce("", (a, b) -> a + "||" + b)
+                .hashCode();
+    }
+
+    private long beneficiariesSignature(ReliefRequestResponse current) {
+        if (current.beneficiaries() == null) return 0;
+        return current.beneficiaries().stream()
+                .map(b -> normalizeStatus(b.kind()) + "|" + normalizeText(b.name()))
+                .sorted()
+                .reduce("", (a, b) -> a + "||" + b)
+                .hashCode();
+    }
+
+    private long requestedBeneficiariesSignature(CreateReliefRequestRequest request) {
+        if (request.beneficiaries() == null) return 0;
+        return request.beneficiaries().stream()
+                .map(b -> normalizeStatus(b.kind()) + "|" + normalizeText(b.name()))
                 .sorted()
                 .reduce("", (a, b) -> a + "||" + b)
                 .hashCode();
@@ -222,6 +242,7 @@ public class YeuCauService {
         if (!equalsText(current.lng(), toPlainText(request.lng()))) changed.add("lng");
         if (!equalsText(current.incidentType(), request.incidentType())) changed.add("incidentType");
         if (needsSignature(current) != requestedNeedsSignature(request)) changed.add("needs");
+        if (beneficiariesSignature(current) != requestedBeneficiariesSignature(request)) changed.add("beneficiaries");
         return changed;
     }
 
@@ -238,6 +259,7 @@ public class YeuCauService {
         node.put("addressText", current.addressText());
         node.put("incidentType", current.incidentType());
         node.put("needsCount", current.needs() == null ? 0 : current.needs().size());
+        node.put("beneficiariesCount", current.beneficiaries() == null ? 0 : current.beneficiaries().size());
         node.put("editedAfterAdminIntake", !List.of("DRAFT", "SUBMITTED").contains(status));
         node.put("snapshotType", after ? "after" : "before");
         ArrayNode changed = node.putArray("changedFields");
@@ -259,6 +281,7 @@ public class YeuCauService {
         node.put("addressText", request.addressText());
         node.put("incidentType", request.incidentType());
         node.put("needsCount", request.needs() == null ? 0 : request.needs().size());
+        node.put("beneficiariesCount", request.beneficiaries() == null ? 0 : request.beneficiaries().size());
         node.put("editedAfterAdminIntake", !List.of("DRAFT", "SUBMITTED").contains(status));
         node.put("snapshotType", "after");
         ArrayNode changed = node.putArray("changedFields");
@@ -269,7 +292,6 @@ public class YeuCauService {
     private String buildMetaPatchJson(CreateReliefRequestRequest request, String status) {
         ObjectNode root = objectMapper.createObjectNode();
         root.put("senderType", normalizeMessage(request.senderType()) == null ? "" : normalizeMessage(request.senderType()));
-        root.put("displayLevel", normalizeMessage(request.displayLevel()) == null ? "" : normalizeMessage(request.displayLevel()));
         root.put("contactEmail", normalizeMessage(request.contactEmail()) == null ? "" : normalizeMessage(request.contactEmail()));
         root.put("contactAddress", normalizeMessage(request.contactAddress()) == null ? "" : normalizeMessage(request.contactAddress()));
         root.put("contactNote", normalizeMessage(request.contactNote()) == null ? "" : normalizeMessage(request.contactNote()));

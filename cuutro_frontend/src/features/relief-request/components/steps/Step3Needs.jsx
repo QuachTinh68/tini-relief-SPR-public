@@ -27,11 +27,9 @@ function Step3Needs({
         <div className="rr-field">
           <label>Loại nhu cầu</label>
           <select value={form.kind} onChange={(e) => onFormChange('kind', e.target.value)}>
-            <option value="CASH">Tiền / ngân sách</option>
+            <option value="CASH">Tiền</option>
             <option value="ITEM">Hiện vật</option>
-            <option value="SERVICE">Dịch vụ</option>
-            <option value="ASSET">Tài sản mượn</option>
-            <option value="HUMAN">Nhân lực hỗ trợ</option>
+            <option value="SERVICE">Khác</option>
           </select>
         </div>
         <div className="rr-field">
@@ -94,10 +92,10 @@ function Step3Needs({
                   <div>
                     <strong>{item.name}</strong>
                     <div className="rr-help">
-                      {item.kind} - {item.qty} {item.unit}
+                      {(item.kind === 'CASH' ? 'Tiền' : item.kind === 'ITEM' ? 'Hiện vật' : 'Khác')} - {item.qty} {item.unit}
                     </div>
                   </div>
-                  <span className="rr-badge">{item.kind}</span>
+                  <span className="rr-badge">{item.kind === 'CASH' ? 'Tiền' : item.kind === 'ITEM' ? 'Hiện vật' : 'Khác'}</span>
                 </div>
                 <div className="rr-two-col-note">
                   <div className="rr-help">Ghi chú: {item.note || '-'}</div>
@@ -122,7 +120,7 @@ function Step3Needs({
           <i className="fa-solid fa-arrow-left" /> Quay lại
         </button>
         <button className="rr-btn rr-btn-primary" type="button" onClick={onNext}>
-          <i className="fa-solid fa-arrow-right" /> Tiếp tục: Minh chứng
+          <i className="fa-solid fa-arrow-right" /> Tiếp tục
         </button>
       </div>
     </>

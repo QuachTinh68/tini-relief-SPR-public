@@ -92,6 +92,14 @@ function DonationSidebar({ donation, needs = [], onCashVerified, onContributionS
 
   useEffect(() => onAuthSessionChange(setAuthSession), [])
 
+  useEffect(() => {
+    if (!isLoggedIn) return
+    if (String(donation.donorNameInput || '').trim()) return
+    const fallback = (user?.fullName || user?.email || '').trim()
+    if (!fallback) return
+    donation.setDonorNameInput(fallback)
+  }, [donation, isLoggedIn, user?.email, user?.fullName])
+
   const { data: cashStatus } = useQuery({
     queryKey: queryKeys.cashPaymentStatus(cashModal.donationId),
     queryFn: () => fetchCashPaymentStatus(cashModal.donationId),
@@ -162,7 +170,7 @@ function DonationSidebar({ donation, needs = [], onCashVerified, onContributionS
     const rawMessage = `${donorPart} | ${donation.cashPurpose || ''} ${donation.messageInput || ''}`.trim()
     const donorDisplayName = donation.anonymous
       ? null
-      : (isLoggedIn ? (user?.fullName || user?.email || '').trim() : guestName.trim()) || null
+      : (isLoggedIn ? (donation.donorNameInput || '').trim() : guestName.trim()) || null
 
     const donationId = await donation.registerCashContribution(effectiveNeedId, rawMessage, donorDisplayName)
     if (!donationId) return
@@ -297,9 +305,15 @@ function DonationSidebar({ donation, needs = [], onCashVerified, onContributionS
                   </div>
                 </div>
               ) : (
-                <div className="cd-donor-pill">
-                  Người ủng hộ:{' '}
-                  <strong>{donation.anonymous ? 'Ẩn danh' : user?.fullName || user?.email || 'Người dùng'}</strong>
+                <div className="cd-field">
+                  <label htmlFor="donorNameInput">Người ủng hộ</label>
+                  <input
+                    id="donorNameInput"
+                    type="text"
+                    value={donation.anonymous ? 'Ẩn danh' : donation.donorNameInput}
+                    disabled={Boolean(donation.anonymous)}
+                    onChange={(e) => donation.setDonorNameInput(e.target.value)}
+                  />
                 </div>
               )}
 

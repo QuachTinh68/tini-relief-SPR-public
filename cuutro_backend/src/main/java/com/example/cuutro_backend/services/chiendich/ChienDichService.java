@@ -10,6 +10,7 @@ import java.util.UUID;
 
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.cuutro_backend.constants.Roles;
 import com.example.cuutro_backend.dtos.chiendich.CampaignCreatedFromRequestResponse;
 import com.example.cuutro_backend.dtos.chiendich.CampaignDetailResponse;
 import com.example.cuutro_backend.dtos.chiendich.CampaignKpiSummaryResponse;
@@ -25,6 +26,8 @@ import com.example.cuutro_backend.mappers.CampaignListItemMapper;
 import com.example.cuutro_backend.repositories.AdminChienDichJdbcRepository;
 import com.example.cuutro_backend.repositories.AdminYeuCauJdbcRepository;
 import com.example.cuutro_backend.repositories.ChienDichRepository;
+import com.example.cuutro_backend.services.auth.JwtService;
+import com.example.cuutro_backend.utils.SecurityHeaderUtil;
 import com.example.cuutro_backend.services.payment.CashPaymentMatchingService;
 import com.example.cuutro_backend.repositories.projections.CampaignActivityProjection;
 import com.example.cuutro_backend.repositories.projections.CampaignDetailProjection;
@@ -46,6 +49,7 @@ public class ChienDichService {
     private final CashPaymentMatchingService cashPaymentMatchingService;
     private final AdminChienDichJdbcRepository adminChienDichJdbcRepository;
     private final AdminYeuCauJdbcRepository adminYeuCauJdbcRepository;
+    private final JwtService jwtService;
 
     @Transactional
     public CampaignCreatedFromRequestResponse createCampaignFromReliefRequest(UUID yeuCauId) {
@@ -89,9 +93,22 @@ public class ChienDichService {
         return new CampaignKpiSummaryResponse(k.total(), k.pending(), k.active(), k.ended());
     }
 
-    public PageResponse<CampaignListItemResponse> findCampaigns(CampaignListFilterRequest filter) {
-        Page<CampaignListItemProjection> page = chienDichRepository.findCampaignListItems(
-                filter.normalizedStatus(),
+    public PageResponse<CampaignListItemResponse> findCampaigns(CampaignListFilterRequest filter, String authorizationHeader) {
+        boolean isAdmin = isAdminRequest(authorizationHeader);
+        String st = filter.normalizedStatus();
+        if (!isAdmin && "READY".equalsIgnoreCase(String.valueOf(st))) {
+            return PageResponse.from(Page.empty(PageRequest.of(filter.normalizedPage(), filter.normalizedSize())));
+        }
+
+        Page<CampaignListItemProjection> page = isAdmin
+                ? chienDichRepository.findCampaignListItems(
+                st,
+                filter.normalizedCategory(),
+                filter.normalizedSearch(),
+                PageRequest.of(filter.normalizedPage(), filter.normalizedSize())
+        )
+                : chienDichRepository.findCampaignListItemsPublic(
+                st,
                 filter.normalizedCategory(),
                 filter.normalizedSearch(),
                 PageRequest.of(filter.normalizedPage(), filter.normalizedSize())
@@ -101,9 +118,13 @@ public class ChienDichService {
         return PageResponse.from(mappedPage);
     }
 
-    public CampaignDetailResponse findCampaignDetail(UUID campaignId) {
+    public CampaignDetailResponse findCampaignDetail(UUID campaignId, String authorizationHeader) {
+        boolean isAdmin = isAdminRequest(authorizationHeader);
         CampaignDetailProjection campaign = chienDichRepository.findCampaignDetailById(campaignId);
         if (campaign == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Campaign not found: " + campaignId);
+        }
+        if (!isAdmin && "READY".equalsIgnoreCase(String.valueOf(campaign.getStatus()))) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Campaign not found: " + campaignId);
         }
 
@@ -113,6 +134,17 @@ public class ChienDichService {
         java.util.List<CampaignDonorFeedProjection> donorRows =
                 chienDichRepository.findRecentDonationsByCampaignId(campaignId);
         return campaignDetailMapper.toResponse(campaign, needs, activities, donorRows);
+    }
+
+    private boolean isAdminRequest(String authorizationHeader) {
+        String token = SecurityHeaderUtil.extractBearerToken(authorizationHeader);
+        if (token == null) return false;
+        try {
+            JwtService.TokenPrincipal p = jwtService.validateAccessToken(token);
+            return p.role() != null && Roles.ADMIN.equalsIgnoreCase(p.role());
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     public java.util.List<CampaignMapItemResponse> findCampaignMapItems(CampaignMapFilterRequest filter) {

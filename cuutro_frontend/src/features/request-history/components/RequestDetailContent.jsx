@@ -22,11 +22,6 @@ function resolveSenderType(value) {
   return String(value || '').toLowerCase() === 'organization' ? 'Tổ chức' : 'Cá nhân'
 }
 
-function resolveDisplayLevel(value) {
-  const map = { public: 'Công khai yêu cầu', limited: 'Giới hạn thông tin nhạy cảm', private: 'Riêng tư' }
-  return map[String(value || '').toLowerCase()] || '—'
-}
-
 function displayFileLabel(value) {
   const raw = String(value || '').trim()
   if (!raw) return ''
@@ -430,7 +425,6 @@ export default function RequestDetailContent({ detail, onSupplement, onOpenCampa
           <div className="rd-review-line"><span>Họ tên</span><strong>{safe(detail.contactName)}</strong></div>
           <div className="rd-review-line"><span>SĐT</span><strong>{safe(detail.contactPhone)}</strong></div>
           <div className="rd-review-line"><span>Email</span><strong>{safe(detail.contactEmail)}</strong></div>
-          <div className="rd-review-line"><span>Mức công khai</span><strong>{resolveDisplayLevel(detail.displayLevel)}</strong></div>
         </div>
 
         <div className="rd-actions">

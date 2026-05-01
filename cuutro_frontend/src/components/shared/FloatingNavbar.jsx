@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import defaultAvatar from '../../assets/icons/ui/avt_default.jpg'
 import { clearAuthSession, getAuthSession, onAuthSessionChange } from '../../features/auth/api/authStorage'
+import { getDefaultAvatarForUser } from '../../features/common/utils/defaultAvatarForUser'
+import { resolveApiMediaUrl } from '../../features/common/utils/resolveApiMediaUrl'
 
 import '../../assets/styles/landing/Navbar.css'
 
@@ -23,7 +24,19 @@ function FloatingNavbar({ brandLabel, brandLogoSrc }) {
   const navigate = useNavigate()
   const isLoggedIn = Boolean(authSession?.refreshToken)
   const userName = authSession?.user?.fullName || 'Người dùng'
-  const avatarSrc = authSession?.user?.avatarUrl || defaultAvatar
+  const avatarSrc = resolveApiMediaUrl(authSession?.user?.avatarUrl) || getDefaultAvatarForUser(authSession?.user)
+  const rawRole = String(authSession?.user?.role || '').toUpperCase()
+  const userRole = rawRole.startsWith('ROLE_') ? rawRole.slice(5) : rawRole
+  const isAdmin = userRole === 'ADMIN'
+  const isVolunteer = userRole === 'VOLUNTEER'
+
+  const goToRoleProfile = useCallback(() => {
+    if (userRole === 'VOLUNTEER') {
+      navigate('/volunteer/profile')
+      return
+    }
+    navigate('/profile')
+  }, [navigate, userRole])
 
   const goToHome = useCallback(() => {
     setOpenDropdown(null)
@@ -73,7 +86,7 @@ function FloatingNavbar({ brandLabel, brandLogoSrc }) {
       {
         label: 'Tham gia',
         dropdown: [
-          { label: 'Trở thành tình nguyện viên', onClick: () => scrollToId('join') },
+          { label: 'Trở thành tình nguyện viên', onClick: () => navigate('/volunteer/register') },
           { label: 'Sự kiện', onClick: () => scrollToId('join') },
         ],
       },
@@ -90,7 +103,7 @@ function FloatingNavbar({ brandLabel, brandLogoSrc }) {
         ],
       },
     ],
-    [goToHome],
+    [goToHome, navigate],
   )
 
   const onLogout = useCallback(() => {
@@ -101,13 +114,12 @@ function FloatingNavbar({ brandLabel, brandLogoSrc }) {
 
   const userActions = useMemo(
     () => [
-      { label: 'Xem trang cá nhân', onClick: () => navigate('/') },
-      { label: 'Cài đặt tài khoản', onClick: () => navigate('/') },
+      { label: 'Xem trang cá nhân', onClick: goToRoleProfile },
       { label: 'Ủng hộ của tôi', onClick: () => navigate('/my-donations') },
       { label: 'Lịch sử yêu cầu hỗ trợ', onClick: () => navigate('/relief-request/history') },
       { label: 'Đăng xuất', onClick: onLogout, tone: 'danger' },
     ],
-    [navigate, onLogout],
+    [goToRoleProfile, navigate, onLogout],
   )
 
   return (
@@ -186,10 +198,14 @@ function FloatingNavbar({ brandLabel, brandLogoSrc }) {
           <button
             type="button"
             className="nb-notify__btn"
-            aria-label="Thông báo hệ thống"
-            onClick={() => setOpenDropdown(null)}
+            aria-label={isAdmin || isVolunteer ? 'Mở Dashboard' : 'Thông báo hệ thống'}
+            onClick={() => {
+              setOpenDropdown(null)
+              if (isAdmin) navigate('/admin')
+              if (isVolunteer) navigate('/volunteer/dashboard')
+            }}
           >
-            <i className="fa-solid fa-bell" aria-hidden="true" />
+            <i className={isAdmin || isVolunteer ? 'fa-solid fa-table-columns' : 'fa-solid fa-bell'} aria-hidden="true" />
           </button>
 
           {isLoggedIn ? (

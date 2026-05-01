@@ -60,9 +60,13 @@
 .nb-brand__logo {
   width: 36px;
   height: 36px;
-  object-fit: cover;
+  display: block;
+  object-fit: contain;
   border-radius: 0;
   box-shadow: none;
+  /* Reduce blur from subpixel layout/scaling in Chrome */
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
 }
 
 .nb-brand__label {

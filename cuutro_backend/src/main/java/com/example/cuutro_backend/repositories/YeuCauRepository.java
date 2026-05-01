@@ -45,8 +45,8 @@ public class YeuCauRepository {
                 insert into yeu_cau(
                     id, requester_user_id, created_by_user_id, title, description, severity,
                     contact_name, contact_phone, address_text, lat, lng, affected_people,
-                    vulnerable_json, is_sos
-                ) values (?, ?, ?, ?, ?, ?::severity_level, ?, ?, ?, ?, ?, ?, ?::jsonb, ?)
+                    vulnerable_json, is_sos, request_submitter_type
+                ) values (?, ?, ?, ?, ?, ?::severity_level, ?, ?, ?, ?, ?, ?, ?::jsonb, ?, ?)
                 """,
                 requestId,
                 requesterUserId,
@@ -61,9 +61,11 @@ public class YeuCauRepository {
                 request.lng(),
                 request.affectedPeople(),
                 vulnerableJson,
-                request.urgent()
+                request.urgent(),
+                normalizeSubmitterType(request.requestSubmitterType())
         );
 
+        replaceBeneficiaries(requestId, request.beneficiaries());
         for (CreateReliefRequestRequest.NeedPayload need : request.needs()) {
             jdbcTemplate.update("""
                     insert into yeu_cau_nhu_cau(id, yeu_cau_id, kind, ten_tu_do, unit, qty, amount, note)
@@ -145,6 +147,7 @@ public class YeuCauRepository {
             return 0;
         }
 
+        replaceBeneficiaries(requestId, request.beneficiaries());
         replaceNeeds(requestId, request.needs());
         insertRequesterEditAudit(requestId, requesterUserId, beforeJson, afterJson, currentStatus, "FULL");
         if (QUEUE_STATUSES.contains(currentStatus)) {
@@ -245,7 +248,7 @@ public class YeuCauRepository {
             row = jdbcTemplate.queryForMap("""
                     select id, status::text as status, title, description, severity::text as severity,
                            contact_name, contact_phone, address_text, created_at, updated_at, vulnerable_json,
-                           affected_people, lat, lng
+                           affected_people, lat, lng, request_submitter_type
                     from yeu_cau
                     where %s
                     """.formatted(conditionSql), args);
@@ -266,6 +269,23 @@ public class YeuCauRepository {
                 decimalText(rs.getBigDecimal("qty")),
                 decimalText(rs.getBigDecimal("amount")),
                 rs.getString("note")
+        ), (UUID) row.get("id"));
+
+        List<ReliefRequestResponse.BeneficiarySummary> beneficiaries = jdbcTemplate.query("""
+                select id, kind, name, phone, address_text, affected_people, relation, note, is_primary
+                from yeu_cau_beneficiary
+                where yeu_cau_id = ?
+                order by created_at asc, id asc
+                """, (rs, __) -> new ReliefRequestResponse.BeneficiarySummary(
+                rs.getObject("id", UUID.class),
+                safeText(rs.getString("kind")),
+                safeText(rs.getString("name")),
+                safeText(rs.getString("phone")),
+                safeText(rs.getString("address_text")),
+                (Integer) rs.getObject("affected_people"),
+                safeText(rs.getString("relation")),
+                safeText(rs.getString("note")),
+                rs.getObject("is_primary") == null ? false : rs.getBoolean("is_primary")
         ), (UUID) row.get("id"));
 
         JsonNode meta = parseJson(row.get("vulnerable_json"));
@@ -291,9 +311,9 @@ public class YeuCauRepository {
             docUrls = parseStringList(evidence.path("docNames"));
         }
         String senderType = meta.path("senderType").asText("");
-        String displayLevel = meta.path("displayLevel").asText("");
         String contactEmail = meta.path("contactEmail").asText("");
         String contactAddress = meta.path("contactAddress").asText("");
+        String contactRole = meta.path("contactRole").asText("");
         String contactNote = meta.path("contactNote").asText("");
         boolean otpVerified = meta.path("otpVerified").asBoolean(false);
         String locationNote = meta.path("locationNote").asText("");
@@ -316,11 +336,11 @@ public class YeuCauRepository {
                 safeText(row.get("description")),
                 safeText(row.get("severity")),
                 senderType,
-                displayLevel,
                 safeText(row.get("contact_name")),
                 safeText(row.get("contact_phone")),
                 contactEmail,
                 contactAddress,
+                contactRole,
                 contactNote,
                 safeText(row.get("address_text")),
                 decimalText(asBigDecimal(row.get("lat"))),
@@ -335,6 +355,7 @@ public class YeuCauRepository {
                 toOffsetDateTime(row.get("updated_at")),
                 campaignId,
                 resolveEditPermission(safeText(row.get("status")), campaignId != null),
+                beneficiaries,
                 needs,
                 new ReliefRequestResponse.EvidenceSummary(
                         imageUrls,
@@ -367,9 +388,9 @@ public class YeuCauRepository {
         try {
             ObjectNode root = objectMapper.createObjectNode();
             root.put("senderType", safe(request.senderType()));
-            root.put("displayLevel", safe(request.displayLevel()));
             root.put("contactEmail", safe(request.contactEmail()));
             root.put("contactAddress", safe(request.contactAddress()));
+            root.put("contactRole", safe(request.contactRole()));
             root.put("contactNote", safe(request.contactNote()));
             root.put("incidentType", safe(request.incidentType()));
             root.put("locationNote", safe(request.locationNote()));
@@ -568,6 +589,52 @@ public class YeuCauRepository {
                     need.note()
             );
         }
+    }
+
+    private void replaceBeneficiaries(UUID requestId, List<CreateReliefRequestRequest.BeneficiaryPayload> beneficiaries) {
+        jdbcTemplate.update("""
+                delete from yeu_cau_beneficiary
+                where yeu_cau_id = ?
+                """, requestId);
+
+        if (beneficiaries == null || beneficiaries.isEmpty()) {
+            return;
+        }
+
+        boolean hasPrimary = beneficiaries.stream().anyMatch(b -> Boolean.TRUE.equals(b.isPrimary()));
+        int idx = 0;
+        for (CreateReliefRequestRequest.BeneficiaryPayload b : beneficiaries) {
+            boolean isPrimary = Boolean.TRUE.equals(b.isPrimary()) || (!hasPrimary && idx == 0);
+            jdbcTemplate.update("""
+                    insert into yeu_cau_beneficiary(
+                      id, yeu_cau_id, kind, name, phone, address_text, affected_people, relation, note, is_primary
+                    ) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    UUID.randomUUID(),
+                    requestId,
+                    normalizeBeneficiaryKind(b.kind()),
+                    b.name(),
+                    b.phone(),
+                    b.addressText(),
+                    b.affectedPeople(),
+                    b.relation(),
+                    b.note(),
+                    isPrimary
+            );
+            idx++;
+        }
+    }
+
+    private String normalizeSubmitterType(String raw) {
+        String v = safeText(raw).trim().toUpperCase(Locale.ROOT);
+        if (v.isBlank()) return "SELF";
+        return v;
+    }
+
+    private String normalizeBeneficiaryKind(String raw) {
+        String v = safeText(raw).trim().toUpperCase(Locale.ROOT);
+        if (v.isBlank()) return "INDIVIDUAL";
+        return v;
     }
 
     private void insertRequesterEditAudit(

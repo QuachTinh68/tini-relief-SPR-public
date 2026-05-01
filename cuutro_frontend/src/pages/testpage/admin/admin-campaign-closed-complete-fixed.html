@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TiNi Relief - Quản lý chiến dịch đã kết thúc</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&family=Pacifico&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f5fbf7;
+      --card:#ffffff;
+      --line:#d7e9de;
+      --text:#132238;
+      --muted:#5e6f89;
+      --primary:#16a34a;
+      --primary-dark:#15803d;
+      --primary-soft:#e7f8ed;
+      --blue:#1f9fbe;
+      --blue-dark:#0f7d99;
+      --blue-soft:#e8f6fb;
+      --amber:#d97706;
+      --amber-soft:#fff3e3;
+      --red:#dc2626;
+      --red-soft:#feeeee;
+      --violet:#7c3aed;
+      --violet-soft:#f3edff;
+      --shadow:0 18px 40px rgba(22,163,74,.10);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:linear-gradient(180deg,#fbfefc 0%,var(--bg) 100%);font-family:Inter,system-ui,sans-serif;color:var(--text)}
+    button,input,select,textarea{font:inherit}
+    a{text-decoration:none;color:inherit}
+    .page{max-width:1580px;margin:0 auto;padding:22px 18px 42px}
+    .topbar{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px}
+    .eyebrow{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--primary);margin-bottom:8px}
+    .topbar h1{margin:0 0 8px;font-size:34px;line-height:1.08}
+    .actions{display:flex;gap:10px;flex-wrap:wrap}
+    .btn{border:0;border-radius:12px;padding:10px 14px;font-weight:800;cursor:pointer;transition:.18s ease;display:inline-flex;align-items:center;gap:8px}
+    .btn:hover{transform:translateY(-1px)}
+    .btn-primary{background:linear-gradient(90deg,var(--primary),var(--primary-dark));color:#fff}
+    .btn-light{background:#fff;border:1px solid var(--line);color:#334155}
+    .btn-blue{background:linear-gradient(90deg,var(--blue),var(--blue-dark));color:#fff}
+    .btn-amber{background:#fff;border:1px solid #efd39b;color:#9a6100}
+    .btn-red{background:#fff;border:1px solid #f0c5c5;color:#b42318}
+    .btn-sm{padding:8px 11px;border-radius:10px;font-size:12px}
+    .btn-xs{padding:6px 9px;border-radius:8px;font-size:11px}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+    .layout{display:block}
+    .panel{padding:16px}
+    .section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+    .section-head h2{margin:0 0 6px;font-size:22px}
+    .lead{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+    .toolbar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+    .search-wrap{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:0 12px}
+    .search-wrap input{border:0;background:transparent;padding:12px 0;outline:none}
+    .search-wrap:focus-within,input:focus,select:focus,textarea:focus{border-color:#9fd8b3;box-shadow:0 0 0 3px rgba(22,163,74,.12)}
+    select,input,textarea{
+      width:100%;border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px;color:#334155;outline:none
+    }
+    textarea{resize:vertical}
+    .badge{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800}
+    .badge.closed{background:var(--blue-soft);color:#1d4ed8}
+    .badge.archived{background:#eef2f7;color:#475569}
+    .badge.success{background:var(--primary-soft);color:#166534}
+    .badge.warning{background:var(--amber-soft);color:#a16207}
+    .badge.red{background:var(--red-soft);color:#b91c1c}
+    .badge.violet{background:var(--violet-soft);color:#6d28d9}
+    .sub{font-size:12px;color:var(--muted);line-height:1.55}
+    .row-between{display:flex;justify-content:space-between;gap:10px;align-items:center}
+    .mini-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .timeline-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .mini-card{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fbfefc}
+    .mini-card span{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+    .mini-card strong{font-size:16px}
+    .workspace{display:grid;gap:16px}
+    .hero{display:grid;grid-template-columns:1fr;gap:16px}
+    .hero-title{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:12px}
+    .hero-title h2{margin:0 0 6px;font-size:28px;line-height:1.15}
+    .meta-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .meta-chip{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;background:#fbfefc;border:1px solid var(--line);font-size:12px;color:#334155}
+    .meta-chip strong{font-size:12px}
+    .meta-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+    .meta-item{border:1px solid var(--line);border-radius:12px;background:#fbfefc;padding:10px 12px}
+    .meta-item span{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+    .meta-item strong{font-size:14px;word-break:break-word}
+    /* Compact meta grid in hero panel */
+    #heroPanel .meta-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+    #heroPanel .meta-item{padding:8px 10px;border-radius:12px}
+    #heroPanel .meta-item span{font-size:11px;margin-bottom:3px}
+    #heroPanel .meta-item strong{font-size:13px;line-height:1.25}
+    @media (max-width:1100px){
+      #heroPanel .meta-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    }
+    @media (max-width:780px){
+      .timeline-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      #heroPanel .meta-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
+    @media (max-width:520px){
+      .timeline-grid{grid-template-columns:1fr}
+    }
+    .meta-item.wide{grid-column:1/-1}
+    .split{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+    .action-list{display:grid;gap:8px;margin-top:10px}
+    .action-item{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fbfefc;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+    .action-item strong{display:block;font-size:13px}
+    .action-item small{display:block;color:var(--muted);line-height:1.45;margin-top:2px}
+    .priority{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;font-size:11px;font-weight:900;white-space:nowrap}
+    .priority.p0{background:var(--red-soft);color:#b91c1c}
+    .priority.p1{background:var(--amber-soft);color:#a16207}
+    .priority.p2{background:#eef2f7;color:#475569}
+    .summary-note{padding:12px 14px;border-radius:14px;background:#eef8f1;border:1px solid #d2e9d9;color:#24543a;line-height:1.6;font-size:13px}
+    .checklist{display:grid;gap:8px}
+    .check{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fbfefc}
+    .check.ok{border-color:#cce8d6;background:#f5fcf7}
+    .check.warn{border-color:#f1dfb7;background:#fffaf0}
+    .check.fail{border-color:#f6caca;background:#fff6f6}
+    .check span{font-size:13px}
+    .timeline{display:grid;gap:12px}
+    .timeline-item{position:relative;padding-left:18px}
+    .timeline-item::before{content:"";position:absolute;left:0;top:4px;bottom:-10px;width:2px;background:#dcebdc}
+    .timeline-item::after{content:"";position:absolute;left:-4px;top:3px;width:10px;height:10px;border-radius:50%;background:var(--primary)}
+    .timeline-item:last-child::before{display:none}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap}
+    .tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 12px;font-weight:800;color:#475569;cursor:pointer}
+    .tab.active{background:var(--primary-soft);color:#166534;border-color:#c8dbcf}
+    .tab-panel{display:none}
+    .tab-panel.active{display:block}
+    .tabbar-wrap{border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom:0;box-shadow:none}
+    .tabbar-wrap + .tab-panel{
+      margin-top:-16px;
+      border-top:0;
+      border-top-left-radius:0;
+      border-top-right-radius:0;
+    }
+    /* When the active tab-panel isn't the immediate sibling */
+    .tabbar-wrap ~ .tab-panel.active{
+      margin-top:-16px;
+      border-top:0;
+      border-top-left-radius:0;
+      border-top-right-radius:0;
+    }
+    .cards-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .info-card{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fbfefc}
+    .info-card span{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+    .info-card strong{font-size:16px}
+    .toolbar-inline{display:flex;gap:10px;flex-wrap:wrap}
+    .charts-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .chart-card{border:1px solid var(--line);border-radius:16px;padding:12px;background:#fbfefc}
+    .chart-title{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:8px}
+    .chart-title strong{font-size:13px}
+    .chart-title span{font-size:12px;color:var(--muted)}
+    .bar-legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .dot{width:10px;height:10px;border-radius:999px;display:inline-block}
+    .hbars{display:grid;gap:8px;margin-top:2px}
+    .hbar-row{display:grid;grid-template-columns:1fr 90px;gap:10px;align-items:center}
+    .hbar{height:10px;border-radius:999px;background:#e9f5ee;border:1px solid #cfe7d8;overflow:hidden}
+    .hbar > i{display:block;height:100%;background:linear-gradient(90deg,var(--primary),#22c55e)}
+    .donut-wrap{display:flex;gap:12px;align-items:center}
+    .donut{width:84px;height:84px;border-radius:50%;background:conic-gradient(var(--primary) 0 var(--p,0%), #f1dfb7 var(--p,0%) calc(var(--p,0%) + var(--q,0%)), #f6caca calc(var(--p,0%) + var(--q,0%)) 100%);position:relative}
+    .donut::after{content:"";position:absolute;inset:12px;background:#fbfefc;border-radius:50%;border:1px solid var(--line)}
+    .donut-center{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:12px;color:#0f172a;z-index:1}
+    .sparkline{width:100%;height:52px}
+    .progress{height:12px;border-radius:999px;border:1px solid var(--line);background:#fff;overflow:hidden}
+    .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--primary),#22c55e);width:0%}
+    .kpi-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+    .kpi{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff}
+    .kpi span{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+    .kpi strong{font-size:16px}
+    .big-numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
+    .big{border:1px solid var(--line);border-radius:18px;padding:14px;background:#fff}
+    .big span{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+    .big strong{display:block;font-size:22px;letter-spacing:-0.02em}
+    .big small{display:block;margin-top:6px;color:var(--muted);line-height:1.35}
+    .chart-wide{grid-column:1/-1}
+    .funnel{display:grid;gap:8px}
+    .f-step{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;display:flex;justify-content:space-between;gap:10px;align-items:center}
+    .f-step b{font-size:12px}
+    .stack{display:grid;gap:10px;margin-top:6px}
+    .stackbar{height:14px;border-radius:999px;overflow:hidden;border:1px solid var(--line);background:#fff}
+    .stackbar > i{display:block;height:100%;float:left}
+    .radar{width:100%;max-width:320px;aspect-ratio:1/1;margin:0 auto;display:block}
+    .gantt{display:grid;gap:8px}
+    .g-row{display:grid;grid-template-columns:120px 1fr 92px;gap:10px;align-items:center}
+    .g-track{height:12px;border-radius:999px;border:1px solid var(--line);background:#fff;position:relative;overflow:hidden}
+    .g-bar{position:absolute;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,var(--blue),var(--blue-dark))}
+    .heatmap{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+    .cell{border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff;min-height:46px}
+    .cell b{display:block;font-size:11px}
+    .cell span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+    .bench{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .bench .mini-card{background:#fff}
+    .dropzone{
+      border:2px dashed #b9d7c3;border-radius:18px;padding:18px;background:linear-gradient(180deg,#fbfffc,#f2fbf4);
+      text-align:center;transition:.18s ease;cursor:pointer
+    }
+    .dropzone.drag{border-color:var(--primary);background:linear-gradient(180deg,#f3fdf5,#eaf9ee)}
+    .dropzone h3{margin:0 0 8px}
+    .dropzone p{margin:0;color:var(--muted);font-size:13px;line-height:1.55}
+    .upload-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+    .asset-box{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}
+    .asset-box span{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+    .asset-box strong{font-size:15px}
+    .evidence-toolbar{display:grid;grid-template-columns:1fr 180px 180px 180px;gap:10px;margin-bottom:12px}
+    .evidence-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .evidence-card{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff}
+    .evidence-media{height:180px;background:linear-gradient(135deg,#d9eefb,#f8fafc);display:flex;align-items:center;justify-content:center;position:relative}
+    .evidence-media img,.evidence-media video{width:100%;height:100%;object-fit:cover}
+    .placeholder-emoji{font-size:48px;opacity:.65}
+    .video-chip{position:absolute;right:10px;top:10px;background:rgba(15,23,42,.78);color:#fff;padding:6px 8px;border-radius:999px;font-size:11px;font-weight:800}
+    .card-body{padding:12px}
+    .tag-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+    .tag{display:inline-flex;align-items:center;padding:6px 8px;border-radius:999px;font-size:11px;font-weight:800}
+    .tag.blue{background:var(--blue-soft);color:#0e7490}
+    .tag.green{background:var(--primary-soft);color:#166534}
+    .tag.amber{background:var(--amber-soft);color:#a16207}
+    .tag.violet{background:var(--violet-soft);color:#6d28d9}
+    .tag.red{background:var(--red-soft);color:#b91c1c}
+    .gallery-footer{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+    .gallery-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .report-layout{display:grid;grid-template-columns:360px minmax(0,1fr);gap:16px}
+    .toggle-list{display:grid;gap:10px}
+    .toggle{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px;background:#fbfefc}
+    .switch{position:relative;width:48px;height:28px;flex:0 0 48px}
+    .switch input{opacity:0;width:0;height:0}
+    .slider{position:absolute;cursor:pointer;inset:0;background:#d8e3db;border-radius:999px;transition:.2s}
+    .slider:before{content:"";position:absolute;height:22px;width:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 3px 8px rgba(0,0,0,.12)}
+    .switch input:checked + .slider{background:linear-gradient(90deg,var(--primary),#22c55e)}
+    .switch input:checked + .slider:before{transform:translateX(20px)}
+    .report-preview-shell{border:1px solid var(--line);border-radius:20px;padding:14px;background:#fbfefc}
+    .preview-actions{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+    .preview-stack{display:grid;gap:18px}
+    .pdf-page{width:210mm;min-height:297mm;margin:0 auto;background:#fff;box-shadow:0 18px 40px rgba(15,23,42,.16);position:relative;overflow:hidden}
+    .paper{
+      background:
+      radial-gradient(circle at 20px 20px, rgba(0,0,0,.03) 0 2px, transparent 2px),
+      radial-gradient(circle at 60px 60px, rgba(0,0,0,.02) 0 2px, transparent 2px),
+      repeating-radial-gradient(circle at 0 0, rgba(0,0,0,.025) 0 1px, transparent 1px 17px),
+      linear-gradient(180deg,#faf7f1 0%, #f4efe3 100%);
+    }
+    .page-padding{padding:26mm 18mm 18mm}
+    .brand-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}
+    .logo-mark{display:flex;align-items:center;gap:14px}
+    .logo-circle{
+      width:68px;height:68px;border-radius:50%;display:grid;place-items:center;
+      background:conic-gradient(#2bb3d4,#4cc96a,#2bb3d4);color:#fff;font-weight:800;font-size:12px;box-shadow:inset 0 0 0 8px #fff;
+    }
+    .brand-name{font-size:13px;line-height:1.4;color:#345;max-width:260px}
+    .date-line{font-size:18px;color:#444;text-align:right;font-weight:500}
+    .letter-recipient{margin:18px 0 16px;font-size:16px;line-height:1.7}
+    .letter-body{font-size:15px;line-height:1.78;color:#2f3c4f}
+    .letter-body p{margin:0 0 14px}
+    .highlight{color:#1386a0;font-weight:800}
+    .closing-block{margin-top:18px;display:grid;grid-template-columns:1fr 220px;gap:20px;align-items:end}
+    .slogan{font-weight:800;color:#11809a;margin-bottom:12px}
+    .sign-wrap{position:relative;min-height:140px}
+    .sig-script{font-family:Pacifico,cursive;font-size:42px;color:#7b7fb6;position:absolute;left:52px;top:52px;transform:rotate(-6deg)}
+    .contact-sign{margin-top:106px;font-size:14px;line-height:1.6}
+    .kids-illustration{
+      position:absolute;right:0;bottom:0;width:200px;height:170px;
+      background:
+      radial-gradient(circle at 35px 130px,#ffcc66 0 18px,transparent 19px),
+      radial-gradient(circle at 80px 124px,#ffcc66 0 16px,transparent 17px),
+      radial-gradient(circle at 128px 128px,#ffcc66 0 17px,transparent 18px),
+      radial-gradient(circle at 35px 104px,#e97777 0 10px,transparent 11px),
+      radial-gradient(circle at 80px 97px,#7ad6a9 0 10px,transparent 11px),
+      radial-gradient(circle at 128px 100px,#87a8ff 0 10px,transparent 11px),
+      radial-gradient(circle at 35px 78px,#2c2c2c 0 9px,transparent 10px),
+      radial-gradient(circle at 80px 71px,#2c2c2c 0 9px,transparent 10px),
+      radial-gradient(circle at 128px 74px,#2c2c2c 0 9px,transparent 10px),
+      linear-gradient(180deg,#cde6a8 0 56px,transparent 56px),
+      radial-gradient(circle at 168px 58px,#9ecb74 0 40px,transparent 41px),
+      linear-gradient(90deg,transparent 0 160px,#8c6a2d 160px 168px,transparent 168px),
+      linear-gradient(180deg,transparent 0 64px,#9ecb74 64px 74px,transparent 74px);
+      opacity:.9;
+    }
+    .hero-band{background:#1f9fbe;color:#fff;padding:12px 18mm 14px;display:grid;grid-template-columns:1.2fr .6fr .6fr;gap:20px;align-items:end}
+    .hero-band small{display:block;font-size:11px;font-weight:700;opacity:.9;margin-bottom:6px;text-transform:uppercase}
+    .hero-big{font-family:Playfair Display,serif;font-size:48px;line-height:1;font-weight:800}
+    .hero-stat{font-family:Playfair Display,serif;font-size:44px;line-height:1;font-weight:800}
+    .hero-band .unit{font-size:16px;font-weight:800}
+    .pill-row{padding:0 14mm;display:flex;gap:10px;flex-wrap:wrap;margin-top:4mm}
+    .year-pill{padding:7px 12px;border-radius:999px;background:#58a93c;color:#fff;font-weight:800;font-size:12px}
+    .hero-grid{padding:14mm 14mm 12mm;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 14px}
+    .case-card{text-align:center}
+    .case-avatar{
+      width:94px;height:94px;border-radius:50%;margin:0 auto 10px;
+      background:radial-gradient(circle at 50% 35%, #ffe3c2 0 18px, transparent 19px),radial-gradient(circle at 50% 62%, #d5f0ff 0 29px, transparent 30px),radial-gradient(circle at 50% 15%, #5c4a3f 0 16px, transparent 17px),linear-gradient(180deg,#f7f7f7,#ececec);
+      border:4px solid #fff;box-shadow:0 10px 18px rgba(15,23,42,.12)
+    }
+    .case-card h4{margin:0 0 4px;font-size:15px}
+    .case-card .area{font-size:12px;color:#5e6f89;margin-bottom:6px}
+    .case-card ul{margin:0 0 8px 16px;padding:0;text-align:left;font-size:11px;line-height:1.45;color:#425166}
+    .case-cost{font-size:12px;color:#1487a1;font-weight:800}
+    .case-cost strong{display:block;font-size:15px;color:#0f172a}
+    .green-footer-pill{position:absolute;left:14mm;bottom:10mm;padding:8px 14px;border-radius:999px;background:#5aa83f;color:#fff;font-weight:800;font-size:13px}
+    .org-footer{position:absolute;right:14mm;bottom:10mm;color:#3a87a1;font-size:12px;font-weight:800;text-align:right}
+    .accountability-page{padding:18mm 18mm 16mm;background:#fff}
+    .form-title{font-size:24px;font-weight:800;margin:0 0 8px}
+    .form-sub{font-size:13px;color:#5e6f89;line-height:1.6;margin-bottom:16px}
+    .form-section{margin-bottom:18px}
+    .form-section h3{margin:0 0 10px;font-size:16px;border-bottom:2px solid #d9e6dd;padding-bottom:8px}
+    .form-rows{display:grid;gap:10px}
+    .form-row{display:grid;grid-template-columns:190px 1fr;gap:10px;font-size:13px;line-height:1.55}
+    .form-key{font-weight:800;color:#334155}
+    .cert-box{margin-top:10px;padding-top:12px;border-top:1px dashed #d7e9de}
+    .evidence-page{padding:16mm;background:#fff}
+    .gallery-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .gallery-tile{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+    .gallery-tile .thumb{height:140px;background:linear-gradient(135deg,#d9eefb,#f8fafc);display:flex;align-items:center;justify-content:center}
+    .gallery-tile img,.gallery-tile video{width:100%;height:100%;object-fit:cover}
+    .gallery-tile .meta{padding:10px}
+    .ledger-page{padding:18mm 16mm 16mm;background:#fff}
+    .ledger-title{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:16px}
+    .ledger-title h3{margin:0;font-size:24px}
+    .stats-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+    .stats-chip{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fbfefc}
+    .stats-chip span{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+    .stats-chip strong{font-size:18px}
+    .ledger-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
+    .box{border:1px solid var(--line);border-radius:16px;padding:12px;background:#fff}
+    .box h4{margin:0 0 10px;font-size:15px}
+    .table-wrap{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+    .table-wrap table{width:100%;border-collapse:collapse;font-size:12.5px}
+    .table-wrap thead th{
+      text-align:left;
+      padding:10px 10px;
+      background:linear-gradient(180deg,#f6fbf7,#ffffff);
+      color:#334155;
+      font-weight:900;
+      border-bottom:1px solid var(--line);
+      letter-spacing:.02em;
+      white-space:nowrap;
+    }
+    .table-wrap tbody td{padding:10px 10px;border-bottom:1px solid #eef4ef;vertical-align:top;color:#0f172a}
+    .table-wrap tbody tr:nth-child(even) td{background:#fbfefc}
+    .table-wrap tbody tr:last-child td{border-bottom:0}
+    .table-wrap td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .table-wrap td.date{white-space:nowrap;color:#475569;font-weight:800}
+    .bar{height:10px;background:#edf4ef;border-radius:999px;overflow:hidden}
+    .bar span{display:block;height:100%;background:linear-gradient(90deg,var(--primary),#22c55e)}
+    .chart-row{display:grid;grid-template-columns:120px 1fr 80px;gap:10px;align-items:center;margin-bottom:10px;font-size:13px}
+    .list{display:grid;gap:8px}
+    .list-item{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fbfefc}
+    .list-item strong{display:block;margin-bottom:3px;font-size:13px}
+    .list-item small{color:#5e6f89;line-height:1.45}
+    .archive-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .field{display:grid;gap:6px}
+    .field label{font-size:12px;font-weight:800;color:#475569}
+
+    .archive-card{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fbfefc}
+    .archive-card h4{margin:0 0 10px;font-size:16px}
+    .empty{padding:28px;border:1px dashed var(--line);border-radius:16px;text-align:center;color:var(--muted);background:#fbfefc}
+    .muted{color:var(--muted)}
+    .note{padding:12px 14px;border-radius:14px;border:1px solid #f1dfb7;background:#fff9ee;color:#8a5a00;font-size:13px;line-height:1.55}
+    .hidden-file{display:none}
+    body.print-ledger .print-letter,
+    body.print-ledger .print-summary,
+    body.print-ledger .print-accountability {display:none}
+    body.print-summary-only .print-ledger,
+    body.print-summary-only .print-evidence-appendix {display:none}
+    body.print-evidence-only .print-letter,
+    body.print-evidence-only .print-summary,
+    body.print-evidence-only .print-accountability,
+    body.print-evidence-only .print-ledger {display:none}
+    @page{size:A4;margin:0}
+    @media print{
+      body{background:#fff}
+      .page{max-width:none;padding:0}
+      .topbar,.workspace .hidden-print,.tabbar-wrap,.tab-nav,.screen-note{display:none !important}
+      .layout{display:block}
+      .workspace,.tab-panel{display:block !important}
+      .pdf-page{width:210mm;min-height:297mm;box-shadow:none;margin:0 auto;page-break-after:always}
+      .pdf-page:last-child{page-break-after:auto}
+      .panel{border:0;box-shadow:none;padding:0;background:transparent}
+      .preview-stack{gap:0}
+    }
+    @media (max-width:1380px){
+      .hero,.report-layout{grid-template-columns:1fr}
+      .preview-col{order:2}
+    }
+    @media (max-width:920px){
+      .mini-grid,.cards-grid,.evidence-grid,.field-grid,.upload-actions,.evidence-toolbar,.archive-grid,.hero-grid,.stats-bar,.ledger-grid,.toolbar{grid-template-columns:1fr}
+      .page{padding:16px}
+      .pdf-page{width:100%;min-height:auto}
+      .hero-band{grid-template-columns:1fr}
+      .closing-block{grid-template-columns:1fr}
+      .form-row{grid-template-columns:1fr}
+      .gallery-board{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">Campaign Close-out Manager</div>
+        <h1>Quản lý chiến dịch đã kết thúc</h1>
+      </div>
+      <div class="actions">
+        <button class="btn btn-amber" id="btnCreateReport">Tạo báo cáo tổng kết</button>
+        <button class="btn btn-primary" id="btnArchiveCampaign">Chuyển lưu trữ</button>
+      </div>
+    </header>
+
+    <section class="layout">
+        <div class="workspace">
+          <section id="heroPanel"></section>
+
+          <div class="panel tabbar-wrap">
+            <div class="section-head">
+            </div>
+            <div class="tabs tab-nav" id="tabs"></div>
+            <div id="workspaceSummary"></div>
+          </div>
+
+          <section class="panel tab-panel active" id="tab-evidence"></section>
+          <section class="panel tab-panel" id="tab-report"></section>
+        </div>
+    </section>
+  </div>
+
+  <script type="text/javascript">
+(() => {
+    const CAMPAIGNS = [
+      {
+        id:"cl-103",
+        code:"CD-2303",
+        name:"Cứu trợ Hải Lăng sau lũ 2025",
+        area:"Quảng Trị",
+        district:"Hải Lăng",
+        categoryLabel:"Thiên tai • Cứu trợ khẩn cấp",
+        status:"CLOSED",
+        reportStatus:"draft",
+        publicPack:false,
+        linkedRequestCode:"YC-2026-101",
+        fundraisingStartAt:"2025-11-20",
+        fundraisingEndAt:"2025-12-03",
+        openedAt:"2025-11-20 09:10",
+        closedAt:"2025-12-03 18:30",
+        archivedAt:null,
+        lastActivityAt:"2025-12-07 21:15",
+        owner:{ name:"Trần Dương Quách Tĩnh", role:"Quản trị hệ thống" },
+        team:[
+          { name:"Nguyễn Minh Khoa", role:"Điều phối hiện trường" },
+          { name:"Lê Thanh An", role:"Kho & tiếp nhận" },
+          { name:"Phạm Nhật Vy", role:"Tài chính/đối soát" }
+        ],
+        operationPoints:{
+          staging:[
+            { name:"Kho trung chuyển Hải Lăng", address:"QL1A, Hải Lăng, Quảng Trị", manager:"Lê Thanh An" }
+          ],
+          relief:[
+            { name:"Điểm cấp phát Hải Trường", address:"Xã Hải Trường, Hải Lăng", manager:"Nguyễn Minh Khoa" },
+            { name:"Điểm sơ tán ven đê", address:"Cụm ven đê, Hải Lăng", manager:"Nguyễn Minh Khoa" }
+          ]
+        },
+        donorCount:122,
+        contributionCount:166,
+        evidenceCount:4,
+        imageCount:3,
+        videoCount:1,
+        evidenceReady:false,
+        target:194000000,
+        verified:191000000,
+        used:176500000,
+        remaining:14500000,
+        borrowedAssets:1,
+        returnedAssets:0,
+        finance:{
+          pledgedCash:197000000,
+          verifiedCash:191000000,
+          pendingCash:6000000,
+          disbursementCount:23,
+          bank:{
+            matchedRows:158,
+            unmatchedRows:3,
+            diffAmount:1500000,
+            lastSyncAt:"2025-12-07 20:45"
+          },
+          byWeek:[
+            { label:"Tuần 1 (20–26/11)", amount:65000000 },
+            { label:"Tuần 2 (27/11–03/12)", amount:126000000 }
+          ],
+          byDay:[
+            { d:"20/11", a:5000000 },{ d:"21/11", a:4500000 },{ d:"22/11", a:7200000 },{ d:"23/11", a:5100000 },
+            { d:"24/11", a:6400000 },{ d:"25/11", a:8800000 },{ d:"26/11", a:10400000 },{ d:"27/11", a:12000000 },
+            { d:"28/11", a:40500000 },{ d:"29/11", a:18500000 },{ d:"30/11", a:9100000 },{ d:"01/12", a:7800000 },
+            { d:"02/12", a:11200000 },{ d:"03/12", a:9500000 }
+          ],
+          topSources:[
+            { name:"Song Xanh", amount:32000000 },
+            { name:"Blue Logistics", amount:6500000 },
+            { name:"Ngọc Lan", amount:12000000 }
+          ]
+        },
+        funnel:{
+          reached:820000,
+          viewed:76000,
+          donated:166
+        },
+        resourceMix:{
+          cash:191000000,
+          itemsValue:63500000,
+          humanHours:420
+        },
+        radar:{
+          labels:["Tài chính","Thực phẩm","Y tế","Giáo dục","Tốc độ phản hồi"],
+          values:[92,78,64,52,81]
+        },
+        transparency:{
+          receiptsUploaded:18,
+          evidenceUploaded:22,
+          publicEvidence:0
+        },
+        disbursementGantt:{
+          totalDays:14,
+          stages:[
+            { name:"Nhận tiền", start:0, end:3, evidence:3 },
+            { name:"Mua hàng", start:2, end:7, evidence:6 },
+            { name:"Vận chuyển", start:6, end:10, evidence:5 },
+            { name:"Phát tận tay", start:9, end:14, evidence:8 }
+          ]
+        },
+        impact:{
+          households:380,
+          people:1320,
+          avgSupportPerHousehold:520000,
+          donorAvg:1150000,
+          donorImpactText:"Mỗi 500k giúp 1 gia đình đủ lương thực ~2 tuần (ước tính)."
+        },
+        volunteer:{
+          count:9,
+          hours:420,
+          distanceKm:860
+        },
+        heatmap:[
+          { name:"Hải Trường", value:120 },
+          { name:"Hải Thành", value:85 },
+          { name:"Hải Phong", value:64 },
+          { name:"Hải Sơn", value:52 },
+          { name:"Hải Thượng", value:40 },
+          { name:"Hải Chánh", value:34 },
+          { name:"Hải Thiện", value:26 },
+          { name:"Hải Hòa", value:22 },
+          { name:"Hải Ba", value:18 },
+          { name:"Hải Dương", value:16 },
+          { name:"Hải Quy", value:12 },
+          { name:"Hải An", value:9 }
+        ],
+        needs:[
+          { kind:"CASH", label:"Vận chuyển & nhiên liệu", requiredAmount:50000000, pledgedAmount:48500000, receivedAmount:47000000 },
+          { kind:"ITEM", label:"Gạo tẻ", unit:"kg", requiredQty:1200, pledgedQty:1050, receivedQty:950 },
+          { kind:"ITEM", label:"Nước sạch đóng chai", unit:"thùng", requiredQty:150, pledgedQty:130, receivedQty:120 },
+          { kind:"ITEM", label:"Chăn mền", unit:"bộ", requiredQty:100, pledgedQty:92, receivedQty:80 }
+        ],
+        assets:[
+          { name:"Xuồng cứu trợ", owner:"Thiện Tâm", qty:1, status:"PENDING_RETURN", dueAt:"2025-12-05", evidenceCount:0, note:"Chưa đủ biên bản bàn giao hoàn trả" }
+        ],
+        pendingIssues:2,
+        summary:"Đã dừng vận hành nhưng chưa đủ điều kiện công khai do còn 1 xuồng mượn chưa trả và bằng chứng bàn giao cuối còn thiếu.",
+        checklist:[
+          {label:"Chốt sao kê & đối soát ủng hộ", state:"ok"},
+          {label:"Khóa phát sinh đóng góp mới", state:"ok"},
+          {label:"Chốt tồn kho sau chiến dịch", state:"warn"},
+          {label:"Hoàn trả tài sản mượn", state:"warn"},
+          {label:"Đủ bằng chứng ảnh/video", state:"fail"},
+          {label:"Duyệt báo cáo tổng kết", state:"fail"}
+        ],
+        timeline:[
+          {time:"20/11", event:"Mở gây quỹ", ref:"opened_at"},
+          {time:"03/12", event:"Đóng gây quỹ", ref:"fundraising_end_at"},
+          {time:"03/12", event:"Kết thúc chiến dịch", ref:"closed_at"},
+          {time:"05/12", event:"Chốt kho tạm (phát hiện lệch 1 lô áo ấm)", ref:"inventory_check"},
+          {time:"06/12", event:"Nhắc hoàn trả tài sản mượn (xuồng)", ref:"asset_return"},
+          {time:"07/12", event:"Tạo draft báo cáo tổng kết v1", ref:"report_draft"}
+        ],
+        report:{
+          recipient:"Ban điều phối địa phương và nhà tài trợ",
+          date:"Tp Hồ Chí Minh, ngày 07 tháng 12 năm 2025",
+          signerName:"Trần Dương Quách Tĩnh",
+          signerRole:"Quản trị hệ thống",
+          intro:"Báo cáo này được lập để chuẩn bị công khai sau khi hoàn tất các đầu việc tồn đọng về bằng chứng và hoàn trả tài sản mượn của chiến dịch Hải Lăng.",
+          periods:["Đợt 1 • Kêu gọi: 65.000.000 vnd","Đợt 2 • Cao điểm hỗ trợ: 93.000.000 vnd","Đợt 3 • Quyết toán: 33.000.000 vnd"],
+          cases:[
+            {name:"Điểm sơ tán Hải Trường", area:"Quảng Trị", note1:"Cấp nước uống & áo ấm", note2:"Hỗ trợ khẩn cấp 2 ngày", value:22400000},
+            {name:"Cụm dân cư ven đê", area:"Quảng Trị", note1:"Điều phối 2 chuyến ghe", note2:"Ưu tiên hộ người già", value:19100000},
+            {name:"Trường mầm non xã", area:"Quảng Trị", note1:"Bộ vệ sinh & gạo", note2:"Theo dõi sau cấp phát", value:16800000},
+            {name:"Tổ phản ứng xã", area:"Quảng Trị", note1:"Vật tư hậu cần", note2:"Đèn pin, pin, dây thừng", value:13200000}
+          ]
+        },
+        donations:[
+          {date:"28/11/2025", donor:"Song Xanh", anonymous:false, kind:"Tiền mặt", detail:"Ủng hộ quỹ vận chuyển", value:32000000, status:"CONFIRMED"},
+          {date:"28/11/2025", donor:"Ẩn danh", anonymous:true, kind:"Tiền mặt", detail:"Ủng hộ khẩn cấp", value:8000000, status:"CONFIRMED"},
+          {date:"29/11/2025", donor:"Ngọc Lan", anonymous:false, kind:"Tiền mặt", detail:"Ủng hộ mua áo ấm cho trẻ em", value:12000000, status:"CONFIRMED"},
+          {date:"29/11/2025", donor:"Tập thể lớp 12A3", anonymous:false, kind:"Tiền mặt", detail:"Gây quỹ nội bộ hỗ trợ Hải Lăng", value:4500000, status:"CONFIRMED"},
+          {date:"30/11/2025", donor:"Blue Logistics", anonymous:false, kind:"Tiền mặt", detail:"Hỗ trợ phí điều phối & nhiên liệu", value:6500000, status:"CONFIRMED"},
+          {date:"01/12/2025", donor:"Ẩn danh", anonymous:true, kind:"Tiền mặt", detail:"Ủng hộ bổ sung cho điểm sơ tán", value:3000000, status:"CONFIRMED"},
+          {date:"02/12/2025", donor:"Thiện Tâm", anonymous:false, kind:"Tiền mặt", detail:"Hỗ trợ chi phí đóng gói & vận chuyển", value:2200000, status:"CONFIRMED"},
+          {date:"29/11/2025", donor:"Thanh Bình", anonymous:false, kind:"Hiện vật", detail:"Gạo tẻ", value:950, unit:"kg", status:"CONFIRMED"},
+          {date:"29/11/2025", donor:"Song Xanh", anonymous:false, kind:"Hiện vật", detail:"Nước sạch đóng chai", value:120, unit:"thùng", status:"CONFIRMED"},
+          {date:"30/11/2025", donor:"Bếp 0 Đồng", anonymous:false, kind:"Hiện vật", detail:"Suất ăn nóng", value:600, unit:"suất", status:"CONFIRMED"},
+          {date:"30/11/2025", donor:"Cửa hàng Minh An", anonymous:false, kind:"Hiện vật", detail:"Chăn mền", value:80, unit:"bộ", status:"CONFIRMED"},
+          {date:"01/12/2025", donor:"Nhà thuốc Tâm Đức", anonymous:false, kind:"Hiện vật", detail:"Thuốc cảm sốt & vật tư y tế", value:45, unit:"thùng", status:"CONFIRMED"},
+          {date:"02/12/2025", donor:"Hội phụ nữ xã", anonymous:false, kind:"Hiện vật", detail:"Quần áo ấm", value:160, unit:"bộ", status:"CONFIRMED"},
+          {date:"02/12/2025", donor:"Tổ thiện nguyện", anonymous:false, kind:"Hiện vật", detail:"Bộ vệ sinh gia đình", value:90, unit:"bộ", status:"CONFIRMED"},
+          {date:"03/12/2025", donor:"Nhóm bạn HN", anonymous:false, kind:"Hiện vật", detail:"Đèn pin + pin", value:220, unit:"bộ", status:"CONFIRMED"},
+          {date:"03/12/2025", donor:"Ẩn danh", anonymous:true, kind:"Hiện vật", detail:"Áo phao", value:25, unit:"chiếc", status:"CONFIRMED"},
+          {date:"30/11/2025", donor:"Thiện Tâm", anonymous:false, kind:"Tài sản mượn", detail:"Xuồng cứu trợ", value:1, unit:"chiếc", status:"CONFIRMED"}
+        ],
+        operations:{
+          activitiesCompleted:3,
+          fieldReportsApproved:3,
+          stagingPoints:1,
+          reliefPoints:2,
+          auditLogs:17,
+          publicShareLinks:0,
+          attachments:18,
+          volunteers:9
+        }
+      },
+      {
+        id:"cl-088",
+        code:"CD-2211",
+        name:"Cứu trợ miền Trung bão Yagi 2024",
+        area:"Quảng Nam",
+        district:"Duy Xuyên",
+        categoryLabel:"Thiên tai • Cứu trợ khẩn cấp",
+        status:"ARCHIVED",
+        reportStatus:"published",
+        publicPack:true,
+        linkedRequestCode:"YC-2024-044",
+        fundraisingStartAt:"2024-10-03",
+        fundraisingEndAt:"2024-10-18",
+        openedAt:"2024-10-03 10:05",
+        closedAt:"2024-10-18 19:00",
+        archivedAt:"2024-11-02 09:30",
+        lastActivityAt:"2024-11-02 09:30",
+        owner:{ name:"Lê Thanh An", role:"Kho & tiếp nhận" },
+        team:[{ name:"Nguyễn Minh Khoa", role:"Điều phối hiện trường" }],
+        operationPoints:{ staging:[{ name:"Kho Duy Xuyên", address:"Duy Xuyên, Quảng Nam", manager:"Lê Thanh An" }], relief:[{ name:"Điểm cấp phát Duy Phú", address:"Duy Phú, Duy Xuyên", manager:"Nguyễn Minh Khoa" }] },
+        donorCount:98,
+        contributionCount:131,
+        target:160000000,
+        verified:155000000,
+        borrowedAssets:0,
+        returnedAssets:0,
+        pendingIssues:0,
+        finance:{ pledgedCash:162000000, verifiedCash:155000000, pendingCash:0, disbursementCount:19, bank:{ matchedRows:141, unmatchedRows:0, diffAmount:0, lastSyncAt:"2024-11-01 17:20" }, byDay:[{d:"03/10",a:8000000},{d:"04/10",a:6000000},{d:"05/10",a:5200000},{d:"06/10",a:9100000},{d:"07/10",a:14000000},{d:"08/10",a:17500000},{d:"09/10",a:11500000},{d:"10/10",a:8200000},{d:"11/10",a:9000000},{d:"12/10",a:7600000},{d:"13/10",a:6200000},{d:"14/10",a:5400000},{d:"15/10",a:4900000},{d:"16/10",a:4700000},{d:"17/10",a:3800000},{d:"18/10",a:3100000}] },
+        funnel:{ reached:610000, viewed:54000, donated:131 },
+        resourceMix:{ cash:155000000, itemsValue:42000000, humanHours:360 },
+        radar:{ labels:["Tài chính","Thực phẩm","Y tế","Giáo dục","Tốc độ phản hồi"], values:[88,74,61,48,76] },
+        transparency:{ receiptsUploaded:22, evidenceUploaded:28, publicEvidence:12 },
+        disbursementGantt:{ totalDays:16, stages:[{name:"Nhận tiền",start:0,end:3,evidence:5},{name:"Mua hàng",start:2,end:8,evidence:8},{name:"Vận chuyển",start:7,end:12,evidence:6},{name:"Phát tận tay",start:10,end:16,evidence:9}] },
+        impact:{ households:310, people:1090, avgSupportPerHousehold:500000, donorAvg:1180000, donorImpactText:"Mỗi 500k giúp 1 gia đình nhận gói thiết yếu ~2 tuần (ước tính)." },
+        volunteer:{ count:7, hours:360, distanceKm:740 },
+        heatmap:[{name:"Duy Phú",value:110},{name:"Duy Hòa",value:70},{name:"Duy Trinh",value:55},{name:"Duy Thành",value:42},{name:"Duy Vinh",value:33},{name:"Duy Sơn",value:26}],
+        report:{ recipient:"Địa phương & nhà tài trợ", date:"Quảng Nam, 02/11/2024", signerName:"Lê Thanh An", signerRole:"Điều phối", intro:"Báo cáo tổng kết chiến dịch Yagi 2024.", periods:[], cases:[] },
+        donations:[],
+        operations:{ activitiesCompleted:4, fieldReportsApproved:4, stagingPoints:1, reliefPoints:1, auditLogs:24, publicShareLinks:3, attachments:26, volunteers:7 }
+      }
+    ];
+
+    const tabs = [
+      { id:'evidence', label:'Ảnh / video bằng chứng' },
+      { id:'report', label:'Xuất báo cáo & preview PDF' }
+    ];
+
+    const STORAGE_KEY = 'tini_closed_campaign_evidence_v2';
+    let currentCampaignId = CAMPAIGNS[0].id;
+    let currentTab = 'evidence';
+
+    const $ = (id)=>document.getElementById(id);
+    const currency = (n)=> new Intl.NumberFormat('vi-VN').format(Number(n || 0));
+    const money = (n)=> new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND',maximumFractionDigits:0}).format(Number(n || 0));
+    const esc = (s)=>String(s ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+
+    function percentile(a,b){ a=Number(a||0); b=Number(b||0); return b>0 ? Math.round((a/b)*100) : 0; }
+
+    function sparklineSvg(points){
+      const arr = (Array.isArray(points) ? points : []).map(p => Number(p || 0));
+      const w = 300, h = 52, pad = 4;
+      const max = Math.max(1, ...arr);
+      const min = Math.min(0, ...arr);
+      const xStep = arr.length > 1 ? (w - pad*2) / (arr.length - 1) : 0;
+      const y = (v)=> {
+        const t = (v - min) / (max - min || 1);
+        return (h - pad) - t * (h - pad*2);
+      };
+      const d = arr.map((v,i)=> `${i===0?'M':'L'} ${(pad + i*xStep).toFixed(2)} ${y(v).toFixed(2)}`).join(' ');
+      return `
+        <svg class="sparkline" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
+          <path d="${d}" fill="none" stroke="rgba(22,163,74,.95)" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="${d} L ${w-pad} ${h-pad} L ${pad} ${h-pad} Z" fill="rgba(22,163,74,.10)"/>
+        </svg>
+      `;
+    }
+
+    function hBarsHtml(rows){
+      const list = Array.isArray(rows) ? rows : [];
+      const max = Math.max(1, ...list.map(r => Number(r.amount || 0)));
+      return `
+        <div class="hbars">
+          ${list.map(r => {
+            const pct = Math.max(0, Math.min(100, Math.round((Number(r.amount || 0) / max) * 100)));
+            return `
+              <div class="hbar-row">
+                <div>
+                  <div style="font-weight:800;font-size:12px">${esc(r.name)}</div>
+                  <div class="hbar" title="${money(r.amount || 0)}"><i style="width:${pct}%"></i></div>
+                </div>
+                <div style="text-align:right;font-weight:900;font-size:12px;color:#0f172a">${money(r.amount || 0)}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function areaChartSvg(points){
+      const arr = (Array.isArray(points) ? points : []).map(p => ({ x: p.d, y: Number(p.a || 0) }));
+      const w=560,h=170,pad=16;
+      const max = Math.max(1, ...arr.map(p=>p.y));
+      const xStep = arr.length>1 ? (w-pad*2)/(arr.length-1) : 0;
+      const X = (i)=> pad + i*xStep;
+      const Y = (v)=> (h-pad) - (v/max) * (h-pad*2);
+      const d = arr.map((p,i)=> `${i===0?'M':'L'} ${X(i).toFixed(1)} ${Y(p.y).toFixed(1)}`).join(' ');
+      const area = `${d} L ${(w-pad).toFixed(1)} ${(h-pad).toFixed(1)} L ${pad} ${(h-pad).toFixed(1)} Z`;
+      return `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:170px" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="gArea" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stop-color="rgba(22,163,74,.35)"/>
+              <stop offset="1" stop-color="rgba(22,163,74,.04)"/>
+            </linearGradient>
+          </defs>
+          <path d="${area}" fill="url(#gArea)"/>
+          <path d="${d}" fill="none" stroke="rgba(22,163,74,.95)" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    function radarSvg(labels, values){
+      const labs = Array.isArray(labels) ? labels : [];
+      const vals = Array.isArray(values) ? values.map(v=>Math.max(0,Math.min(100,Number(v||0)))) : [];
+      const n = Math.max(3, labs.length || 5);
+      const w=320,h=320,cx=w/2,cy=h/2,r=118;
+      const ang = (i)=> (-Math.PI/2) + (i*(2*Math.PI/n));
+      const pt = (i, rr)=> [cx + Math.cos(ang(i))*rr, cy + Math.sin(ang(i))*rr];
+      const grid = [20,40,60,80,100].map(p=>{
+        const rr = (p/100)*r;
+        const poly = Array.from({length:n},(_,i)=>pt(i,rr).map(x=>x.toFixed(1)).join(',')).join(' ');
+        return `<polygon points="${poly}" fill="none" stroke="rgba(94,111,137,.25)" />`;
+      }).join('');
+      const spokes = Array.from({length:n},(_,i)=>{
+        const [x,y]=pt(i,r);
+        return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(94,111,137,.22)"/>`;
+      }).join('');
+      const poly = Array.from({length:n},(_,i)=>{
+        const v = vals[i] ?? 0;
+        const rr = (v/100)*r;
+        return pt(i,rr).map(x=>x.toFixed(1)).join(',');
+      }).join(' ');
+      const labelEls = Array.from({length:n},(_,i)=>{
+        const [x,y]=pt(i,r+22);
+        const t = esc(labs[i] ?? `Mục ${i+1}`);
+        return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="11" fill="rgba(19,34,56,.85)">${t}</text>`;
+      }).join('');
+      return `
+        <svg class="radar" viewBox="0 0 ${w} ${h}" aria-hidden="true">
+          ${grid}
+          ${spokes}
+          <polygon points="${poly}" fill="rgba(31,159,190,.18)" stroke="rgba(31,159,190,.95)" stroke-width="2"/>
+          ${labelEls}
+        </svg>
+      `;
+    }
+
+    function stackedBarHtml(mix){
+      const cash = Number(mix.cash || 0);
+      const items = Number(mix.itemsValue || 0);
+      const human = Number(mix.humanHours || 0);
+      const humanValue = human * 120000; // giả lập quy đổi 120k/giờ
+      const total = Math.max(1, cash + items + humanValue);
+      const pc = Math.round((cash/total)*100);
+      const pi = Math.round((items/total)*100);
+      const ph = Math.max(0, 100 - pc - pi);
+      return `
+        <div class="stack">
+          <div class="stackbar" title="Cash/Items/Human">
+            <i style="width:${pc}%;background:linear-gradient(90deg,var(--primary),#22c55e)"></i>
+            <i style="width:${pi}%;background:linear-gradient(90deg,#a78bfa,#7c3aed)"></i>
+            <i style="width:${ph}%;background:linear-gradient(90deg,#f59e0b,#d97706)"></i>
+          </div>
+          <div class="sub">
+            Cash <strong>${pc}%</strong> • Items <strong>${pi}%</strong> • Nhân lực <strong>${ph}%</strong>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportInfographic(){
+      const c = getCampaign();
+      const node = document.getElementById('infographic');
+      if(!node){ toast('Chưa có infographic để xuất.'); return; }
+      const win = window.open('', '_blank', 'noopener,noreferrer');
+      const css = document.querySelector('style')?.innerHTML || '';
+      const autoPrintScript = '<scr' + 'ipt>setTimeout(()=>window.print(), 200);</scr' + 'ipt>';
+      win.document.write(
+        `<html><head><meta charset="utf-8"><title>Infographic ${esc(c.code)}</title><style>${css}</style></head>` +
+        `<body style="background:#fff;padding:18px">` +
+        `<div class="page" style="max-width:980px;padding:0">${node.outerHTML}</div>` +
+        autoPrintScript +
+        `</body></html>`
+      );
+      win.document.close();
+    }
+
+    function evidenceStore(){
+      try{
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      }catch(e){
+        return {};
+      }
+    }
+
+    function saveEvidenceStore(data){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function defaultEvidenceData(){
+      return {
+        'cl-103': [
+          {id:'ev301',name:'hientruong-1.jpg',type:'image',category:'Hiện trường',public:false,report:true,featured:true,note:'Ảnh hiện trường sau lũ',url:'',placeholder:'🌊'}
+        ]
+      };
+    }
+
+    function ensureEvidence(){
+      const store = evidenceStore();
+      if(Object.keys(store).length === 0){
+        saveEvidenceStore(defaultEvidenceData());
+      }
+    }
+
+    function getCampaign(){
+      return CAMPAIGNS.find(c => c.id === currentCampaignId) || CAMPAIGNS[0];
+    }
+
+    function getEvidence(campaignId=currentCampaignId){
+      const store = evidenceStore();
+      return store[campaignId] || [];
+    }
+
+    function setEvidence(campaignId, list){
+      const store = evidenceStore();
+      store[campaignId] = list;
+      saveEvidenceStore(store);
+      renderAll();
+    }
+
+    function statusBadge(status){
+      return status === 'ARCHIVED'
+        ? `<span class="badge archived">Đã lưu trữ</span>`
+        : `<span class="badge closed">Đã kết thúc</span>`;
+    }
+
+    function reportBadge(status){
+      return status === 'published'
+        ? `<span class="badge success">Đã công khai</span>`
+        : `<span class="badge warning">Báo cáo còn nháp</span>`;
+    }
+
+    function renderHero(){
+      const c = getCampaign();
+      const evidence = getEvidence();
+      const reportReady = c.checklist.every(i => i.state === 'ok') && evidence.length >= 6;
+      const outstandingAssets = Math.max(0, (c.borrowedAssets - c.returnedAssets));
+      const publicEvidence = evidence.filter(ev => ev.public).length;
+      const pdfEvidence = evidence.filter(ev => ev.report).length;
+      const featuredEvidence = evidence.find(ev => ev.featured);
+      const reconciliation = c.verified > 0 ? Math.round((c.used / c.verified) * 100) : 0;
+      const finance = c.finance || {};
+      const bank = (finance.bank || {});
+      const bankTotal = (Number(bank.matchedRows || 0) + Number(bank.unmatchedRows || 0)) || 1;
+      const bankMatchPct = Math.round((Number(bank.matchedRows || 0) / bankTotal) * 100);
+      const bankUnmatchPct = Math.round((Number(bank.unmatchedRows || 0) / bankTotal) * 100);
+      const needs = Array.isArray(c.needs) ? c.needs : [];
+      const assets = Array.isArray(c.assets) ? c.assets : [];
+      const outstandingAssetCount = assets.filter(a => a.status !== 'RETURNED').reduce((s,a)=>s + (a.qty || 0), 0);
+
+      const needProgress = (n) => {
+        if(n.kind === 'CASH'){
+          const required = Number(n.requiredAmount || 0);
+          const received = Number(n.receivedAmount || 0);
+          const pct = required > 0 ? Math.round((received / required) * 100) : 0;
+          return { required, received, pct, remain: Math.max(0, required - received) };
+        }
+        const required = Number(n.requiredQty || 0);
+        const received = Number(n.receivedQty || 0);
+        const pct = required > 0 ? Math.round((received / required) * 100) : 0;
+        return { required, received, pct, remain: Math.max(0, required - received) };
+      };
+
+      const parseLocalDate = (s) => {
+        if(!s) return null;
+        const str = String(s).trim();
+        // supports: YYYY-MM-DD or YYYY-MM-DD HH:MM
+        const m = str.match(/^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{2}):(\d{2}))?$/);
+        if(!m) return null;
+        const y = Number(m[1]), mo = Number(m[2]) - 1, d = Number(m[3]);
+        const hh = Number(m[4] || 0), mm = Number(m[5] || 0);
+        return new Date(y, mo, d, hh, mm, 0, 0);
+      };
+      const daysBetween = (a, b) => {
+        const da = parseLocalDate(a);
+        const db = parseLocalDate(b);
+        if(!da || !db) return null;
+        const ms = db.getTime() - da.getTime();
+        if(!Number.isFinite(ms)) return null;
+        return Math.max(0, Math.ceil(ms / 86400000));
+      };
+      const durationDays = daysBetween(c.openedAt, c.closedAt);
+
+      const needAgg = needs.reduce((acc, n) => {
+        const p = needProgress(n);
+        const w = Number(p.required || 0);
+        acc.required += w;
+        acc.received += Number(p.received || 0);
+        return acc;
+      }, { required:0, received:0 });
+      const needsPct = needAgg.required > 0 ? Math.round((needAgg.received / needAgg.required) * 100) : 0;
+      const needsRemainPct = Math.max(0, 100 - needsPct);
+
+      const needsByKind = needs.reduce((acc, n) => {
+        const kind = String(n.kind || 'OTHER');
+        const p = needProgress(n);
+        if(!acc[kind]) acc[kind] = { required:0, received:0 };
+        acc[kind].required += Number(p.required || 0);
+        acc[kind].received += Number(p.received || 0);
+        return acc;
+      }, {});
+      const kindLabel = (k) => k === 'CASH' ? 'Tiền mặt' : (k === 'ITEM' ? 'Hiện vật' : (k === 'ASSET' ? 'Tài sản' : k));
+      const kindPct = (k) => {
+        const x = needsByKind[k];
+        if(!x || !x.required) return 0;
+        return Math.max(0, Math.min(100, Math.round((x.received / x.required) * 100)));
+      };
+
+      const nextActions = [];
+      if(outstandingAssets > 0) nextActions.push({ p:'p0', title:'Hoàn trả tài sản mượn', desc:`Còn ${outstandingAssets} tài sản chưa hoàn tất biên bản/đối soát.` });
+      if(pdfEvidence < 6) nextActions.push({ p:'p1', title:'Bổ sung bằng chứng cho PDF', desc:`Đang chọn ${pdfEvidence} tệp. Nên đủ ≥ 6 (tiếp nhận, hiện trường, bàn giao, kết quả).` });
+      if(publicEvidence < 4) nextActions.push({ p:'p2', title:'Rà soát tệp công khai', desc:`Hiện có ${publicEvidence} tệp công khai. Chỉ công khai dữ liệu an toàn.` });
+      if(c.reportStatus !== 'published') nextActions.push({ p:'p1', title:'Chốt & duyệt báo cáo', desc:'Chốt số liệu, rà soát nội dung, trình duyệt trước khi công khai.' });
+      if(c.pendingIssues > 0) nextActions.push({ p:'p1', title:'Đóng các đầu việc tồn', desc:`Còn ${c.pendingIssues} đầu việc mở cần kết thúc trước khi lưu trữ.` });
+      if(nextActions.length === 0) nextActions.push({ p:'p2', title:'Sẵn sàng lưu trữ', desc:'Có thể xuất gói PDF và lưu hồ sơ/audit.' });
+
+      $('heroPanel').innerHTML = `
+        <div class="hero">
+          <section class="panel" style="padding:18px">
+            <div class="hero-title">
+              <div>
+                <h2>${c.name}</h2>
+                <p class="lead">Mã ${c.code} • ${c.area} • ${c.district}${c.categoryLabel ? ` • ${c.categoryLabel}`:''}</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                ${statusBadge(c.status)}
+                ${reportBadge(c.reportStatus)}
+              </div>
+            </div>
+
+            <div class="meta-grid">
+              <div class="meta-item"><span>Mã chiến dịch</span><strong>${c.code}</strong></div>
+              <div class="meta-item"><span>Trạng thái</span><strong>${c.status === 'ARCHIVED' ? 'Đã lưu trữ' : 'Đã kết thúc'}</strong></div>
+              <div class="meta-item"><span>Địa bàn</span><strong>${c.area} • ${c.district}</strong></div>
+              <div class="meta-item"><span>Yêu cầu gốc</span><strong>${c.linkedRequestCode || '—'}</strong></div>
+              <div class="meta-item"><span>Mục tiêu</span><strong>${money(c.target)}</strong></div>
+              <div class="meta-item"><span>Người ủng hộ</span><strong>${c.donorCount}</strong></div>
+              <div class="meta-item"><span>Lượt ủng hộ</span><strong>${c.contributionCount}</strong></div>
+              <div class="meta-item"><span>Volunteer</span><strong>${c.operations.volunteers}</strong></div>
+              <div class="meta-item"><span>Điểm tập kết</span><strong>${c.operations.stagingPoints}</strong></div>
+              <div class="meta-item"><span>Tệp minh chứng</span><strong>${c.operations.attachments}</strong></div>
+              <div class="meta-item"><span>Người ký</span><strong>${c.report.signerName}</strong></div>
+              <div class="meta-item"><span>Ngày báo cáo</span><strong>${c.report.date}</strong></div>
+            </div>
+
+            <div class="split">
+              <div class="mini-grid timeline-grid">
+                <div class="mini-card">
+                  <span>Bắt đầu</span>
+                  <strong>${c.openedAt || '—'}</strong>
+                </div>
+                <div class="mini-card">
+                  <span>Kết thúc</span>
+                  <strong>${c.closedAt || '—'}</strong>
+                </div>
+                <div class="mini-card">
+                  <span>Số ngày</span>
+                  <strong>${durationDays === null ? '—' : durationDays}</strong>
+                  <div class="sub" style="margin-top:6px">${c.archivedAt ? `Lưu trữ: ${c.archivedAt}` : '—'}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="split">
+              <div class="section-head" style="margin:0 0 10px">
+                <div><h2 style="font-size:18px;margin:0">Đối soát tài chính</h2></div>
+              </div>
+              <div class="charts-grid" style="margin-top:12px">
+                <div class="chart-card">
+                  <div class="chart-title"><strong>Area chart • Tiến độ gây quỹ</strong></div>
+                  ${areaChartSvg(finance.byDay || [])}
+                  <div class="bar-legend">
+                    <span class="sub">Gợi ý: điểm spike lớn = chiến dịch truyền thông hiệu quả.</span>
+                  </div>
+                </div>
+                ${needs.length === 0 ? '' : `
+                  <div class="chart-card">
+                    <div class="chart-title"><strong>Biểu đồ tròn</strong></div>
+                    <div class="mini-grid" style="margin-top:0;grid-template-columns:1fr">
+                      ${Object.keys(needsByKind).filter(k => (needsByKind[k]?.required || 0) > 0).slice(0,4).map(k => {
+                        const pct = kindPct(k);
+                        const remain = Math.max(0, 100 - pct);
+                        return `
+                          <div class="mini-card" style="display:flex;gap:12px;align-items:center">
+                            <div class="donut" style="--p:${pct}%;--q:${remain}%;width:64px;height:64px">
+                              <div class="donut-center" style="font-size:11px">${pct}%</div>
+                            </div>
+                            <div style="display:grid;gap:4px">
+                              <div style="font-weight:900">${kindLabel(k)}</div>
+                              <div class="sub">Đã đạt: <strong>${pct}%</strong> • Còn: <strong>${remain}%</strong></div>
+                            </div>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                  <div class="chart-card">
+                    <div class="chart-title"><strong>Thanh tiến độ</strong><span>${needsPct}% / 100%</span></div>
+                    <div class="progress" aria-hidden="true"><i style="width:${needsPct}%"></i></div>
+                    <div class="kpi-row">
+                      <div class="kpi"><span>Đã đạt</span><strong>${needsPct}%</strong></div>
+                      <div class="kpi"><span>Còn thiếu</span><strong>${needsRemainPct}%</strong></div>
+                    </div>
+                  </div>
+                `}
+                <div class="chart-card chart-wide">
+                  <div class="chart-title"><strong>Stacked bar • Cơ cấu nguồn lực</strong><span>Cash / Items / Human</span></div>
+                  ${stackedBarHtml(c.resourceMix || {})}
+                </div>
+              </div>
+            </div>
+
+          </section>
+        </div>
+      `;
+    }
+
+    function renderWorkspaceSummary(){
+      $('workspaceSummary').innerHTML = '';
+    }
+
+    function renderTabs(){
+      $('tabs').innerHTML = tabs.map(t => `<button class="tab ${t.id===currentTab?'active':''}" data-tab="${t.id}">${t.label}</button>`).join('');
+      document.querySelectorAll('.tab').forEach(btn => {
+        btn.onclick = () => {
+          currentTab = btn.dataset.tab;
+          document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active', x.dataset.tab===currentTab));
+          document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+          $('tab-' + currentTab).classList.add('active');
+        };
+      });
+      document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+      $('tab-' + currentTab).classList.add('active');
+    }
+
+    function renderOverview(){
+      const c = getCampaign();
+      $('tab-overview').innerHTML = `
+        <div class="section-head">
+          <div>
+            <h2>Tổng quan chốt chiến dịch</h2>
+          </div>
+          <div class="toolbar-inline hidden-print">
+            <button class="btn btn-light btn-sm" onclick="toast('Đã mở quyết toán chi tiết của ${c.code}')">Quyết toán</button>
+            <button class="btn btn-light btn-sm" onclick="toast('Đã mở xử lý tồn kho / tồn dư của ${c.code}')">Xử lý tồn dư</button>
+            <button class="btn btn-amber btn-sm" onclick="toast('Đã mở luồng hoàn trả tài sản cho ${c.code}')">Hoàn trả tài sản</button>
+          </div>
+        </div>
+
+        <div class="hero">
+          <section class="panel" style="padding:0;background:transparent;border:0;box-shadow:none">
+            <div class="cards-grid">
+              <div class="info-card"><span>Mục tiêu</span><strong>${money(c.target)}</strong></div>
+              <div class="info-card"><span>Đã xác nhận</span><strong>${money(c.verified)}</strong></div>
+              <div class="info-card"><span>Người ủng hộ</span><strong>${c.donorCount}</strong></div>
+              <div class="info-card"><span>Lượt ủng hộ</span><strong>${c.contributionCount}</strong></div>
+              <div class="info-card"><span>Volunteer</span><strong>${c.operations.volunteers}</strong></div>
+              <div class="info-card"><span>Báo cáo hiện trường</span><strong>${c.operations.fieldReportsApproved}</strong></div>
+              <div class="info-card"><span>Điểm tập kết</span><strong>${c.operations.stagingPoints}</strong></div>
+              <div class="info-card"><span>Điểm cứu trợ</span><strong>${c.operations.reliefPoints}</strong></div>
+              <div class="info-card"><span>Tệp minh chứng</span><strong>${c.operations.attachments}</strong></div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function evidenceSummary(list){
+      return {
+        total:list.length,
+        images:list.filter(i=>i.type==='image').length,
+        videos:list.filter(i=>i.type==='video').length,
+        publicCount:list.filter(i=>i.public).length,
+        reportCount:list.filter(i=>i.report).length,
+        featured:list.find(i=>i.featured)
+      };
+    }
+
+    function evidenceMedia(ev){
+      if(ev.url){
+        if(ev.type === 'video'){
+          return `<video src="${ev.url}" muted controls></video><div class="video-chip">VIDEO</div>`;
+        }
+        return `<img src="${ev.url}" alt="${ev.name}">`;
+      }
+      return `<div class="placeholder-emoji">${ev.placeholder || (ev.type==='video'?'🎬':'📷')}</div>${ev.type==='video'?'<div class="video-chip">VIDEO</div>':''}`;
+    }
+
+    function renderEvidence(){
+      const c = getCampaign();
+      const list = getEvidence();
+      const sum = evidenceSummary(list);
+      $('tab-evidence').innerHTML = `
+        <div class="section-head">
+          <div>
+            <h2>Ảnh / video bằng chứng</h2>
+          </div>
+          <div class="toolbar-inline hidden-print">
+            <button class="btn btn-light btn-sm" id="sampleAddBtn">Thêm mẫu</button>
+            <button class="btn btn-amber btn-sm" id="clearEvidenceBtn">Xóa toàn bộ</button>
+          </div>
+        </div>
+
+        <div class="upload-actions">
+          <div class="asset-box"><span>Tổng tệp</span><strong>${sum.total}</strong></div>
+          <div class="asset-box"><span>Ảnh</span><strong>${sum.images}</strong></div>
+          <div class="asset-box"><span>Video</span><strong>${sum.videos}</strong></div>
+          <div class="asset-box"><span>Dùng trong báo cáo</span><strong>${sum.reportCount}</strong></div>
+        </div>
+
+        <div class="dropzone hidden-print" id="dropzone">
+          <h3>Kéo thả ảnh hoặc video vào đây</h3>
+          <p>Hỗ trợ nhiều tệp cùng lúc. Sau khi tải lên, bạn có thể chọn loại bằng chứng, đánh dấu công khai hay dùng cho báo cáo PDF.</p>
+          <div style="margin-top:12px"><button class="btn btn-primary" id="chooseFilesBtn">Chọn tệp</button></div>
+          <input class="hidden-file" id="fileInput" type="file" accept="image/*,video/*" multiple>
+        </div>
+
+        <div class="evidence-toolbar hidden-print" style="margin-top:12px">
+          <div class="search-wrap"><span style="color:#64748b">🔎</span><input id="evidenceSearch" placeholder="Tìm theo tên tệp, ghi chú..."></div>
+          <select id="evidenceTypeFilter">
+            <option value="ALL">Tất cả loại tệp</option>
+            <option value="image">Ảnh</option>
+            <option value="video">Video</option>
+          </select>
+          <select id="evidenceCategoryFilter">
+            <option value="ALL">Tất cả nhóm bằng chứng</option>
+            <option value="Bìa báo cáo">Bìa báo cáo</option>
+            <option value="Trước hỗ trợ">Trước hỗ trợ</option>
+            <option value="Hiện trường">Hiện trường</option>
+            <option value="Tiếp nhận">Tiếp nhận</option>
+            <option value="Bàn giao">Bàn giao</option>
+            <option value="Sau hỗ trợ">Sau hỗ trợ</option>
+          </select>
+          <select id="evidenceVisibilityFilter">
+            <option value="ALL">Tất cả quyền hiển thị</option>
+            <option value="public">Công khai</option>
+            <option value="internal">Nội bộ</option>
+          </select>
+        </div>
+
+        <div class="evidence-grid" id="evidenceGrid"></div>
+
+        <div class="note" style="margin-top:14px">
+          Gợi ý nghiệp vụ: đối với chiến dịch đã kết thúc, ảnh/video nên chia ít nhất thành 4 nhóm: hiện trường trước hỗ trợ, tiếp nhận hàng, bàn giao/cấp phát và kết quả sau hỗ trợ.
+          Những ảnh đủ an toàn dữ liệu mới nên đánh dấu công khai và chọn vào gói PDF công khai.
+        </div>
+      `;
+
+      $('sampleAddBtn').onclick = () => addSampleEvidence();
+      $('clearEvidenceBtn').onclick = () => {
+        if(confirm('Xóa toàn bộ bằng chứng của chiến dịch này?')) setEvidence(currentCampaignId, []);
+      };
+
+      const dropzone = $('dropzone');
+      const fileInput = $('fileInput');
+      $('chooseFilesBtn').onclick = () => fileInput.click();
+
+      dropzone.addEventListener('dragover', e => {
+        e.preventDefault();
+        dropzone.classList.add('drag');
+      });
+      dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
+      dropzone.addEventListener('drop', e => {
+        e.preventDefault();
+        dropzone.classList.remove('drag');
+        handleFiles(e.dataTransfer.files);
+      });
+      fileInput.addEventListener('change', e => handleFiles(e.target.files));
+
+      ['evidenceSearch','evidenceTypeFilter','evidenceCategoryFilter','evidenceVisibilityFilter'].forEach(id => {
+        $(id).addEventListener('input', renderEvidenceGalleryOnly);
+        $(id).addEventListener('change', renderEvidenceGalleryOnly);
+      });
+
+      renderEvidenceGalleryOnly();
+    }
+
+    function filteredEvidenceList(){
+      const list = getEvidence();
+      const q = $('evidenceSearch') ? $('evidenceSearch').value.trim().toLowerCase() : '';
+      const type = $('evidenceTypeFilter') ? $('evidenceTypeFilter').value : 'ALL';
+      const category = $('evidenceCategoryFilter') ? $('evidenceCategoryFilter').value : 'ALL';
+      const visibility = $('evidenceVisibilityFilter') ? $('evidenceVisibilityFilter').value : 'ALL';
+
+      return list.filter(ev => {
+        const textOk = !q || [ev.name, ev.note, ev.category].join(' ').toLowerCase().includes(q);
+        const typeOk = type === 'ALL' || ev.type === type;
+        const catOk = category === 'ALL' || ev.category === category;
+        const visOk = visibility === 'ALL' || (visibility === 'public' ? ev.public : !ev.public);
+        return textOk && typeOk && catOk && visOk;
+      });
+    }
+
+    function renderEvidenceGalleryOnly(){
+      const c = getCampaign();
+      const list = filteredEvidenceList();
+      $('evidenceGrid').innerHTML = list.length ? list.map(ev => `
+        <article class="evidence-card">
+          <div class="evidence-media">${evidenceMedia(ev)}</div>
+          <div class="card-body">
+            <div class="tag-row">
+              <span class="tag blue">${ev.type === 'video' ? 'Video' : 'Ảnh'}</span>
+              <span class="tag amber">${ev.category}</span>
+              ${ev.public ? '<span class="tag green">Công khai</span>' : '<span class="tag red">Nội bộ</span>'}
+              ${ev.report ? '<span class="tag violet">Trong PDF</span>' : ''}
+              ${ev.featured ? '<span class="tag green">Ảnh bìa</span>' : ''}
+            </div>
+            <strong style="display:block;margin-bottom:6px">${ev.name}</strong>
+            <div class="sub">${ev.note || 'Chưa có ghi chú'}</div>
+            <div class="gallery-footer">
+              <div class="gallery-actions">
+                <button class="btn btn-light btn-xs" onclick="toggleEvidenceProp('${ev.id}','public')">${ev.public ? 'Ẩn khỏi công khai' : 'Công khai'}</button>
+                <button class="btn btn-light btn-xs" onclick="toggleEvidenceProp('${ev.id}','report')">${ev.report ? 'Bỏ khỏi PDF' : 'Đưa vào PDF'}</button>
+                <button class="btn btn-light btn-xs" onclick="setFeaturedEvidence('${ev.id}')">Đặt làm bìa</button>
+              </div>
+              <div class="gallery-actions">
+                <button class="btn btn-light btn-xs" onclick="editEvidenceMeta('${ev.id}')">Sửa</button>
+                <button class="btn btn-red btn-xs" onclick="deleteEvidence('${ev.id}')">Xóa</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join('') : `<div class="empty" style="grid-column:1/-1">Chưa có bằng chứng nào phù hợp bộ lọc hiện tại.</div>`;
+    }
+
+    function handleFiles(files){
+      const arr = Array.from(files || []);
+      if(!arr.length) return;
+      const current = [...getEvidence()];
+      arr.forEach(file => {
+        const id = 'ev-' + Date.now() + '-' + Math.random().toString(16).slice(2,7);
+        const type = file.type.startsWith('video') ? 'video' : 'image';
+        const reader = new FileReader();
+        reader.onload = e => {
+          current.push({
+            id,
+            name:file.name,
+            type,
+            category:type === 'video' ? 'Hiện trường' : 'Bàn giao',
+            public:false,
+            report:true,
+            featured:false,
+            note:type === 'video' ? 'Video bằng chứng hậu chiến dịch' : 'Ảnh bằng chứng hậu chiến dịch',
+            url:e.target.result,
+            placeholder:type === 'video' ? '🎬' : '📷'
+          });
+          setEvidence(currentCampaignId, current);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function addSampleEvidence(){
+      const current = [...getEvidence()];
+      current.push({
+        id:'sample-' + Date.now(),
+        name:'bang-chung-moi.jpg',
+        type:'image',
+        category:'Sau hỗ trợ',
+        public:true,
+        report:true,
+        featured:false,
+        note:'Ảnh minh họa kết quả sau hỗ trợ',
+        url:'',
+        placeholder:'✅'
+      });
+      setEvidence(currentCampaignId, current);
+    }
+
+    function toggleEvidenceProp(id, prop){
+      const list = getEvidence().map(ev => ev.id === id ? ({...ev, [prop]: !ev[prop]}) : ev);
+      setEvidence(currentCampaignId, list);
+    }
+
+    function setFeaturedEvidence(id){
+      const list = getEvidence().map(ev => ({...ev, featured: ev.id === id}));
+      setEvidence(currentCampaignId, list);
+    }
+
+    function deleteEvidence(id){
+      if(!confirm('Xóa bằng chứng này?')) return;
+      const list = getEvidence().filter(ev => ev.id !== id);
+      setEvidence(currentCampaignId, list);
+    }
+
+    function editEvidenceMeta(id){
+      const list = [...getEvidence()];
+      const idx = list.findIndex(ev => ev.id === id);
+      if(idx === -1) return;
+      const ev = list[idx];
+      const note = prompt('Ghi chú mới cho bằng chứng:', ev.note || '') ?? ev.note;
+      const category = prompt('Nhập nhóm bằng chứng (Bìa báo cáo / Trước hỗ trợ / Hiện trường / Tiếp nhận / Bàn giao / Sau hỗ trợ):', ev.category) ?? ev.category;
+      list[idx] = {...ev, note, category};
+      setEvidence(currentCampaignId, list);
+    }
+
+    function reportSummaryData(){
+      const c = getCampaign();
+      const evidence = getEvidence();
+      const publicEvidence = evidence.filter(ev => ev.public);
+      return {
+        money: money(c.verified),
+        totalRaw: currency(c.verified),
+        supporters: c.donorCount,
+        contributions: c.contributionCount,
+        publicEvidence: publicEvidence.length,
+        evidenceUsed: evidence.filter(ev=>ev.report).length
+      };
+    }
+
+    function renderReport(){
+      const c = getCampaign();
+      const data = reportSummaryData();
+      $('tab-report').innerHTML = `
+        <div class="section-head">
+          <div>
+            <h2>Xuất báo cáo & preview PDF</h2>
+          </div>
+          <div class="toolbar-inline hidden-print">
+            <button class="btn btn-blue btn-sm" onclick="printMode('ledger')">Xuất sao kê</button>
+            <button class="btn btn-light btn-sm" onclick="printMode('evidence')">Xuất phụ lục ảnh/video</button>
+            <button class="btn btn-primary btn-sm" onclick="printMode('all')">Xuất toàn bộ</button>
+          </div>
+        </div>
+
+        <div class="report-layout">
+          <section class="panel hidden-print" style="padding:16px">
+            <div class="section-head">
+              <div>
+                <h2 style="font-size:20px">Thiết lập gói báo cáo</h2>
+              </div>
+            </div>
+
+            <div class="field-grid" style="margin-bottom:12px">
+              <div class="field">
+                <label>Tên người ký</label>
+                <input id="signerNameInput" value="${c.report.signerName}">
+              </div>
+              <div class="field">
+                <label>Chức vụ</label>
+                <input id="signerRoleInput" value="${c.report.signerRole}">
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom:12px">
+              <label>Người nhận báo cáo</label>
+              <input id="reportRecipientInput" value="${c.report.recipient}">
+            </div>
+
+            <div class="field" style="margin-bottom:12px">
+              <label>Ngày báo cáo</label>
+              <input id="reportDateInput" value="${c.report.date}">
+            </div>
+
+            <div class="field" style="margin-bottom:12px">
+              <label>Thư tri ân / mở đầu</label>
+              <textarea id="reportIntroInput" rows="5">${c.report.intro}</textarea>
+            </div>
+
+            <div class="toggle-list">
+              <div class="toggle">
+                <div><strong>Trang thư ngỏ</strong><div class="sub">Trang cảm ơn và bối cảnh</div></div>
+                <label class="switch"><input id="toggleLetter" type="checkbox" checked><span class="slider"></span></label>
+              </div>
+              <div class="toggle">
+                <div><strong>Trang accountability form</strong><div class="sub">Mục tiêu, triển khai, tài chính, xác nhận</div></div>
+                <label class="switch"><input id="toggleAccountability" type="checkbox" checked><span class="slider"></span></label>
+              </div>
+              <div class="toggle">
+                <div><strong>Phụ lục ảnh / video</strong><div class="sub">Chỉ lấy tệp đánh dấu “Trong PDF”</div></div>
+                <label class="switch"><input id="toggleEvidenceAppendix" type="checkbox" checked><span class="slider"></span></label>
+              </div>
+              <div class="toggle">
+                <div><strong>Trang sao kê & thống kê</strong><div class="sub">Top donor, phân bổ theo loại, bảng sao kê</div></div>
+                <label class="switch"><input id="toggleLedger" type="checkbox" checked><span class="slider"></span></label>
+              </div>
+            </div>
+
+          </section>
+
+          <section class="report-preview-shell">
+            <div class="preview-actions hidden-print">
+              <div>
+                <strong>Preview PDF</strong>
+              </div>
+            </div>
+
+            <div class="preview-stack">
+              <article class="pdf-page paper print-letter" id="pdfLetter"></article>
+              <article class="pdf-page accountability-page print-accountability" id="pdfAccountability"></article>
+              <article class="pdf-page evidence-page print-evidence-appendix" id="pdfEvidence"></article>
+              <article class="pdf-page ledger-page print-ledger" id="pdfLedger"></article>
+            </div>
+          </section>
+        </div>
+      `;
+
+      [
+        'signerNameInput','signerRoleInput','reportRecipientInput','reportDateInput','reportIntroInput',
+        'toggleLetter','toggleAccountability','toggleEvidenceAppendix','toggleLedger'
+      ].forEach(id => {
+        $(id).addEventListener('input', renderReportPreviewOnly);
+        $(id).addEventListener('change', renderReportPreviewOnly);
+      });
+
+      renderReportPreviewOnly();
+    }
+
+    function renderReportPreviewOnly(){
+      const c = getCampaign();
+      const evidence = getEvidence().filter(ev => ev.report);
+      const featured = evidence.find(ev => ev.featured) || evidence[0];
+      const signerName = $('signerNameInput') ? $('signerNameInput').value : c.report.signerName;
+      const signerRole = $('signerRoleInput') ? $('signerRoleInput').value : c.report.signerRole;
+      const recipient = $('reportRecipientInput') ? $('reportRecipientInput').value : c.report.recipient;
+      const reportDate = $('reportDateInput') ? $('reportDateInput').value : c.report.date;
+      const intro = $('reportIntroInput') ? $('reportIntroInput').value : c.report.intro;
+
+      $('pdfLetter').style.display = $('toggleLetter') && !$('toggleLetter').checked ? 'none':'block';
+      $('pdfAccountability').style.display = $('toggleAccountability') && !$('toggleAccountability').checked ? 'none':'block';
+      $('pdfEvidence').style.display = $('toggleEvidenceAppendix') && !$('toggleEvidenceAppendix').checked ? 'none':'block';
+      $('pdfLedger').style.display = $('toggleLedger') && !$('toggleLedger').checked ? 'none':'block';
+
+      $('pdfLetter').innerHTML = `
+        <div class="page-padding">
+          <div class="brand-top">
+            <div class="logo-mark">
+              <div class="logo-circle">TiNi</div>
+              <div class="brand-name">
+                <strong>TiNi Relief</strong><br>
+                Báo cáo tổng kết & gói minh bạch chiến dịch
+              </div>
+            </div>
+            <div class="date-line">${reportDate}</div>
+          </div>
+
+          <div class="letter-recipient">
+            Kính gửi: <strong>${recipient}</strong><br>
+            Báo cáo về chiến dịch <strong>${c.name}</strong>
+          </div>
+
+          <div class="letter-body">
+            <p>${intro}</p>
+            <p>Chiến dịch <span class="highlight">${c.name}</span> ghi nhận tổng giá trị ủng hộ đã xác nhận là <span class="highlight">${money(c.verified)}</span>, đến từ <span class="highlight">${c.donorCount} người ủng hộ</span> với <span class="highlight">${c.contributionCount} lượt ủng hộ</span>.</p>
+            <p>Bộ hồ sơ đi kèm gồm báo cáo tổng hợp, accountability form, phụ lục ảnh/video minh chứng và sao kê thống kê để phục vụ đối chiếu nội bộ hoặc công khai minh bạch theo phạm vi được phép.</p>
+            <p>Xin trân trọng cảm ơn sự đồng hành của các cá nhân, tổ chức, volunteer và đối tác địa phương đã góp phần hoàn thành chiến dịch.</p>
+          </div>
+
+          <div class="closing-block">
+            <div>
+              <div class="slogan">Kết nối đúng nơi • Hỗ trợ đúng lúc • Minh bạch đến cuối chiến dịch</div>
+            </div>
+            <div class="sign-wrap">
+              <div class="sig-script">${signerName}</div>
+              <div class="contact-sign">
+                <strong>${signerName}</strong><br>
+                ${signerRole}<br>
+                TiNi Relief<br>
+                Điện thoại: 0918 772 772<br>
+                Email: report@tini-relief.vn
+              </div>
+            </div>
+          </div>
+          <div class="kids-illustration"></div>
+        </div>
+      `;
+
+      $('pdfAccountability').innerHTML = `
+        <div class="form-title">Campaign Accountability Form</div>
+        <section class="form-section">
+          <h3>1. Tóm tắt đề xuất / cấu hình chiến dịch</h3>
+          <div class="form-rows">
+            <div class="form-row"><div class="form-key">Tên chiến dịch</div><div>${c.name}</div></div>
+            <div class="form-row"><div class="form-key">Mã chiến dịch</div><div>${c.code}</div></div>
+            <div class="form-row"><div class="form-key">Địa bàn</div><div>${c.area} • ${c.district}</div></div>
+            <div class="form-row"><div class="form-key">Mục tiêu</div><div>${money(c.target)}</div></div>
+            <div class="form-row"><div class="form-key">Mục đích</div><div>Hỗ trợ người dân bị ảnh hưởng thiên tai bằng tiền, hiện vật, dịch vụ và tài sản mượn, theo dõi tiến độ và minh bạch cuối chiến dịch.</div></div>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <h3>2. Tóm tắt triển khai thực tế</h3>
+          <div class="form-rows">
+            <div class="form-row"><div class="form-key">Hoạt động đã hoàn thành</div><div>${c.operations.activitiesCompleted} hoạt động cấp phát / hỗ trợ trực tiếp</div></div>
+            <div class="form-row"><div class="form-key">Báo cáo hiện trường đã duyệt</div><div>${c.operations.fieldReportsApproved} báo cáo</div></div>
+            <div class="form-row"><div class="form-key">Điểm tập kết / cứu trợ</div><div>${c.operations.stagingPoints} / ${c.operations.reliefPoints}</div></div>
+            <div class="form-row"><div class="form-key">Kết quả chính</div><div>${c.summary}</div></div>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <h3>3. Trách nhiệm tài chính</h3>
+          <div class="form-rows">
+            <div class="form-row"><div class="form-key">Tổng đã xác nhận</div><div>${money(c.verified)}</div></div>
+            <div class="form-row"><div class="form-key">Đã sử dụng / điều phối</div><div>${money(c.used)}</div></div>
+            <div class="form-row"><div class="form-key">Còn lại / chờ quyết toán</div><div>${money(c.remaining)}</div></div>
+            <div class="form-row"><div class="form-key">Tài liệu đính kèm</div><div>Ảnh, video, biên nhận tiếp nhận, biên bản bàn giao, audit log, phụ lục sao kê và chứng từ liên quan.</div></div>
+          </div>
+        </section>
+
+        <section class="form-section cert-box">
+          <h3>4. Xác nhận</h3>
+          <div class="form-rows">
+            <div class="form-row"><div class="form-key">Người xác nhận</div><div>${signerName}</div></div>
+            <div class="form-row"><div class="form-key">Chức vụ</div><div>${signerRole}</div></div>
+            <div class="form-row"><div class="form-key">Ngày xác nhận</div><div>${reportDate}</div></div>
+            <div class="form-row"><div class="form-key">Chữ ký</div><div style="font-family:Pacifico,cursive;font-size:36px;color:#7b7fb6">${signerName}</div></div>
+          </div>
+        </section>
+      `;
+
+      const appendixItems = evidence.length ? evidence : [{
+        id:'placeholder', name:'Chưa có tệp nào được chọn cho PDF', type:'image', category:'Bằng chứng', note:'Hãy đánh dấu “Trong PDF” ở tab bằng chứng.'
+      }];
+
+      $('pdfEvidence').innerHTML = `
+        <div class="section-head" style="margin-bottom:18px">
+          <div>
+            <h2 style="margin:0 0 6px">Phụ lục ảnh / video minh chứng</h2>
+            <p class="lead">Tổng ${appendixItems.length} tệp được chọn để đi kèm báo cáo PDF của chiến dịch ${c.code}.</p>
+          </div>
+          <span class="badge violet">Evidence appendix</span>
+        </div>
+        <div class="gallery-board">
+          ${appendixItems.map(ev => `
+            <article class="gallery-tile">
+              <div class="thumb">
+                ${ev.url ? (ev.type==='video'
+                  ? `<video src="${ev.url}" muted controls></video>`
+                  : `<img src="${ev.url}" alt="${ev.name}">`)
+                  : `<div class="placeholder-emoji">${ev.type==='video'?'🎬':'📷'}</div>`}
+              </div>
+              <div class="meta">
+                <strong style="display:block;margin-bottom:6px">${ev.name}</strong>
+                <div class="sub">${ev.category}</div>
+                <div class="sub" style="margin-top:6px">${ev.note || 'Không có mô tả bổ sung'}</div>
+              </div>
+            </article>
+          `).join('')}
+        </div>
+      `;
+
+      const kinds = {};
+      c.donations.forEach(d => { kinds[d.kind] = (kinds[d.kind] || 0) + 1; });
+      const statuses = {};
+      c.donations.forEach(d => { statuses[d.status] = (statuses[d.status] || 0) + 1; });
+
+      $('pdfLedger').innerHTML = `
+        <div class="ledger-title">
+          <div>
+            <h3>Sao kê & thống kê chiến dịch</h3>
+            <div class="lead">Tổng hợp số người ủng hộ, lượt ủng hộ, theo loại đóng góp, theo trạng thái xác nhận và dữ liệu vận hành liên quan đến chiến dịch.</div>
+          </div>
+          <span class="badge closed">${c.code}</span>
+        </div>
+
+        <div class="stats-bar">
+          <div class="stats-chip"><span>Tổng giá trị xác nhận</span><strong>${money(c.verified)}</strong></div>
+          <div class="stats-chip"><span>Người ủng hộ</span><strong>${c.donorCount}</strong></div>
+          <div class="stats-chip"><span>Lượt ủng hộ</span><strong>${c.contributionCount}</strong></div>
+          <div class="stats-chip"><span>Ủng hộ ẩn danh</span><strong>${c.donations.filter(d=>d.anonymous).length}</strong></div>
+        </div>
+
+        <div class="ledger-grid">
+          <section class="box">
+            <h4>Phân bổ theo loại ủng hộ</h4>
+            ${Object.entries(kinds).map(([k,v]) => `
+              <div class="chart-row">
+                <div>${k}</div>
+                <div class="bar"><span style="width:${(v/c.donations.length)*100}%"></span></div>
+                <div>${v} lượt</div>
+              </div>
+            `).join('')}
+          </section>
+
+          <section class="box">
+            <h4>Phân bổ theo trạng thái</h4>
+            ${Object.entries(statuses).map(([k,v]) => `
+              <div class="chart-row">
+                <div>${k}</div>
+                <div class="bar"><span style="width:${(v/c.donations.length)*100}%"></span></div>
+                <div>${v} bản ghi</div>
+              </div>
+            `).join('')}
+          </section>
+
+          <section class="box">
+            <h4>Hoạt động vận hành</h4>
+            <div class="list">
+              <div class="list-item"><strong>Hoạt động hoàn thành</strong><small>${c.operations.activitiesCompleted} hoạt động</small></div>
+              <div class="list-item"><strong>Báo cáo hiện trường</strong><small>${c.operations.fieldReportsApproved} báo cáo đã duyệt</small></div>
+              <div class="list-item"><strong>Điểm tập kết / cứu trợ</strong><small>${c.operations.stagingPoints} / ${c.operations.reliefPoints}</small></div>
+              <div class="list-item"><strong>Audit log</strong><small>${c.operations.auditLogs} dòng log</small></div>
+            </div>
+          </section>
+
+          <section class="box">
+            <h4>Tình trạng minh chứng</h4>
+            <div class="list">
+              <div class="list-item"><strong>Ảnh / video đang quản lý</strong><small>${getEvidence().length} tệp</small></div>
+              <div class="list-item"><strong>Dùng trong PDF</strong><small>${evidence.length} tệp</small></div>
+              <div class="list-item"><strong>Công khai</strong><small>${getEvidence().filter(ev=>ev.public).length} tệp</small></div>
+              <div class="list-item"><strong>Trạng thái công khai</strong><small>${c.publicPack ? 'Đã publish' : 'Chưa publish'}</small></div>
+            </div>
+          </section>
+        </div>
+
+        <section class="box" style="margin-top:14px">
+          <h4>Bảng sao kê rút gọn (Tiền mặt)</h4>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ngày</th>
+                  <th>Người ủng hộ</th>
+                  <th>Chi tiết</th>
+                  <th style="text-align:right">Số tiền</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${c.donations.filter(d=>d.kind==='Tiền mặt').map(d => `
+                  <tr>
+                    <td class="date">${d.date}</td>
+                    <td><strong>${d.anonymous ? 'Ẩn danh' : d.donor}</strong></td>
+                    <td>${d.detail}</td>
+                    <td class="num">${money(d.value)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="box" style="margin-top:14px">
+          <h4>Bảng sao kê rút gọn (Hiện vật)</h4>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ngày</th>
+                  <th>Người ủng hộ</th>
+                  <th>Loại</th>
+                  <th>Chi tiết</th>
+                  <th style="text-align:right">Số lượng</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${c.donations.filter(d=>d.kind!=='Tiền mặt').map(d => `
+                  <tr>
+                    <td class="date">${d.date}</td>
+                    <td><strong>${d.anonymous ? 'Ẩn danh' : d.donor}</strong></td>
+                    <td>${d.kind}</td>
+                    <td>${d.detail}</td>
+                    <td class="num">${currency(d.value)} ${d.unit || ''}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `;
+    }
+
+    function printMode(mode){
+      document.body.classList.remove('print-ledger','print-summary-only','print-evidence-only');
+      if(mode === 'ledger') document.body.classList.add('print-ledger');
+      if(mode === 'summary') document.body.classList.add('print-summary-only');
+      if(mode === 'evidence') document.body.classList.add('print-evidence-only');
+      setTimeout(() => {
+        window.print();
+        setTimeout(() => document.body.classList.remove('print-ledger','print-summary-only','print-evidence-only'), 200);
+      }, 120);
+    }
+
+    function toast(msg){
+      alert(msg);
+    }
+
+    function renderAll(){
+      renderHero();
+      renderTabs();
+      renderWorkspaceSummary();
+      renderEvidence();
+      renderReport();
+    }
+    ensureEvidence();
+
+    Object.assign(window, {
+      exportInfographic,
+      toggleEvidenceProp,
+      setFeaturedEvidence,
+      deleteEvidence,
+      editEvidenceMeta,
+      printMode,
+      toast
+    });
+
+    const bindTopActions = () => {
+      if ($('loadDemoBtn')) $('loadDemoBtn').onclick = () => {
+        localStorage.removeItem(STORAGE_KEY);
+        ensureEvidence();
+        renderAll();
+        toast('Đã nạp lại dữ liệu demo và minh chứng mẫu.');
+      };
+      if ($('btnCreateReport')) $('btnCreateReport').onclick = () => { currentTab = 'report'; renderAll(); };
+      if ($('btnPublishPack')) $('btnPublishPack').onclick = () => toast('Đã mở luồng publish gói minh bạch.');
+      if ($('btnArchiveCampaign')) $('btnArchiveCampaign').onclick = () => toast('Đã mở luồng chuyển lưu trữ chiến dịch.');
+    };
+
+    bindTopActions();
+    renderAll();
+  })();
+  </script>
+</body>
+</html>

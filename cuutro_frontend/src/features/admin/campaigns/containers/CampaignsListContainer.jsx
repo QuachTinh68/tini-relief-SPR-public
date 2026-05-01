@@ -14,17 +14,14 @@ import { resolveApiMediaUrl } from '../../../common/utils/resolveApiMediaUrl'
 import '../styles/adminCampaignsManager.css'
 
 const VIEW_KEY = 'admin_campaigns_view_v1'
-const PAGE_SIZE = 12
+const DEFAULT_PAGE_SIZE = 12
+const PAGE_SIZE_OPTIONS = [12, 16, 24, 50]
 
 const STATUS_OPTIONS = [
   { value: 'ALL', label: 'Tất cả trạng thái' },
-  { value: 'DRAFT', label: 'DRAFT' },
-  { value: 'READY', label: 'READY' },
-  { value: 'FUNDRAISING_OPEN', label: 'FUNDRAISING_OPEN' },
-  { value: 'FUNDRAISING_CLOSED', label: 'FUNDRAISING_CLOSED' },
-  { value: 'OPERATING', label: 'OPERATING' },
-  { value: 'CLOSED', label: 'CLOSED' },
-  { value: 'ARCHIVED', label: 'ARCHIVED' },
+  { value: 'READY', label: 'Chờ mở' },
+  { value: 'FUNDRAISING_OPEN', label: 'Đang gây quỹ' },
+  { value: 'CLOSED', label: 'Đã kết thúc' },
 ]
 
 function mapCampaignRow(raw) {
@@ -42,11 +39,28 @@ function mapCampaignRow(raw) {
   }
 }
 
+function buildPageItems(page, totalPages) {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }).map((_, index) => index)
+  }
+  const first = 0
+  const last = totalPages - 1
+  const start = Math.max(1, page - 1)
+  const end = Math.min(last - 1, page + 1)
+  const items = [first]
+  if (start > 1) items.push('left-ellipsis')
+  for (let i = start; i <= end; i += 1) items.push(i)
+  if (end < last - 1) items.push('right-ellipsis')
+  items.push(last)
+  return items
+}
+
 export default function CampaignsListContainer() {
   const navigate = useNavigate()
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('ALL')
   const [page, setPage] = useState(0)
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE)
   const [viewMode, setViewMode] = useState(() =>
     typeof localStorage !== 'undefined' && localStorage.getItem(VIEW_KEY) === 'grid' ? 'grid' : 'list',
   )
@@ -61,9 +75,9 @@ export default function CampaignsListContainer() {
       status: status === 'ALL' ? undefined : status,
       search: search.trim() || undefined,
       page,
-      size: PAGE_SIZE,
+      size: pageSize,
     }),
-    [status, search, page],
+    [status, search, page, pageSize],
   )
 
   const listQuery = useQuery({
@@ -93,7 +107,14 @@ export default function CampaignsListContainer() {
   }
 
   const kpi = kpiQuery.data || {}
-  const totalPages = listQuery.data?.totalPages ?? 0
+  const totalPages = Number(listQuery.data?.totalPages ?? 0)
+  const totalElements = Number(listQuery.data?.totalElements ?? 0)
+  const currentSize = Number(listQuery.data?.size ?? pageSize)
+  const start = totalElements === 0 ? 0 : page * currentSize + 1
+  const end = totalElements === 0 ? 0 : Math.min(totalElements, (page + 1) * currentSize)
+  const pageItems = buildPageItems(page, totalPages)
+  const isFirst = page <= 0
+  const isLast = page >= totalPages - 1
   const err = listQuery.isError ? listQuery.error?.message || 'Không tải được danh sách.' : ''
 
   return (
@@ -149,22 +170,45 @@ export default function CampaignsListContainer() {
           <CampaignsManagerGrid rows={rows} onCardNavigate={goDetail} />
         ) : null}
 
-        {totalPages > 1 ? (
+        {totalElements > 0 ? (
           <div className="acm-pager">
-            <button type="button" className="acm-btn-light" disabled={page <= 0} onClick={() => setPage((p) => p - 1)}>
-              Trang trước
-            </button>
-            <span className="acm-muted">
-              Trang {page + 1} / {totalPages}
-            </span>
-            <button
-              type="button"
-              className="acm-btn-light"
-              disabled={page >= totalPages - 1}
-              onClick={() => setPage((p) => p + 1)}
-            >
-              Trang sau
-            </button>
+            <div className="acm-pager-meta">
+              <span>Hiển thị <strong>{start}-{end}</strong> / {totalElements} chiến dịch</span>
+              <label className="acm-size-picker">
+                <span>Mỗi trang</span>
+                <select value={currentSize} onChange={(event) => { setPageSize(Number(event.target.value)); setPage(0) }}>
+                  {PAGE_SIZE_OPTIONS.map((option) => (
+                    <option key={option} value={option}>{option}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <div className="acm-page-controls">
+              <button type="button" className="acm-btn-light acm-page-nav" disabled={isFirst} onClick={() => setPage((p) => Math.max(0, p - 1))}>
+                <i className="fa-solid fa-chevron-left" /> Trước
+              </button>
+              {pageItems.map((item) => {
+                if (typeof item !== 'number') return <span key={item} className="acm-page-ellipsis">...</span>
+                return (
+                  <button
+                    type="button"
+                    key={item}
+                    className={`acm-btn-light acm-page-btn ${item === page ? 'active' : ''}`.trim()}
+                    onClick={() => setPage(item)}
+                  >
+                    {item + 1}
+                  </button>
+                )
+              })}
+              <button
+                type="button"
+                className="acm-btn-light acm-page-nav"
+                disabled={isLast}
+                onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+              >
+                Sau <i className="fa-solid fa-chevron-right" />
+              </button>
+            </div>
           </div>
         ) : null}
       </section>
