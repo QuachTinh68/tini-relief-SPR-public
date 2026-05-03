@@ -10,6 +10,7 @@ import com.example.cuutro_backend.constants.Roles;
 import com.example.cuutro_backend.dtos.admin.campaigns.AdminCampaignCloseoutReportDtos;
 import com.example.cuutro_backend.repositories.AdminCampaignCloseoutReportJdbcRepository;
 import com.example.cuutro_backend.services.auth.JwtService;
+import com.example.cuutro_backend.services.volunteer.VolunteerCampaignCloseoutAuthorizationService;
 import com.example.cuutro_backend.utils.SecurityHeaderUtil;
 
 import lombok.RequiredArgsConstructor;
@@ -19,9 +20,23 @@ import lombok.RequiredArgsConstructor;
 public class AdminCampaignCloseoutReportService {
     private final AdminCampaignCloseoutReportJdbcRepository reportJdbcRepository;
     private final JwtService jwtService;
+    private final VolunteerCampaignCloseoutAuthorizationService volunteerCampaignCloseoutAuthorizationService;
 
     public AdminCampaignCloseoutReportDtos.ReportDataResponse getReportData(UUID campaignId, String authorizationHeader) {
         requireAdmin(authorizationHeader);
+        return buildReportData(campaignId);
+    }
+
+    public AdminCampaignCloseoutReportDtos.ReportDataResponse getReportDataForVolunteerDelegate(UUID campaignId, UUID volunteerUserId) {
+        volunteerCampaignCloseoutAuthorizationService.assertVolunteerCanManageCloseout(volunteerUserId, campaignId);
+        return buildReportData(campaignId);
+    }
+
+    public AdminCampaignCloseoutReportDtos.ReportDataResponse getReportDataPublic(UUID campaignId) {
+        return buildReportData(campaignId);
+    }
+
+    private AdminCampaignCloseoutReportDtos.ReportDataResponse buildReportData(UUID campaignId) {
         var header = reportJdbcRepository.findHeader(campaignId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy chiến dịch"));
 
@@ -31,15 +46,19 @@ public class AdminCampaignCloseoutReportService {
         var ops = reportJdbcRepository.loadOps(campaignId);
         var cashLedger = reportJdbcRepository.listCashLedger(campaignId, 200);
         var itemLedger = reportJdbcRepository.listItemLedger(campaignId, 200);
+        var evidenceInPdf = reportJdbcRepository.listEvidenceInPdf(campaignId, 120);
+        boolean reportAvailable = ops != null && ops.evidenceInPdf() != null && ops.evidenceInPdf() > 0;
 
         return new AdminCampaignCloseoutReportDtos.ReportDataResponse(
+                reportAvailable,
                 header,
                 stats,
                 kindDist,
                 statusDist,
                 ops,
                 cashLedger,
-                itemLedger
+                itemLedger,
+                evidenceInPdf
         );
     }
 

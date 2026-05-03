@@ -7,12 +7,24 @@ import avt5 from '../../../assets/images/avatars/user_avt/avt5.jpg'
 const AVATAR_MAP_STORAGE_KEY = 'tini_user_default_avatar_map_v1'
 const DEFAULT_AVATARS = [avt1, avt2, avt3, avt4, avt5]
 
-function resolveOwnerKey(user) {
+function clean(value) {
+  const raw = String(value || '').trim()
+  return raw || null
+}
+
+function resolveOwnerKeys(user) {
   if (!user) return null
-  const id = user.id ?? user.userId
-  const email = user.email
-  const phone = user.phone
-  return id || email || phone || null
+  const id = clean(user.id ?? user.userId)
+  const email = clean(user.email)?.toLowerCase()
+  const phone = clean(user.phone)
+  const fullName = clean(user.fullName ?? user.name)
+  const keys = [
+    id ? `id:${id}` : null,
+    email ? `email:${email}` : null,
+    phone ? `phone:${phone}` : null,
+    fullName ? `name:${fullName.toLowerCase()}` : null,
+  ].filter(Boolean)
+  return keys.length ? keys : null
 }
 
 function readAvatarMap() {
@@ -35,17 +47,23 @@ function writeAvatarMap(nextMap) {
 }
 
 export function getDefaultAvatarForUser(user) {
-  const ownerKey = resolveOwnerKey(user)
-  if (!ownerKey) return DEFAULT_AVATARS[0]
+  const ownerKeys = resolveOwnerKeys(user)
+  if (!ownerKeys) return DEFAULT_AVATARS[0]
 
   const avatarMap = readAvatarMap()
-  const currentIndex = avatarMap[ownerKey]
-  if (Number.isInteger(currentIndex) && currentIndex >= 0 && currentIndex < DEFAULT_AVATARS.length) {
+  const existingKey = ownerKeys.find((key) => Number.isInteger(avatarMap[key]))
+  if (existingKey) {
+    const currentIndex = avatarMap[existingKey]
+    // Migrate alias keys so one account always keeps same avatar
+    const nextMap = { ...avatarMap }
+    ownerKeys.forEach((key) => { nextMap[key] = currentIndex })
+    if (JSON.stringify(nextMap) !== JSON.stringify(avatarMap)) writeAvatarMap(nextMap)
     return DEFAULT_AVATARS[currentIndex]
   }
 
   const randomIndex = Math.floor(Math.random() * DEFAULT_AVATARS.length)
-  const nextMap = { ...avatarMap, [ownerKey]: randomIndex }
+  const nextMap = { ...avatarMap }
+  ownerKeys.forEach((key) => { nextMap[key] = randomIndex })
   writeAvatarMap(nextMap)
   return DEFAULT_AVATARS[randomIndex]
 }

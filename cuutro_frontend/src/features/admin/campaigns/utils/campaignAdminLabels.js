@@ -8,6 +8,8 @@ export function campaignStatusBadgeClass(status) {
   if (s === 'OPERATING') return 'operating'
   if (s === 'CLOSED') return 'ended'
   if (s === 'ARCHIVED') return 'archived'
+  if (s === 'VOL_CLOSEOUT_REPORTED') return 'ended'
+  if (s === 'VOL_CLOSEOUT_PENDING') return 'draft'
   return 'draft'
 }
 
@@ -22,6 +24,8 @@ export function campaignStatusLabelVi(status) {
     OPERATING: 'Đang vận hành',
     CLOSED: 'Đã kết thúc',
     ARCHIVED: 'Lưu trữ',
+    VOL_CLOSEOUT_REPORTED: 'Đã báo cáo',
+    VOL_CLOSEOUT_PENDING: 'Chưa báo cáo',
   }
   return map[s] || status || '—'
 }

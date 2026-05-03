@@ -3,12 +3,12 @@ import PropTypes from 'prop-types'
 export default function VolunteerSidebar({ collapsed, onToggle, activeKey, onSelect }) {
   const items = [
     ['overview', 'fa-gauge-high', 'Tổng quan'],
-    ['tasks', 'fa-list-check', 'Nhiệm vụ của tôi'],
+    ['schedule', 'fa-calendar-days', 'Lịch phân công'],
     ['verify', 'fa-clipboard-check', 'Yêu cầu cần xác minh'],
     ['assigned-campaigns', 'fa-people-carry-box', 'Chiến dịch được giao'],
-    ['reports', 'fa-file-lines', 'Báo cáo hiện trường'],
+    ['reports', 'fa-file-lines', 'Báo cáo chiến dịch'],
     ['map', 'fa-map-location-dot', 'Bản đồ nhiệm vụ'],
-    ['schedule', 'fa-calendar-days', 'Lịch phân công'],
+    ['home', 'fa-home', 'Trang chủ'],
   ]
   return (
     <aside className="vdb-sidebar">
@@ -27,12 +27,6 @@ export default function VolunteerSidebar({ collapsed, onToggle, activeKey, onSel
             </button>
           </li>
         ))}
-        <li>
-          <button type="button" className="vdb-menu-btn logout">
-            <i className="fa-solid fa-right-from-bracket" />
-            <span className="vdb-menu-text">Đăng xuất</span>
-          </button>
-        </li>
       </ul>
     </aside>
   )

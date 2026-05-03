@@ -5,13 +5,13 @@ function OpportunitySection() {
     <section id="about" className="t3-container t3-opportunity">
       <div className="t3-opp-images">
         <img
-          src="https://images.unsplash.com/photo-1518398046578-8cca57782e17?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+          src="https://i.pinimg.com/1200x/60/a8/4d/60a84dfeb33be58cf208d52ea990e580.jpg"
           className="t3-img-1"
           alt="Trẻ em vùng khó khăn"
           data-aos="fade-right"
         />
         <img
-          src="https://images.unsplash.com/photo-1532367152011-8fc4d41bf63a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+          src="https://i.pinimg.com/736x/cb/8c/88/cb8c88e79b7136104a751e1f5be0dc4c.jpg"
           className="t3-img-2"
           alt="Lớp học cộng đồng"
           data-aos="fade-up"

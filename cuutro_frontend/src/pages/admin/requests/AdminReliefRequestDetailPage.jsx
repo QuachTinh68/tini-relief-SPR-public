@@ -3,11 +3,16 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import {
+  assignAdminReliefRequestVolunteer,
+  fetchAdminVerificationCandidateVolunteers,
   fetchAdminReliefRequestDetail,
   patchAdminReliefRequestVerification,
   updateAdminReliefRequestStatus,
 } from '../../../features/admin/requests/api/adminReliefRequestsApi'
-import { fetchAdminVolunteers } from '../../../features/admin/requests/api/adminVolunteersApi'
+import {
+  fetchAdminVolunteerUsersFallback,
+  fetchAdminVolunteers,
+} from '../../../features/admin/requests/api/adminVolunteersApi'
 import { postCampaignFromReliefRequest } from '../../../features/admin/campaigns/api/adminCampaignsApi'
 import AdminReliefRequestDetailMainColumn from '../../../features/admin/requests/components/module/AdminReliefRequestDetailMainColumn'
 import AdminReliefRequestDetailSideColumn from '../../../features/admin/requests/components/module/AdminReliefRequestDetailSideColumn'
@@ -33,7 +38,59 @@ function emptyVerification() {
     authorityContact: '',
     verifyStatus: 'NOT_STARTED',
     verifyNote: '',
+    dueAt: '',
+    priority: 'MEDIUM',
+    assignmentNote: '',
+    safetyNote: '',
+    requiredEvidenceText: '',
+    recommendation: '',
+    volunteerReportSubmittedAt: '',
+    checklistDone: null,
+    checklistTotal: null,
+    volunteerChecklist: [],
+    volunteerFieldStatus: '',
+    volunteerPreliminaryConclusion: '',
+    volunteerDeclarationMatch: '',
   }
+}
+
+function verificationStateFromDetail(detail) {
+  if (!detail?.id) return emptyVerification()
+  const v = detail.verification
+  if (!v) return emptyVerification()
+  return {
+    ...emptyVerification(),
+    assignedUserId: v.assignedUserId || '',
+    authorityContact: v.authorityContact || '',
+    verifyStatus: v.verifyStatus || 'NOT_STARTED',
+    verifyNote: v.verifyNote || '',
+    dueAt: v.dueAt || '',
+    priority: v.priority || 'MEDIUM',
+    assignmentNote: v.assignmentNote || '',
+    safetyNote: v.safetyNote || '',
+    requiredEvidenceText: Array.isArray(v.requiredEvidence) ? v.requiredEvidence.join('\n') : '',
+    recommendation: v.recommendation || '',
+    volunteerReportSubmittedAt: v.volunteerReportSubmittedAt || '',
+    checklistDone: v.checklistDone != null ? Number(v.checklistDone) : null,
+    checklistTotal: v.checklistTotal != null ? Number(v.checklistTotal) : null,
+    volunteerChecklist: Array.isArray(v.volunteerChecklist) ? v.volunteerChecklist : [],
+    volunteerFieldStatus: v.volunteerFieldStatus || '',
+    volunteerPreliminaryConclusion: v.volunteerPreliminaryConclusion || '',
+    volunteerDeclarationMatch: v.volunteerDeclarationMatch || '',
+  }
+}
+
+function formatDueAtVi(value) {
+  if (!value) return '—'
+  const dt = new Date(value)
+  if (Number.isNaN(dt.getTime())) return String(value)
+  return dt.toLocaleString('vi-VN', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
 }
 
 export default function AdminReliefRequestDetailPage() {
@@ -51,22 +108,49 @@ export default function AdminReliefRequestDetailPage() {
   })
 
   const volunteersQuery = useQuery({
-    queryKey: queryKeys.admin.volunteers(),
-    queryFn: fetchAdminVolunteers,
+    queryKey: [...queryKeys.admin.requestDetail(requestId), 'candidate-volunteers'],
+    queryFn: async () => {
+      try {
+        return await fetchAdminVerificationCandidateVolunteers(requestId)
+      } catch {
+        try {
+          return await fetchAdminVolunteers()
+        } catch {
+          return await fetchAdminVolunteerUsersFallback()
+        }
+      }
+    },
+    enabled: Boolean(requestId),
     staleTime: 60_000,
   })
 
   const volunteerOptions = useMemo(() => {
     const raw = volunteersQuery.data
-    if (!Array.isArray(raw)) return []
-    return raw
+    const rawList = Array.isArray(raw) ? raw : Array.isArray(raw?.items) ? raw.items : []
+    if (!Array.isArray(rawList)) return []
+    return rawList
       .map((v) => ({
-        id: String(v?.id ?? ''),
-        fullName: v?.fullName || '—',
+        id: String(v?.id ?? v?.userId ?? ''),
+        fullName: v?.fullName || v?.name || '—',
         phone: v?.phone || '',
         email: v?.email || '',
+        verifiedStatus: String(v?.verifiedStatus || '').toUpperCase(),
+        availableStatus: String(v?.availableStatus || v?.status || '').toUpperCase(),
+        areaNote: v?.areaNote || '',
+        skillsNote: v?.skillsNote || '',
+        distanceKm: v?.distanceKm == null ? null : Number(v.distanceKm),
+        openTaskCount: Number(v?.openTaskCount || 0),
+        overdueTaskCount: Number(v?.overdueTaskCount || 0),
+        matchScore: Number(v?.matchScore || 0),
+        recommendedReason: v?.recommendedReason || '',
+        selectable:
+          typeof v?.selectable === 'boolean'
+            ? v.selectable
+            : String(v?.verifiedStatus || '').toUpperCase() === 'VERIFIED' &&
+              !['SUSPENDED', 'DELETED'].includes(String(v?.availableStatus || v?.status || '').toUpperCase()),
       }))
-      .filter((v) => v.id)
+      .filter((v) => v.id || v.userId)
+      .map((v) => ({ ...v, id: String(v.id || v.userId || '') }))
   }, [volunteersQuery.data])
 
   const volunteersLoadState = volunteersQuery.isPending
@@ -77,15 +161,12 @@ export default function AdminReliefRequestDetailPage() {
 
   const detail = detailQuery.data
 
+  /* Đồng bộ form xác minh khi server trả chi tiết mới (invalidate sau PATCH/giao việc). */
   useEffect(() => {
     if (!detail?.id) return
-    setVerification({
-      assignedUserId: detail.verification?.assignedUserId || '',
-      authorityContact: detail.verification?.authorityContact || '',
-      verifyStatus: detail.verification?.verifyStatus || 'NOT_STARTED',
-      verifyNote: detail.verification?.verifyNote || '',
-    })
-  }, [detail?.id, detail?.verification])
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- đồng bộ snapshot từ React Query → state form cục bộ
+    setVerification(verificationStateFromDetail(detail))
+  }, [detail])
 
   const invalidate = async () => {
     await queryClient.invalidateQueries({ queryKey: queryKeys.admin.requestDetail(requestId) })
@@ -99,6 +180,10 @@ export default function AdminReliefRequestDetailPage() {
 
   const verMut = useMutation({
     mutationFn: (payload) => patchAdminReliefRequestVerification(requestId, payload),
+    onSuccess: invalidate,
+  })
+  const assignMut = useMutation({
+    mutationFn: (payload) => assignAdminReliefRequestVolunteer(requestId, payload),
     onSuccess: invalidate,
   })
 
@@ -116,9 +201,10 @@ export default function AdminReliefRequestDetailPage() {
       window.alert(resolveClientErrorMessage(e, 'Không thể tạo chiến dịch từ yêu cầu. Vui lòng thử lại.')),
   })
 
-  const busy = statusMut.isPending || verMut.isPending || convertMut.isPending
+  const busy = statusMut.isPending || verMut.isPending || convertMut.isPending || assignMut.isPending
 
   const normalizedRequestStatus = normalizeReliefRequestStatus(detail?.status)
+  const assignmentCommitted = Boolean(String(detail?.verification?.assignedUserId || '').trim())
   const hasLinkedCampaign = Boolean(detail?.linkedCampaign?.id)
   const convertCampaignBlocked =
     hasLinkedCampaign || normalizedRequestStatus !== RELIEF_REQUEST_STATUS.VERIFIED
@@ -136,6 +222,14 @@ export default function AdminReliefRequestDetailPage() {
       authorityContact: verification.authorityContact,
       verifyStatus: verification.verifyStatus,
       verifyNote: verification.verifyNote,
+      dueAt: verification.dueAt || null,
+      priority: verification.priority || null,
+      assignmentNote: verification.assignmentNote,
+      safetyNote: verification.safetyNote,
+      requiredEvidence: String(verification.requiredEvidenceText || '')
+        .split('\n')
+        .map((v) => v.trim())
+        .filter(Boolean),
     }),
     [verification],
   )
@@ -144,28 +238,65 @@ export default function AdminReliefRequestDetailPage() {
     setVerification((prev) => ({ ...prev, ...partial }))
   }
 
-  async function handleSaveVerification() {
+  async function handleSaveAssignmentUpdate() {
     await verMut.mutateAsync(patchVerificationPayload)
-    window.alert('Đã lưu xác minh.')
+    window.alert('Đã cập nhật phân công.')
   }
 
-  async function handleMarkVerifying() {
-    await verMut.mutateAsync({
+  function revertVerificationFromServer() {
+    if (!detail?.id) return
+    setVerification(verificationStateFromDetail(detail))
+  }
+
+  async function handleUnassignVolunteer() {
+    try {
+      await verMut.mutateAsync({
+        ...patchVerificationPayload,
+        assignedUserId: null,
+        verifyStatus: 'NOT_STARTED',
+      })
+      if (normalizeReliefRequestStatus(detail?.status) === RELIEF_REQUEST_STATUS.FIELD_VERIFYING) {
+        await statusMut.mutateAsync({
+          statusCode: RELIEF_REQUEST_STATUS.TRIAGE_PENDING,
+          reason: '',
+        })
+      }
+      window.alert('Đã bỏ phân công tình nguyện viên.')
+    } catch (e) {
+      window.alert(resolveClientErrorMessage(e, 'Không thể bỏ phân công. Vui lòng thử lại.'))
+      throw e
+    }
+  }
+
+  async function handleAssignVolunteer() {
+    if (!verification.assignedUserId) {
+      window.alert('Vui lòng chọn tình nguyện viên.')
+      return
+    }
+    if (!verification.dueAt) {
+      window.alert('Vui lòng nhập hạn xác minh.')
+      return
+    }
+    if (!window.confirm('Xác nhận giao nhiệm vụ xác minh cho tình nguyện viên đã chọn?')) return
+    await assignMut.mutateAsync({
       ...patchVerificationPayload,
-      verifyStatus: 'IN_FIELD',
+      actionCode: 'ASSIGN',
     })
     await statusMut.mutateAsync({
       statusCode: RELIEF_REQUEST_STATUS.FIELD_VERIFYING,
       reason: '',
     })
-  }
-
-  async function handleMarkVerified() {
-    await verMut.mutateAsync({
-      ...patchVerificationPayload,
-      verifyStatus: 'VERIFIED',
-    })
-    await statusMut.mutateAsync({ statusCode: RELIEF_REQUEST_STATUS.VERIFIED, reason: '' })
+    const selectedVolunteer = volunteerOptions.find((v) => String(v.id) === String(verification.assignedUserId))
+    const volunteerName = selectedVolunteer?.fullName || 'Tình nguyện viên đã chọn'
+    const requestCode = detail?.code || 'YC'
+    const dueAtLabel = formatDueAtVi(verification.dueAt)
+    window.alert(
+      `Giao thành công\n\n` +
+        `${requestCode} đã được giao cho ${volunteerName}.\n` +
+        `Hạn xác minh: ${dueAtLabel}.\n` +
+        `Trạng thái: Đã giao.\n\n` +
+        `Volunteer sẽ thấy nhiệm vụ này trong trang “Yêu cầu cần xác minh”.`,
+    )
   }
 
   async function handleApplyDecision() {
@@ -247,12 +378,19 @@ export default function AdminReliefRequestDetailPage() {
         <div className="arm-detail-full-row">
           <AdminReliefRequestVerificationBlock
             verification={verification}
+            requestEvidence={detail?.evidence || []}
+            assignedVolunteerDisplay={detail?.verification?.assignedUserDisplay || ''}
+            assignmentCommitted={assignmentCommitted}
             volunteerOptions={volunteerOptions}
             volunteersLoadState={volunteersLoadState}
+            assignmentSavePending={verMut.isPending}
+            allowUnassignVolunteer={!LOCKED_EDIT_STATUS.includes(String(detail?.status || '').toUpperCase())}
+            unassignPending={verMut.isPending || statusMut.isPending}
             onVerificationChange={mergeVerification}
-            onSaveVerification={() => handleSaveVerification()}
-            onMarkVerifying={() => handleMarkVerifying()}
-            onMarkVerified={() => handleMarkVerified()}
+            onRevertAssignmentFields={revertVerificationFromServer}
+            onSaveAssignmentUpdate={() => handleSaveAssignmentUpdate()}
+            onAssignVolunteer={() => handleAssignVolunteer()}
+            onUnassignVolunteer={() => handleUnassignVolunteer()}
           />
         </div>
       </section>

@@ -192,6 +192,10 @@ export default function StagingPointDetailContainer() {
         detail={draft}
         onBack={() => navigate('/admin/staging-points')}
         onOpenEdit={openEditModal}
+        onOpenCampaignDetail={(campaignId) => {
+          if (!campaignId) return
+          navigate(`/admin/campaigns/${campaignId}`)
+        }}
       />
       <StagingPointFormModal
         open={formOpen}

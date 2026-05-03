@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CAMPAIGN_EXTRA, STATUS_META } from '../data/assignedCampaignsSeed'
+import { STATUS_META } from '../data/assignedCampaignsSeed'
 import {
+  fetchCampaignOverviewDetail,
   confirmVolunteerDonation,
+  fetchVolunteerAssignedCampaigns,
   fetchVolunteerDonationCash,
   fetchVolunteerDonationDetail,
   fetchVolunteerDonationProcess,
@@ -20,6 +22,7 @@ const TABS = [
 ]
 
 const STORE_KEY = 'tini_volunteer_assigned_campaign_donations_v2'
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const money = (value) => `${new Intl.NumberFormat('vi-VN').format(value || 0)}đ`
 const fmt = (iso) => {
   if (!iso) return '—'
@@ -50,6 +53,18 @@ const mapStatusToUi = (status) => {
   if (normalized === 'VERIFIED') return 'CASH_VERIFIED'
   return normalized || 'PLEDGED'
 }
+const normalizeText = (value, fallback = '') => {
+  const text = String(value || '').trim()
+  return text || fallback
+}
+const isValidCampaignId = (value) => UUID_PATTERN.test(String(value || '').trim())
+const normalizeCampaignCode = (code, campaignId) => {
+  const raw = normalizeText(code)
+  if (!raw) return String(campaignId).slice(0, 8).toUpperCase()
+  if (raw.includes('-') && raw.length > 24) return String(campaignId).slice(0, 8).toUpperCase()
+  return raw
+}
+const toNumber = (value) => Number(value || 0)
 
 const normalizeState = (raw) => {
   if (!raw || typeof raw !== 'object') return seed
@@ -106,6 +121,12 @@ export function useVolunteerAssignedCampaignsPage() {
     retry: false,
   })
 
+  const assignedCampaignsQuery = useQuery({
+    queryKey: ['volunteer-assigned-campaigns'],
+    queryFn: fetchVolunteerAssignedCampaigns,
+    retry: false,
+  })
+
   const cashQuery = useQuery({
     queryKey: ['volunteer-donations-cash', keyword],
     queryFn: () => fetchVolunteerDonationCash({ q: keyword.trim(), page: 0, size: 200 }),
@@ -116,6 +137,13 @@ export function useVolunteerAssignedCampaignsPage() {
     queryKey: ['volunteer-donation-detail', detailId],
     queryFn: () => fetchVolunteerDonationDetail(detailId),
     enabled: Boolean(detailId),
+    retry: false,
+  })
+
+  const campaignOverviewQuery = useQuery({
+    queryKey: ['campaign-overview-detail', campaignId],
+    enabled: Boolean(campaignId && campaignId !== 'ALL'),
+    queryFn: () => fetchCampaignOverviewDetail(campaignId),
     retry: false,
   })
 
@@ -153,8 +181,8 @@ export function useVolunteerAssignedCampaignsPage() {
       code: ticket.donationCode,
       donor: ticket.donorName || 'Người ủng hộ',
       phone: '',
-      campaignId: ticket.campaignName || 'UNKNOWN',
-      campaignName: ticket.campaignName || 'Chiến dịch',
+      campaignId: isValidCampaignId(ticket.campaignId) ? String(ticket.campaignId) : '',
+      campaignName: normalizeText(ticket.campaignName, 'Chiến dịch'),
       point: '—',
       status: mapStatusToUi(ticket.statusCode),
       createdAt: ticket.createdAt,
@@ -180,8 +208,8 @@ export function useVolunteerAssignedCampaignsPage() {
       code: row.donationCode,
       donor: row.donorName || 'Người ủng hộ',
       phone: '',
-      campaignId: row.campaignName || 'UNKNOWN',
-      campaignName: row.campaignName || 'Chiến dịch',
+      campaignId: isValidCampaignId(row.campaignId) ? String(row.campaignId) : '',
+      campaignName: normalizeText(row.campaignName, 'Chiến dịch'),
       point: 'Chuyển khoản',
       status: mapStatusToUi(row.paymentStatusCode === 'VERIFIED' ? 'CASH_VERIFIED' : row.paymentStatusCode === 'PENDING' ? 'CASH_PENDING' : 'REJECTED'),
       createdAt: row.paidAt || '',
@@ -202,31 +230,45 @@ export function useVolunteerAssignedCampaignsPage() {
   }, [processDonations, cashDonations])
 
   const campaignBase = useMemo(() => {
+    const assigned = Array.isArray(assignedCampaignsQuery.data) ? assignedCampaignsQuery.data : []
+    const fromAssigned = assigned.map((campaign) => ({
+      id: String(campaign.campaignId),
+      code: normalizeCampaignCode(campaign.code, campaign.campaignId),
+      name: normalizeText(campaign.name, 'Chiến dịch'),
+      point: normalizeText(campaign.point, 'Điểm tập kết'),
+      progress: 0,
+      start: campaign.fundraisingStartAt || '',
+      end: campaign.fundraisingEndAt || '',
+    }))
     const map = new Map()
+    for (const item of fromAssigned) {
+      map.set(item.id, item)
+    }
     for (const donation of donations) {
-      if (!map.has(donation.campaignId)) {
+      if (isValidCampaignId(donation.campaignId) && !map.has(donation.campaignId)) {
         map.set(donation.campaignId, {
           id: donation.campaignId,
-          code: donation.campaignId.includes('-') ? donation.campaignId : donation.campaignName,
-          name: donation.campaignName,
-          point: donation.point || 'Điểm tập kết',
+          code: donation.campaignId.slice(0, 8).toUpperCase(),
+          name: normalizeText(donation.campaignName, 'Chiến dịch'),
+          point: 'Điểm tập kết',
           progress: 0,
         })
       }
     }
-    return [{ id: 'ALL', code: 'ALL', name: 'Tất cả chiến dịch được giao', point: 'Điểm tập kết', progress: 0 }, ...Array.from(map.values())]
-  }, [donations])
+    return [{ id: 'ALL', code: 'ALL', name: 'Tất cả chiến dịch được giao', point: 'Nhiều điểm tập kết', progress: 0 }, ...Array.from(map.values())]
+  }, [assignedCampaignsQuery.data, donations])
 
   const campaignOptions = useMemo(() => {
     const q = campaignSearch.trim().toLowerCase()
-    return campaignBase.filter((campaign) => campaign.id === 'ALL' || !q || `${campaign.code} ${campaign.name}`.toLowerCase().includes(q))
+    return campaignBase.filter((campaign) => campaign.id === 'ALL' || !q || `${campaign.code} ${campaign.name} ${campaign.point}`.toLowerCase().includes(q))
   }, [campaignBase, campaignSearch])
 
   useEffect(() => {
+    if (!assignedCampaignsQuery.isSuccess) return
     if (!campaignOptions.some((item) => item.id === campaignId)) {
       setCampaignIdRaw('ALL')
     }
-  }, [campaignId, campaignOptions])
+  }, [campaignId, campaignOptions, assignedCampaignsQuery.isSuccess])
 
   const campaignRows = useMemo(
     () => donations.filter((donation) => campaignId === 'ALL' || donation.campaignId === campaignId),
@@ -245,6 +287,27 @@ export function useVolunteerAssignedCampaignsPage() {
   }, [campaignRows, keyword, tab, typeFilter])
 
   const cashRows = useMemo(() => campaignRows.filter(isCashDonation), [campaignRows])
+  const computedNeeds = useMemo(() => {
+    if (campaignId === 'ALL') return []
+    const map = new Map()
+    for (const donation of campaignRows) {
+      for (const item of donation.items || []) {
+        if (item.kind === 'CASH') continue
+        const key = `${item.name || 'Hạng mục'}::${item.unit || ''}`
+        const current = map.get(key) || {
+          name: item.name || 'Hạng mục',
+          unit: item.unit || '',
+          target: 0,
+          received: 0,
+        }
+        current.target += Number(item.pledged || 0)
+        current.received += Number(item.received || 0)
+        map.set(key, current)
+      }
+    }
+    return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name, 'vi'))
+  }, [campaignId, campaignRows])
+
   const detail = useMemo(() => {
     if (!detailId) return null
     const base = donations.find((donation) => donation.id === detailId)
@@ -275,8 +338,42 @@ export function useVolunteerAssignedCampaignsPage() {
 
   const campaignDetail = useMemo(() => {
     const active = campaignOptions.find((campaign) => campaign.id === campaignId) || campaignOptions[0]
-    return { ...active, ...(CAMPAIGN_EXTRA[active.id] || {}) }
-  }, [campaignId, campaignOptions])
+    if (campaignId === 'ALL') {
+      return { ...active, needs: [], progress: 0, status: '' }
+    }
+
+    const overview = campaignOverviewQuery.data
+    if (!overview) {
+      return { ...active, needs: computedNeeds, progress: 0, status: String(active.status || '').toUpperCase() }
+    }
+
+    const apiNeeds = Array.isArray(overview.needs) ? overview.needs.map((need) => ({
+      name: need.name || 'Hạng mục',
+      unit: need.unit || (String(need.kind || '').toUpperCase() === 'CASH' ? 'đ' : ''),
+      target: String(need.kind || '').toUpperCase() === 'CASH'
+        ? Math.max(0, Math.round(toNumber(need.requiredAmount)))
+        : Math.max(0, Math.round(toNumber(need.requiredQty))),
+      received: String(need.kind || '').toUpperCase() === 'CASH'
+        ? Math.max(0, Math.round(toNumber(need.receivedAmount)))
+        : Math.max(0, Math.round(toNumber(need.receivedQty))),
+    })) : []
+
+    const requested = Math.max(0, toNumber(overview.requested))
+    const received = Math.max(0, toNumber(overview.received))
+    const progress = requested > 0 ? Math.min(100, Math.round((received / requested) * 100)) : 0
+
+    return {
+      ...active,
+      name: overview.title || active.name,
+      description: overview.story || '',
+      end: overview.fundraisingEndAt || active.end || '',
+      needs: apiNeeds.length ? apiNeeds : computedNeeds,
+      progress,
+      status: String(overview.status || active.status || '').toUpperCase(),
+      requestedTotal: requested,
+      receivedTotal: received,
+    }
+  }, [campaignId, campaignOptions, campaignOverviewQuery.data, computedNeeds])
 
   const tabCounts = useMemo(() => {
     const nonCash = campaignRows.filter((donation) => !isCashDonation(donation))
@@ -346,7 +443,7 @@ export function useVolunteerAssignedCampaignsPage() {
       if (action === 'CONTACT') statusMutation.mutate({ donationId: id, statusCode: 'SCHEDULED' })
       if (action === 'FINALIZE') confirmMutation.mutate(id)
     },
-    isLoading: processQuery.isLoading || cashQuery.isLoading,
-    errorMessage: processQuery.error?.message || cashQuery.error?.message || detailQuery.error?.message || '',
+    isLoading: processQuery.isLoading || cashQuery.isLoading || assignedCampaignsQuery.isLoading || campaignOverviewQuery.isLoading,
+    errorMessage: processQuery.error?.message || cashQuery.error?.message || detailQuery.error?.message || assignedCampaignsQuery.error?.message || campaignOverviewQuery.error?.message || '',
   }
 }

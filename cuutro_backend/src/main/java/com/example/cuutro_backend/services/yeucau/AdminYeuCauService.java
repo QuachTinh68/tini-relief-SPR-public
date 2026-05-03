@@ -1,5 +1,6 @@
 package com.example.cuutro_backend.services.yeucau;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -11,6 +12,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.example.cuutro_backend.dtos.admin.requests.AdminReliefRequestDtos;
 import com.example.cuutro_backend.repositories.AdminYeuCauJdbcRepository;
+import com.example.cuutro_backend.security.CurrentUserProvider;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import lombok.RequiredArgsConstructor;
 
@@ -39,8 +42,14 @@ public class AdminYeuCauService {
     private static final Set<String> ALLOWED_VERIFY_UI = Set.of(
             "NOT_STARTED", "IN_FIELD", "WAITING_MORE_INFO", "VERIFIED", "REJECTED"
     );
+    private static final Set<String> ALLOWED_PRIORITY = Set.of("LOW", "MEDIUM", "HIGH", "CRITICAL");
+    private static final Set<String> ALLOWED_ASSIGN_STATUS = Set.of(
+            "ASSIGNED", "ACCEPTED", "FIELD_VERIFYING", "SUBMITTED", "NEED_MORE_INFO", "ADMIN_VERIFIED", "ADMIN_REJECTED", "CANCELLED"
+    );
 
     private final AdminYeuCauJdbcRepository adminYeuCauJdbcRepository;
+    private final CurrentUserProvider currentUserProvider;
+    private final ObjectMapper objectMapper;
 
     public AdminReliefRequestDtos.ListResponse getList(String status, String severity, String q, int page, int size) {
         int safePage = Math.max(0, page);
@@ -80,7 +89,6 @@ public class AdminYeuCauService {
     }
 
     public AdminReliefRequestDtos.DetailResponse updateByAdmin(UUID requestId, AdminReliefRequestDtos.UpsertRequest request) {
-        validateUpsertRequest(request, true);
         String currentStatus = adminYeuCauJdbcRepository.findStatusCodeById(requestId);
         if (currentStatus == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy yêu cầu để cập nhật");
@@ -88,7 +96,10 @@ public class AdminYeuCauService {
         if (LOCKED_EDIT_STATUS.contains(currentStatus.toUpperCase(Locale.ROOT))) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Yêu cầu đã kết luận/đóng, không thể chỉnh sửa dữ liệu gốc");
         }
-        int updated = adminYeuCauJdbcRepository.updateByAdmin(requestId, request, currentStatus.toUpperCase(Locale.ROOT));
+        AdminReliefRequestDtos.DetailResponse current = getDetail(requestId);
+        AdminReliefRequestDtos.UpsertRequest merged = mergeUpsertRequest(current, request);
+        validateUpsertRequest(merged, true);
+        int updated = adminYeuCauJdbcRepository.updateByAdmin(requestId, merged, currentStatus.toUpperCase(Locale.ROOT));
         if (updated <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Không thể cập nhật yêu cầu ở trạng thái hiện tại");
         }
@@ -126,14 +137,82 @@ public class AdminYeuCauService {
         UUID assignee = parseUuidOrNull(body.assignedUserId());
         String authority = body.authorityContact() == null ? "" : body.authorityContact().trim();
         String note = body.verifyNote() == null ? "" : body.verifyNote().trim();
-        String dbStatus = AdminYeuCauJdbcRepository.mapVerifyUiToTienTramStatus(verifyUi);
+        String dbStatus = mapActionToStatus(body.actionCode(), AdminYeuCauJdbcRepository.mapVerifyUiToTienTramStatus(verifyUi));
+        String dueAt = body.dueAt() == null ? "" : body.dueAt().trim();
+        String priority = normalizePriority(body.priority());
+        String assignmentNote = body.assignmentNote() == null ? "" : body.assignmentNote().trim();
+        String safetyNote = body.safetyNote() == null ? "" : body.safetyNote().trim();
+        String requiredEvidenceJson = toJsonArray(body.requiredEvidence());
+        UUID adminId = currentUserProvider.requireUserId();
+        String assignedAt = java.time.OffsetDateTime.now().toString();
 
         UUID latestTt = adminYeuCauJdbcRepository.findLatestTienTramId(requestId);
         if (latestTt != null) {
-            adminYeuCauJdbcRepository.updateTienTram(latestTt, assignee, authority, note, verifyUi, dbStatus);
+            adminYeuCauJdbcRepository.updateTienTram(
+                    latestTt,
+                    assignee,
+                    authority,
+                    note,
+                    verifyUi,
+                    dbStatus,
+                    adminId,
+                    assignedAt,
+                    dueAt,
+                    priority,
+                    assignmentNote,
+                    safetyNote,
+                    requiredEvidenceJson
+            );
         } else {
-            adminYeuCauJdbcRepository.insertTienTram(requestId, assignee, authority, note, verifyUi, dbStatus);
+            adminYeuCauJdbcRepository.insertTienTram(
+                    requestId,
+                    assignee,
+                    authority,
+                    note,
+                    verifyUi,
+                    dbStatus,
+                    adminId,
+                    assignedAt,
+                    dueAt,
+                    priority,
+                    assignmentNote,
+                    safetyNote,
+                    requiredEvidenceJson
+            );
         }
+    }
+
+    public List<AdminReliefRequestDtos.CandidateVolunteerResponse> getCandidateVolunteers(UUID requestId) {
+        if (!adminYeuCauJdbcRepository.existsById(requestId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy yêu cầu cứu trợ");
+        }
+        return adminYeuCauJdbcRepository.queryCandidateVolunteers(requestId);
+    }
+
+    public void assignVolunteer(UUID requestId, AdminReliefRequestDtos.UpdateVerificationRequest body) {
+        if (parseUuidOrNull(body.assignedUserId()) == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng chọn tình nguyện viên");
+        }
+        if (body.dueAt() == null || body.dueAt().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập hạn xác minh");
+        }
+        String priority = normalizePriority(body.priority());
+        if (priority.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Mức ưu tiên không hợp lệ");
+        }
+        AdminReliefRequestDtos.UpdateVerificationRequest req = new AdminReliefRequestDtos.UpdateVerificationRequest(
+                body.assignedUserId(),
+                body.authorityContact(),
+                "IN_FIELD",
+                body.verifyNote(),
+                body.dueAt(),
+                priority,
+                body.assignmentNote(),
+                body.safetyNote(),
+                body.requiredEvidence(),
+                "ASSIGN"
+        );
+        updateVerification(requestId, req);
     }
 
     private static UUID parseUuidOrNull(String raw) {
@@ -145,6 +224,41 @@ public class AdminYeuCauService {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    private String toJsonArray(List<String> values) {
+        try {
+            List<String> cleaned = values == null ? List.of() : values.stream()
+                    .map(v -> v == null ? "" : v.trim())
+                    .filter(v -> !v.isBlank())
+                    .toList();
+            return objectMapper.writeValueAsString(cleaned);
+        } catch (Exception ex) {
+            return "[]";
+        }
+    }
+
+    private String normalizePriority(String raw) {
+        if (raw == null) return "";
+        String code = raw.trim().toUpperCase(Locale.ROOT);
+        return ALLOWED_PRIORITY.contains(code) ? code : "";
+    }
+
+    private String mapActionToStatus(String actionCode, String fallback) {
+        String code = actionCode == null ? "" : actionCode.trim().toUpperCase(Locale.ROOT);
+        if (code.isBlank()) return fallback;
+        String mapped = switch (code) {
+            case "ASSIGN" -> "ASSIGNED";
+            case "ACCEPT" -> "ACCEPTED";
+            case "FIELD_VERIFYING", "MARK_VERIFYING" -> "FIELD_VERIFYING";
+            case "SUBMIT", "MARK_SUBMITTED" -> "SUBMITTED";
+            case "NEED_MORE_INFO" -> "NEED_MORE_INFO";
+            case "MARK_VERIFIED", "ADMIN_VERIFIED" -> "ADMIN_VERIFIED";
+            case "MARK_REJECTED", "ADMIN_REJECTED" -> "ADMIN_REJECTED";
+            case "CANCEL" -> "CANCELLED";
+            default -> fallback;
+        };
+        return ALLOWED_ASSIGN_STATUS.contains(mapped) ? mapped : fallback;
     }
 
     private String normalizeStatusFilter(String status) {
@@ -242,5 +356,88 @@ public class AdminYeuCauService {
         if (value == null || value.trim().isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
         }
+    }
+
+    private AdminReliefRequestDtos.UpsertRequest mergeUpsertRequest(
+            AdminReliefRequestDtos.DetailResponse current,
+            AdminReliefRequestDtos.UpsertRequest incoming
+    ) {
+        List<AdminReliefRequestDtos.UpsertNeedRequest> mergedNeeds = incoming == null || incoming.needs() == null
+                ? mapNeeds(current.needs())
+                : incoming.needs();
+        AdminReliefRequestDtos.UpsertEvidenceRequest mergedEvidence = incoming == null || incoming.evidence() == null
+                ? mapEvidence(current.evidence())
+                : incoming.evidence();
+
+        return new AdminReliefRequestDtos.UpsertRequest(
+                pick(incoming == null ? null : incoming.sourceChannel(), current.sourceChannel()),
+                pick(incoming == null ? null : incoming.senderType(), current.senderType()),
+                pick(incoming == null ? null : incoming.displayLevel(), current.displayLevel()),
+                pick(incoming == null ? null : incoming.contactName(), current.requesterName()),
+                pick(incoming == null ? null : incoming.contactPhone(), current.contactPhone()),
+                pick(incoming == null ? null : incoming.contactEmail(), current.contactEmail()),
+                pick(incoming == null ? null : incoming.contactAddress(), current.contactAddress()),
+                pick(incoming == null ? null : incoming.contactNote(), current.contactNote()),
+                pick(incoming == null ? null : incoming.title(), current.title()),
+                pick(incoming == null ? null : incoming.description(), current.description()),
+                pick(incoming == null ? null : incoming.severity(), current.severity()),
+                pick(incoming == null ? null : incoming.incidentType(), current.incidentType()),
+                pick(incoming == null ? null : incoming.addressText(), current.addressText()),
+                incoming == null || incoming.lat() == null ? current.lat() : incoming.lat(),
+                incoming == null || incoming.lng() == null ? current.lng() : incoming.lng(),
+                incoming == null || incoming.affectedPeople() == null ? current.affectedPeople() : incoming.affectedPeople(),
+                incoming == null || incoming.households() == null ? current.households() : incoming.households(),
+                incoming == null || incoming.urgent() == null ? current.isSos() : incoming.urgent(),
+                incoming == null || incoming.vulnerableGroups() == null ? current.vulnerableGroups() : incoming.vulnerableGroups(),
+                pick(incoming == null ? null : incoming.locationNote(), current.locationNote()),
+                pick(incoming == null ? null : incoming.deadline(), current.deadline()),
+                pick(incoming == null ? null : incoming.initialStatus(), current.status()),
+                mergedEvidence,
+                mergedNeeds,
+                pick(incoming == null ? null : incoming.editReasonType(), "STANDARDIZE"),
+                pick(incoming == null ? null : incoming.editReasonNote(), "Cập nhật bởi admin"),
+                pick(incoming == null ? null : incoming.editedBy(), "admin")
+        );
+    }
+
+    private static String pick(String incoming, String fallback) {
+        return incoming == null ? (fallback == null ? "" : fallback) : incoming;
+    }
+
+    private static List<AdminReliefRequestDtos.UpsertNeedRequest> mapNeeds(
+            List<AdminReliefRequestDtos.NeedItemResponse> needs
+    ) {
+        if (needs == null || needs.isEmpty()) return List.of();
+        List<AdminReliefRequestDtos.UpsertNeedRequest> out = new ArrayList<>();
+        for (AdminReliefRequestDtos.NeedItemResponse need : needs) {
+            out.add(new AdminReliefRequestDtos.UpsertNeedRequest(
+                    need.kind(),
+                    need.name(),
+                    need.unit(),
+                    need.qty(),
+                    need.amount(),
+                    need.note()
+            ));
+        }
+        return out;
+    }
+
+    private static AdminReliefRequestDtos.UpsertEvidenceRequest mapEvidence(
+            List<AdminReliefRequestDtos.EvidenceItemResponse> evidence
+    ) {
+        List<String> imageNames = new ArrayList<>();
+        List<String> docNames = new ArrayList<>();
+        if (evidence != null) {
+            for (AdminReliefRequestDtos.EvidenceItemResponse file : evidence) {
+                String name = file.fileName() == null || file.fileName().isBlank() ? file.fileUrl() : file.fileName();
+                String mime = file.mimeType() == null ? "" : file.mimeType();
+                if (mime.startsWith("image")) {
+                    imageNames.add(name == null ? "" : name);
+                } else {
+                    docNames.add(name == null ? "" : name);
+                }
+            }
+        }
+        return new AdminReliefRequestDtos.UpsertEvidenceRequest(imageNames, docNames, "");
     }
 }

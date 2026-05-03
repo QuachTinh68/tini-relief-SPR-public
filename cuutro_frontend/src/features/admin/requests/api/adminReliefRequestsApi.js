@@ -66,6 +66,16 @@ function normalizeDuplicateCandidate(raw) {
   }
 }
 
+function normalizeVolunteerChecklist(raw) {
+  if (!Array.isArray(raw)) return []
+  return raw
+    .map((item) => ({
+      code: String(item?.code || ''),
+      done: item?.done === true ? true : item?.done === false ? false : null,
+    }))
+    .filter((x) => x.code)
+}
+
 function normalizeVerification(raw) {
   if (!raw) return null
   return {
@@ -75,6 +85,19 @@ function normalizeVerification(raw) {
     authorityContact: raw?.authorityContact || '',
     verifyStatus: raw?.verifyStatus || 'NOT_STARTED',
     verifyNote: raw?.verifyNote || '',
+    dueAt: raw?.dueAt || '',
+    priority: raw?.priority || 'MEDIUM',
+    assignmentNote: raw?.assignmentNote || '',
+    safetyNote: raw?.safetyNote || '',
+    requiredEvidence: Array.isArray(raw?.requiredEvidence) ? raw.requiredEvidence : [],
+    recommendation: raw?.recommendation || '',
+    volunteerReportSubmittedAt: raw?.volunteerReportSubmittedAt || '',
+    checklistDone: raw?.checklistDone != null ? Number(raw.checklistDone) : null,
+    checklistTotal: raw?.checklistTotal != null ? Number(raw.checklistTotal) : null,
+    volunteerChecklist: normalizeVolunteerChecklist(raw?.volunteerChecklist),
+    volunteerFieldStatus: raw?.volunteerFieldStatus || '',
+    volunteerPreliminaryConclusion: raw?.volunteerPreliminaryConclusion || '',
+    volunteerDeclarationMatch: raw?.volunteerDeclarationMatch || '',
   }
 }
 
@@ -106,8 +129,8 @@ export async function fetchAdminReliefRequests({ status, severity, q, page, size
   }
 }
 
-export async function fetchAdminReliefRequestDetail(requestId) {
-  const data = await authFetchJson(`/api/admin/requests/${requestId}`, { method: 'GET' })
+export function normalizeAdminReliefRequestDetail(data) {
+  if (!data) return null
   return {
     id: String(data?.id || ''),
     code: data?.code || '',
@@ -152,6 +175,11 @@ export async function fetchAdminReliefRequestDetail(requestId) {
   }
 }
 
+export async function fetchAdminReliefRequestDetail(requestId) {
+  const data = await authFetchJson(`/api/admin/requests/${requestId}`, { method: 'GET' })
+  return normalizeAdminReliefRequestDetail(data)
+}
+
 export async function createAdminReliefRequest(payload) {
   return authFetchJson('/api/admin/requests', {
     method: 'POST',
@@ -179,6 +207,18 @@ export async function updateAdminReliefRequestStatus(requestId, statusCode, reas
 export async function patchAdminReliefRequestVerification(requestId, payload) {
   return authFetchJson(`/api/admin/requests/${requestId}/verification`, {
     method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+}
+
+export async function fetchAdminVerificationCandidateVolunteers(requestId) {
+  return authFetchJson(`/api/admin/requests/${requestId}/candidate-volunteers`, { method: 'GET' })
+}
+
+export async function assignAdminReliefRequestVolunteer(requestId, payload) {
+  return authFetchJson(`/api/admin/requests/${requestId}/assign`, {
+    method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   })

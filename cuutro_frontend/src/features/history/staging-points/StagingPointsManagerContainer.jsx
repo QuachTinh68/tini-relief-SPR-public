@@ -16,6 +16,7 @@ import {
   fetchAdminStagingPoints,
   updateAdminStagingPoint,
 } from './api/stagingPointsApi'
+import { fetchAdminVolunteers } from '../../admin/requests/api/adminVolunteersApi'
 import { validateStagingPointForm } from './stagingPointFormValidation'
 
 const PAGE_SIZE = 8
@@ -57,9 +58,9 @@ export default function StagingPointsManagerContainer() {
     queryFn: fetchAdminStagingCampaignOptions,
     staleTime: 60000,
   })
-  const contactLookupQuery = useQuery({
-    queryKey: queryKeys.admin.stagingPointsList({ q: '', campaignId: '', page: 0, size: 200 }),
-    queryFn: () => fetchAdminStagingPoints({ q: '', campaignId: '', page: 0, size: 200 }),
+  const volunteersQuery = useQuery({
+    queryKey: queryKeys.admin.volunteers(),
+    queryFn: fetchAdminVolunteers,
     staleTime: 30000,
   })
 
@@ -85,9 +86,7 @@ export default function StagingPointsManagerContainer() {
     onMutate: async (deletedId) => {
       await queryClient.cancelQueries({ queryKey: ['admin', 'staging-points', 'list'] })
       const listKey = queryKeys.admin.stagingPointsList({ q, page, size: PAGE_SIZE })
-      const contactKey = queryKeys.admin.stagingPointsList({ q: '', campaignId: '', page: 0, size: 200 })
       const previousList = queryClient.getQueryData(listKey)
-      const previousContact = queryClient.getQueryData(contactKey)
 
       const patchList = (prev) => {
         if (!prev?.items?.length) return prev
@@ -102,15 +101,13 @@ export default function StagingPointsManagerContainer() {
       }
 
       if (previousList) queryClient.setQueryData(listKey, patchList(previousList))
-      if (previousContact) queryClient.setQueryData(contactKey, patchList(previousContact))
 
       queryClient.removeQueries({ queryKey: queryKeys.admin.stagingPointDetail(deletedId) })
 
-      return { previousList, listKey, previousContact, contactKey }
+      return { previousList, listKey }
     },
     onError: (err, _deletedId, ctx) => {
       if (ctx?.previousList !== undefined) queryClient.setQueryData(ctx.listKey, ctx.previousList)
-      if (ctx?.previousContact !== undefined) queryClient.setQueryData(ctx.contactKey, ctx.previousContact)
       showToast('Không thể xóa', String(err?.message || 'Vui lòng thử lại.'), 'error')
     },
     onSuccess: (_data, deletedId) => {
@@ -146,19 +143,19 @@ export default function StagingPointsManagerContainer() {
   }, [listQuery.data?.total, listQuery.data?.size])
   const campaignOptions = useMemo(() => campaignOptionsQuery.data || [], [campaignOptionsQuery.data])
   const contactOptions = useMemo(() => {
-    const rows = contactLookupQuery.data?.items || []
+    const rows = Array.isArray(volunteersQuery.data) ? volunteersQuery.data : []
     const map = new Map()
     rows.forEach((row) => {
-      const name = String(row.volunteerName || '').trim()
+      const name = String(row?.fullName || '').trim()
       if (!name) return
-      if (!map.has(name)) map.set(name, row.volunteerPhone || '')
+      if (!map.has(name)) map.set(name, String(row?.phone || '').trim())
     })
     return [...map.entries()].map(([value, phone]) => ({
       value,
       label: value,
-      phone: String(phone || '').trim(),
+      phone,
     }))
-  }, [contactLookupQuery.data?.items])
+  }, [volunteersQuery.data])
 
   async function openEditModal(id) {
     setFormErrors({})

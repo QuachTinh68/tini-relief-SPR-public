@@ -13,6 +13,9 @@ export default function VolunteerHeader({ onFilterChange, filter }) {
           <option value="TODAY">Trong hôm nay</option>
           <option value="URGENT">Khẩn/SOS</option>
           <option value="PENDING">Chưa hoàn thành</option>
+          <option value="OVERDUE">Quá hạn</option>
+          <option value="WAIT_ADMIN">Chờ Admin xác nhận</option>
+          <option value="DONE">Đã hoàn tất</option>
         </select>
       </div>
     </div>

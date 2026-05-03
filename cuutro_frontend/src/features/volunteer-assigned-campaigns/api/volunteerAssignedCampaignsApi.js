@@ -1,5 +1,13 @@
 import { authFetchJson } from '../../auth/api/authHttp'
 
+export function fetchVolunteerAssignedCampaigns() {
+  return authFetchJson('/api/volunteer/campaigns/assigned')
+}
+
+export function fetchCampaignOverviewDetail(campaignId) {
+  return authFetchJson(`/api/campaigns/${campaignId}`)
+}
+
 export function fetchVolunteerDonationProcess(params = {}) {
   const search = new URLSearchParams()
   if (params.tab) search.set('tab', params.tab)

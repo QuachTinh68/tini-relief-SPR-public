@@ -17,6 +17,12 @@ public interface CampaignDetailProjection {
 
     String getPublicSlug();
 
+    String getStagingPointName();
+
+    String getStagingVolunteerName();
+
+    String getStagingVolunteerPhone();
+
     Instant getFundraisingEndAt();
 
     Instant getCreatedAt();

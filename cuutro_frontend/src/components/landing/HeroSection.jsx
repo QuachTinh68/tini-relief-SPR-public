@@ -1,3 +1,4 @@
+import ldpImage from '../../assets/images/usefull/ldp.jpg'
 import '../../assets/styles/landing/Hero.css'
 
 function HeroSection() {
@@ -6,7 +7,7 @@ function HeroSection() {
       <div className="t3-hero-green-box">
         <div className="t3-hero-image-wrap" data-aos="fade-right" data-aos-delay="200">
           <img
-            src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80"
+            src={ldpImage}
             alt="Nụ cười trẻ em"
           />
         </div>

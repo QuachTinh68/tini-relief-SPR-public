@@ -10,6 +10,12 @@ import {
   patchAdminCampaignCloseoutEvidence,
   uploadAdminCampaignCloseoutEvidence,
 } from './api/evidenceApi'
+import {
+  deleteVolunteerCampaignCloseoutEvidence,
+  fetchVolunteerCampaignCloseoutEvidence,
+  patchVolunteerCampaignCloseoutEvidence,
+  uploadVolunteerCampaignCloseoutEvidence,
+} from './api/volunteerCloseoutApi'
 
 function mediaTypeFromMime(mime) {
   const s = String(mime || '').toLowerCase()
@@ -17,31 +23,41 @@ function mediaTypeFromMime(mime) {
   return 'image'
 }
 
-export default function EvidenceTabContainer({ campaignId }) {
+export default function EvidenceTabContainer({ campaignId, variant = 'admin' }) {
   const qc = useQueryClient()
   const fileRef = useRef(null)
+  const isVolunteer = variant === 'volunteer'
+  const evidenceKey = isVolunteer
+    ? queryKeys.volunteer.campaignCloseoutEvidence(campaignId)
+    : queryKeys.admin.campaignCloseoutEvidence(campaignId)
 
   const [filters, setFilters] = useState({ q: '', type: 'ALL' })
 
   const q = useQuery({
-    queryKey: queryKeys.admin.campaignCloseoutEvidence(campaignId),
-    queryFn: () => fetchAdminCampaignCloseoutEvidence(campaignId),
+    queryKey: evidenceKey,
+    queryFn: () =>
+      isVolunteer ? fetchVolunteerCampaignCloseoutEvidence(campaignId) : fetchAdminCampaignCloseoutEvidence(campaignId),
     enabled: Boolean(campaignId),
   })
 
   const uploadMut = useMutation({
-    mutationFn: (files) => uploadAdminCampaignCloseoutEvidence(campaignId, files),
-    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.admin.campaignCloseoutEvidence(campaignId) }),
+    mutationFn: (files) =>
+      isVolunteer ? uploadVolunteerCampaignCloseoutEvidence(campaignId, files) : uploadAdminCampaignCloseoutEvidence(campaignId, files),
+    onSuccess: () => qc.invalidateQueries({ queryKey: evidenceKey }),
   })
 
   const patchMut = useMutation({
-    mutationFn: ({ evidenceId, body }) => patchAdminCampaignCloseoutEvidence(campaignId, evidenceId, body),
-    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.admin.campaignCloseoutEvidence(campaignId) }),
+    mutationFn: ({ evidenceId, body }) =>
+      isVolunteer
+        ? patchVolunteerCampaignCloseoutEvidence(campaignId, evidenceId, body)
+        : patchAdminCampaignCloseoutEvidence(campaignId, evidenceId, body),
+    onSuccess: () => qc.invalidateQueries({ queryKey: evidenceKey }),
   })
 
   const delMut = useMutation({
-    mutationFn: (evidenceId) => deleteAdminCampaignCloseoutEvidence(campaignId, evidenceId),
-    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.admin.campaignCloseoutEvidence(campaignId) }),
+    mutationFn: (evidenceId) =>
+      isVolunteer ? deleteVolunteerCampaignCloseoutEvidence(campaignId, evidenceId) : deleteAdminCampaignCloseoutEvidence(campaignId, evidenceId),
+    onSuccess: () => qc.invalidateQueries({ queryKey: evidenceKey }),
   })
 
   const all = q.data?.items || []
@@ -54,13 +70,6 @@ export default function EvidenceTabContainer({ campaignId }) {
     })
   }, [all, filters])
 
-  const counts = useMemo(() => {
-    const images = all.filter((i) => mediaTypeFromMime(i.mimeType) === 'image').length
-    const videos = all.filter((i) => mediaTypeFromMime(i.mimeType) === 'video').length
-    const reportCount = all.filter((i) => i.inReportPdf).length
-    return { total: all.length, images, videos, reportCount }
-  }, [all])
-
   const onFiles = (files) => {
     const arr = Array.from(files || [])
     if (!arr.length) return
@@ -70,26 +79,15 @@ export default function EvidenceTabContainer({ campaignId }) {
   const handleClearAll = async () => {
     if (!all.length) return
     if (!window.confirm('Xóa toàn bộ bằng chứng của chiến dịch này?')) return
-    await Promise.all(all.map((x) => deleteAdminCampaignCloseoutEvidence(campaignId, x.id)))
-    qc.invalidateQueries({ queryKey: queryKeys.admin.campaignCloseoutEvidence(campaignId) })
+    const del = isVolunteer ? deleteVolunteerCampaignCloseoutEvidence : deleteAdminCampaignCloseoutEvidence
+    await Promise.all(all.map((x) => del(campaignId, x.id)))
+    qc.invalidateQueries({ queryKey: evidenceKey })
   }
 
   return (
     <>
       <div className="section-head">
         <div><h2>Ảnh / video bằng chứng</h2></div>
-        <div className="toolbar-inline hidden-print">
-          <button className="btn btn-red btn-sm" type="button" onClick={handleClearAll} disabled={delMut.isPending}>
-            Xóa toàn bộ
-          </button>
-        </div>
-      </div>
-
-      <div className="upload-actions">
-        <div className="asset-box"><span>Tổng tệp</span><strong>{counts.total}</strong></div>
-        <div className="asset-box"><span>Ảnh</span><strong>{counts.images}</strong></div>
-        <div className="asset-box"><span>Video</span><strong>{counts.videos}</strong></div>
-        <div className="asset-box"><span>Dùng trong báo cáo</span><strong>{counts.reportCount}</strong></div>
       </div>
 
       <div
@@ -110,6 +108,12 @@ export default function EvidenceTabContainer({ campaignId }) {
           multiple
           onChange={(e) => onFiles(e.target.files)}
         />
+      </div>
+
+      <div className="toolbar-inline hidden-print evidence-actions-row">
+        <button className="btn btn-red btn-sm" type="button" onClick={handleClearAll} disabled={delMut.isPending}>
+          Xóa toàn bộ
+        </button>
       </div>
 
       <EvidenceFilters

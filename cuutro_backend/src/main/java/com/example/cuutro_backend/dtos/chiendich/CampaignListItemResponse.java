@@ -18,6 +18,7 @@ public record CampaignListItemResponse(
         BigDecimal requested,
         BigDecimal received,
         Long donors,
+        Instant fundraisingStartAt,
         Instant fundraisingEndAt,
         Instant createdAt
 ) {

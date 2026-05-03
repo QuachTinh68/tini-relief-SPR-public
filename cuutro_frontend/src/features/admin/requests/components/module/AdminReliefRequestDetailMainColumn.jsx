@@ -116,27 +116,6 @@ function isLikelyBackendApiPath(path = '') {
   return /^\/?api(\/|$)/i.test(String(path || '').trim())
 }
 
-function inferKind(ext, mimeType) {
-  const mime = String(mimeType || '').toLowerCase()
-  if (mime.startsWith('image/') || IMAGE_EXTENSIONS.includes(ext)) return 'Ảnh hiện trường'
-  if (mime.includes('pdf') || ext === 'pdf') return 'Giấy xác nhận / PDF'
-  if (['doc', 'docx'].includes(ext) || mime.includes('word')) return 'Biên bản / DOCX'
-  if (['xls', 'xlsx', 'csv'].includes(ext) || mime.includes('sheet') || mime.includes('csv')) return 'Danh sách hộ dân / Bảng dữ liệu'
-  if (['mp4', 'mov', 'avi', 'mkv', 'webm'].includes(ext) || mime.startsWith('video/')) return 'Video'
-  if (ext === 'txt' || mime.includes('text/plain')) return 'Tệp văn bản'
-  if (ext === 'zip' || mime.includes('zip')) return 'Gói ZIP'
-  return 'Tài liệu khác'
-}
-
-function formatBytes(bytes) {
-  const v = Number(bytes)
-  if (!Number.isFinite(v) || v <= 0) return '—'
-  if (v < 1024) return `${v} B`
-  if (v < 1024 * 1024) return `${(v / 1024).toFixed(1)} KB`
-  if (v < 1024 * 1024 * 1024) return `${(v / (1024 * 1024)).toFixed(1)} MB`
-  return `${(v / (1024 * 1024 * 1024)).toFixed(2)} GB`
-}
-
 function isPreviewable(ext, mimeType) {
   const kind = getPreviewKind(ext, mimeType)
   return kind !== 'unsupported'
@@ -199,7 +178,6 @@ export default function AdminReliefRequestDetailMainColumn({ detail }) {
         ext,
         previewKind,
         officeViewerUrl,
-        category: inferKind(ext, f.mimeType),
         canPreview: Boolean(resolvedUrl) && isPreviewable(ext, f.mimeType),
       }
     })
@@ -394,7 +372,7 @@ export default function AdminReliefRequestDetailMainColumn({ detail }) {
         )}
       </div>
 
-      <div className="arm-review-block">
+      <div className="arm-review-block" id="arm-relief-evidence-section">
         <h3>Minh chứng & hồ sơ đính kèm</h3>
         {evidenceRows.length ? (
           evidenceRows.map((f, index) => (
@@ -426,55 +404,10 @@ export default function AdminReliefRequestDetailMainColumn({ detail }) {
                   <div className="arm-small-note">Xem trước: {previewKindLabel(f.previewKind)}</div>
                 </div>
               </div>
-              <div className="arm-evidence-meta-grid">
-                <div className="arm-small-note">Loại MIME: {f.mimeType || '—'}</div>
-                <div className="arm-small-note">Nhóm tệp: {f.category}</div>
-                <div className="arm-small-note">Dung lượng: {formatBytes(f.fileSize)}</div>
-                <div className="arm-small-note">Người upload: {f.uploadedBy || '—'}</div>
-                <div className="arm-small-note">Thời gian upload: {formatDateTime(f.uploadedAt)}</div>
+              <div className="arm-small-note arm-evidence-uploaded-at">
+                Thời gian upload: {formatDateTime(f.uploadedAt)}
               </div>
               {!f.canOpen ? <div className="arm-small-note">Không có đường dẫn tải xuống hợp lệ.</div> : null}
-              <div className="arm-inline arm-evidence-actions">
-                <a
-                  href={getCurrentEvidenceUrl(f, index) || '#'}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-light"
-                  download={f.fileName || undefined}
-                  onClick={(e) => {
-                    if (!f.canOpen) {
-                      e.preventDefault()
-                    }
-                  }}
-                >
-                  Tải xuống
-                </a>
-                {f.canPreview ? (
-                  <button
-                    type="button"
-                    className="btn btn-light"
-                    disabled={isCurrentEvidenceUrlApi(f, index)}
-                    onClick={() => openPreview(index)}
-                  >
-                    <i className="fa-regular fa-eye" aria-hidden /> Xem trước
-                  </button>
-                ) : null}
-                {(f.ext === 'zip' || String(f.mimeType || '').toLowerCase().includes('zip')) ? (
-                  <a
-                    href={getCurrentEvidenceUrl(f, index) || '#'}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn btn-light"
-                    onClick={(e) => {
-                      if (!f.canOpen) {
-                        e.preventDefault()
-                      }
-                    }}
-                  >
-                    Mở ZIP
-                  </a>
-                ) : null}
-              </div>
             </div>
           ))
         ) : (

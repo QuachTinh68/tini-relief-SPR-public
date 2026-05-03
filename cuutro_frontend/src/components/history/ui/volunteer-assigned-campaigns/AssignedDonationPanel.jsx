@@ -1,13 +1,40 @@
 import PropTypes from 'prop-types'
+import { useEffect, useMemo, useState } from 'react'
 
 export default function AssignedDonationPanel({
   tabs, activeTab, tabCounts, onTabChange, typeFilter, onTypeFilterChange, keyword, onKeywordChange, rows, onOpenDetail, onQuickAction, fmt, statusMeta,
 }) {
+  const PAGE_SIZE = 5
+  const [page, setPage] = useState(1)
+  const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE))
+  const pagedRows = useMemo(() => {
+    const start = (page - 1) * PAGE_SIZE
+    return rows.slice(start, start + PAGE_SIZE)
+  }, [page, rows])
+  const fromRecord = rows.length ? (page - 1) * PAGE_SIZE + 1 : 0
+  const toRecord = rows.length ? Math.min(page * PAGE_SIZE, rows.length) : 0
+
+  useEffect(() => {
+    setPage(1)
+  }, [activeTab, typeFilter, keyword])
+
+  useEffect(() => {
+    if (page > totalPages) {
+      setPage(totalPages)
+    }
+  }, [page, totalPages])
+
   const rowAction = (row) => {
     if (row.status === 'PLEDGED') return <button type="button" className="mini-btn solid" onClick={() => onQuickAction(row.id, 'CONTACT')}>Liên hệ</button>
     if (row.status === 'SCHEDULED' || row.status === 'NEED_MORE_INFO') return <button type="button" className="mini-btn solid" onClick={() => onOpenDetail(row.id)}>Tiếp nhận</button>
     if (row.status === 'RECEIVED_PENDING_CONFIRM') return <button type="button" className="mini-btn blue" onClick={() => onQuickAction(row.id, 'FINALIZE')}>Xác nhận</button>
     return <button type="button" className="mini-btn" disabled>Đã đóng</button>
+  }
+  const displayTicketCode = (row) => {
+    if (row.code) return row.code
+    const raw = String(row.id || '').trim()
+    if (raw.length <= 12) return raw
+    return `${raw.slice(0, 8)}...`
   }
 
   return (
@@ -35,7 +62,7 @@ export default function AssignedDonationPanel({
       </div>
       <div className="section-head">
         <div><h2>Danh sách đóng góp cần xử lý</h2></div>
-        <span className="pill">{rows.length} phiếu</span>
+        <span className="pill">{fromRecord}-{toRecord}/{rows.length} phiếu</span>
       </div>
       <div className="process-table">
         <div className="process-head">
@@ -46,10 +73,10 @@ export default function AssignedDonationPanel({
           <div>Thông tin vận hành</div>
           <div style={{ textAlign: 'right' }}>Thao tác</div>
         </div>
-        {rows.map((row) => (
+        {pagedRows.map((row) => (
           <div key={row.id} className="process-row">
             <div className="cell-main">
-              <strong>{row.donor || 'Ẩn danh'} · {row.id}<span className="campaign-mini">{row.campaignId || ''}</span></strong>
+              <strong>{row.donor || 'Ẩn danh'} · {displayTicketCode(row)}</strong>
               <div className="cell-sub">{row.campaignName}<br />{row.donorNote || ''}</div>
             </div>
             <div className="cell-list">
@@ -66,6 +93,17 @@ export default function AssignedDonationPanel({
         ))}
         {!rows.length ? <div className="empty">Không có phiếu phù hợp bộ lọc.</div> : null}
       </div>
+      {rows.length ? (
+        <div className="panel-pagination">
+          <button type="button" className="mini-btn" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}>
+            <i className="fa-solid fa-chevron-left" /> Trước
+          </button>
+          <span>Trang {page}/{totalPages}</span>
+          <button type="button" className="mini-btn" onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages}>
+            Sau <i className="fa-solid fa-chevron-right" />
+          </button>
+        </div>
+      ) : null}
     </article>
   )
 }

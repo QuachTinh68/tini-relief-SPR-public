@@ -25,6 +25,8 @@ public interface CampaignListItemProjection {
 
     String getImageUrl();
 
+    Instant getFundraisingStartAt();
+
     Instant getFundraisingEndAt();
 
     Instant getCreatedAt();

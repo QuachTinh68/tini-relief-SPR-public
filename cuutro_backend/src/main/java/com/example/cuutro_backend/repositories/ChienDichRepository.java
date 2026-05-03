@@ -27,6 +27,9 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
               coalesce(cover_cd.file_url, cover_yc.file_url) as imageUrl,
               c.status as status,
               c.public_slug as publicSlug,
+              coalesce(sp.name, '') as stagingPointName,
+              coalesce(sp.contact_name, '') as stagingVolunteerName,
+              coalesce(sp.contact_phone, '') as stagingVolunteerPhone,
               c.fundraising_end_at as fundraisingEndAt,
               c.created_at as createdAt,
               coalesce((
@@ -74,6 +77,14 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
               order by ea.created_at desc
               limit 1
             ) cover_yc on true
+            left join lateral (
+              select dt.name, dt.contact_name, dt.contact_phone
+              from chien_dich_diem_tap_ket cd_dtk
+              join diem_tap_ket dt on dt.id = cd_dtk.diem_tap_ket_id
+              where cd_dtk.chien_dich_id = c.id
+              order by dt.name asc
+              limit 1
+            ) sp on true
             where c.id = :campaignId
               and c.status <> 'DRAFT'
             """, nativeQuery = true)
@@ -313,6 +324,7 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
               coalesce(y.normalized_address, y.address_text, 'Chưa cập nhật địa điểm') as location,
               coalesce(dm_primary.name, 'Chưa phân loại') as categoryName,
               coalesce(cover_cd.file_url, cover_yc.file_url) as imageUrl,
+              c.fundraising_start_at as fundraisingStartAt,
               c.fundraising_end_at as fundraisingEndAt,
               c.created_at as createdAt,
               coalesce(nullif((
@@ -367,7 +379,29 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
               limit 1
             ) cover_yc on true
             where c.status <> 'DRAFT'
-              and (:status is null or :status = '' or c.status = cast(:status as chien_dich_status))
+              and (
+                :status is null or :status = ''
+                or (
+                  upper(:status) = 'READY'
+                  and (c.fundraising_start_at is null or c.fundraising_start_at > now())
+                )
+                or (
+                  upper(:status) = 'FUNDRAISING_OPEN'
+                  and c.fundraising_start_at is not null
+                  and c.fundraising_end_at is not null
+                  and c.fundraising_start_at <= now()
+                  and c.fundraising_end_at > now()
+                )
+                or (
+                  upper(:status) = 'CLOSED'
+                  and c.fundraising_end_at is not null
+                  and c.fundraising_end_at <= now()
+                )
+                or (
+                  upper(:status) not in ('READY', 'FUNDRAISING_OPEN', 'CLOSED')
+                  and c.status = cast(:status as chien_dich_status)
+                )
+              )
               and (
                 :search is null or :search = ''
                 or c.name ilike concat('%', :search, '%')
@@ -392,7 +426,29 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
             select count(*)
             from chien_dich c
             where c.status <> 'DRAFT'
-              and (:status is null or :status = '' or c.status = cast(:status as chien_dich_status))
+              and (
+                :status is null or :status = ''
+                or (
+                  upper(:status) = 'READY'
+                  and (c.fundraising_start_at is null or c.fundraising_start_at > now())
+                )
+                or (
+                  upper(:status) = 'FUNDRAISING_OPEN'
+                  and c.fundraising_start_at is not null
+                  and c.fundraising_end_at is not null
+                  and c.fundraising_start_at <= now()
+                  and c.fundraising_end_at > now()
+                )
+                or (
+                  upper(:status) = 'CLOSED'
+                  and c.fundraising_end_at is not null
+                  and c.fundraising_end_at <= now()
+                )
+                or (
+                  upper(:status) not in ('READY', 'FUNDRAISING_OPEN', 'CLOSED')
+                  and c.status = cast(:status as chien_dich_status)
+                )
+              )
               and (
                 :search is null or :search = ''
                 or c.name ilike concat('%', :search, '%')
@@ -432,6 +488,7 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
               coalesce(y.normalized_address, y.address_text, 'Chưa cập nhật địa điểm') as location,
               coalesce(dm_primary.name, 'Chưa phân loại') as categoryName,
               coalesce(cover_cd.file_url, cover_yc.file_url) as imageUrl,
+              c.fundraising_start_at as fundraisingStartAt,
               c.fundraising_end_at as fundraisingEndAt,
               c.created_at as createdAt,
               coalesce(nullif((
@@ -487,7 +544,29 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
             ) cover_yc on true
             where c.status <> 'DRAFT'
               and c.status <> 'READY'
-              and (:status is null or :status = '' or c.status = cast(:status as chien_dich_status))
+              and (
+                :status is null or :status = ''
+                or (
+                  upper(:status) = 'READY'
+                  and (c.fundraising_start_at is null or c.fundraising_start_at > now())
+                )
+                or (
+                  upper(:status) = 'FUNDRAISING_OPEN'
+                  and c.fundraising_start_at is not null
+                  and c.fundraising_end_at is not null
+                  and c.fundraising_start_at <= now()
+                  and c.fundraising_end_at > now()
+                )
+                or (
+                  upper(:status) = 'CLOSED'
+                  and c.fundraising_end_at is not null
+                  and c.fundraising_end_at <= now()
+                )
+                or (
+                  upper(:status) not in ('READY', 'FUNDRAISING_OPEN', 'CLOSED')
+                  and c.status = cast(:status as chien_dich_status)
+                )
+              )
               and (
                 :search is null or :search = ''
                 or c.name ilike concat('%', :search, '%')
@@ -513,7 +592,29 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
             from chien_dich c
             where c.status <> 'DRAFT'
               and c.status <> 'READY'
-              and (:status is null or :status = '' or c.status = cast(:status as chien_dich_status))
+              and (
+                :status is null or :status = ''
+                or (
+                  upper(:status) = 'READY'
+                  and (c.fundraising_start_at is null or c.fundraising_start_at > now())
+                )
+                or (
+                  upper(:status) = 'FUNDRAISING_OPEN'
+                  and c.fundraising_start_at is not null
+                  and c.fundraising_end_at is not null
+                  and c.fundraising_start_at <= now()
+                  and c.fundraising_end_at > now()
+                )
+                or (
+                  upper(:status) = 'CLOSED'
+                  and c.fundraising_end_at is not null
+                  and c.fundraising_end_at <= now()
+                )
+                or (
+                  upper(:status) not in ('READY', 'FUNDRAISING_OPEN', 'CLOSED')
+                  and c.status = cast(:status as chien_dich_status)
+                )
+              )
               and (
                 :search is null or :search = ''
                 or c.name ilike concat('%', :search, '%')

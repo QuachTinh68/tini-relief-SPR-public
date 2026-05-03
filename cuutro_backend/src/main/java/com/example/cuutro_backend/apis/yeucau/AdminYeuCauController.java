@@ -69,4 +69,20 @@ public class AdminYeuCauController {
         adminYeuCauService.updateVerification(requestId, request);
         return Map.of("updated", true);
     }
+
+    @GetMapping("/{requestId}/candidate-volunteers")
+    public java.util.List<AdminReliefRequestDtos.CandidateVolunteerResponse> candidateVolunteers(
+            @PathVariable UUID requestId
+    ) {
+        return adminYeuCauService.getCandidateVolunteers(requestId);
+    }
+
+    @PostMapping("/{requestId}/assign")
+    public Map<String, Object> assignVolunteer(
+            @PathVariable UUID requestId,
+            @RequestBody AdminReliefRequestDtos.UpdateVerificationRequest request
+    ) {
+        adminYeuCauService.assignVolunteer(requestId, request);
+        return Map.of("updated", true);
+    }
 }

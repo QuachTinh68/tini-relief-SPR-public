@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import logo from '../../../../../assets/images/logos/logo.png'
 import defaultAdminAvatar from '../../../../../assets/images/avatars/avt_admin.jpg'
 import { clearAuthSession, getAuthSession, onAuthSessionChange } from '../../../../auth/api/authStorage'
+import { resolveApiMediaUrl } from '../../../../common/utils/resolveApiMediaUrl'
 
 function formatHeaderMeta(now) {
   const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short' }).format(now)
@@ -38,7 +39,7 @@ export default function AppHeader() {
     const user = authSession?.user || {}
     const name = user?.fullName?.trim() || 'Admin'
     const role = String(user?.role || 'ADMIN').toUpperCase()
-    const avatarUrl = user?.avatarUrl || defaultAdminAvatar
+    const avatarUrl = resolveApiMediaUrl(user?.avatarUrl) || defaultAdminAvatar
     return { name, role, avatarUrl }
   }, [authSession])
 

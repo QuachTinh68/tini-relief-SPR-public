@@ -9,7 +9,12 @@ function shortId(uuid) {
   return s.length > 8 ? s.slice(0, 8) : s
 }
 
-export default function CampaignsManagerListTable({ rows, onRowNavigate }) {
+export default function CampaignsManagerListTable({
+  rows,
+  onRowNavigate,
+  statusColumnLabel = 'Trạng thái',
+  showActionsColumn = false,
+}) {
   return (
     <div className="acm-table-wrap">
       <table>
@@ -19,7 +24,8 @@ export default function CampaignsManagerListTable({ rows, onRowNavigate }) {
             <th>Địa bàn</th>
             <th>Tiến độ</th>
             <th>Ủng hộ</th>
-            <th>Trạng thái</th>
+            <th>{statusColumnLabel}</th>
+            {showActionsColumn ? <th className="acm-th-actions">Thao tác</th> : null}
           </tr>
         </thead>
         <tbody>
@@ -67,6 +73,22 @@ export default function CampaignsManagerListTable({ rows, onRowNavigate }) {
                     {campaignStatusLabelVi(c.status)}
                   </span>
                 </td>
+                {showActionsColumn ? (
+                  <td className="acm-cell-actions">
+                    <button
+                      type="button"
+                      className="acm-table-actions-btn"
+                      aria-label="Xem chi tiết"
+                      title="Xem chi tiết"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        onRowNavigate(c.id)
+                      }}
+                    >
+                      <i className="fa-solid fa-eye" aria-hidden="true" />
+                    </button>
+                  </td>
+                ) : null}
               </tr>
             )
           })}
@@ -79,4 +101,6 @@ export default function CampaignsManagerListTable({ rows, onRowNavigate }) {
 CampaignsManagerListTable.propTypes = {
   rows: PropTypes.arrayOf(PropTypes.object).isRequired,
   onRowNavigate: PropTypes.func.isRequired,
+  statusColumnLabel: PropTypes.string,
+  showActionsColumn: PropTypes.bool,
 }

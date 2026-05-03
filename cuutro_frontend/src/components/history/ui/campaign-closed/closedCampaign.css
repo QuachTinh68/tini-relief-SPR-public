@@ -1,6 +1,7 @@
 .admin-campaign-shell .hero{display:grid;grid-template-columns:1fr;gap:16px}
 .admin-campaign-shell .hero-title{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:12px}
 .admin-campaign-shell .hero-title h2{margin:0 0 6px;font-size:28px;line-height:1.15}
+.admin-campaign-shell .hero-title .lead{margin:0;font-size:15px;line-height:1.5;color:var(--muted)}
 
 .admin-campaign-shell .panel{
   background:var(--card);
@@ -26,7 +27,7 @@
 
 .admin-campaign-shell .mini-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .admin-campaign-shell .mini-card{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}
-.admin-campaign-shell .timeline-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.admin-campaign-shell .timeline-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 
 .admin-campaign-shell .donut-wrap{display:flex;gap:12px;align-items:center}
 .admin-campaign-shell .donut{width:84px;height:84px;border-radius:50%;background:conic-gradient(var(--primary) 0 var(--p,0%), #f1dfb7 var(--p,0%) calc(var(--p,0%) + var(--q,0%)), #f6caca calc(var(--p,0%) + var(--q,0%)) 100%);position:relative}
@@ -41,6 +42,8 @@
 .admin-campaign-shell .kpi strong{font-size:16px}
 
 .admin-campaign-shell .toolbar-inline{display:flex;gap:10px;flex-wrap:wrap}
+.admin-campaign-shell .evidence-actions-row .btn.btn-red.btn-sm{font-weight:800}
+.admin-campaign-shell .hero-title .btn.btn-light{font-weight:800}
 .admin-campaign-shell .dropzone{
   border:2px dashed #b9d7c3;border-radius:18px;padding:18px;background:linear-gradient(180deg,#fbfffc,#f2fbf4);
   text-align:center;transition:.18s ease;cursor:pointer
@@ -51,7 +54,19 @@
 .admin-campaign-shell .dropzone h3{margin:0 0 8px}
 .admin-campaign-shell .dropzone p{margin:0;color:var(--muted);font-size:13px;line-height:1.55}
 .admin-campaign-shell .hidden-file{display:none}
-.admin-campaign-shell .upload-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.admin-campaign-shell .upload-actions{
+  position:static;
+  top:auto;
+  right:auto;
+  left:auto;
+  bottom:auto;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+  margin-top:12px
+}
+.admin-campaign-shell .evidence-summary-wrap{margin:0 0 12px}
+.admin-campaign-shell .evidence-summary-wrap .upload-actions{margin-top:0}
 .admin-campaign-shell .asset-box{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}
 .admin-campaign-shell .asset-box span{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
 .admin-campaign-shell .asset-box strong{font-size:15px}
@@ -85,10 +100,20 @@
 .admin-campaign-shell .gallery-footer{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
 .admin-campaign-shell .gallery-actions{display:flex;gap:8px;flex-wrap:wrap}
 .admin-campaign-shell .note{padding:12px 14px;border-radius:14px;border:1px solid #f1dfb7;background:#fff9ee;color:#8a5a00;font-size:13px;line-height:1.55}
+.admin-campaign-shell .evidence-actions-row{margin:10px 0 6px;justify-content:flex-end}
 
 @media (max-width:1100px){.admin-campaign-shell .meta-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:920px){
   .admin-campaign-shell .charts-grid{grid-template-columns:1fr}
   .admin-campaign-shell .meta-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .admin-campaign-shell .timeline-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .admin-campaign-shell .upload-actions,.admin-campaign-shell .evidence-toolbar,.admin-campaign-shell .evidence-grid{grid-template-columns:1fr}
+  .admin-campaign-shell .evidence-actions-row{justify-content:flex-start}
+}
+
+/* Chi tiết báo cáo đã đóng trong dashboard volunteer: cùng token viền/nền admin, bo góc nhẹ trong khối nội dung */
+.volunteer-closeout-detail-shell.admin-campaign-shell{
+  border-radius:18px;
+  overflow:hidden;
+  min-height:0;
 }

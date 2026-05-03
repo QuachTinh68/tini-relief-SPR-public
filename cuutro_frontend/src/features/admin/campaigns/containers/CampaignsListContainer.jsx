@@ -24,18 +24,37 @@ const STATUS_OPTIONS = [
   { value: 'CLOSED', label: 'Đã kết thúc' },
 ]
 
+function deriveCampaignStatusByDates(rawStatus, fundraisingStartAt, fundraisingEndAt) {
+  const now = Date.now()
+  const startMs = fundraisingStartAt ? new Date(fundraisingStartAt).getTime() : NaN
+  const endMs = fundraisingEndAt ? new Date(fundraisingEndAt).getTime() : NaN
+  const hasStart = Number.isFinite(startMs)
+  const hasEnd = Number.isFinite(endMs)
+
+  if (hasStart && now < startMs) return 'READY'
+  if (hasStart && hasEnd && now >= startMs && now < endMs) return 'FUNDRAISING_OPEN'
+  if (hasEnd && now >= endMs) return 'CLOSED'
+  return String(rawStatus || '').toUpperCase()
+}
+
 function mapCampaignRow(raw) {
+  const rawStatus = String(raw?.status || '').toUpperCase()
+  const fundraisingStartAt = raw?.fundraisingStartAt || null
+  const fundraisingEndAt = raw?.fundraisingEndAt || null
   return {
     id: String(raw?.id || ''),
     title: raw?.title || '—',
     story: raw?.story || '',
-    status: String(raw?.status || '').toUpperCase(),
+    rawStatus,
+    status: deriveCampaignStatusByDates(rawStatus, fundraisingStartAt, fundraisingEndAt),
     location: raw?.location || '—',
     categoryName: raw?.categoryName || '—',
     imageUrl: resolveApiMediaUrl(raw?.imageUrl),
     requested: Number(raw?.requested ?? 0),
     received: Number(raw?.received ?? 0),
     donors: Number(raw?.donors ?? 0),
+    fundraisingStartAt,
+    fundraisingEndAt,
   }
 }
 

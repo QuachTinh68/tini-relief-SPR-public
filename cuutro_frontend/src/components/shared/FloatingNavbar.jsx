@@ -190,7 +190,7 @@ function FloatingNavbar({ brandLabel, brandLogoSrc }) {
           <button
             className="nb-cta__primary"
             type="button"
-            onClick={() => scrollToId('campaigns')}
+            onClick={() => navigate('/campaigns')}
           >
             Ủng hộ ngay
           </button>

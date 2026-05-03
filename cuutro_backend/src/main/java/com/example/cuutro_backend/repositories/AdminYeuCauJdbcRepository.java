@@ -1,7 +1,5 @@
 package com.example.cuutro_backend.repositories;
 
-import java.math.BigDecimal;
-import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -421,7 +419,20 @@ public class AdminYeuCauJdbcRepository {
                     assigneeDisplay,
                     rs.getString("authority_contact"),
                     mapped,
-                    note == null ? "" : note
+                    note == null ? "" : note,
+                    jsonTextField(resultJson, "dueAt"),
+                    jsonTextField(resultJson, "priority"),
+                    jsonTextField(resultJson, "assignmentNote"),
+                    jsonTextField(resultJson, "safetyNote"),
+                    parseJsonStringArray(resultJson, "requiredEvidence"),
+                    jsonTextField(resultJson, "recommendation"),
+                    jsonTextField(resultJson, "volunteerReportSubmittedAt"),
+                    jsonIntegerField(resultJson, "checklistDone"),
+                    jsonIntegerField(resultJson, "checklistTotal"),
+                    parseVolunteerChecklist(resultJson),
+                    jsonTextField(resultJson, "volunteerFieldStatus"),
+                    jsonTextField(resultJson, "volunteerPreliminaryConclusion"),
+                    jsonTextField(resultJson, "volunteerDeclarationMatch")
             );
         }, requestId);
         return rows.isEmpty() ? null : rows.get(0);
@@ -520,6 +531,54 @@ public class AdminYeuCauJdbcRepository {
         return "";
     }
 
+    private Integer jsonIntegerField(String json, String field) {
+        if (json == null || json.isBlank()) {
+            return null;
+        }
+        try {
+            JsonNode n = objectMapper.readTree(json);
+            if (!n.has(field) || n.get(field).isNull()) {
+                return null;
+            }
+            JsonNode v = n.get(field);
+            if (v.isInt() || v.isLong()) {
+                return v.asInt();
+            }
+            if (v.isTextual()) {
+                String t = v.asText();
+                if (t.isBlank()) return null;
+                return Integer.parseInt(t.trim());
+            }
+        } catch (Exception ignored) {
+        }
+        return null;
+    }
+
+    private List<AdminReliefRequestDtos.VolunteerChecklistItemSnapshot> parseVolunteerChecklist(String resultJson) {
+        if (resultJson == null || resultJson.isBlank()) {
+            return List.of();
+        }
+        try {
+            JsonNode root = objectMapper.readTree(resultJson);
+            JsonNode arr = root.path("volunteerChecklist");
+            if (!arr.isArray()) {
+                return List.of();
+            }
+            List<AdminReliefRequestDtos.VolunteerChecklistItemSnapshot> out = new ArrayList<>();
+            for (JsonNode item : arr) {
+                String code = item.path("code").asText("");
+                Boolean done = null;
+                if (item.has("done") && !item.get("done").isNull()) {
+                    done = item.get("done").asBoolean();
+                }
+                out.add(new AdminReliefRequestDtos.VolunteerChecklistItemSnapshot(code, done));
+            }
+            return out;
+        } catch (Exception ignored) {
+            return List.of();
+        }
+    }
+
     private static String fileNameFromUrl(String url) {
         if (url == null || url.isBlank()) {
             return "";
@@ -573,7 +632,14 @@ public class AdminYeuCauJdbcRepository {
             String authorityContact,
             String verifyNote,
             String verifyStatusUi,
-            String tienTramDbStatus
+            String tienTramDbStatus,
+            UUID assignedByAdminId,
+            String assignedAtIso,
+            String dueAtIso,
+            String priority,
+            String assignmentNote,
+            String safetyNote,
+            String requiredEvidenceJson
     ) {
         return jdbcTemplate.update("""
                 update tien_tram
@@ -582,12 +648,27 @@ public class AdminYeuCauJdbcRepository {
                     result_json = coalesce(result_json, '{}'::jsonb)
                         || jsonb_build_object(
                             'ghi_chu', to_jsonb(cast(? as text)),
-                            'adminVerifyStatus', to_jsonb(cast(? as text))
+                            'adminVerifyStatus', to_jsonb(cast(? as text)),
+                            'assignedByAdminId', to_jsonb(cast(? as text)),
+                            'assignedAt', to_jsonb(cast(? as text)),
+                            'dueAt', to_jsonb(cast(? as text)),
+                            'priority', to_jsonb(cast(? as text)),
+                            'assignmentNote', to_jsonb(cast(? as text)),
+                            'safetyNote', to_jsonb(cast(? as text)),
+                            'requiredEvidence', cast(? as jsonb)
                         ),
                     status = ?
                 where id = ?
                 """, assignedUserId, authorityContact, verifyNote == null ? "" : verifyNote,
-                verifyStatusUi == null ? "" : verifyStatusUi, tienTramDbStatus, tienTramId);
+                verifyStatusUi == null ? "" : verifyStatusUi,
+                assignedByAdminId == null ? "" : assignedByAdminId.toString(),
+                assignedAtIso == null ? "" : assignedAtIso,
+                dueAtIso == null ? "" : dueAtIso,
+                priority == null ? "" : priority,
+                assignmentNote == null ? "" : assignmentNote,
+                safetyNote == null ? "" : safetyNote,
+                requiredEvidenceJson == null ? "[]" : requiredEvidenceJson,
+                tienTramDbStatus, tienTramId);
     }
 
     public int insertTienTram(
@@ -596,18 +677,125 @@ public class AdminYeuCauJdbcRepository {
             String authorityContact,
             String verifyNote,
             String verifyStatusUi,
-            String tienTramDbStatus
+            String tienTramDbStatus,
+            UUID assignedByAdminId,
+            String assignedAtIso,
+            String dueAtIso,
+            String priority,
+            String assignmentNote,
+            String safetyNote,
+            String requiredEvidenceJson
     ) {
         return jdbcTemplate.update("""
                 insert into tien_tram (yeu_cau_id, assigned_user_id, authority_contact, result_json, status)
                 values (?, ?, ?, jsonb_build_object(
                     'ghi_chu', to_jsonb(cast(? as text)),
-                    'adminVerifyStatus', to_jsonb(cast(? as text))
+                    'adminVerifyStatus', to_jsonb(cast(? as text)),
+                    'assignedByAdminId', to_jsonb(cast(? as text)),
+                    'assignedAt', to_jsonb(cast(? as text)),
+                    'dueAt', to_jsonb(cast(? as text)),
+                    'priority', to_jsonb(cast(? as text)),
+                    'assignmentNote', to_jsonb(cast(? as text)),
+                    'safetyNote', to_jsonb(cast(? as text)),
+                    'requiredEvidence', cast(? as jsonb)
                 ), ?)
                 """, yeuCauId, assignedUserId, authorityContact,
                 verifyNote == null ? "" : verifyNote,
                 verifyStatusUi == null ? "" : verifyStatusUi,
+                assignedByAdminId == null ? "" : assignedByAdminId.toString(),
+                assignedAtIso == null ? "" : assignedAtIso,
+                dueAtIso == null ? "" : dueAtIso,
+                priority == null ? "" : priority,
+                assignmentNote == null ? "" : assignmentNote,
+                safetyNote == null ? "" : safetyNote,
+                requiredEvidenceJson == null ? "[]" : requiredEvidenceJson,
                 tienTramDbStatus);
+    }
+
+    public List<AdminReliefRequestDtos.CandidateVolunteerResponse> queryCandidateVolunteers(UUID requestId) {
+        return jdbcTemplate.query("""
+                with req as (
+                    select y.id,
+                           y.lat as req_lat,
+                           y.lng as req_lng,
+                           coalesce(y.address_text, '') as req_address
+                    from yeu_cau y
+                    where y.id = ?
+                ),
+                workload as (
+                    select tt.assigned_user_id as user_id,
+                           count(*) filter (where upper(coalesce(tt.status, '')) not in ('ADMIN_VERIFIED','ADMIN_REJECTED','CANCELLED','VERIFIED','REJECTED')) as open_count,
+                           count(*) filter (
+                               where upper(coalesce(tt.status, '')) not in ('ADMIN_VERIFIED','ADMIN_REJECTED','CANCELLED','VERIFIED','REJECTED')
+                                 and nullif(tt.result_json->>'dueAt','') is not null
+                                 and (tt.result_json->>'dueAt')::timestamptz < now()
+                           ) as overdue_count
+                    from tien_tram tt
+                    group by tt.assigned_user_id
+                )
+                select u.id as user_id,
+                       coalesce(u.full_name, '') as full_name,
+                       coalesce(u.phone, '') as phone,
+                       upper(coalesce(u.status::text, '')) as user_status,
+                       upper(coalesce(vp.verified_status, 'PENDING')) as verified_status,
+                       upper(coalesce(vp.available_status, 'OFFLINE')) as available_status,
+                       coalesce(vp.area_note, '') as area_note,
+                       coalesce(vp.skills_note, '') as skills_note,
+                       case
+                         when req.req_lat is null or req.req_lng is null then null
+                         when vp.address_text is null or vp.address_text = '' then null
+                         else null
+                       end as distance_km,
+                       coalesce(w.open_count, 0) as open_task_count,
+                       coalesce(w.overdue_count, 0) as overdue_task_count
+                from users u
+                join user_account_role uar on uar.user_id = u.id and upper(coalesce(uar.role::text, '')) = 'VOLUNTEER'
+                left join volunteer_profile vp on vp.user_id = u.id
+                left join workload w on w.user_id = u.id
+                cross join req
+                order by
+                    case when upper(coalesce(vp.available_status,'')) = 'AVAILABLE' then 0 else 1 end,
+                    case when upper(coalesce(vp.verified_status,'')) = 'VERIFIED' then 0 else 1 end,
+                    coalesce(w.overdue_count, 0) asc,
+                    coalesce(w.open_count, 0) asc,
+                    u.updated_at desc
+                """,
+                (rs, __) -> {
+                    String available = rs.getString("available_status");
+                    String verified = rs.getString("verified_status");
+                    int openCount = rs.getInt("open_task_count");
+                    int overdueCount = rs.getInt("overdue_task_count");
+                    boolean active = "ACTIVE".equalsIgnoreCase(rs.getString("user_status"));
+                    boolean selectable = active
+                            && "VERIFIED".equalsIgnoreCase(verified)
+                            && !"SUSPENDED".equalsIgnoreCase(available);
+                    int score = 100;
+                    if (!"AVAILABLE".equalsIgnoreCase(available)) score -= 25;
+                    if (!"VERIFIED".equalsIgnoreCase(verified)) score -= 20;
+                    score -= Math.min(20, openCount * 4);
+                    score -= Math.min(20, overdueCount * 10);
+                    score = Math.max(0, score);
+                    String reason = selectable
+                            ? "Phù hợp giao xác minh: hồ sơ hợp lệ và đang khả dụng."
+                            : "Không khuyến nghị giao thêm: kiểm tra trạng thái tài khoản/khả dụng.";
+                    return new AdminReliefRequestDtos.CandidateVolunteerResponse(
+                            rs.getObject("user_id", UUID.class),
+                            rs.getString("full_name"),
+                            rs.getString("phone"),
+                            verified,
+                            available,
+                            rs.getString("area_note"),
+                            rs.getString("skills_note"),
+                            rs.getObject("distance_km") == null ? null : rs.getDouble("distance_km"),
+                            openCount,
+                            overdueCount,
+                            score,
+                            reason,
+                            selectable
+                    );
+                },
+                requestId
+        );
     }
 
     public static String mapVerifyUiToTienTramStatus(String verifyStatusUi) {
@@ -628,14 +816,6 @@ public class AdminYeuCauJdbcRepository {
 
     private String safe(String value) {
         return value == null ? "" : value.trim();
-    }
-
-    private String toJsonOrEmpty(Object value) {
-        try {
-            return objectMapper.writeValueAsString(value);
-        } catch (Exception ex) {
-            return "{}";
-        }
     }
 
     private List<String> safeList(List<String> values) {

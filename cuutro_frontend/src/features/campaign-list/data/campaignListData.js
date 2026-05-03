@@ -6,21 +6,17 @@ export const DEFAULT_PAGE_SIZE = 6
 export const STATUS_LABELS = {
   DRAFT: 'Bản nháp',
   READY: 'Chờ mở',
-  FUNDRAISING_OPEN: 'Đang mở',
+  FUNDRAISING_OPEN: 'Đang mở gây quỹ',
   FUNDRAISING_CLOSED: 'Đã đóng gây quỹ',
-  CLOSED: 'Đã kết thúc',
+  CLOSED: 'Đã kết thúc chiến dịch',
   OPERATING: 'Đang vận hành',
-  ARCHIVED: 'Đã kết thúc (lưu trữ)',
+  ARCHIVED: 'Đã lưu trữ',
 }
 
 export const STATUS_OPTIONS = [
   { value: 'all', label: 'Tất cả trạng thái' },
-  { value: 'READY', label: 'Chờ mở' },
-  { value: 'FUNDRAISING_OPEN', label: 'Đang mở (kêu gọi)' },
-  { value: 'FUNDRAISING_CLOSED', label: 'Đã đóng gây quỹ' },
-  { value: 'OPERATING', label: 'Đang vận hành' },
-  { value: 'CLOSED', label: 'Đã kết thúc' },
-  { value: 'ARCHIVED', label: 'Đã lưu trữ' },
+  { value: 'FUNDRAISING_OPEN', label: 'Đang mở gây quỹ' },
+  { value: 'CLOSED', label: 'Đã kết thúc chiến dịch' },
 ]
 
 export const CATEGORY_OPTIONS = [

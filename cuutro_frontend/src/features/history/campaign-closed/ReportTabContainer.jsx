@@ -7,34 +7,63 @@ import PdfAccountabilityPage from '../../../components/history/ui/campaign-close
 import PdfEvidenceAppendixPage from '../../../components/history/ui/campaign-closed/PdfEvidenceAppendixPage'
 import PdfLedgerPage from '../../../components/history/ui/campaign-closed/PdfLedgerPage'
 import CampaignSignatureModalFull from '../../../features/admin/campaigns/components/campaign-mail/CampaignSignatureModalFull'
+import { getAuthSession } from '../../auth/api/authStorage'
 import { queryKeys } from '../../common/queryKeys'
 import { fetchAdminCampaignCloseoutReportData } from './api/reportApi'
 import { fetchAdminCampaignCloseoutEvidence } from './api/evidenceApi'
+import { fetchVolunteerCampaignCloseoutEvidence, fetchVolunteerCampaignCloseoutReportData } from './api/volunteerCloseoutApi'
 
-function defaultConfig() {
-  return {
-    signerName: '',
-    signerRole: 'Quản trị hệ thống',
+function sessionSignerName() {
+  const u = getAuthSession()?.user
+  return String(u?.fullName ?? u?.name ?? '').trim()
+}
+
+function defaultConfig(variant = 'admin') {
+  const common = {
     recipient: 'Ban điều phối địa phương và nhà tài trợ',
     reportPlace: 'Tp Hồ Chí Minh',
+  }
+  if (variant === 'volunteer') {
+    return {
+      ...common,
+      signerName: sessionSignerName(),
+      signerRole: 'Tình nguyện viên',
+      intro:
+        'Báo cáo này được lập bởi tình nguyện viên nhằm tổng hợp số liệu và hồ sơ minh bạch của chiến dịch.',
+    }
+  }
+  return {
+    ...common,
+    signerName: '',
+    signerRole: 'Quản trị hệ thống',
     intro: 'Báo cáo này được lập để tổng hợp số liệu và hồ sơ minh bạch của chiến dịch.',
   }
 }
 
-export default function ReportTabContainer({ campaignId }) {
+export default function ReportTabContainer({ campaignId, variant = 'admin' }) {
+  const isVolunteer = variant === 'volunteer'
+  const reportKey = isVolunteer
+    ? queryKeys.volunteer.campaignCloseoutReportData(campaignId)
+    : queryKeys.admin.campaignCloseoutReportData(campaignId)
+  const evidenceKey = isVolunteer
+    ? queryKeys.volunteer.campaignCloseoutEvidence(campaignId)
+    : queryKeys.admin.campaignCloseoutEvidence(campaignId)
+
   const reportQ = useQuery({
-    queryKey: queryKeys.admin.campaignCloseoutReportData(campaignId),
-    queryFn: () => fetchAdminCampaignCloseoutReportData(campaignId),
+    queryKey: reportKey,
+    queryFn: () =>
+      isVolunteer ? fetchVolunteerCampaignCloseoutReportData(campaignId) : fetchAdminCampaignCloseoutReportData(campaignId),
     enabled: Boolean(campaignId),
   })
 
   const evQ = useQuery({
-    queryKey: queryKeys.admin.campaignCloseoutEvidence(campaignId),
-    queryFn: () => fetchAdminCampaignCloseoutEvidence(campaignId),
+    queryKey: evidenceKey,
+    queryFn: () =>
+      isVolunteer ? fetchVolunteerCampaignCloseoutEvidence(campaignId) : fetchAdminCampaignCloseoutEvidence(campaignId),
     enabled: Boolean(campaignId),
   })
 
-  const [config, setConfig] = useState(defaultConfig)
+  const [config, setConfig] = useState(() => defaultConfig(variant))
   const [toggles, setToggles] = useState({ letter: true, accountability: true, evidence: true, ledger: true })
   const [sigModalOpen, setSigModalOpen] = useState(false)
   const [signatureDataUrl, setSignatureDataUrl] = useState('')
@@ -44,12 +73,15 @@ export default function ReportTabContainer({ campaignId }) {
   useEffect(() => {
     const h = reportQ.data?.header
     if (!h?.name) return
+    const sessionName = sessionSignerName()
     setConfig((s) => ({
       ...s,
-      signerName: s.signerName || '—',
-      intro: s.intro,
+      signerName: isVolunteer
+        ? (String(s.signerName || '').trim() || sessionName)
+        : (s.signerName || '—'),
+      intro: h.intro ?? s.intro,
     }))
-  }, [reportQ.data?.header])
+  }, [reportQ.data?.header, isVolunteer])
 
   const evidenceInPdf = useMemo(() => {
     const list = evQ.data?.items || []

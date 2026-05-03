@@ -1,0 +1,110 @@
+/* Day timeline: row wrappers use display:contents so hour + slot align to parent grid */
+.volunteer-schedule-root .vsc-day-row {
+  display: contents;
+}
+
+.volunteer-schedule-root .vsc-slot-day {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 48px;
+  padding: 6px 10px;
+  align-items: stretch;
+}
+
+.volunteer-schedule-root .vsc-slot-empty {
+  font-size: 12px;
+  color: var(--muted);
+  align-self: center;
+  padding: 6px 0;
+}
+
+.volunteer-schedule-root .vsc-day-ev {
+  display: grid;
+  grid-template-columns: 4px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: #f8fafc;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.volunteer-schedule-root .vsc-day-ev:hover {
+  background: #fff;
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 14px #0f172a0d;
+}
+
+.volunteer-schedule-root .vsc-day-ev-accent {
+  width: 4px;
+  min-height: 36px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.volunteer-schedule-root .vsc-day-ev-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.volunteer-schedule-root .vsc-day-ev-title {
+  font-weight: 800;
+  font-size: 13px;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.volunteer-schedule-root .vsc-day-ev-meta {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.volunteer-schedule-root .vsc-day-ev-tags {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
+.volunteer-schedule-root .vsc-day-ev-badge {
+  padding: 3px 8px;
+  font-size: 10px;
+  font-weight: 850;
+}
+
+@media (max-width: 560px) {
+  .volunteer-schedule-root .vsc-day-ev {
+    grid-template-columns: 4px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+  }
+
+  .volunteer-schedule-root .vsc-day-ev-accent {
+    grid-row: 1 / span 2;
+    min-height: auto;
+    align-self: stretch;
+  }
+
+  .volunteer-schedule-root .vsc-day-ev-tags {
+    grid-column: 2;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+}

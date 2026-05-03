@@ -1,3 +1,5 @@
+import { useNavigate } from 'react-router-dom'
+
 import '../../assets/styles/landing/Campaigns.css'
 import mapImage from '../../assets/images/banners/maptn.png'
 
@@ -29,6 +31,8 @@ const stats = [
 ]
 
 function CampaignsSection() {
+  const navigate = useNavigate()
+
   return (
     <section id="campaigns" className="t3-container t3-campaign-sec">
       <div className="t3-sec-title" data-aos="fade-up">
@@ -43,7 +47,7 @@ function CampaignsSection() {
       <div className="t3-campaign-box" data-aos="fade-up" data-aos-delay="200">
         <div className="t3-camp-img">
           <img
-            src="https://images.unsplash.com/photo-1593113589914-075992c82806?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+            src="https://i.pinimg.com/736x/58/62/fb/5862fbe96d3bae0758ae8dbecd8e8ab5.jpg"
             alt="Chiến dịch nước sạch"
           />
         </div>
@@ -70,7 +74,11 @@ function CampaignsSection() {
             Lắp đặt hệ thống lọc nước và bồn rửa tay tại trường học, kèm truyền thông vệ sinh.
             Mục tiêu giảm bệnh đường ruột và tăng số ngày đến lớp của học sinh.
           </p>
-          <button className="t3-btn t3-btn-black" type="button">
+          <button
+            className="t3-btn t3-btn-black"
+            type="button"
+            onClick={() => navigate('/campaigns')}
+          >
             ỦNG HỘ CHIẾN DỊCH
           </button>
         </div>

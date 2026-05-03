@@ -9,6 +9,17 @@ import './styles/volunteerAssignedCampaigns.css'
 export default function VolunteerAssignedCampaignsView() {
   const vm = useVolunteerAssignedCampaignsPage()
   const selectedAll = vm.campaignId === 'ALL'
+  const assignedPoints = Array.from(
+    new Set(
+      vm.campaignOptions
+        .filter((item) => item.id !== 'ALL')
+        .map((item) => String(item.point || '').trim())
+        .filter(Boolean),
+    ),
+  )
+  const scopeLabel = selectedAll
+    ? (assignedPoints.length === 1 ? assignedPoints[0] : 'Nhiều điểm tập kết')
+    : (vm.campaignDetail.point || 'Điểm tập kết')
   const cashAmount = vm.campaignRows.filter((row) => row.cash).reduce((sum, row) => sum + (row.cash?.amount || 0), 0)
   const stats = [
     { cls: 'accent-money', icon: 'fa-solid fa-sack-dollar', label: 'Tiền trong phạm vi', value: vm.money(cashAmount) },
@@ -28,7 +39,8 @@ export default function VolunteerAssignedCampaignsView() {
       { label: 'Điểm tập kết', value: vm.campaignDetail.point || '—' },
       { label: 'Ngày bắt đầu', value: vm.campaignDetail.start || '—' },
       { label: 'Ngày kết thúc', value: vm.campaignDetail.end || '—' },
-      { label: 'Tiền mặt', value: vm.money(vm.cashRows.reduce((sum, row) => sum + (row.cash?.amount || 0), 0)) },
+      { label: 'Đã tiếp nhận', value: vm.money(vm.campaignDetail.receivedTotal || 0) },
+      { label: 'Mục tiêu tổng', value: vm.money(vm.campaignDetail.requestedTotal || 0) },
       { label: 'Tiến độ chung', value: `${vm.campaignDetail.progress || 0}%` },
     ]
 
@@ -37,7 +49,7 @@ export default function VolunteerAssignedCampaignsView() {
       <header className="topbar">
         <div>
           <h1>Chiến dịch được giao</h1>
-          <span className="scope-badge">Phạm vi: Điểm tập kết Thuận Hóa</span>
+          <span className="scope-badge">Phạm vi: {scopeLabel}</span>
         </div>
         <div className="topbar-actions">
           <button className="btn btn-light" type="button">Xuất dữ liệu</button>

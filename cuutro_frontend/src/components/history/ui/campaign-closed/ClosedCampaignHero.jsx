@@ -1,3 +1,6 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+
 import AreaChart from './AreaChart'
 import NeedsByKindDonuts from './NeedsByKindDonuts'
 import NeedsProgressCard from './NeedsProgressCard'
@@ -30,7 +33,29 @@ function daysBetween(a, b) {
   }
 }
 
-export default function ClosedCampaignHero({ header, kpis, financeByDay, needsByKind }) {
+function statusLabel(status) {
+  const s = String(status || '').toUpperCase()
+  if (s === 'ARCHIVED') return 'Đã lưu trữ'
+  if (s === 'CLOSED') return 'Đã kết thúc'
+  if (s === 'READY') return 'Chờ mở'
+  if (s === 'FUNDRAISING_OPEN') return 'Đang gây quỹ'
+  return s || '—'
+}
+
+export default function ClosedCampaignHero(props) {
+  const {
+    header,
+    kpis,
+    financeByDay,
+    needsByKind,
+    canReopen = false,
+    reopening = false,
+    reopenError = '',
+    onReopen,
+  } = props
+  const backHref = props.backHref ?? '/admin/campaigns'
+
+  const [confirmOpen, setConfirmOpen] = useState(false)
   const status = String(header?.status || '').toUpperCase()
   const opened = header?.openedAt || header?.fundraisingStartAt
   const closed = header?.fundraisingEndAt
@@ -60,15 +85,15 @@ export default function ClosedCampaignHero({ header, kpis, financeByDay, needsBy
             </p>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <a className="btn btn-light" href="/admin/campaigns">
+            <Link className="btn btn-light" to={backHref}>
               Quay lại
-            </a>
+            </Link>
           </div>
         </div>
 
         <div className="meta-grid">
           <div className="meta-item"><span>Mã chiến dịch</span><strong>{header?.code || '—'}</strong></div>
-          <div className="meta-item"><span>Trạng thái</span><strong>{status === 'ARCHIVED' ? 'Đã lưu trữ' : 'Đã kết thúc'}</strong></div>
+          <div className="meta-item"><span>Trạng thái</span><strong>{statusLabel(status)}</strong></div>
           <div className="meta-item"><span>Địa bàn</span><strong>{areaLabel || '—'}{districtLabel ? ` • ${districtLabel}` : ''}</strong></div>
           <div className="meta-item"><span>Yêu cầu gốc</span><strong>{linkedRequestCode ? `YC-${linkedRequestCode}` : '—'}</strong></div>
           <div className="meta-item"><span>Mục tiêu</span><strong>{targetAmount == null ? '—' : moneyVnd(targetAmount)}</strong></div>
@@ -90,6 +115,22 @@ export default function ClosedCampaignHero({ header, kpis, financeByDay, needsBy
             <div className="sub">Số ngày</div>
             <div style={{ fontWeight: 900 }}>{duration == null ? '—' : duration}</div>
           </div>
+          <div className="mini-card">
+            <div className="sub">Trạng thái chiến dịch</div>
+            {canReopen ? (
+              <button
+                type="button"
+                className="btn btn-primary-solid btn-sm"
+                onClick={() => setConfirmOpen(true)}
+                disabled={reopening}
+              >
+                {reopening ? 'Đang mở lại…' : 'Mở lại chiến dịch'}
+              </button>
+            ) : (
+              <div style={{ fontWeight: 900 }}>{statusLabel(status)}</div>
+            )}
+            {reopenError ? <div className="field-error" style={{ marginTop: 8 }}>{reopenError}</div> : null}
+          </div>
         </div>
 
         <div className="split">
@@ -103,6 +144,49 @@ export default function ClosedCampaignHero({ header, kpis, financeByDay, needsBy
           </div>
         </div>
       </section>
+
+      {confirmOpen ? (
+        <div
+          className="modal-backdrop show"
+          role="presentation"
+          onClick={() => (reopening ? null : setConfirmOpen(false))}
+        >
+          <div className="success-modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+            <h2 className="success-title" style={{ fontSize: 22, marginBottom: 10 }}>
+              Bạn có chắc?
+            </h2>
+            <p className="success-meta" style={{ textAlign: 'left' }}>
+              Hành động này sẽ mở lại chiến dịch và chuyển trạng thái sang <strong>Đang gây quỹ</strong>.
+            </p>
+            <div className="success-divider" />
+            <div className="page-end-actions" style={{ marginTop: 0, maxWidth: 'none' }}>
+              <button
+                type="button"
+                className="btn btn-light"
+                disabled={reopening}
+                onClick={() => setConfirmOpen(false)}
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary-solid"
+                disabled={reopening}
+                onClick={async () => {
+                  try {
+                    await onReopen?.()
+                    setConfirmOpen(false)
+                  } catch {
+                    // lỗi đã được xử lý từ container qua reopenError
+                  }
+                }}
+              >
+                {reopening ? 'Đang mở lại…' : 'Xác nhận mở lại'}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }

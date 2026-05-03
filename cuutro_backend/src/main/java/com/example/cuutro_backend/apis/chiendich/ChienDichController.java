@@ -25,7 +25,9 @@ import com.example.cuutro_backend.dtos.chiendich.CampaignMapFilterRequest;
 import com.example.cuutro_backend.dtos.chiendich.CampaignMapItemResponse;
 import com.example.cuutro_backend.dtos.chiendich.CampaignMapSummaryResponse;
 import com.example.cuutro_backend.dtos.common.PageResponse;
+import com.example.cuutro_backend.dtos.admin.campaigns.AdminCampaignCloseoutReportDtos;
 import com.example.cuutro_backend.services.chiendich.ChienDichService;
+import com.example.cuutro_backend.services.chiendich.AdminCampaignCloseoutReportService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -35,6 +37,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ChienDichController {
     private final ChienDichService chienDichService;
+    private final AdminCampaignCloseoutReportService adminCampaignCloseoutReportService;
 
     @GetMapping
     public PageResponse<CampaignListItemResponse> getCampaigns(
@@ -50,6 +53,13 @@ public class ChienDichController {
             @RequestHeader(value = "Authorization", required = false) String authorization
     ) {
         return chienDichService.findCampaignDetail(campaignId, authorization);
+    }
+
+    @GetMapping("/{campaignId}/closeout/report-data")
+    public AdminCampaignCloseoutReportDtos.ReportDataResponse getCampaignCloseoutReportData(
+            @PathVariable UUID campaignId
+    ) {
+        return adminCampaignCloseoutReportService.getReportDataPublic(campaignId);
     }
 
     @GetMapping("/{campaignId}/donations")

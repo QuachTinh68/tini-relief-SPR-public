@@ -1,0 +1,235 @@
+
+.volunteer-schedule-root .vsc-title {
+  font-size: clamp(17px, 1.6vw, 20px);
+  font-weight: 900;
+}
+
+.volunteer-schedule-root .vsc-tools {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.volunteer-schedule-root .vsc-view {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 999px;
+  padding: 9px 13px;
+  font-weight: 850;
+  color: #475569;
+}
+
+.volunteer-schedule-root .vsc-view.on {
+  background: var(--p);
+  color: #fff;
+}
+
+.volunteer-schedule-root select.vsc-input,
+.volunteer-schedule-root input.vsc-input {
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 10px;
+  background: #fff;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.volunteer-schedule-root .vsc-legend-wrap {
+  flex-shrink: 0;
+  margin-bottom: 10px;
+  min-width: 0;
+}
+
+.volunteer-schedule-root .vsc-legend-wrap .vsc-legend {
+  margin-bottom: 8px;
+}
+
+.volunteer-schedule-root .vsc-legend {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.volunteer-schedule-root .vsc-legend-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+  font-weight: 600;
+  max-width: 920px;
+}
+
+.volunteer-schedule-root .vsc-legend-hint strong {
+  color: #334155;
+  font-weight: 800;
+}
+
+.volunteer-schedule-root .vsc-leg {
+  font-size: 12px;
+  font-weight: 800;
+  color: #475569;
+}
+
+.volunteer-schedule-root .vsc-leg i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+
+.volunteer-schedule-root .vsc-leg .vsc-leg-duo {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+.volunteer-schedule-root .vsc-leg .vsc-leg-duo i {
+  margin-right: 0;
+}
+
+.volunteer-schedule-root .vsc-month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  min-width: 0;
+  width: 100%;
+}
+
+.volunteer-schedule-root .vsc-label {
+  padding: 11px;
+  text-align: center;
+  font-weight: 850;
+  color: var(--muted);
+  background: #fafafa;
+}
+
+.volunteer-schedule-root .vsc-day {
+  min-height: clamp(52px, 8.5vh, 88px);
+  padding: 5px;
+  border-top: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  position: relative;
+  min-width: 0;
+}
+
+.volunteer-schedule-root .vsc-day:nth-child(7n) {
+  border-right: 0;
+}
+
+.volunteer-schedule-root .vsc-day.empty {
+  background: #f8fafc;
+}
+
+.volunteer-schedule-root .vsc-day.today .vsc-num {
+  background: #e9f9f1;
+  color: var(--p);
+}
+
+.volunteer-schedule-root .vsc-day.sel {
+  box-shadow: inset 0 0 0 2px var(--p);
+}
+
+.volunteer-schedule-root .vsc-day.over::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--r);
+}
+
+.volunteer-schedule-root .vsc-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 13px;
+}
+
+.volunteer-schedule-root .vsc-chip {
+  border: 0;
+  color: #fff;
+  border-radius: 7px;
+  padding: 5px 7px;
+  font-size: 11px;
+  font-weight: 850;
+  margin-top: 5px;
+  display: block;
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+  cursor: pointer;
+}
+
+.volunteer-schedule-root .vsc-dot {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  font-size: 10px;
+  color: #475569;
+  margin-top: 4px;
+  min-width: 0;
+}
+
+.volunteer-schedule-root .vsc-dot i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.volunteer-schedule-root .vsc-dot b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.volunteer-schedule-root .vsc-week {
+  display: grid;
+  grid-template-columns: minmax(40px, 48px) repeat(7, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  min-width: 0;
+  width: 100%;
+}
+
+.volunteer-schedule-root .vsc-wtime,
+.volunteer-schedule-root .vsc-whead,
+.volunteer-schedule-root .vsc-wslot {
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 10px;
+}
+
+.volunteer-schedule-root .vsc-wtime {
+  background: #f8fafc;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.volunteer-schedule-root .vsc-whead {
+  text-align: center;
+  font-weight: 900;
+  background: #fafafa;
+}
+
+.volunteer-schedule-root .vsc-wslot {
+  min-height: 64px;
+}

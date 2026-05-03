@@ -1,20 +1,21 @@
+import ldpImage from '../../assets/images/usefull/ldp.jpg'
 import '../../assets/styles/landing/Programs.css'
 
 const programs = [
   {
-    img: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+    img: 'https://file3.qdnd.vn/data/images/0/2025/09/06/upload_2083/0709thuy6.jpg?dpi=150&quality=100&w=870',
     title: 'Giáo dục & Học bổng',
     desc: 'Học bổng, dụng cụ học tập và lớp kỹ năng giúp trẻ duy trì việc học và tự tin phát triển.',
     delay: 100,
   },
   {
-    img: 'https://images.unsplash.com/photo-1577896851231-70ef18881754?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+    img: 'https://suckhoedoisong.qltns.mediacdn.vn/Images/trongnguyen/2021/06/01/Tu-van-dinh-duong-895x597.jpg',
     title: 'Y tế & Dinh dưỡng',
     desc: 'Khám sàng lọc, hỗ trợ điều trị và dinh dưỡng học đường để trẻ khỏe mạnh mỗi ngày.',
     delay: 200,
   },
   {
-    img: 'https://images.unsplash.com/photo-1511632765486-a01980e01a18?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+    img: 'https://i.pinimg.com/1200x/3c/57/e3/3c57e32966f8cdf2e566a0dd7b3d4901.jpg',
     title: 'Nước sạch & Vệ sinh',
     desc: 'Hệ thống lọc nước, bồn rửa tay và truyền thông vệ sinh để giảm bệnh tật, tăng ngày đến lớp.',
     delay: 300,
@@ -45,7 +46,7 @@ function ProgramsSection() {
       </div>
 
       <img
-        src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1400&q=80"
+        src={ldpImage}
         alt="Cộng đồng cùng chung tay"
         className="t3-programs-banner"
         data-aos="zoom-in"

@@ -31,6 +31,7 @@ public class AdminVolunteerJdbcRepository {
                           on r.user_id = u.id and r.role = 'VOLUNTEER'::account_role
                         inner join volunteer_profile vp on vp.user_id = u.id
                         where u.status = 'ACTIVE'::user_status
+                          and cast(vp.verified_status as text) = 'VERIFIED'
                         order by lower(trim(u.full_name)), u.id
                         """,
                 (rs, __) ->

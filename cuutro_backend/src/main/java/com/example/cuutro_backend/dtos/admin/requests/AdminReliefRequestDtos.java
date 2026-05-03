@@ -63,13 +63,49 @@ public class AdminReliefRequestDtos {
             String note
     ) {}
 
+    /** Đồng bộ checkbox checklist volunteer (nếu có trong result_json). */
+    public record VolunteerChecklistItemSnapshot(String code, Boolean done) {}
+
+    /**
+     * Snapshot tiền trạm + các trường volunteer ghi vào {@code result_json}
+     * (ghi chú, đề xuất, báo cáo đã gửi, checklist tùy chọn, v.v.).
+     */
     public record VerificationSnapshotResponse(
             UUID tienTramId,
             UUID assignedUserId,
             String assignedUserDisplay,
             String authorityContact,
             String verifyStatus,
-            String verifyNote
+            String verifyNote,
+            String dueAt,
+            String priority,
+            String assignmentNote,
+            String safetyNote,
+            List<String> requiredEvidence,
+            String recommendation,
+            String volunteerReportSubmittedAt,
+            Integer checklistDone,
+            Integer checklistTotal,
+            List<VolunteerChecklistItemSnapshot> volunteerChecklist,
+            String volunteerFieldStatus,
+            String volunteerPreliminaryConclusion,
+            String volunteerDeclarationMatch
+    ) {}
+
+    public record CandidateVolunteerResponse(
+            UUID userId,
+            String fullName,
+            String phone,
+            String verifiedStatus,
+            String availableStatus,
+            String areaNote,
+            String skillsNote,
+            Double distanceKm,
+            int openTaskCount,
+            int overdueTaskCount,
+            int matchScore,
+            String recommendedReason,
+            boolean selectable
     ) {}
 
     public record LinkedCampaignResponse(
@@ -136,7 +172,13 @@ public class AdminReliefRequestDtos {
             String assignedUserId,
             String authorityContact,
             String verifyStatus,
-            String verifyNote
+            String verifyNote,
+            String dueAt,
+            String priority,
+            String assignmentNote,
+            String safetyNote,
+            List<String> requiredEvidence,
+            String actionCode
     ) {}
 
     public record UpsertNeedRequest(

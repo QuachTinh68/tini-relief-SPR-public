@@ -46,10 +46,23 @@ export function useVolunteerDashboardPage() {
 
   const filteredTasks = useMemo(() => {
     const tasks = dashboardQuery.data?.tasksToday || []
+    const st = (s) => String(s || '').toUpperCase()
+    const done = (s) => ['ADMIN_VERIFIED', 'APPROVED', 'CLOSED', 'COMPLETED', 'VERIFIED'].includes(st(s))
+    const cancelled = (s) => ['CANCELLED', 'ADMIN_REJECTED', 'REJECTED'].includes(st(s))
+    const now = Date.now()
+
     if (taskFilter === 'ALL') return tasks
     if (taskFilter === 'TODAY') return tasks
-    if (taskFilter === 'URGENT') return tasks.filter((t) => ['HIGH', 'CRITICAL', 'SOS'].includes(String(t.priority).toUpperCase()))
-    if (taskFilter === 'PENDING') return tasks.filter((t) => !['SUBMITTED', 'APPROVED', 'CLOSED'].includes(String(t.status).toUpperCase()))
+    if (taskFilter === 'URGENT') return tasks.filter((t) => ['HIGH', 'CRITICAL', 'SOS'].includes(st(t.priority)))
+    if (taskFilter === 'PENDING') return tasks.filter((t) => !['SUBMITTED', 'APPROVED', 'CLOSED'].includes(st(t.status)))
+    if (taskFilter === 'OVERDUE') {
+      return tasks.filter((t) => {
+        if (!t.dueAt || done(t.status) || cancelled(t.status)) return false
+        return new Date(t.dueAt).getTime() < now
+      })
+    }
+    if (taskFilter === 'WAIT_ADMIN') return tasks.filter((t) => st(t.status) === 'SUBMITTED')
+    if (taskFilter === 'DONE') return tasks.filter((t) => done(t.status))
     return tasks
   }, [dashboardQuery.data?.tasksToday, taskFilter])
 

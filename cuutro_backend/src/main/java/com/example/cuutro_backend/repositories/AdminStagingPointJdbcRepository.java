@@ -90,6 +90,11 @@ public class AdminStagingPointJdbcRepository {
                                    where tn2.diem_tap_ket_id = dt.id
                                      and tn2.chien_dich_id is not null
                                    union all
+                                   select cdtk2.chien_dich_id as cid
+                                   from chien_dich_diem_tap_ket cdtk2
+                                   where cdtk2.diem_tap_ket_id = dt.id
+                                     and cdtk2.chien_dich_id is not null
+                                   union all
                                    select d.chien_dich_id as cid
                                    from diem_tap_ket d
                                    where d.id = dt.id
@@ -108,72 +113,10 @@ public class AdminStagingPointJdbcRepository {
                         ?::uuid is null
                         or chien_dich_id = ?::uuid
                         or exists (
-                            select 1 from tiep_nhan tnx
-                            where tnx.diem_tap_ket_id = base.id
-                              and tnx.chien_dich_id = ?::uuid
+                            select 1 from chien_dich_diem_tap_ket cdtk
+                            where cdtk.diem_tap_ket_id = base.id
+                              and cdtk.chien_dich_id = ?::uuid
                         )
-                    ))
-                  )
-                  and (
-                       ? = ''
-                       or name ilike ('%' || ? || '%')
-                       or address_text ilike ('%' || ? || '%')
-                       or volunteer_name ilike ('%' || ? || '%')
-                       or exists (
-                            select 1 from tiep_nhan tns
-                            join chien_dich c on c.id = tns.chien_dich_id
-                            where tns.diem_tap_ket_id = base.id
-                              and c.name ilike ('%' || ? || '%')
-                       )
-                       or exists (
-                            select 1 from chien_dich cp
-                            where cp.id = base.chien_dich_id
-                              and cp.name ilike ('%' || ? || '%')
-                       )
-                  )
-                order by last_received_at desc nulls last, name asc
-                limit ? offset ?
-                """, (rs, __) -> new AdminStagingPointDtos.ListItem(
-                rs.getObject("id", UUID.class),
-                rs.getString("name"),
-                rs.getString("address_text"),
-                rs.getInt("campaign_count"),
-                rs.getString("volunteer_name"),
-                rs.getString("volunteer_phone"),
-                rs.getObject("last_received_at", OffsetDateTime.class)
-        ), unassigned, unassigned, campaignId, campaignId, campaignId, q, q, q, q, q, q, size, page * size);
-    }
-
-    public long countList(UUID campaignId, boolean unassigned, String q) {
-        Long total = jdbcTemplate.queryForObject("""
-                with base as (
-                    select dt.id,
-                           dt.name,
-                           coalesce(dt.address_text, '') as address_text,
-                           dt.chien_dich_id,
-                           coalesce(dt.contact_name, '') as volunteer_name,
-                           coalesce((
-                               select count(distinct z.cid)
-                               from (
-                                   select tn2.chien_dich_id as cid
-                                   from tiep_nhan tn2
-                                   where tn2.diem_tap_ket_id = dt.id
-                                     and tn2.chien_dich_id is not null
-                                   union all
-                                   select d.chien_dich_id as cid
-                                   from diem_tap_ket d
-                                   where d.id = dt.id
-                                     and d.chien_dich_id is not null
-                               ) z
-                           ), 0)::int as campaign_count
-                    from diem_tap_ket dt
-                )
-                select count(*) from base
-                where (
-                    (? = true and campaign_count = 0)
-                    or (? = false and (
-                        ?::uuid is null
-                        or chien_dich_id = ?::uuid
                         or exists (
                             select 1 from tiep_nhan tnx
                             where tnx.diem_tap_ket_id = base.id
@@ -193,12 +136,101 @@ public class AdminStagingPointJdbcRepository {
                               and c.name ilike ('%' || ? || '%')
                        )
                        or exists (
+                            select 1 from chien_dich_diem_tap_ket cdtk_s
+                            join chien_dich c2 on c2.id = cdtk_s.chien_dich_id
+                            where cdtk_s.diem_tap_ket_id = base.id
+                              and c2.name ilike ('%' || ? || '%')
+                       )
+                       or exists (
                             select 1 from chien_dich cp
                             where cp.id = base.chien_dich_id
                               and cp.name ilike ('%' || ? || '%')
                        )
                   )
-                """, Long.class, unassigned, unassigned, campaignId, campaignId, campaignId, q, q, q, q, q, q);
+                order by last_received_at desc nulls last, name asc
+                limit ? offset ?
+                """, (rs, __) -> new AdminStagingPointDtos.ListItem(
+                rs.getObject("id", UUID.class),
+                rs.getString("name"),
+                rs.getString("address_text"),
+                rs.getInt("campaign_count"),
+                rs.getString("volunteer_name"),
+                rs.getString("volunteer_phone"),
+                rs.getObject("last_received_at", OffsetDateTime.class)
+        ), unassigned, unassigned, campaignId, campaignId, campaignId, campaignId, q, q, q, q, q, q, q, size, page * size);
+    }
+
+    public long countList(UUID campaignId, boolean unassigned, String q) {
+        Long total = jdbcTemplate.queryForObject("""
+                with base as (
+                    select dt.id,
+                           dt.name,
+                           coalesce(dt.address_text, '') as address_text,
+                           dt.chien_dich_id,
+                           coalesce(dt.contact_name, '') as volunteer_name,
+                           coalesce((
+                               select count(distinct z.cid)
+                               from (
+                                   select tn2.chien_dich_id as cid
+                                   from tiep_nhan tn2
+                                   where tn2.diem_tap_ket_id = dt.id
+                                     and tn2.chien_dich_id is not null
+                                   union all
+                                   select cdtk2.chien_dich_id as cid
+                                   from chien_dich_diem_tap_ket cdtk2
+                                   where cdtk2.diem_tap_ket_id = dt.id
+                                     and cdtk2.chien_dich_id is not null
+                                   union all
+                                   select d.chien_dich_id as cid
+                                   from diem_tap_ket d
+                                   where d.id = dt.id
+                                     and d.chien_dich_id is not null
+                               ) z
+                           ), 0)::int as campaign_count
+                    from diem_tap_ket dt
+                )
+                select count(*) from base
+                where (
+                    (? = true and campaign_count = 0)
+                    or (? = false and (
+                        ?::uuid is null
+                        or chien_dich_id = ?::uuid
+                        or exists (
+                            select 1 from chien_dich_diem_tap_ket cdtk
+                            where cdtk.diem_tap_ket_id = base.id
+                              and cdtk.chien_dich_id = ?::uuid
+                        )
+                        or exists (
+                            select 1 from tiep_nhan tnx
+                            where tnx.diem_tap_ket_id = base.id
+                              and tnx.chien_dich_id = ?::uuid
+                        )
+                    ))
+                  )
+                  and (
+                       ? = ''
+                       or name ilike ('%' || ? || '%')
+                       or address_text ilike ('%' || ? || '%')
+                       or volunteer_name ilike ('%' || ? || '%')
+                       or exists (
+                            select 1 from tiep_nhan tns
+                            join chien_dich c on c.id = tns.chien_dich_id
+                            where tns.diem_tap_ket_id = base.id
+                              and c.name ilike ('%' || ? || '%')
+                       )
+                       or exists (
+                            select 1 from chien_dich_diem_tap_ket cdtk_s
+                            join chien_dich c2 on c2.id = cdtk_s.chien_dich_id
+                            where cdtk_s.diem_tap_ket_id = base.id
+                              and c2.name ilike ('%' || ? || '%')
+                       )
+                       or exists (
+                            select 1 from chien_dich cp
+                            where cp.id = base.chien_dich_id
+                              and cp.name ilike ('%' || ? || '%')
+                       )
+                  )
+                """, Long.class, unassigned, unassigned, campaignId, campaignId, campaignId, campaignId, q, q, q, q, q, q, q);
         return total == null ? 0 : total;
     }
 

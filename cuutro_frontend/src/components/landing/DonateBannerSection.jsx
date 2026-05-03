@@ -1,4 +1,5 @@
 import PropTypes from 'prop-types'
+import { useNavigate } from 'react-router-dom'
 
 import '../../assets/styles/landing/DonateBanner.css'
 
@@ -18,11 +19,13 @@ function formatCustomAmount(input) {
 }
 
 function DonateBannerSection({ amount, onAmountChange }) {
+  const navigate = useNavigate()
+
   return (
     <section id="transparency" className="t3-donate-banner" data-aos="fade-up">
       <div className="t3-db-img">
         <img
-          src="https://images.unsplash.com/photo-1542884748-2b87b36c6b90?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+          src="https://i.pinimg.com/1200x/a4/fe/da/a4feda2573e84a349db82afae0326ea5.jpg"
           alt="Khoảnh khắc sẻ chia"
         />
       </div>
@@ -78,7 +81,11 @@ function DonateBannerSection({ amount, onAmountChange }) {
           ))}
         </div>
 
-        <button className="t3-btn t3-btn-black" type="button">
+        <button
+          className="t3-btn t3-btn-black"
+          type="button"
+          onClick={() => navigate('/campaigns')}
+        >
           ỦNG HỘ NGAY
         </button>
       </div>

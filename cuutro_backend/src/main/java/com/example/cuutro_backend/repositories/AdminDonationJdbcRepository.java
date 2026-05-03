@@ -95,24 +95,17 @@ public class AdminDonationJdbcRepository {
                   left join users u on u.id = dg.user_id
                   where %s
                     and %s
-                    and (
-                      exists (
-                        select 1
-                        from chien_dich_user_role cur
-                        where cur.chien_dich_id = dg.chien_dich_id
-                          and cur.user_id = ?
-                      )
-                      or exists (
-                        select 1
-                        from chien_dich_diem_tap_ket cdtk
-                        where cdtk.chien_dich_id = dg.chien_dich_id
-                          and cdtk.diem_tap_ket_id in (
-                            select distinct cdtk_self.diem_tap_ket_id
-                            from chien_dich_user_role cur_self
-                            join chien_dich_diem_tap_ket cdtk_self on cdtk_self.chien_dich_id = cur_self.chien_dich_id
-                            where cur_self.user_id = ?
-                          )
-                      )
+                    and exists (
+                      select 1
+                      from diem_tap_ket dtk
+                      left join chien_dich_diem_tap_ket cdtk on cdtk.diem_tap_ket_id = dtk.id
+                      join users me on me.id = ?
+                      where regexp_replace(coalesce(dtk.contact_phone, ''), '[^0-9]', '', 'g')
+                            = regexp_replace(coalesce(me.phone, ''), '[^0-9]', '', 'g')
+                        and (
+                          cdtk.chien_dich_id = dg.chien_dich_id
+                          or dtk.chien_dich_id = dg.chien_dich_id
+                        )
                     )
                     and (
                       ? = ''
@@ -123,7 +116,7 @@ public class AdminDonationJdbcRepository {
                   group by dg.id
                 ) t
                 """.formatted(statusWhereClause("dg.status", tab), kindWhereClause("di.kind", supportKind));
-        Long total = jdbcTemplate.queryForObject(sql, Long.class, userId, userId, safeQ(q), safeQ(q), safeQ(q), safeQ(q));
+        Long total = jdbcTemplate.queryForObject(sql, Long.class, userId, safeQ(q), safeQ(q), safeQ(q), safeQ(q));
         return total == null ? 0L : total;
     }
 
@@ -152,6 +145,7 @@ public class AdminDonationJdbcRepository {
                   dg.id as donation_id,
                   ('DG-' || to_char(dg.created_at, 'YYYY') || '-' || upper(substr(replace(cast(dg.id as text), '-', ''), 1, 6))) as donation_code,
                   coalesce(case when dg.is_anonymous then 'Người ủng hộ ẩn danh' end, u.full_name, 'Người ủng hộ') as donor_name,
+                  dg.chien_dich_id as campaign_id,
                   coalesce(cd.name, 'Chiến dịch') as campaign_name,
                   cast(dg.status as text) as status_code,
                   to_char(dg.created_at, 'DD/MM/YYYY HH24:MI') as created_at,
@@ -205,24 +199,17 @@ public class AdminDonationJdbcRepository {
                   left join users u on u.id = dg.user_id
                   where %s
                     and %s
-                    and (
-                      exists (
-                        select 1
-                        from chien_dich_user_role cur
-                        where cur.chien_dich_id = dg.chien_dich_id
-                          and cur.user_id = ?
-                      )
-                      or exists (
-                        select 1
-                        from chien_dich_diem_tap_ket cdtk
-                        where cdtk.chien_dich_id = dg.chien_dich_id
-                          and cdtk.diem_tap_ket_id in (
-                            select distinct cdtk_self.diem_tap_ket_id
-                            from chien_dich_user_role cur_self
-                            join chien_dich_diem_tap_ket cdtk_self on cdtk_self.chien_dich_id = cur_self.chien_dich_id
-                            where cur_self.user_id = ?
-                          )
-                      )
+                    and exists (
+                      select 1
+                      from diem_tap_ket dtk
+                      left join chien_dich_diem_tap_ket cdtk on cdtk.diem_tap_ket_id = dtk.id
+                      join users me on me.id = ?
+                      where regexp_replace(coalesce(dtk.contact_phone, ''), '[^0-9]', '', 'g')
+                            = regexp_replace(coalesce(me.phone, ''), '[^0-9]', '', 'g')
+                        and (
+                          cdtk.chien_dich_id = dg.chien_dich_id
+                          or dtk.chien_dich_id = dg.chien_dich_id
+                        )
                     )
                     and (
                       ? = ''
@@ -239,6 +226,7 @@ public class AdminDonationJdbcRepository {
                   dg.id as donation_id,
                   ('DG-' || to_char(dg.created_at, 'YYYY') || '-' || upper(substr(replace(cast(dg.id as text), '-', ''), 1, 6))) as donation_code,
                   coalesce(case when dg.is_anonymous then 'Người ủng hộ ẩn danh' end, u.full_name, 'Người ủng hộ') as donor_name,
+                  dg.chien_dich_id as campaign_id,
                   coalesce(cd.name, 'Chiến dịch') as campaign_name,
                   cast(dg.status as text) as status_code,
                   to_char(dg.created_at, 'DD/MM/YYYY HH24:MI') as created_at,
@@ -262,7 +250,7 @@ public class AdminDonationJdbcRepository {
         List<Row> rows = jdbcTemplate.query(
                 sql,
                 (rs, rowNum) -> mapProcessRow(rs),
-                userId, userId,
+                userId,
                 safeQ(q), safeQ(q), safeQ(q), safeQ(q),
                 Math.max(0, page) * Math.max(1, size),
                 Math.max(1, size)
@@ -346,24 +334,17 @@ public class AdminDonationJdbcRepository {
                 left join users u on u.id = dg.user_id
                 left join chien_dich cd on cd.id = dg.chien_dich_id
                 where g.status in ('PENDING', 'VERIFIED', 'REJECTED')
-                  and (
-                    exists (
-                      select 1
-                      from chien_dich_user_role cur
-                      where cur.chien_dich_id = dg.chien_dich_id
-                        and cur.user_id = ?
-                    )
-                    or exists (
-                      select 1
-                      from chien_dich_diem_tap_ket cdtk
-                      where cdtk.chien_dich_id = dg.chien_dich_id
-                        and cdtk.diem_tap_ket_id in (
-                          select distinct cdtk_self.diem_tap_ket_id
-                          from chien_dich_user_role cur_self
-                          join chien_dich_diem_tap_ket cdtk_self on cdtk_self.chien_dich_id = cur_self.chien_dich_id
-                          where cur_self.user_id = ?
-                        )
-                    )
+                  and exists (
+                    select 1
+                    from diem_tap_ket dtk
+                    left join chien_dich_diem_tap_ket cdtk on cdtk.diem_tap_ket_id = dtk.id
+                    join users me on me.id = ?
+                    where regexp_replace(coalesce(dtk.contact_phone, ''), '[^0-9]', '', 'g')
+                          = regexp_replace(coalesce(me.phone, ''), '[^0-9]', '', 'g')
+                      and (
+                        cdtk.chien_dich_id = dg.chien_dich_id
+                        or dtk.chien_dich_id = dg.chien_dich_id
+                      )
                   )
                   and (? = '' or coalesce(cast(g.paid_at as date)::text, '') >= ?)
                   and (? = '' or coalesce(cast(g.paid_at as date)::text, '') <= ?)
@@ -378,7 +359,7 @@ public class AdminDonationJdbcRepository {
         Long total = jdbcTemplate.queryForObject(
                 sql,
                 Long.class,
-                userId, userId,
+                userId,
                 safeDate(dateFrom), safeDate(dateFrom),
                 safeDate(dateTo), safeDate(dateTo),
                 safeQ(q), safeQ(q), safeQ(q), safeQ(q), safeQ(q)
@@ -392,6 +373,7 @@ public class AdminDonationJdbcRepository {
                   dg.id as donation_id,
                   ('DG-' || to_char(dg.created_at, 'YYYY') || '-' || upper(substr(replace(cast(dg.id as text), '-', ''), 1, 6))) as donation_code,
                   coalesce(case when dg.is_anonymous then 'Người ủng hộ ẩn danh' end, u.full_name, 'Người ủng hộ') as donor_name,
+                  dg.chien_dich_id as campaign_id,
                   coalesce(cd.name, 'Chiến dịch') as campaign_name,
                   coalesce(g.amount, 0) as amount,
                   cast(g.status as text) as payment_status_code,
@@ -420,6 +402,7 @@ public class AdminDonationJdbcRepository {
                         rs.getObject("donation_id", UUID.class),
                         rs.getString("donation_code"),
                         rs.getString("donor_name"),
+                        rs.getObject("campaign_id", UUID.class),
                         rs.getString("campaign_name"),
                         rs.getLong("amount"),
                         rs.getString("payment_status_code"),
@@ -439,6 +422,7 @@ public class AdminDonationJdbcRepository {
                   dg.id as donation_id,
                   ('DG-' || to_char(dg.created_at, 'YYYY') || '-' || upper(substr(replace(cast(dg.id as text), '-', ''), 1, 6))) as donation_code,
                   coalesce(case when dg.is_anonymous then 'Người ủng hộ ẩn danh' end, u.full_name, 'Người ủng hộ') as donor_name,
+                  dg.chien_dich_id as campaign_id,
                   coalesce(cd.name, 'Chiến dịch') as campaign_name,
                   coalesce(g.amount, 0) as amount,
                   cast(g.status as text) as payment_status_code,
@@ -448,24 +432,17 @@ public class AdminDonationJdbcRepository {
                 left join users u on u.id = dg.user_id
                 left join chien_dich cd on cd.id = dg.chien_dich_id
                 where g.status in ('PENDING', 'VERIFIED', 'REJECTED')
-                  and (
-                    exists (
-                      select 1
-                      from chien_dich_user_role cur
-                      where cur.chien_dich_id = dg.chien_dich_id
-                        and cur.user_id = ?
-                    )
-                    or exists (
-                      select 1
-                      from chien_dich_diem_tap_ket cdtk
-                      where cdtk.chien_dich_id = dg.chien_dich_id
-                        and cdtk.diem_tap_ket_id in (
-                          select distinct cdtk_self.diem_tap_ket_id
-                          from chien_dich_user_role cur_self
-                          join chien_dich_diem_tap_ket cdtk_self on cdtk_self.chien_dich_id = cur_self.chien_dich_id
-                          where cur_self.user_id = ?
-                        )
-                    )
+                  and exists (
+                    select 1
+                    from diem_tap_ket dtk
+                    left join chien_dich_diem_tap_ket cdtk on cdtk.diem_tap_ket_id = dtk.id
+                    join users me on me.id = ?
+                    where regexp_replace(coalesce(dtk.contact_phone, ''), '[^0-9]', '', 'g')
+                          = regexp_replace(coalesce(me.phone, ''), '[^0-9]', '', 'g')
+                      and (
+                        cdtk.chien_dich_id = dg.chien_dich_id
+                        or dtk.chien_dich_id = dg.chien_dich_id
+                      )
                   )
                   and (? = '' or coalesce(cast(g.paid_at as date)::text, '') >= ?)
                   and (? = '' or coalesce(cast(g.paid_at as date)::text, '') <= ?)
@@ -486,12 +463,13 @@ public class AdminDonationJdbcRepository {
                         rs.getObject("donation_id", UUID.class),
                         rs.getString("donation_code"),
                         rs.getString("donor_name"),
+                        rs.getObject("campaign_id", UUID.class),
                         rs.getString("campaign_name"),
                         rs.getLong("amount"),
                         rs.getString("payment_status_code"),
                         rs.getString("paid_at")
                 ),
-                userId, userId,
+                userId,
                 safeDate(dateFrom), safeDate(dateFrom),
                 safeDate(dateTo), safeDate(dateTo),
                 safeQ(q), safeQ(q), safeQ(q), safeQ(q), safeQ(q),
@@ -557,6 +535,7 @@ public class AdminDonationJdbcRepository {
                   cast(dg.status as text) as status_code,
                   coalesce(case when dg.is_anonymous then 'Người ủng hộ ẩn danh' end, u.full_name, 'Người ủng hộ') as donor_name,
                   coalesce(u.phone, '') as donor_phone,
+                  dg.chien_dich_id as campaign_id,
                   coalesce(cd.name, 'Chiến dịch') as campaign_name,
                   to_char(dg.created_at, 'DD/MM/YYYY HH24:MI') as created_at,
                   coalesce(dg.message, '') as message
@@ -570,6 +549,7 @@ public class AdminDonationJdbcRepository {
                 rs.getString("status_code"),
                 rs.getString("donor_name"),
                 rs.getString("donor_phone"),
+                rs.getObject("campaign_id", UUID.class),
                 rs.getString("campaign_name"),
                 rs.getString("created_at"),
                 rs.getString("message"),
@@ -586,6 +566,7 @@ public class AdminDonationJdbcRepository {
                   cast(dg.status as text) as status_code,
                   coalesce(case when dg.is_anonymous then 'Người ủng hộ ẩn danh' end, u.full_name, 'Người ủng hộ') as donor_name,
                   coalesce(u.phone, '') as donor_phone,
+                  dg.chien_dich_id as campaign_id,
                   coalesce(cd.name, 'Chiến dịch') as campaign_name,
                   to_char(dg.created_at, 'DD/MM/YYYY HH24:MI') as created_at,
                   coalesce(dg.message, '') as message
@@ -593,24 +574,17 @@ public class AdminDonationJdbcRepository {
                 left join users u on u.id = dg.user_id
                 left join chien_dich cd on cd.id = dg.chien_dich_id
                 where dg.id = ?
-                  and (
-                    exists (
-                      select 1
-                      from chien_dich_user_role cur
-                      where cur.chien_dich_id = dg.chien_dich_id
-                        and cur.user_id = ?
-                    )
-                    or exists (
-                      select 1
-                      from chien_dich_diem_tap_ket cdtk
-                      where cdtk.chien_dich_id = dg.chien_dich_id
-                        and cdtk.diem_tap_ket_id in (
-                          select distinct cdtk_self.diem_tap_ket_id
-                          from chien_dich_user_role cur_self
-                          join chien_dich_diem_tap_ket cdtk_self on cdtk_self.chien_dich_id = cur_self.chien_dich_id
-                          where cur_self.user_id = ?
-                        )
-                    )
+                  and exists (
+                    select 1
+                    from diem_tap_ket dtk
+                    left join chien_dich_diem_tap_ket cdtk on cdtk.diem_tap_ket_id = dtk.id
+                    join users me on me.id = ?
+                    where regexp_replace(coalesce(dtk.contact_phone, ''), '[^0-9]', '', 'g')
+                          = regexp_replace(coalesce(me.phone, ''), '[^0-9]', '', 'g')
+                      and (
+                        cdtk.chien_dich_id = dg.chien_dich_id
+                        or dtk.chien_dich_id = dg.chien_dich_id
+                      )
                   )
                 """, (rs, rowNum) -> new AdminDonationDtos.DonationDetailResponse(
                 rs.getObject("donation_id", UUID.class),
@@ -618,11 +592,12 @@ public class AdminDonationJdbcRepository {
                 rs.getString("status_code"),
                 rs.getString("donor_name"),
                 rs.getString("donor_phone"),
+                rs.getObject("campaign_id", UUID.class),
                 rs.getString("campaign_name"),
                 rs.getString("created_at"),
                 rs.getString("message"),
                 List.of()
-        ), donationId, userId, userId);
+        ), donationId, userId);
         if (rows.isEmpty()) return null;
 
         List<AdminDonationDtos.DonationDetailItem> items = jdbcTemplate.query("""
@@ -681,6 +656,7 @@ public class AdminDonationJdbcRepository {
                 base.statusCode(),
                 base.donorName(),
                 base.donorPhone(),
+                base.campaignId(),
                 base.campaignName(),
                 base.createdAt(),
                 base.message(),
@@ -701,26 +677,19 @@ public class AdminDonationJdbcRepository {
                 update dong_gop dg
                 set status = cast(? as dong_gop_status)
                 where dg.id = ?
-                  and (
-                    exists (
-                      select 1
-                      from chien_dich_user_role cur
-                      where cur.chien_dich_id = dg.chien_dich_id
-                        and cur.user_id = ?
-                    )
-                    or exists (
-                      select 1
-                      from chien_dich_diem_tap_ket cdtk
-                      where cdtk.chien_dich_id = dg.chien_dich_id
-                        and cdtk.diem_tap_ket_id in (
-                          select distinct cdtk_self.diem_tap_ket_id
-                          from chien_dich_user_role cur_self
-                          join chien_dich_diem_tap_ket cdtk_self on cdtk_self.chien_dich_id = cur_self.chien_dich_id
-                          where cur_self.user_id = ?
-                        )
-                    )
+                  and exists (
+                    select 1
+                    from diem_tap_ket dtk
+                    left join chien_dich_diem_tap_ket cdtk on cdtk.diem_tap_ket_id = dtk.id
+                    join users me on me.id = ?
+                    where regexp_replace(coalesce(dtk.contact_phone, ''), '[^0-9]', '', 'g')
+                          = regexp_replace(coalesce(me.phone, ''), '[^0-9]', '', 'g')
+                      and (
+                        cdtk.chien_dich_id = dg.chien_dich_id
+                        or dtk.chien_dich_id = dg.chien_dich_id
+                      )
                   )
-                """, statusCode, donationId, userId, userId);
+                """, statusCode, donationId, userId);
     }
 
     public int updateItemPledgedQty(UUID donationId, UUID itemId, Double pledgedQty) {
@@ -741,24 +710,21 @@ public class AdminDonationJdbcRepository {
                   and exists (
                     select 1
                     from dong_gop dg
-                    left join chien_dich_user_role cur on cur.chien_dich_id = dg.chien_dich_id and cur.user_id = ?
                     where dg.id = di.dong_gop_id
-                      and (
-                        cur.user_id is not null
-                        or exists (
-                          select 1
-                          from chien_dich_diem_tap_ket cdtk
-                          where cdtk.chien_dich_id = dg.chien_dich_id
-                            and cdtk.diem_tap_ket_id in (
-                              select distinct cdtk_self.diem_tap_ket_id
-                              from chien_dich_user_role cur_self
-                              join chien_dich_diem_tap_ket cdtk_self on cdtk_self.chien_dich_id = cur_self.chien_dich_id
-                              where cur_self.user_id = ?
-                            )
-                        )
+                      and exists (
+                        select 1
+                        from diem_tap_ket dtk
+                        left join chien_dich_diem_tap_ket cdtk on cdtk.diem_tap_ket_id = dtk.id
+                        join users me on me.id = ?
+                        where regexp_replace(coalesce(dtk.contact_phone, ''), '[^0-9]', '', 'g')
+                              = regexp_replace(coalesce(me.phone, ''), '[^0-9]', '', 'g')
+                          and (
+                            cdtk.chien_dich_id = dg.chien_dich_id
+                            or dtk.chien_dich_id = dg.chien_dich_id
+                          )
                       )
                   )
-                """, pledgedQty, itemId, donationId, userId, userId);
+                """, pledgedQty, itemId, donationId, userId);
     }
 
     private String safeQ(String q) {
@@ -793,6 +759,7 @@ public class AdminDonationJdbcRepository {
                 rs.getObject("donation_id", UUID.class),
                 rs.getString("donation_code"),
                 rs.getString("donor_name"),
+                rs.getObject("campaign_id", UUID.class),
                 rs.getString("campaign_name"),
                 rs.getString("status_code"),
                 rs.getString("created_at"),
@@ -809,6 +776,7 @@ public class AdminDonationJdbcRepository {
             UUID donationId,
             String donationCode,
             String donorName,
+            UUID campaignId,
             String campaignName,
             String statusCode,
             String createdAt,
@@ -824,6 +792,7 @@ public class AdminDonationJdbcRepository {
         UUID donationId;
         String donationCode;
         String donorName;
+        UUID campaignId;
         String campaignName;
         String statusCode;
         String createdAt;
@@ -835,6 +804,7 @@ public class AdminDonationJdbcRepository {
             donationId = row.donationId();
             donationCode = row.donationCode();
             donorName = row.donorName();
+            campaignId = row.campaignId();
             campaignName = row.campaignName();
             statusCode = row.statusCode();
             createdAt = row.createdAt();
@@ -847,6 +817,7 @@ public class AdminDonationJdbcRepository {
                     donationId,
                     donationCode,
                     donorName,
+                    campaignId,
                     campaignName,
                     kinds,
                     items.size(),

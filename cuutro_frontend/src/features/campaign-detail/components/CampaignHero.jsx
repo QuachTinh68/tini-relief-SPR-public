@@ -1,9 +1,31 @@
 import { memo } from 'react'
+import { Link } from 'react-router-dom'
 
-function CampaignHero({ campaignId, campaign }) {
+function CampaignHero({
+  campaignId,
+  campaign,
+  campaignStatusCode,
+  fundraisingEndAt,
+  isAdmin = false,
+  downloadingReport = false,
+  onViewReport,
+}) {
   const heroBadges = Array.isArray(campaign?.badges) && campaign.badges.length > 0
     ? campaign.badges
     : ['Đóng góp theo nhu cầu']
+  const statusCode = String(campaignStatusCode || '').toUpperCase()
+  const endAtMs = fundraisingEndAt ? new Date(fundraisingEndAt).getTime() : NaN
+  const isClosedByDate = Number.isFinite(endAtMs) && Date.now() >= endAtMs
+  const canManageClosedCampaign = isAdmin && (
+    statusCode === 'CLOSED'
+    || statusCode === 'ARCHIVED'
+    || isClosedByDate
+  )
+  const canUserViewReport = !isAdmin && (
+    statusCode === 'CLOSED'
+    || statusCode === 'ARCHIVED'
+    || isClosedByDate
+  )
 
   return (
     <section className="cd-hero" id="home">
@@ -28,6 +50,21 @@ function CampaignHero({ campaignId, campaign }) {
             <a className="cd-btn cd-btn--secondary" href="#campaigns">
               Xem nhu cầu chi tiết
             </a>
+            {canManageClosedCampaign ? (
+              <Link className="cd-btn cd-btn--secondary" to={`/admin/campaigns/${campaignId}`}>
+                Quản lý chiến dịch đã kết thúc
+              </Link>
+            ) : null}
+            {canUserViewReport ? (
+              <button
+                type="button"
+                className="cd-btn cd-btn--secondary"
+                onClick={() => onViewReport?.()}
+                disabled={downloadingReport}
+              >
+                {downloadingReport ? 'Đang tải báo cáo...' : 'Xem Báo cáo'}
+              </button>
+            ) : null}
           </div>
         </div>
 
@@ -39,16 +76,16 @@ function CampaignHero({ campaignId, campaign }) {
           )}
           <div className="cd-hero-mini">
             <div>
-              <small>Đơn vị tiếp nhận</small>
-              <strong>Ban điều phối cứu trợ miền Trung</strong>
+              <small>Điểm tập kết</small>
+              <strong>{campaign?.stagingPointName || 'Chưa cập nhật'}</strong>
             </div>
             <div>
-              <small>Khu vực ưu tiên</small>
-              <strong>Huế · Quảng Trị · Quảng Bình</strong>
+              <small>Volunteer phụ trách</small>
+              <strong>{campaign?.stagingVolunteerName || 'Chưa cập nhật'}</strong>
             </div>
             <div>
-              <small>Hotline</small>
-              <strong>078 268 5555</strong>
+              <small>Số điện thoại volunteer</small>
+              <strong>{campaign?.stagingVolunteerPhone || 'Chưa cập nhật'}</strong>
             </div>
           </div>
         </div>

@@ -20,6 +20,7 @@ import com.example.cuutro_backend.dtos.admin.campaigns.AdminCampaignEvidenceDtos
 import com.example.cuutro_backend.repositories.AdminCampaignEvidenceJdbcRepository;
 import com.example.cuutro_backend.repositories.AdminCampaignJdbcRepository;
 import com.example.cuutro_backend.services.auth.JwtService;
+import com.example.cuutro_backend.services.volunteer.VolunteerCampaignCloseoutAuthorizationService;
 import com.example.cuutro_backend.utils.SecurityHeaderUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -32,18 +33,44 @@ public class AdminCampaignEvidenceService {
     private final AdminCampaignJdbcRepository adminCampaignJdbcRepository;
     private final JwtService jwtService;
     private final ObjectMapper objectMapper;
+    private final VolunteerCampaignCloseoutAuthorizationService volunteerCampaignCloseoutAuthorizationService;
 
     @Value("${app.media.upload-root:uploads}")
     private String uploadRoot;
 
     public AdminCampaignEvidenceDtos.EvidenceListResponse list(UUID campaignId, String authorizationHeader) {
         requireAdmin(authorizationHeader);
+        return evidenceList(campaignId);
+    }
+
+    public AdminCampaignEvidenceDtos.EvidenceListResponse listForVolunteerDelegate(UUID campaignId, UUID volunteerUserId) {
+        volunteerCampaignCloseoutAuthorizationService.assertVolunteerCanManageCloseout(volunteerUserId, campaignId);
+        return evidenceList(campaignId);
+    }
+
+    private AdminCampaignEvidenceDtos.EvidenceListResponse evidenceList(UUID campaignId) {
         return new AdminCampaignEvidenceDtos.EvidenceListResponse(evidenceJdbcRepository.listEvidence(campaignId));
     }
 
     @Transactional
     public AdminCampaignEvidenceDtos.EvidenceListResponse upload(UUID campaignId, MultipartFile[] files, String authorizationHeader) {
         JwtService.TokenPrincipal admin = requireAdmin(authorizationHeader);
+        uploadEvidenceFiles(campaignId, files, admin.userId());
+        return evidenceList(campaignId);
+    }
+
+    @Transactional
+    public AdminCampaignEvidenceDtos.EvidenceListResponse uploadForVolunteerDelegate(
+            UUID campaignId,
+            MultipartFile[] files,
+            UUID volunteerUserId
+    ) {
+        volunteerCampaignCloseoutAuthorizationService.assertVolunteerCanManageCloseout(volunteerUserId, campaignId);
+        uploadEvidenceFiles(campaignId, files, volunteerUserId);
+        return evidenceList(campaignId);
+    }
+
+    private void uploadEvidenceFiles(UUID campaignId, MultipartFile[] files, UUID uploadedByUserId) {
         if (adminCampaignJdbcRepository.findCampaignCore(campaignId).isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy chiến dịch");
         }
@@ -88,7 +115,7 @@ public class AdminCampaignEvidenceService {
             String originalName = file.getOriginalFilename() == null ? safeName : file.getOriginalFilename();
             evidenceJdbcRepository.insertEvidenceAttachment(
                     attachmentId,
-                    admin.userId(),
+                    uploadedByUserId,
                     url,
                     ct,
                     bytes.length,
@@ -100,13 +127,21 @@ public class AdminCampaignEvidenceService {
             );
             evidenceJdbcRepository.linkEvidenceToCampaign(campaignId, attachmentId);
         }
+    }
 
-        return list(campaignId, authorizationHeader);
+    @Transactional
+    public void patchForVolunteerDelegate(UUID campaignId, UUID evidenceId, AdminCampaignEvidenceDtos.EvidencePatchRequest req, UUID volunteerUserId) {
+        volunteerCampaignCloseoutAuthorizationService.assertVolunteerCanManageCloseout(volunteerUserId, campaignId);
+        patchEvidence(campaignId, evidenceId, req);
     }
 
     @Transactional
     public void patch(UUID campaignId, UUID evidenceId, AdminCampaignEvidenceDtos.EvidencePatchRequest req, String authorizationHeader) {
         requireAdmin(authorizationHeader);
+        patchEvidence(campaignId, evidenceId, req);
+    }
+
+    private void patchEvidence(UUID campaignId, UUID evidenceId, AdminCampaignEvidenceDtos.EvidencePatchRequest req) {
         if (req == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Thiếu body");
 
         Map<String, Object> meta = new HashMap<>();
@@ -148,8 +183,18 @@ public class AdminCampaignEvidenceService {
     }
 
     @Transactional
+    public void deleteForVolunteerDelegate(UUID campaignId, UUID evidenceId, UUID volunteerUserId) {
+        volunteerCampaignCloseoutAuthorizationService.assertVolunteerCanManageCloseout(volunteerUserId, campaignId);
+        deleteEvidence(campaignId, evidenceId);
+    }
+
+    @Transactional
     public void delete(UUID campaignId, UUID evidenceId, String authorizationHeader) {
         requireAdmin(authorizationHeader);
+        deleteEvidence(campaignId, evidenceId);
+    }
+
+    private void deleteEvidence(UUID campaignId, UUID evidenceId) {
         int n = evidenceJdbcRepository.deleteEvidence(campaignId, evidenceId);
         if (n == 0) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không xóa được bằng chứng");
     }

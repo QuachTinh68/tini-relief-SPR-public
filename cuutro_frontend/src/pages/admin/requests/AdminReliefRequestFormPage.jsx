@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 
 import {
   createAdminReliefRequest,
   fetchAdminReliefRequestDetail,
   updateAdminReliefRequest,
 } from '../../../features/admin/requests/api/adminReliefRequestsApi'
+import {
+  fetchVolunteerVerificationReliefEditDetail,
+  patchVolunteerVerificationReliefEdit,
+} from '../../../features/volunteer-verification/api/volunteerVerificationApi'
 import {
   geocodeGeoapifySearch,
   isGeoapifyConfigured,
@@ -44,22 +48,11 @@ const SEVERITY_OPTIONS = [
   { value: 'MEDIUM', label: 'Vừa' },
   { value: 'LOW', label: 'Thấp' },
 ]
-const STATUS_OPTIONS = [
-  { value: 'DRAFT', label: 'Lưu nháp' },
-  { value: 'SUBMITTED', label: 'Đưa vào hàng chờ tiếp nhận' },
-  { value: 'TRIAGE_PENDING', label: 'Chờ phân loại' },
-]
 const NEED_KIND_OPTIONS = [
   { value: 'CASH', label: 'Tiền mặt (CASH)' },
   { value: 'ITEM', label: 'Hiện vật (ITEM)' },
   { value: 'SERVICE', label: 'Dịch vụ (SERVICE)' },
   { value: 'ASSET', label: 'Tài sản (ASSET)' },
-]
-const EDIT_REASON_OPTIONS = [
-  { value: 'STANDARDIZE', label: 'Chuẩn hóa dữ liệu' },
-  { value: 'CALLBACK_UPDATE', label: 'Cập nhật từ người gửi' },
-  { value: 'VERIFY_UPDATE', label: 'Cập nhật theo xác minh' },
-  { value: 'INPUT_FIX', label: 'Sửa lỗi nhập liệu' },
 ]
 const INCIDENT_OPTIONS = [
   { value: '', label: 'Chọn loại tình huống' },
@@ -111,6 +104,8 @@ function toPayloadNeed(need) {
 
 export default function AdminReliefRequestFormPage() {
   const { requestId } = useParams()
+  const location = useLocation()
+  const isVolunteerVerifierEdit = /\/volunteer\/verification\/[^/]+\/edit\/?$/.test(location.pathname)
   const isEdit = Boolean(requestId)
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -139,8 +134,8 @@ export default function AdminReliefRequestFormPage() {
     initialStatus: 'DRAFT',
     evidence: { imageNames: [], docNames: [], note: '' },
     needs: [EMPTY_NEED],
-    editReasonType: '',
-    editReasonNote: '',
+    editReasonType: 'STANDARDIZE',
+    editReasonNote: 'Cập nhật bởi admin',
     editedBy: 'admin',
   })
   const [errors, setErrors] = useState({})
@@ -153,13 +148,18 @@ export default function AdminReliefRequestFormPage() {
   const [suggestionIndex, setSuggestionIndex] = useState(-1)
   const [suggestLoading, setSuggestLoading] = useState(false)
   const [removeNeedDialog, setRemoveNeedDialog] = useState({ open: false, index: -1 })
+  const [saveSuccessAt, setSaveSuccessAt] = useState('')
   const suggestAbortRef = useRef(null)
   const suggestDebounceRef = useRef(null)
   const blurCloseTimerRef = useRef(null)
 
   const detailQuery = useQuery({
-    queryKey: queryKeys.admin.requestDetail(requestId),
-    queryFn: () => fetchAdminReliefRequestDetail(requestId),
+    queryKey: isVolunteerVerifierEdit
+      ? queryKeys.volunteer.verificationReliefEdit(requestId)
+      : queryKeys.admin.requestDetail(requestId),
+    queryFn: () => (isVolunteerVerifierEdit
+      ? fetchVolunteerVerificationReliefEditDetail(requestId)
+      : fetchAdminReliefRequestDetail(requestId)),
     enabled: isEdit,
   })
 
@@ -195,12 +195,13 @@ export default function AdminReliefRequestFormPage() {
         note: '',
       },
       needs: (detail.needs || []).length ? detail.needs.map(toNeedDraft) : [EMPTY_NEED],
-      editReasonType: '',
-      editReasonNote: '',
-      editedBy: 'admin',
+      editReasonType: 'STANDARDIZE',
+      editReasonNote: isVolunteerVerifierEdit ? 'Cập nhật khi xác minh hiện trường' : 'Cập nhật bởi admin',
+      editedBy: isVolunteerVerifierEdit ? 'volunteer_verifier' : 'admin',
     })
     setDirty(false)
-  }, [isEdit, detailQuery.data])
+    setSaveSuccessAt('')
+  }, [isEdit, detailQuery.data, isVolunteerVerifierEdit])
 
   useEffect(() => {
     const handler = (event) => {
@@ -239,15 +240,27 @@ export default function AdminReliefRequestFormPage() {
   }, [isEdit, detailQuery.data?.status])
 
   const mutation = useMutation({
-    mutationFn: async ({ actionMode }) => {
-      const payload = buildPayload(form, actionMode)
-      if (isEdit) return updateAdminReliefRequest(requestId, payload)
-      return createAdminReliefRequest(payload)
+    mutationFn: async ({ actionMode, payload }) => {
+      const finalPayload = payload || buildPayload(form, actionMode)
+      if (isEdit) {
+        return isVolunteerVerifierEdit
+          ? patchVolunteerVerificationReliefEdit(requestId, finalPayload)
+          : updateAdminReliefRequest(requestId, finalPayload)
+      }
+      return createAdminReliefRequest(finalPayload)
     },
     onSuccess: async (result) => {
       await queryClient.invalidateQueries({ queryKey: ['admin', 'requests'] })
       if (isEdit) {
         await queryClient.invalidateQueries({ queryKey: queryKeys.admin.requestDetail(requestId) })
+        if (isVolunteerVerifierEdit) {
+          await queryClient.invalidateQueries({ queryKey: queryKeys.volunteer.verificationDetail(requestId) })
+          await queryClient.invalidateQueries({ queryKey: queryKeys.volunteer.verificationReliefEdit(requestId) })
+          await queryClient.invalidateQueries({ queryKey: ['volunteer', 'verification', 'list'] })
+        }
+        setSaveSuccessAt(new Date().toLocaleString('vi-VN'))
+        setDirty(false)
+        return
       }
       const nextId = result?.id || requestId
       setDirty(false)
@@ -362,11 +375,19 @@ export default function AdminReliefRequestFormPage() {
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) return
     if (lockedMessage) return
-    mutation.mutate({ actionMode })
-  }
-
-  if (isEdit && detailQuery.isPending) {
-    return <div className="arm-root arm-page-shell"><p>Đang tải dữ liệu chỉnh sửa…</p></div>
+    const fullPayload = buildPayload(form, actionMode)
+    if (isEdit) {
+      const baseline = toPayloadFromDetail(detailQuery.data)
+      const delta = buildDeltaPayload(fullPayload, baseline)
+      const changedKeys = Object.keys(delta)
+      if (!changedKeys.length) {
+        setSaveSuccessAt(new Date().toLocaleString('vi-VN'))
+        return
+      }
+      mutation.mutate({ actionMode, payload: delta })
+      return
+    }
+    mutation.mutate({ actionMode, payload: fullPayload })
   }
 
   const latNum = Number(form.lat)
@@ -502,16 +523,42 @@ export default function AdminReliefRequestFormPage() {
     setDirty(true)
   }
 
+  if (isEdit && detailQuery.isPending) {
+    return <div className="arm-root arm-page-shell"><p>Đang tải dữ liệu chỉnh sửa…</p></div>
+  }
+
+  if (isEdit && detailQuery.isError) {
+    return <div className="arm-root arm-page-shell"><p>Không tải được dữ liệu yêu cầu để chỉnh sửa.</p></div>
+  }
+
   return (
     <div className="arm-root arm-page-shell">
       <AdminRequestModuleTopbar title={isEdit ? 'Chỉnh sửa yêu cầu cứu trợ' : 'Thêm yêu cầu cứu trợ'}>
-        <button type="button" className="btn btn-light" onClick={() => navigate('/admin/requests')}>Quay lại danh sách</button>
-        {isEdit ? <button type="button" className="btn btn-primary" onClick={() => requestId && navigate(`/admin/requests/${requestId}`)}>Xem trang xử lý</button> : null}
+        <button
+          type="button"
+          className="btn btn-light"
+          onClick={() => navigate(isVolunteerVerifierEdit ? `/volunteer/verification/${requestId}` : '/admin/requests')}
+        >
+          {isVolunteerVerifierEdit ? 'Quay lại chi tiết xác minh' : 'Quay lại danh sách'}
+        </button>
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() => submit('open')}
+          disabled={mutation.isPending || Boolean(lockedMessage)}
+        >
+          {mutation.isPending ? 'Đang lưu...' : 'Lưu'}
+        </button>
       </AdminRequestModuleTopbar>
 
       {lockedMessage ? <div className="arm-notice" style={{ marginBottom: 12 }}>{lockedMessage}</div> : null}
+      {saveSuccessAt ? (
+        <div className="arm-notice" style={{ marginBottom: 12, background: '#ecfdf3', borderColor: '#b7ebcd', color: '#166534' }}>
+          Đã lưu thành công lúc {saveSuccessAt}.
+        </div>
+      ) : null}
 
-      <section className="arm-grid-2 arm-grid-2-equal">
+      <section className="arm-grid-1">
         <div className="arm-review-block">
           <h3>Thông tin nguồn tiếp nhận & liên hệ</h3>
           <div className="arm-grid-3">
@@ -526,31 +573,8 @@ export default function AdminReliefRequestFormPage() {
           <FieldTextarea label="Ghi chú liên hệ" value={form.contactNote} onChange={(v) => setField('contactNote', v)} />
         </div>
 
-        <div className="arm-review-block">
-          <h3>Tóm tắt & hành động</h3>
-          <div className="arm-review-line"><span>Loại form</span><strong>{isEdit ? 'Edit' : 'Create'}</strong></div>
-          <div className="arm-review-line"><span>Số nhu cầu</span><strong>{form.needs.length}</strong></div>
-          <div className="arm-review-line"><span>Số minh chứng</span><strong>{form.evidence.imageNames.length + form.evidence.docNames.length}</strong></div>
-          <div className="arm-review-line"><span>Rủi ro trùng</span><strong>{String(detailQuery.data?.duplicateRisk || 'N/A')}</strong></div>
-          {isEdit ? (
-            <>
-              <FieldSelect label="Nhóm lý do chỉnh sửa" value={form.editReasonType} onChange={(v) => setField('editReasonType', v)} options={EDIT_REASON_OPTIONS} error={errors.editReasonType} />
-              <FieldTextarea label="Mô tả chỉnh sửa cụ thể" value={form.editReasonNote} onChange={(v) => setField('editReasonNote', v)} error={errors.editReasonNote} />
-            </>
-          ) : (
-            <FieldSelect label="Trạng thái lưu" value={form.initialStatus} onChange={(v) => setField('initialStatus', v)} options={STATUS_OPTIONS} />
-          )}
-
-          <div className="arm-action-group" style={{ marginTop: 12 }}>
-            {!isEdit ? <button type="button" className="btn btn-light" onClick={() => submit('draft')} disabled={mutation.isPending}>Lưu nháp</button> : null}
-            {!isEdit ? <button type="button" className="btn btn-light" onClick={() => submit('queue')} disabled={mutation.isPending}>Lưu vào hàng chờ</button> : null}
-            <button type="button" className="btn btn-primary" onClick={() => submit('open')} disabled={mutation.isPending || Boolean(lockedMessage)}>
-              {isEdit ? 'Lưu chỉnh sửa & mở xử lý' : 'Lưu & mở chi tiết'}
-            </button>
-          </div>
-          {mutation.error ? <div className="arm-small-note" style={{ color: '#b91c1c' }}>{String(mutation.error.message || 'Lưu không thành công, dữ liệu chưa được cập nhật')}</div> : null}
-        </div>
       </section>
+      {mutation.error ? <div className="arm-small-note" style={{ color: '#b91c1c' }}>{String(mutation.error.message || 'Lưu không thành công, dữ liệu chưa được cập nhật')}</div> : null}
 
       <section className="arm-review-block arm-situation-section" style={{ marginTop: 12 }}>
         <div className="arm-userlike-section-title">
@@ -1003,6 +1027,87 @@ function validate(form, isEdit) {
   if (isEdit && !String(form.editReasonType || '').trim()) next.editReasonType = 'Vui lòng nhập lý do chỉnh sửa'
   if (isEdit && !String(form.editReasonNote || '').trim()) next.editReasonNote = 'Vui lòng nhập lý do chỉnh sửa'
   return next
+}
+
+function toPayloadFromDetail(detail) {
+  if (!detail) return {}
+  const payload = {
+    sourceChannel: detail.sourceChannel || 'MANUAL',
+    senderType: String(detail.senderType || 'INDIVIDUAL').toUpperCase(),
+    displayLevel: String(detail.displayLevel || 'PUBLIC').toUpperCase(),
+    contactName: detail.requesterName || '',
+    contactPhone: detail.contactPhone || '',
+    contactEmail: detail.contactEmail || '',
+    contactAddress: detail.contactAddress || '',
+    contactNote: detail.contactNote || '',
+    title: detail.title || '',
+    description: detail.description || '',
+    severity: detail.severity || 'MEDIUM',
+    incidentType: detail.incidentType || '',
+    addressText: detail.addressText || '',
+    lat: detail.lat != null ? Number(detail.lat) : null,
+    lng: detail.lng != null ? Number(detail.lng) : null,
+    affectedPeople: detail.affectedPeople != null ? Number(detail.affectedPeople) : 0,
+    households: detail.households != null ? Number(detail.households) : 0,
+    urgent: Boolean(detail.isSos),
+    vulnerableGroups: Array.isArray(detail.vulnerableGroups) ? detail.vulnerableGroups : [],
+    locationNote: detail.locationNote || '',
+    deadline: detail.deadline || '',
+    initialStatus: detail.status || 'SUBMITTED',
+    evidence: {
+      imageNames: (detail.evidence || [])
+        .filter((f) => String(f.mimeType || '').startsWith('image'))
+        .map((f) => f.fileName || f.fileUrl),
+      docNames: (detail.evidence || [])
+        .filter((f) => !String(f.mimeType || '').startsWith('image'))
+        .map((f) => f.fileName || f.fileUrl),
+      note: '',
+    },
+    needs: (detail.needs || []).map((need) => ({
+      kind: String(need.kind || '').toUpperCase(),
+      name: String(need.name || '').trim(),
+      unit: String(need.unit || '').trim(),
+      qty: need.qty == null || need.qty === '' ? null : Number(need.qty),
+      amount: need.amount == null || need.amount === '' ? null : Number(need.amount),
+      note: String(need.note || '').trim(),
+    })),
+    editReasonType: 'STANDARDIZE',
+    editReasonNote: 'Cập nhật bởi admin',
+    editedBy: 'admin',
+  }
+  return payload
+}
+
+function normalizeForCompare(value) {
+  if (Array.isArray(value)) return value.map((item) => normalizeForCompare(item))
+  if (value && typeof value === 'object') {
+    return Object.keys(value)
+      .sort()
+      .reduce((acc, key) => {
+        acc[key] = normalizeForCompare(value[key])
+        return acc
+      }, {})
+  }
+  return value == null ? null : value
+}
+
+function isSameValue(a, b) {
+  return JSON.stringify(normalizeForCompare(a)) === JSON.stringify(normalizeForCompare(b))
+}
+
+function buildDeltaPayload(nextPayload, baselinePayload) {
+  const delta = {}
+  Object.keys(nextPayload || {}).forEach((key) => {
+    if (!isSameValue(nextPayload[key], baselinePayload?.[key])) {
+      delta[key] = nextPayload[key]
+    }
+  })
+  return delta
+}
+
+function diffPayload(actualPayload, expectedPayload) {
+  const allKeys = new Set([...Object.keys(actualPayload || {}), ...Object.keys(expectedPayload || {})])
+  return [...allKeys].filter((key) => !isSameValue(actualPayload?.[key], expectedPayload?.[key]))
 }
 
 function FieldInput({ label, value, onChange, error, placeholder = '' }) {

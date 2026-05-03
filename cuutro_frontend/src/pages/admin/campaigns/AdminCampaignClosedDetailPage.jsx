@@ -9,7 +9,7 @@ export default function AdminCampaignClosedDetailPage({ campaignId }) {
   return (
     <div className="admin-campaign-shell">
       <div className="page">
-        <CampaignClosedContainer campaignId={campaignId} />
+        <CampaignClosedContainer campaignId={campaignId} variant="admin" />
       </div>
     </div>
   )

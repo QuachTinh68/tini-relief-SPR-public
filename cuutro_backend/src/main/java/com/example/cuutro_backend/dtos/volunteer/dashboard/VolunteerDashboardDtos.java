@@ -31,11 +31,12 @@ public final class VolunteerDashboardDtos {
     }
 
     public record VolunteerKpis(
-            int todayCount,
-            int urgentCount,
-            int receiptCount,
+            int verificationNeededCount,
+            int managementNeededCount,
+            int closeoutReportNeededCount,
             int overdueCount,
-            int scorePercent
+            int pendingAdminCount,
+            int completedCount
     ) {
     }
 

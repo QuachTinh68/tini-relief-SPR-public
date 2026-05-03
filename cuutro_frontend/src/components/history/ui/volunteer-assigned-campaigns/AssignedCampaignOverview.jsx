@@ -1,5 +1,7 @@
 import PropTypes from 'prop-types'
 
+const ENDED_STATUSES = new Set(['CLOSED', 'COMPLETED', 'ARCHIVED', 'FUNDRAISING_CLOSED'])
+
 function NeedRow({ need }) {
   const pct = Math.min(100, Math.round(((need.received || 0) / (need.target || 1)) * 100))
   const missing = Math.max(0, (need.target || 0) - (need.received || 0))
@@ -16,6 +18,16 @@ function NeedRow({ need }) {
 }
 
 export default function AssignedCampaignOverview({ campaignDetail, selectedAll, factRows, onOpenReport, onCloseCampaign }) {
+  const endDate = campaignDetail?.end ? new Date(campaignDetail.end) : null
+  const endedByDate = endDate && !Number.isNaN(endDate.getTime()) ? endDate.getTime() < Date.now() : false
+  const endedByStatus = ENDED_STATUSES.has(String(campaignDetail?.status || '').toUpperCase())
+  const canShowCloseoutReport = endedByDate || endedByStatus
+  const handleCloseCampaign = () => {
+    const confirmed = window.confirm('Bạn có chắc chắn muốn kết thúc chiến dịch này không?')
+    if (!confirmed) return
+    onCloseCampaign()
+  }
+
   return (
     <section className="campaign-overview" style={selectedAll ? { gridTemplateColumns: '1fr' } : undefined}>
       <article className="campaign-hero">
@@ -26,8 +38,10 @@ export default function AssignedCampaignOverview({ campaignDetail, selectedAll, 
         </div>
         {!selectedAll ? (
           <div className="campaign-cta">
-            <button type="button" className="btn btn-primary" onClick={onOpenReport}>Báo cáo chiến dịch</button>
-            <button type="button" className="btn btn-danger" onClick={onCloseCampaign}>Kết thúc chiến dịch</button>
+            {canShowCloseoutReport ? (
+              <button type="button" className="btn btn-primary" onClick={onOpenReport}>Báo cáo tổng kết</button>
+            ) : null}
+            <button type="button" className="btn btn-danger" onClick={handleCloseCampaign}>Kết thúc chiến dịch</button>
           </div>
         ) : null}
       </article>
@@ -44,7 +58,14 @@ export default function AssignedCampaignOverview({ campaignDetail, selectedAll, 
 NeedRow.propTypes = { need: PropTypes.shape({ name: PropTypes.string, unit: PropTypes.string, target: PropTypes.number, received: PropTypes.number }).isRequired }
 
 AssignedCampaignOverview.propTypes = {
-  campaignDetail: PropTypes.shape({ code: PropTypes.string, name: PropTypes.string, description: PropTypes.string, needs: PropTypes.array }),
+  campaignDetail: PropTypes.shape({
+    code: PropTypes.string,
+    name: PropTypes.string,
+    description: PropTypes.string,
+    status: PropTypes.string,
+    end: PropTypes.string,
+    needs: PropTypes.array,
+  }),
   selectedAll: PropTypes.bool.isRequired,
   factRows: PropTypes.shape({ campaigns: PropTypes.number, facts: PropTypes.arrayOf(PropTypes.shape({ label: PropTypes.string, value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]) })) }).isRequired,
   onOpenReport: PropTypes.func.isRequired,

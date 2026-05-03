@@ -19,7 +19,7 @@ function CtaBanner() {
       </div>
       <div className="t3-cta-img">
         <img
-          src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+          src="https://i.pinimg.com/1200x/5b/23/24/5b2324b1ca454dd9d7108c6cab4385d5.jpg"
           alt="Tình nguyện viên"
         />
         <div className="t3-cta-btn-wrap">

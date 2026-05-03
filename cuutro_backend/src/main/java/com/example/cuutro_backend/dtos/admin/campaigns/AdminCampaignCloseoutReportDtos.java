@@ -59,14 +59,27 @@ public class AdminCampaignCloseoutReportDtos {
     ) {
     }
 
+    public record ReportEvidenceRow(
+            UUID id,
+            String fileUrl,
+            String mimeType,
+            String originalName,
+            String category,
+            String note,
+            boolean inReportPdf
+    ) {
+    }
+
     public record ReportDataResponse(
+            Boolean reportAvailable,
             ReportHeader header,
             LedgerStat stats,
             List<DistRow> kindDist,
             List<DistRow> statusDist,
             OpsSummary ops,
             List<CashLedgerRow> cashLedger,
-            List<ItemLedgerRow> itemLedger
+            List<ItemLedgerRow> itemLedger,
+            List<ReportEvidenceRow> evidenceInPdf
     ) {
     }
 }

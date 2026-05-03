@@ -1,7 +1,3 @@
-function formatQty(value) {
-  return new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 }).format(Number(value || 0))
-}
-
 function safe(value) {
   return value === undefined || value === null || value === '' ? '—' : value
 }
@@ -73,7 +69,7 @@ function buildMapSrc(latNum, lngNum) {
   return { src, inVietnam }
 }
 
-export default function StagingPointDetailView({ detail, onBack, onOpenEdit }) {
+export default function StagingPointDetailView({ detail, onBack, onOpenEdit, onOpenCampaignDetail }) {
   const latNum = Number(detail.lat)
   const lngNum = Number(detail.lng)
   const hasCoords = Number.isFinite(latNum) && Number.isFinite(lngNum)
@@ -111,7 +107,19 @@ export default function StagingPointDetailView({ detail, onBack, onOpenEdit }) {
         <h2>Chiến dịch liên kết</h2>
         <div className="sp-linked-list">
           {detail.campaignLinks?.map((row) => (
-            <article key={row.campaignId} className="sp-item-card">
+            <article
+              key={row.campaignId}
+              className="sp-item-card"
+              role="button"
+              tabIndex={0}
+              onClick={() => onOpenCampaignDetail?.(row.campaignId)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  onOpenCampaignDetail?.(row.campaignId)
+                }
+              }}
+            >
               <div className="sp-campaign-row">
                 <strong>{row.campaignName}</strong>
                 <span className={`sp-badge ${badgeClass(row.campaignStatus)}`.trim()}>{statusLabel(row.campaignStatus)}</span>
@@ -119,35 +127,6 @@ export default function StagingPointDetailView({ detail, onBack, onOpenEdit }) {
             </article>
           ))}
           {!detail.campaignLinks?.length ? <div className="sp-empty">Chưa có chiến dịch liên kết.</div> : null}
-        </div>
-      </section>
-
-      <section className="sp-panel">
-        <h2>Tổng quan tiếp nhận & tồn kho</h2>
-        <div className="sp-stock-grid">
-          {detail.stockItems?.map((item) => (
-            <article key={item.itemId || item.itemName} className="sp-item-card">
-              <div className="sp-stock-head">
-                <strong>{item.itemName}</strong>
-                <span className="sp-total-badge">Tồn: {formatQty(item.qty)} {item.unit}</span>
-              </div>
-              <div className="sp-alloc-list">
-                {(item.allocations || []).map((row) => (
-                  <div key={`${item.itemId}-${row.campaignId || row.campaignName}`} className="sp-alloc-row">
-                    <div className="sp-alloc-meta">
-                      <span className="sp-sub">{row.campaignName}</span>
-                      <span className="sp-sub">{formatQty(row.qty)} {item.unit} · {row.percent || 0}%</span>
-                    </div>
-                    <div className="sp-progress"><span style={{ width: `${Math.max(0, Math.min(100, Number(row.percent || 0)))}%` }} /></div>
-                  </div>
-                ))}
-                {!(item.allocations || []).length ? (
-                  <div className="sp-sub">Chưa có phân bổ tồn kho theo chiến dịch.</div>
-                ) : null}
-              </div>
-            </article>
-          ))}
-          {!detail.stockItems?.length ? <div className="sp-empty">Chưa có tồn kho tại điểm này.</div> : null}
         </div>
       </section>
 

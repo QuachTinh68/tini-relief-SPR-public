@@ -21,6 +21,8 @@ import com.example.cuutro_backend.dtos.volunteer.dashboard.VolunteerDashboardDto
 import com.example.cuutro_backend.dtos.volunteer.dashboard.VolunteerDashboardDtos.VolunteerKpis;
 import com.example.cuutro_backend.dtos.volunteer.dashboard.VolunteerDashboardDtos.VolunteerMapPin;
 import com.example.cuutro_backend.dtos.volunteer.dashboard.VolunteerDashboardDtos.VolunteerTaskDto;
+import com.example.cuutro_backend.repositories.volunteer.VolunteerAssignedCampaignJdbcRepository;
+import com.example.cuutro_backend.repositories.volunteer.VolunteerCampaignCloseoutJdbcRepository;
 import com.example.cuutro_backend.repositories.volunteer.VolunteerDashboardJdbcRepository;
 import com.example.cuutro_backend.security.CurrentUserProvider;
 
@@ -31,6 +33,8 @@ import lombok.RequiredArgsConstructor;
 public class VolunteerDashboardService {
     private final CurrentUserProvider currentUserProvider;
     private final VolunteerDashboardJdbcRepository repository;
+    private final VolunteerAssignedCampaignJdbcRepository volunteerAssignedCampaignJdbcRepository;
+    private final VolunteerCampaignCloseoutJdbcRepository volunteerCampaignCloseoutJdbcRepository;
     private final VolunteerTaskActionService taskActionService;
 
     public VolunteerDashboardResponse getDashboard() {
@@ -45,7 +49,9 @@ public class VolunteerDashboardService {
                 .filter(t -> t.lat() != null && t.lng() != null)
                 .map(t -> new VolunteerMapPin(t.refId().toString(), t.id(), t.type(), t.title(), t.addressText(), t.lat(), t.lng(), t.priority()))
                 .toList();
-        VolunteerKpis kpis = buildKpis(tasks);
+        int closeoutNeedReport = volunteerCampaignCloseoutJdbcRepository.countVolunteerCloseoutNeedingReport(userId);
+        int managedCampaigns = volunteerAssignedCampaignJdbcRepository.countAssignedCampaigns(userId);
+        VolunteerKpis kpis = buildKpis(tasks, closeoutNeedReport, managedCampaigns);
         return new VolunteerDashboardResponse(
                 profile,
                 kpis,
@@ -93,13 +99,55 @@ public class VolunteerDashboardService {
         repository.markAllNotificationsRead(currentUserProvider.requireUserId());
     }
 
-    private VolunteerKpis buildKpis(List<VolunteerTaskDto> tasks) {
-        int overdue = (int) tasks.stream()
-                .filter(t -> t.dueAt() != null && t.dueAt().isBefore(OffsetDateTime.now()) && !isDoneLike(t.status()))
+    private VolunteerKpis buildKpis(List<VolunteerTaskDto> tasks, int closeoutReportNeededCount, int managedCampaignCount) {
+        OffsetDateTime now = OffsetDateTime.now();
+        int verificationNeeded = (int) tasks.stream()
+                .filter(t -> "FIELD_VERIFY".equals(t.type()))
+                .filter(t -> needsVolunteerAction(t.status()))
                 .count();
-        int score = tasks.isEmpty() ? 100 : Math.max(0, 100 - overdue * 10);
-        int receipt = (int) tasks.stream().filter(t -> "RECEIPT".equals(t.type())).count();
-        return new VolunteerKpis(tasks.size(), (int) tasks.stream().filter(t -> isUrgent(t.priority())).count(), receipt, overdue, score);
+        int overdue = (int) tasks.stream()
+                .filter(t -> t.dueAt() != null && t.dueAt().isBefore(now))
+                .filter(t -> !isVolunteerCompleted(t.status()) && !isCancelledLike(t.status()))
+                .count();
+        int pendingAdmin = (int) tasks.stream()
+                .filter(t -> isPendingAdminReview(t.status()))
+                .count();
+        int completed = (int) tasks.stream()
+                .filter(t -> isVolunteerCompleted(t.status()))
+                .count();
+        return new VolunteerKpis(
+                verificationNeeded,
+                managedCampaignCount,
+                closeoutReportNeededCount,
+                overdue,
+                pendingAdmin,
+                completed);
+    }
+
+    /** Nhiệm vụ còn việc phía TNV (chưa gửi admin, chưa hoàn tất / huỷ). */
+    private boolean needsVolunteerAction(String status) {
+        return !isVolunteerCompleted(status) && !isCancelledLike(status) && !isPendingAdminReview(status);
+    }
+
+    private boolean isPendingAdminReview(String status) {
+        String normalized = status == null ? "" : status.trim().toUpperCase(Locale.ROOT);
+        return "SUBMITTED".equals(normalized);
+    }
+
+    private boolean isVolunteerCompleted(String status) {
+        String normalized = status == null ? "" : status.trim().toUpperCase(Locale.ROOT);
+        return "ADMIN_VERIFIED".equals(normalized)
+                || "APPROVED".equals(normalized)
+                || "CLOSED".equals(normalized)
+                || "COMPLETED".equals(normalized)
+                || "VERIFIED".equals(normalized);
+    }
+
+    private boolean isCancelledLike(String status) {
+        String normalized = status == null ? "" : status.trim().toUpperCase(Locale.ROOT);
+        return "CANCELLED".equals(normalized)
+                || "ADMIN_REJECTED".equals(normalized)
+                || "REJECTED".equals(normalized);
     }
 
     private VolunteerChartData buildChart(List<VolunteerTaskDto> tasks) {

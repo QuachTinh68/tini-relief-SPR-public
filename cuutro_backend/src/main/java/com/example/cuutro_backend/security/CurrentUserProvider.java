@@ -38,6 +38,14 @@ public class CurrentUserProvider {
         }
     }
 
+    /** Volunteer-only actions (admin uses /api/admin/...). */
+    public void requireVolunteer() {
+        String role = normalizeRole(requirePrincipal().role());
+        if (!Roles.VOLUNTEER.equals(role)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Chỉ tình nguyện viên được dùng chức năng này");
+        }
+    }
+
     private String normalizeRole(String role) {
         if (role == null || role.isBlank()) return "";
         String normalized = role.trim().toUpperCase(Locale.ROOT);

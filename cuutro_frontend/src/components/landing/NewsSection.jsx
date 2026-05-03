@@ -2,13 +2,13 @@ import '../../assets/styles/landing/News.css'
 
 const sideCards = [
   {
-    img: 'https://images.unsplash.com/photo-1529390079861-591de354faf5?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+    img: 'https://i.pinimg.com/1200x/36/21/9c/36219cb27b868e59c0a6795f18a842a1.jpg',
     date: '20 Tháng 03, 2024',
     title: 'Báo cáo tác động: Quý I/2024 (minh bạch & kết quả)',
     delay: 100,
   },
   {
-    img: 'https://images.unsplash.com/photo-1529156069898-49953eb1b5e4?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+    img: 'https://cdn2.fptshop.com.vn/unsafe/mua_may_loc_nuoc_cho_truong_hoc_1_cc6c68d620.jpg',
     date: '18 Tháng 03, 2024',
     title: 'Câu chuyện hiện trường: Một hệ thống lọc nước thay đổi cả lớp học',
     delay: 200,
@@ -53,7 +53,7 @@ function NewsSection() {
 
         <div className="t3-news-card" data-aos="fade-up" data-aos-delay="300">
           <img
-            src="https://images.unsplash.com/photo-1516627145497-ae6968895b74?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+            src="https://i.pinimg.com/736x/d3/1e/86/d31e868e4a4d149a02adb6891d371507.jpg"
             alt="Học bổng và giáo dục"
             className="t3-news-main-img"
           />

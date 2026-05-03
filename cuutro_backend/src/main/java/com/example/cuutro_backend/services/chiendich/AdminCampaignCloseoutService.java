@@ -10,6 +10,7 @@ import com.example.cuutro_backend.constants.Roles;
 import com.example.cuutro_backend.dtos.admin.campaigns.AdminCampaignCloseoutDtos;
 import com.example.cuutro_backend.repositories.AdminCampaignCloseoutJdbcRepository;
 import com.example.cuutro_backend.services.auth.JwtService;
+import com.example.cuutro_backend.services.volunteer.VolunteerCampaignCloseoutAuthorizationService;
 import com.example.cuutro_backend.utils.SecurityHeaderUtil;
 
 import lombok.RequiredArgsConstructor;
@@ -19,10 +20,19 @@ import lombok.RequiredArgsConstructor;
 public class AdminCampaignCloseoutService {
     private final AdminCampaignCloseoutJdbcRepository closeoutJdbcRepository;
     private final JwtService jwtService;
+    private final VolunteerCampaignCloseoutAuthorizationService volunteerCampaignCloseoutAuthorizationService;
 
     public AdminCampaignCloseoutDtos.CloseoutSummaryResponse getSummary(UUID campaignId, String authorizationHeader) {
         requireAdmin(authorizationHeader);
+        return buildSummary(campaignId);
+    }
 
+    public AdminCampaignCloseoutDtos.CloseoutSummaryResponse getSummaryForVolunteerDelegate(UUID campaignId, UUID volunteerUserId) {
+        volunteerCampaignCloseoutAuthorizationService.assertVolunteerCanManageCloseout(volunteerUserId, campaignId);
+        return buildSummary(campaignId);
+    }
+
+    private AdminCampaignCloseoutDtos.CloseoutSummaryResponse buildSummary(UUID campaignId) {
         var header = closeoutJdbcRepository.findHeader(campaignId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy chiến dịch"));
 

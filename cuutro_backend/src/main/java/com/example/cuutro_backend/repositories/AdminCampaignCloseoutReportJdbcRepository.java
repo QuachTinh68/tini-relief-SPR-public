@@ -210,5 +210,34 @@ public class AdminCampaignCloseoutReportJdbcRepository {
                 rs.getString("unit")
         ), campaignId, Math.max(10, limit));
     }
+
+    public List<AdminCampaignCloseoutReportDtos.ReportEvidenceRow> listEvidenceInPdf(UUID campaignId, int limit) {
+        return jdbcTemplate.query("""
+                select
+                  a.id,
+                  a.file_url,
+                  a.mime_type,
+                  coalesce(a.original_name, '') as original_name,
+                  coalesce(a.meta_json->>'category', 'Bằng chứng') as category,
+                  coalesce(a.meta_json->>'note', '') as note,
+                  coalesce((a.meta_json->>'inReportPdf')::boolean,false) as in_report_pdf
+                from entity_attachment ea
+                join attachment a on a.id = ea.attachment_id
+                where ea.entity_type = 'chien_dich'
+                  and ea.entity_id = ?
+                  and a.attachment_type = 'CAMPAIGN_EVIDENCE'
+                  and coalesce((a.meta_json->>'inReportPdf')::boolean,false)=true
+                order by ea.created_at asc
+                limit ?
+                """, (rs, __) -> new AdminCampaignCloseoutReportDtos.ReportEvidenceRow(
+                rs.getObject("id", UUID.class),
+                rs.getString("file_url"),
+                rs.getString("mime_type"),
+                rs.getString("original_name"),
+                rs.getString("category"),
+                rs.getString("note"),
+                rs.getBoolean("in_report_pdf")
+        ), campaignId, Math.max(12, limit));
+    }
 }
 

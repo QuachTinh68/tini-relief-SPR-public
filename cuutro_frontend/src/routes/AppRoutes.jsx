@@ -28,6 +28,9 @@ import CampaignMapPage from '../pages/CampaignMapPage'
 import VolunteerRegistrationPage from '../pages/VolunteerRegistrationPage'
 import VolunteerProfilePage from '../pages/VolunteerProfilePage'
 import VolunteerDashboardPage from '../pages/VolunteerDashboardPage'
+import VolunteerVerificationNeedDetailPage from '../pages/VolunteerVerificationNeedDetailPage'
+import VolunteerVerificationReliefEditPage from '../pages/VolunteerVerificationReliefEditPage'
+import VolunteerVerificationRequestDetailPage from '../pages/VolunteerVerificationRequestDetailPage'
 import UserProfilePage from '../pages/UserProfilePage'
 import ProtectedRoute from '../components/common/ProtectedRoute'
 
@@ -52,6 +55,30 @@ export default function AppRoutes() {
         element={(
           <ProtectedRoute roles={['VOLUNTEER', 'ADMIN']} requireVerified>
             <VolunteerDashboardPage />
+          </ProtectedRoute>
+        )}
+      />
+      <Route
+        path="/volunteer/verification/:requestId/needs/:needId"
+        element={(
+          <ProtectedRoute roles={['VOLUNTEER', 'ADMIN']} requireVerified>
+            <VolunteerVerificationNeedDetailPage />
+          </ProtectedRoute>
+        )}
+      />
+      <Route
+        path="/volunteer/verification/:requestId/edit"
+        element={(
+          <ProtectedRoute roles={['VOLUNTEER', 'ADMIN']} requireVerified>
+            <VolunteerVerificationReliefEditPage />
+          </ProtectedRoute>
+        )}
+      />
+      <Route
+        path="/volunteer/verification/:requestId"
+        element={(
+          <ProtectedRoute roles={['VOLUNTEER', 'ADMIN']} requireVerified>
+            <VolunteerVerificationRequestDetailPage />
           </ProtectedRoute>
         )}
       />
