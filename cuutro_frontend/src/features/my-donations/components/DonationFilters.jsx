@@ -7,6 +7,9 @@ const STATUS_LABELS = {
   CANCELLED: 'Đã hủy',
   PENDING: 'Đang xử lý',
   VERIFIED: 'Đã xác minh',
+  NEED_MORE_INFO: 'Cần bổ sung thông tin',
+  PAID_PENDING_CONFIRM: 'Chờ xác nhận thanh toán',
+  SCHEDULED: 'Đã hẹn / đang gửi',
 }
 
 function statusLabel(status) {

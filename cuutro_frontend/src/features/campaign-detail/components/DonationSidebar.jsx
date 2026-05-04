@@ -1,14 +1,28 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { CONFIG } from '../data/campaignDetailData'
-import { buildQRUrl, formatMoney, sanitizeTransferText } from '../utils/campaignDetailUtils'
+import { CONFIG, VEHICLE_ATTACHMENT_LIMITS } from '../data/campaignDetailData'
+import {
+  buildQRUrl,
+  formatMoney,
+  formatVehicleContactInput,
+  formatVndAmountDisplay,
+  sanitizeTransferText,
+} from '../utils/campaignDetailUtils'
 import DonationSummary from './DonationSummary'
 import ResourceList from './ResourceList'
 import { getAuthSession, onAuthSessionChange } from '../../auth/api/authStorage'
 import { fetchCashPaymentStatus } from '../../donations/api/donationApi'
 import { queryKeys } from '../../common/queryKeys'
 import ToastMessage from '../../../components/shared/ToastMessage'
+
+function isVehicleImageFile(file) {
+  if (!file || typeof File === 'undefined' || !(file instanceof File)) return false
+  const mime = String(file.type || '').toLowerCase()
+  if (mime.startsWith('image/')) return true
+  const name = String(file.name || '')
+  return /\.(jpe?g|png|gif|webp|bmp)$/i.test(name)
+}
 
 function DonationSidebar({ donation, needs = [], onCashVerified, onContributionSubmitted }) {
   const queryClient = useQueryClient()
@@ -54,6 +68,8 @@ function DonationSidebar({ donation, needs = [], onCashVerified, onContributionS
 
   const [toast, setToast] = useState(null)
   const handledVerifiedDonationRef = useRef(null)
+  const [amountInputFocused, setAmountInputFocused] = useState(false)
+  const [vehicleAttachPreviewUrls, setVehicleAttachPreviewUrls] = useState([])
   const modeByTabKey = useMemo(() => new Map(tabs.map((tab) => [tab.key, tab.mode])), [tabs])
   const keyByMode = useMemo(() => new Map(tabs.map((tab) => [tab.mode, tab.key])), [tabs])
   const activeModeFromTab = modeByTabKey.get(activeTab)
@@ -100,6 +116,25 @@ function DonationSidebar({ donation, needs = [], onCashVerified, onContributionS
     donation.setDonorNameInput(fallback)
   }, [donation, isLoggedIn, user?.email, user?.fullName])
 
+  useEffect(() => {
+    if (!isLoggedIn) return
+    if (String(donation.vehicleContact || '').trim()) return
+    const phone = String(user?.phone ?? '').trim()
+    if (!phone) return
+    donation.setVehicleContact(formatVehicleContactInput(phone))
+  }, [donation, isLoggedIn, user?.phone])
+
+  useEffect(() => {
+    const list = donation.vehicleAttachments ?? []
+    const urls = list.map((file) => (isVehicleImageFile(file) ? URL.createObjectURL(file) : null))
+    setVehicleAttachPreviewUrls(urls)
+    return () => {
+      urls.forEach((u) => {
+        if (u) URL.revokeObjectURL(u)
+      })
+    }
+  }, [donation.vehicleAttachments])
+
   const { data: cashStatus } = useQuery({
     queryKey: queryKeys.cashPaymentStatus(cashModal.donationId),
     queryFn: () => fetchCashPaymentStatus(cashModal.donationId),
@@ -142,6 +177,16 @@ function DonationSidebar({ donation, needs = [], onCashVerified, onContributionS
       durationMs: 4000,
     })
   }, [cashModal.open, cashModal.donationId, cashStatus?.paymentStatus, closeCashModal, donation, onCashVerified])
+
+  const formattedAmountInput = useMemo(
+    () => formatVndAmountDisplay(String(donation.amountInput ?? '')),
+    [donation.amountInput],
+  )
+
+  /** Khi đang gõ: chỉ chữ số (tránh format có dấu . làm lệch caret). Khi blur: hiển thị có ngăn cách nghìn. */
+  const amountInputDisplayValue = amountInputFocused
+    ? String(donation.amountInput ?? '')
+    : formattedAmountInput
 
   async function onCashDonateClick() {
     const amount = Number(donation.amountInput || 0)
@@ -337,7 +382,9 @@ function DonationSidebar({ donation, needs = [], onCashVerified, onContributionS
                   type="text"
                   inputMode="numeric"
                   autoComplete="off"
-                  value={donation.amountInput}
+                  value={amountInputDisplayValue}
+                  onFocus={() => setAmountInputFocused(true)}
+                  onBlur={() => setAmountInputFocused(false)}
                   onChange={(event) => donation.setAmountInput(event.target.value)}
                 />
               </div>
@@ -396,15 +443,96 @@ function DonationSidebar({ donation, needs = [], onCashVerified, onContributionS
               onItemChange={donation.updateVehicleItem}
             />
 
-            <div className="cd-field">
-              <label htmlFor="vehicleAttachment">Tệp đính kèm</label>
-              <input
-                key={donation.vehicleAttachmentResetKey}
-                id="vehicleAttachment"
-                type="file"
-                accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-                onChange={(event) => donation.setVehicleAttachment(event.target.files?.[0] ?? null)}
-              />
+            <div className="cd-field cd-field--vehicle-file">
+              <span className="cd-field__label-text">Tệp đính kèm</span>
+              <div className="cd-attachment-picker cd-attachment-picker--multi">
+                <input
+                  key={donation.vehicleAttachmentResetKey}
+                  id="vehicleAttachment"
+                  type="file"
+                  multiple
+                  accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                  className="cd-visually-hidden"
+                  disabled={
+                    (donation.vehicleAttachments ?? []).length >= VEHICLE_ATTACHMENT_LIMITS.maxFiles
+                  }
+                  onChange={(event) => {
+                    donation.appendVehicleAttachments(event.target.files)
+                    event.target.value = ''
+                  }}
+                />
+                {(donation.vehicleAttachments ?? []).length ? (
+                  <ul className="cd-attachment-list">
+                    {(donation.vehicleAttachments ?? []).map((file, index) => {
+                      const preview = vehicleAttachPreviewUrls[index]
+                      return (
+                        <li
+                          key={`${file.name}-${file.size}-${file.lastModified}-${index}`}
+                          className="cd-attachment-item"
+                        >
+                          {preview ? (
+                            <span className="cd-attachment-thumb-static">
+                              <img src={preview} alt="" className="cd-attachment-thumb" loading="lazy" />
+                            </span>
+                          ) : (
+                            <span className="cd-attachment-doc-wrap cd-attachment-doc-wrap--static" aria-hidden="true">
+                              <span className="cd-attachment-doc-icon">
+                                <i className="fa-regular fa-file-lines" />
+                              </span>
+                            </span>
+                          )}
+                          <div className="cd-attachment-item-body">
+                            <span className="cd-attachment-name" title={file.name}>
+                              {file.name}
+                            </span>
+                            <button
+                              type="button"
+                              className="cd-attachment-remove cd-attachment-remove--inline"
+                              onClick={() => donation.removeVehicleAttachmentAt(index)}
+                            >
+                              Gỡ
+                            </button>
+                          </div>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                ) : null}
+                <div className="cd-attachment-actions-row cd-attachment-actions-row--with-note">
+                  {(donation.vehicleAttachments ?? []).length >= VEHICLE_ATTACHMENT_LIMITS.maxFiles ? (
+                    <span className="cd-attachment-limit-hit">
+                      Đã đủ {VEHICLE_ATTACHMENT_LIMITS.maxFiles} tệp (giới hạn tối đa).
+                    </span>
+                  ) : (
+                    <label
+                      htmlFor="vehicleAttachment"
+                      className={
+                        (donation.vehicleAttachments ?? []).length
+                          ? 'cd-attachment-add-btn'
+                          : 'cd-attachment-empty-btn'
+                      }
+                    >
+                      <span className="cd-attachment-empty-icon" aria-hidden="true">
+                        <i className="fa-solid fa-paperclip" />
+                      </span>
+                      {(donation.vehicleAttachments ?? []).length ? 'Thêm tệp' : 'Chọn tệp đính kèm'}
+                    </label>
+                  )}
+                  {(donation.vehicleAttachments ?? []).length ? (
+                    <button
+                      type="button"
+                      className="cd-attachment-remove-all"
+                      onClick={() => donation.clearVehicleAttachments()}
+                    >
+                      Gỡ tất cả
+                    </button>
+                  ) : null}
+                  <span className="cd-attachment-limit-note">
+                    Tối đa {VEHICLE_ATTACHMENT_LIMITS.maxFiles} tệp; mỗi tệp không quá{' '}
+                    {VEHICLE_ATTACHMENT_LIMITS.maxBytesPerFile / (1024 * 1024)} MB.
+                  </span>
+                </div>
+              </div>
             </div>
 
             <div className="cd-field">
@@ -412,9 +540,11 @@ function DonationSidebar({ donation, needs = [], onCashVerified, onContributionS
               <input
                 id="vehicleContact"
                 type="text"
+                inputMode="tel"
+                autoComplete="tel"
                 placeholder="Số điện thoại / Zalo / Email"
                 value={donation.vehicleContact}
-                onChange={(event) => donation.setVehicleContact(event.target.value)}
+                onChange={(event) => donation.setVehicleContact(formatVehicleContactInput(event.target.value))}
               />
             </div>
 

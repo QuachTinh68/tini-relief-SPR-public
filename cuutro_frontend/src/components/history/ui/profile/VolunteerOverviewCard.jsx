@@ -1,3 +1,16 @@
+/** Volunteer_profile.verified_status → nhãn hiển thị (đồng bộ phần đăng ký / xác minh). */
+function volunteerVerifiedDisplay(code) {
+  const key = String(code || 'PENDING').trim().toUpperCase()
+  const map = {
+    PENDING: 'Chờ duyệt',
+    VERIFIED: 'Đã xác minh',
+    REJECTED: 'Từ chối',
+    NEED_MORE_INFO: 'Cần bổ sung',
+    NONE: 'Không áp dụng',
+  }
+  return map[key] || (key ? key : 'Chờ duyệt')
+}
+
 function ageFromDob(dob) {
   if (!dob) return ''
   const d = new Date(dob)
@@ -27,7 +40,9 @@ export default function VolunteerOverviewCard({ profile }) {
             <div className="aid-title">Thông tin cá nhân & hồ sơ xác minh</div>
             <div className="aid-sub">Dữ liệu chính từ users + volunteer_profile.</div>
           </div>
-          <span className="badge green"><i className="fa-solid fa-circle-check" /> {v.verifiedStatus || 'PENDING'}</span>
+          <span className="badge green">
+            <i className="fa-solid fa-circle-check" /> {volunteerVerifiedDisplay(v.verifiedStatus)}
+          </span>
         </div>
         <div className="overview-grid">
           <div className="overview-section">

@@ -25,6 +25,15 @@ import lombok.RequiredArgsConstructor;
 public class DongGopJdbcRepository {
     private final JdbcTemplate jdbcTemplate;
 
+    public record OnsiteItemLineInput(
+            UUID needId,
+            String kind,
+            BigDecimal qty,
+            String unit,
+            String note
+    ) {
+    }
+
     @Transactional
     public UUID insertCashDonation(
             UUID campaignId,
@@ -124,6 +133,89 @@ public class DongGopJdbcRepository {
         return dongGopId;
     }
 
+    @Transactional
+    public UUID insertOnsiteDonation(
+            UUID campaignId,
+            boolean anonymous,
+            String donorDisplayName,
+            String message,
+            List<OnsiteItemLineInput> items
+    ) {
+        UUID dongGopId = UUID.randomUUID();
+        OffsetDateTime now = OffsetDateTime.now();
+        String storedDisplayName = anonymous ? null : donorDisplayName;
+
+        String insertDongGop = """
+                insert into dong_gop(id, chien_dich_id, user_id, is_anonymous, donor_display_name, message, status, created_at)
+                values (?, ?, null, ?, ?, ?, cast(? as dong_gop_status), ?)
+                """;
+        jdbcTemplate.update(
+                insertDongGop,
+                dongGopId,
+                campaignId,
+                anonymous,
+                storedDisplayName,
+                message,
+                "CONFIRMED",
+                now
+        );
+
+        String insertCashItem = """
+                insert into dong_gop_item(id, dong_gop_id, nhu_cau_id, kind, pledged_amount, admin_line_status, donor_ship_confirmed_at)
+                values (?, ?, ?, cast(? as need_kind), ?, cast(? as donation_line_status), ?)
+                """;
+        String insertQtyItem = """
+                insert into dong_gop_item(id, dong_gop_id, nhu_cau_id, kind, pledged_qty, unit, note, admin_line_status, donor_ship_confirmed_at)
+                values (?, ?, ?, cast(? as need_kind), ?, ?, ?, cast(? as donation_line_status), ?)
+                """;
+        String insertCashPayment = """
+                insert into giao_dich_tien(id, dong_gop_id, amount, method, bank_ref, status)
+                values (?, ?, ?, cast(? as payment_method), ?, cast(? as payment_status))
+                """;
+
+        for (OnsiteItemLineInput line : items) {
+            String kind = line == null ? null : line.kind();
+            String upper = kind == null ? "" : kind.trim().toUpperCase();
+            UUID itemId = UUID.randomUUID();
+            if ("CASH".equals(upper)) {
+                jdbcTemplate.update(
+                        insertCashItem,
+                        itemId,
+                        dongGopId,
+                        line.needId(),
+                        "CASH",
+                        line.qty(),
+                        "CONFIRMED",
+                        now
+                );
+                jdbcTemplate.update(
+                        insertCashPayment,
+                        UUID.randomUUID(),
+                        dongGopId,
+                        line.qty(),
+                        "CASH",
+                        "ONSITE-" + itemId.toString().replace("-", "").substring(0, 12).toUpperCase(),
+                        "VERIFIED"
+                );
+            } else {
+                jdbcTemplate.update(
+                        insertQtyItem,
+                        itemId,
+                        dongGopId,
+                        line.needId(),
+                        upper,
+                        line.qty(),
+                        line.unit(),
+                        line.note(),
+                        "CONFIRMED",
+                        now
+                );
+            }
+        }
+
+        return dongGopId;
+    }
+
     public List<DonationResponse> findMyDonations(UUID userId) {
         String sql = """
                 select
@@ -145,7 +237,9 @@ public class DongGopJdbcRepository {
                   di.pledged_qty as pledged_qty,
                   coalesce(di.unit, nc.unit) as unit,
                   nc.estimated_unit_value as estimated_unit_value,
-                  di.note as note
+                  di.note as note,
+                  coalesce(di.admin_line_status, 'PENDING') as admin_line_status,
+                  di.donor_ship_confirmed_at as donor_ship_confirmed_at
                 from dong_gop d
                 left join chien_dich c on c.id = d.chien_dich_id
                 left join giao_dich_tien t on t.dong_gop_id = d.id
@@ -174,7 +268,9 @@ public class DongGopJdbcRepository {
                         r.unit(),
                         r.estimatedUnitValue(),
                         estValue,
-                        r.note()
+                        r.note(),
+                        r.adminLineStatus(),
+                        r.donorShipConfirmedAt()
                 ));
             }
         }
@@ -233,18 +329,26 @@ public class DongGopJdbcRepository {
         ), userId);
     }
 
-    public int markDonationAsSentByUser(UUID donationId, UUID userId) {
+    /**
+     * Donor confirms shipment for one line only (dong_gop stays SCHEDULED until admin completes receipt workflow).
+     */
+    public int markDonationItemShippedByDonor(UUID donationId, UUID itemId, UUID userId) {
         return jdbcTemplate.update("""
-                update dong_gop
-                set status = cast(? as dong_gop_status)
-                where id = ?
-                  and user_id = ?
-                  and status = cast(? as dong_gop_status)
+                update dong_gop_item di
+                set donor_ship_confirmed_at = now()
+                from dong_gop d
+                where di.id = ?
+                  and di.dong_gop_id = ?
+                  and d.id = di.dong_gop_id
+                  and d.user_id = ?
+                  and cast(d.status as text) = 'SCHEDULED'
+                  and coalesce(di.pledged_qty, 0) > 0
+                  and coalesce(di.admin_line_status, 'PENDING') = 'APPROVED'
+                  and di.donor_ship_confirmed_at is null
                 """,
-                "RECEIVED_PENDING_CONFIRM",
+                itemId,
                 donationId,
-                userId,
-                "SCHEDULED"
+                userId
         );
     }
 
@@ -272,7 +376,9 @@ public class DongGopJdbcRepository {
                 rs.getBigDecimal("pledged_qty"),
                 rs.getString("unit"),
                 rs.getBigDecimal("estimated_unit_value"),
-                rs.getString("note")
+                rs.getString("note"),
+                rs.getString("admin_line_status"),
+                rs.getObject("donor_ship_confirmed_at", OffsetDateTime.class)
         );
     }
 
@@ -295,7 +401,9 @@ public class DongGopJdbcRepository {
             BigDecimal pledgedQty,
             String unit,
             BigDecimal estimatedUnitValue,
-            String note
+            String note,
+            String adminLineStatus,
+            OffsetDateTime donorShipConfirmedAt
     ) {
     }
 

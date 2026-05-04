@@ -51,6 +51,7 @@ public class VolunteerVerificationJdbcRepository {
                 from tien_tram tt
                 join yeu_cau y on y.id = tt.yeu_cau_id
                 where tt.assigned_user_id = ?
+                  and not exists (select 1 from chien_dich cd where cd.yeu_cau_id = y.id)
                   and (? = '' or y.title ilike ('%%' || ? || '%%') or y.address_text ilike ('%%' || ? || '%%'))
                 order by y.created_at desc
                 limit ? offset ?
@@ -83,6 +84,7 @@ public class VolunteerVerificationJdbcRepository {
                 from tien_tram tt
                 join yeu_cau y on y.id = tt.yeu_cau_id
                 where tt.assigned_user_id = ?
+                  and not exists (select 1 from chien_dich cd where cd.yeu_cau_id = y.id)
                   and (? = '' or y.title ilike ('%%' || ? || '%%') or y.address_text ilike ('%%' || ? || '%%'))
                 """, Long.class, volunteerId, q, q, q);
         return total == null ? 0L : total;

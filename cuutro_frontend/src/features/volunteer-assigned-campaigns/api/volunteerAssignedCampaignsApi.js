@@ -8,6 +8,10 @@ export function fetchCampaignOverviewDetail(campaignId) {
   return authFetchJson(`/api/campaigns/${campaignId}`)
 }
 
+export function closeVolunteerCampaign(campaignId) {
+  return authFetchJson(`/api/volunteer/campaigns/${campaignId}/close`, { method: 'PATCH' })
+}
+
 export function fetchVolunteerDonationProcess(params = {}) {
   const search = new URLSearchParams()
   if (params.tab) search.set('tab', params.tab)
@@ -26,6 +30,14 @@ export function fetchVolunteerDonationCash(params = {}) {
   search.set('page', String(params.page ?? 0))
   search.set('size', String(params.size ?? 200))
   return authFetchJson(`/api/volunteer/donations/cash?${search.toString()}`)
+}
+
+export function patchVolunteerDonationItemLineStatus(donationId, itemId, statusCode) {
+  return authFetchJson(`/api/volunteer/donations/${donationId}/items/${itemId}/line-status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ statusCode }),
+  })
 }
 
 export function fetchVolunteerDonationDetail(donationId) {

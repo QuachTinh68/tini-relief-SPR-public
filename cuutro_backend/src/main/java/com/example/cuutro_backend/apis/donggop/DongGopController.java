@@ -77,12 +77,13 @@ public class DongGopController {
         return dongGopService.findMyDonationSummary(authorization);
     }
 
-    @PatchMapping("/{donationId}/confirm-sent")
-    public Map<String, Boolean> confirmSent(
+    @PatchMapping("/{donationId}/items/{itemId}/confirm-sent")
+    public Map<String, Boolean> confirmItemSent(
             @RequestHeader(value = "Authorization", required = false) String authorization,
-            @PathVariable UUID donationId
+            @PathVariable UUID donationId,
+            @PathVariable UUID itemId
     ) {
-        dongGopService.confirmSentByUser(authorization, donationId);
+        dongGopService.confirmItemSentByUser(authorization, donationId, itemId);
         return Map.of("ok", true);
     }
 }

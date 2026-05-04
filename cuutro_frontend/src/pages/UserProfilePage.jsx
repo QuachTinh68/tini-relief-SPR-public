@@ -40,7 +40,6 @@ export default function UserProfilePage() {
 
           {profileState.showSecurity ? (
             <UserSecurityPanel
-              onRevoke={() => window.alert('Đã đăng xuất thiết bị khác (demo UI).')}
               passwordForm={profileState.passwordForm}
               passwordError={profileState.passwordError}
               passwordSuccess={profileState.passwordSuccess}

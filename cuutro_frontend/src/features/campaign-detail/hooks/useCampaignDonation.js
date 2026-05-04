@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
+import { VEHICLE_ATTACHMENT_LIMITS } from '../data/campaignDetailData'
 import { buildQRUrl, createItems, sanitizeTransferText, sanitizeVndAmountInput } from '../utils/campaignDetailUtils'
 import { createCashDonation, createGoodsDonation, createVehicleDonation } from '../../donations/api/donationApi'
 import { getAuthSession } from '../../auth/api/authStorage'
@@ -46,7 +47,7 @@ export default function useCampaignDonation({ goodsResources = [], vehicleResour
   const [messageInput, setMessageInput] = useState('Ung ho dot 1')
   const [cashPurpose, setCashPurpose] = useState('Ho tro tien mat khan cap')
   const [goodsCustom, setGoodsCustom] = useState('')
-  const [vehicleAttachment, setVehicleAttachment] = useState(null)
+  const [vehicleAttachments, setVehicleAttachments] = useState([])
   const [vehicleAttachmentResetKey, setVehicleAttachmentResetKey] = useState(0)
   const [vehicleContact, setVehicleContact] = useState('')
   const [anonymous, setAnonymous] = useState(false)
@@ -273,7 +274,11 @@ export default function useCampaignDonation({ goodsResources = [], vehicleResour
       }))
       const metaNotes = []
       if (vehicleContact.trim()) metaNotes.push(`Liên hệ: ${vehicleContact.trim()}`)
-      if (vehicleAttachment?.name) metaNotes.push(`Tệp đính kèm: ${vehicleAttachment.name}`)
+      if (vehicleAttachments.length) {
+        metaNotes.push(
+          `Tệp đính kèm (${vehicleAttachments.length}): ${vehicleAttachments.map((f) => f.name).join(', ')}`,
+        )
+      }
       await createVehicleDonation({
         campaignId,
         anonymous,
@@ -285,14 +290,47 @@ export default function useCampaignDonation({ goodsResources = [], vehicleResour
       window.alert(err?.message || 'Không thể gửi đăng ký phương tiện.')
       return false
     }
-  }, [anonymous, campaignId, messageInput, selectedVehicle, vehicleAttachment, vehicleContact])
+  }, [anonymous, campaignId, messageInput, selectedVehicle, vehicleAttachments, vehicleContact])
 
   const resetVehicleContributionForm = useCallback(() => {
     setVehicleItems(createItems(vehicleResources))
     setVehicleContact('')
-    setVehicleAttachment(null)
+    setVehicleAttachments([])
     setVehicleAttachmentResetKey((v) => v + 1)
   }, [vehicleResources])
+
+  const appendVehicleAttachments = useCallback((fileList) => {
+    const batch = Array.from(fileList ?? []).filter((f) => f instanceof File)
+    if (!batch.length) return
+
+    const { maxFiles, maxBytesPerFile } = VEHICLE_ATTACHMENT_LIMITS
+    const maxMb = maxBytesPerFile / (1024 * 1024)
+
+    setVehicleAttachments((prev) => {
+      const next = [...prev]
+      for (const file of batch) {
+        if (next.length >= maxFiles) {
+          window.alert(`Chỉ được đính kèm tối đa ${maxFiles} tệp.`)
+          break
+        }
+        if (file.size > maxBytesPerFile) {
+          window.alert(`Tệp "${file.name}" vượt quá ${maxMb} MB (giới hạn mỗi tệp).`)
+          continue
+        }
+        next.push(file)
+      }
+      return next.length === prev.length ? prev : next
+    })
+  }, [])
+
+  const removeVehicleAttachmentAt = useCallback((index) => {
+    setVehicleAttachments((prev) => prev.filter((_, i) => i !== index))
+  }, [])
+
+  const clearVehicleAttachments = useCallback(() => {
+    setVehicleAttachments([])
+    setVehicleAttachmentResetKey((v) => v + 1)
+  }, [])
 
   return {
     campaignId,
@@ -312,6 +350,9 @@ export default function useCampaignDonation({ goodsResources = [], vehicleResour
     registerGoodsContribution,
     registerVehicleContribution,
     resetVehicleContributionForm,
+    appendVehicleAttachments,
+    removeVehicleAttachmentAt,
+    clearVehicleAttachments,
     setAnonymous,
     setCampaignId,
     setActiveMode,
@@ -320,11 +361,10 @@ export default function useCampaignDonation({ goodsResources = [], vehicleResour
     setCashPurpose,
     setGoodsCustom,
     setMessageInput,
-    setVehicleAttachment,
     setVehicleContact,
     updateGoodsItem,
     updateVehicleItem,
-    vehicleAttachment,
+    vehicleAttachments,
     vehicleAttachmentResetKey,
     vehicleContact,
     vehicleItems,

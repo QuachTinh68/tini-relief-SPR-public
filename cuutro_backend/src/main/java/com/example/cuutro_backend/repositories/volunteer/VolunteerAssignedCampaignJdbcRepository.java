@@ -74,5 +74,29 @@ public class VolunteerAssignedCampaignJdbcRepository {
                 rs.getObject("fundraising_end_at", java.time.OffsetDateTime.class)
         ), userId);
     }
+
+    public int closeAssignedCampaign(UUID userId, UUID campaignId) {
+        return jdbcTemplate.update("""
+                update chien_dich cd
+                set status = cast('CLOSED' as chien_dich_status),
+                    fundraising_end_at = coalesce(cd.fundraising_end_at, now()),
+                    updated_at = now()
+                from users me
+                where me.id = ?
+                  and cd.id = ?
+                  and cd.status = 'FUNDRAISING_OPEN'
+                  and exists (
+                    select 1
+                    from diem_tap_ket dtk_scope
+                    left join chien_dich_diem_tap_ket cdtk_scope on cdtk_scope.diem_tap_ket_id = dtk_scope.id
+                    where regexp_replace(coalesce(dtk_scope.contact_phone, ''), '[^0-9]', '', 'g')
+                          = regexp_replace(coalesce(me.phone, ''), '[^0-9]', '', 'g')
+                      and (
+                        cdtk_scope.chien_dich_id = cd.id
+                        or dtk_scope.chien_dich_id = cd.id
+                      )
+                  )
+                """, userId, campaignId);
+    }
 }
 

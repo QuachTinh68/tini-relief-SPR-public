@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
+
+import NotificationPanel from './NotificationPanel'
 
 function formatToday() {
   return new Date().toLocaleDateString('vi-VN', {
@@ -10,6 +12,11 @@ function formatToday() {
   })
 }
 
+function formatUnreadBadge(unread) {
+  if (unread <= 0) return null
+  return unread > 99 ? '99+' : String(unread)
+}
+
 export default function VolunteerPageHeader({
   brandLabel,
   brandLogoSrc,
@@ -17,17 +24,29 @@ export default function VolunteerPageHeader({
   fullName,
   roleLabel,
   onOpenAssignedCampaigns,
-  onOpenNotifications,
+  notifications,
+  onNotificationRead,
   onOpenProfile,
   onLogout,
 }) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [notifOpen, setNotifOpen] = useState(false)
   const [avatarFailed, setAvatarFailed] = useState(false)
   const menuRef = useRef(null)
 
+  const notificationList = notifications || []
+  const unreadCount = useMemo(
+    () => notificationList.filter((n) => Boolean(n?.unread)).length,
+    [notificationList],
+  )
+  const badgeText = formatUnreadBadge(unreadCount > 0 ? unreadCount : notificationList.length)
+
   useEffect(() => {
     const onMouseDown = (event) => {
-      if (!menuRef.current?.contains(event.target)) setMenuOpen(false)
+      if (!menuRef.current?.contains(event.target)) {
+        setMenuOpen(false)
+        setNotifOpen(false)
+      }
     }
     document.addEventListener('mousedown', onMouseDown)
     return () => document.removeEventListener('mousedown', onMouseDown)
@@ -47,10 +66,33 @@ export default function VolunteerPageHeader({
         <button type="button" className="vdb-icon-btn" onClick={onOpenAssignedCampaigns} title="Chiến dịch được giao">
           <i className="fa-solid fa-sack-dollar" />
         </button>
-        <button type="button" className="vdb-icon-btn" onClick={onOpenNotifications} title="Thông báo">
-          <i className="fa-regular fa-bell" />
-        </button>
-        <button type="button" className="vdb-avatar-mini" onClick={() => setMenuOpen((v) => !v)}>
+        <div className="vdb-notif-trigger-wrap">
+          <button
+            type="button"
+            className="vdb-icon-btn"
+            title="Thông báo"
+            aria-label={unreadCount > 0 ? `Thông báo, ${unreadCount} chưa đọc` : 'Thông báo'}
+            aria-expanded={notifOpen}
+            aria-haspopup="true"
+            onClick={() => {
+              setNotifOpen((v) => !v)
+              setMenuOpen(false)
+            }}
+          >
+            <i className="fa-regular fa-bell" aria-hidden />
+            {badgeText ? <span className="vdb-notif-badge">{badgeText}</span> : null}
+          </button>
+          {notifOpen ? (
+            <div className="vdb-notif-dropdown" role="dialog" aria-label="Danh sách thông báo">
+              {notificationList.length === 0 ? (
+                <p className="vdb-notif-dropdown-empty">Chưa có thông báo.</p>
+              ) : (
+                <NotificationPanel items={notificationList} onRead={onNotificationRead} variant="dropdown" />
+              )}
+            </div>
+          ) : null}
+        </div>
+        <button type="button" className="vdb-avatar-mini" onClick={() => { setMenuOpen((v) => !v); setNotifOpen(false) }}>
           {avatarSrc && !avatarFailed ? (
             <img className="vdb-avatar-img" src={avatarSrc} alt={fullName || 'Volunteer'} onError={() => setAvatarFailed(true)} />
           ) : (
@@ -86,7 +128,8 @@ VolunteerPageHeader.propTypes = {
   fullName: PropTypes.string,
   roleLabel: PropTypes.string,
   onOpenAssignedCampaigns: PropTypes.func,
-  onOpenNotifications: PropTypes.func,
+  notifications: PropTypes.arrayOf(PropTypes.object),
+  onNotificationRead: PropTypes.func,
   onOpenProfile: PropTypes.func,
   onLogout: PropTypes.func,
 }
@@ -98,7 +141,8 @@ VolunteerPageHeader.defaultProps = {
   fullName: 'Nguyễn Minh An',
   roleLabel: 'VOLUNTEER · VERIFIED',
   onOpenAssignedCampaigns: () => {},
-  onOpenNotifications: () => {},
+  notifications: [],
+  onNotificationRead: () => {},
   onOpenProfile: () => {},
   onLogout: () => {},
 }

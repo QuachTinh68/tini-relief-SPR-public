@@ -2,11 +2,38 @@ import PropTypes from 'prop-types'
 
 const STEP = ['Đăng ký', 'Duyệt', 'Đang gửi', 'Đã nhận']
 
+function isShippingStatus(code) {
+  const st = String(code || '').toUpperCase()
+  return st === 'RECEIVED_PENDING_CONFIRM'
+}
+
+function itemUiFromPayload(item) {
+  const qty = Number(item?.pledged ?? item?.pledgedQty ?? 0)
+  if (qty <= 0) return 'REJECTED'
+  const raw = String(item?.adminLineStatus ?? item?.admin_line_status ?? 'PENDING').toUpperCase()
+  if (raw === 'CONFIRMED') return 'CONFIRMED'
+  if (raw === 'APPROVED') return 'APPROVED'
+  if (raw === 'REJECTED') return 'REJECTED'
+  return 'PENDING'
+}
+
+function itemStepIndex(item, donationStatus) {
+  const ui = itemUiFromPayload(item)
+  if (ui === 'REJECTED') return 1
+  if (ui === 'PENDING') return 1
+  if (ui === 'APPROVED') {
+    const donorSent = Boolean(item?.donorShipConfirmedAt ?? item?.donor_ship_confirmed_at)
+    if (donorSent || isShippingStatus(donationStatus)) return 3
+    return 2
+  }
+  if (ui === 'CONFIRMED') return 4
+  return 1
+}
+
 export default function AssignedDetailPanel({
-  detail, acceptedValues, onBack, onApproveAll, onUpdateAccepted, onSaveApproved, onApproveItem, onRejectItem,
+  detail, acceptedValues, onBack, onApproveAll, onUpdateAccepted, onSaveApproved, onApproveItem, onConfirmItem, onRejectItem,
 }) {
   if (!detail) return null
-  const step = detail.status === 'CONFIRMED' ? 4 : detail.status === 'SCHEDULED' || detail.status === 'RECEIVED_PENDING_CONFIRM' ? 3 : detail.status === 'NEED_MORE_INFO' ? 2 : 1
   return (
     <section className="panel">
       <div className="section-head">
@@ -17,7 +44,7 @@ export default function AssignedDetailPanel({
         <div className="ticket-field"><span>Người đóng góp</span><strong>{detail.donor} {detail.phone ? `· ${detail.phone}` : ''}</strong></div>
         <div className="ticket-field"><span>Ngày tạo</span><strong>{new Date(detail.createdAt).toLocaleString('vi-VN')}</strong></div>
         <div className="ticket-field"><span>Chiến dịch</span><strong>{detail.campaignName}</strong></div>
-        <div className="ticket-field"><span>Điểm tập kết / phương thức</span><strong>{detail.point}</strong></div>
+        <div className="ticket-field"><span>Điểm tập kết</span><strong>{detail.point || '—'}</strong></div>
       </div>
       <div className="notice blue"><strong>Phân quyền:</strong> Volunteer được ghi số lượng thực nhận, tình trạng hàng, minh chứng và có thể xác nhận hoàn tất phiếu tương tự luồng Admin.</div>
       <div className="section-head" style={{ marginTop: 12 }}><h2>Hạng mục đóng góp</h2><button type="button" className="btn btn-light btn-sm" onClick={onApproveAll}>Duyệt tất cả</button></div>
@@ -50,9 +77,64 @@ export default function AssignedDetailPanel({
           <div className="flow-row">
             <div className="item-stepper">
               <div className="item-stepper-title">Tiến trình hạng mục</div>
-              <div className="item-stepper-track">{STEP.map((label, idx) => <div key={label} className={`item-stepper-node ${idx + 1 < step ? 'done' : ''} ${idx + 1 === step ? 'active' : ''}`}><div className="item-stepper-dot" /><span>{label}</span></div>)}</div>
+              {(() => {
+                const step = itemStepIndex(item, detail.status)
+                return (
+                  <div className="item-stepper-track">
+                    {STEP.map((label, idx) => (
+                      <div
+                        key={label}
+                        className={`item-stepper-node ${idx + 1 < step ? 'done' : ''} ${idx + 1 === step ? 'active' : ''}`}
+                      >
+                        <div className="item-stepper-dot" />
+                        <span>{label}</span>
+                      </div>
+                    ))}
+                  </div>
+                )
+              })()}
             </div>
-            <div className="actions"><button type="button" className="action-btn no" onClick={() => onRejectItem(item.id)}>✖ Từ chối</button><button type="button" className="action-btn ok" onClick={() => onApproveItem(item.id)}>✔ Duyệt</button></div>
+            <div className="actions">
+              <button
+                type="button"
+                className="action-btn no"
+                onClick={() => onRejectItem(item.id)}
+                disabled={itemUiFromPayload(item) !== 'PENDING'}
+              >
+                ✖ Từ chối
+              </button>
+              {(() => {
+                const ui = itemUiFromPayload(item)
+                const donorSent = Boolean(item?.donorShipConfirmedAt ?? item?.donor_ship_confirmed_at)
+                const canConfirm = ui === 'APPROVED' && (isShippingStatus(detail.status) || donorSent)
+
+                if (ui === 'PENDING') {
+                  return (
+                    <button
+                      type="button"
+                      className="action-btn ok"
+                      onClick={() => onApproveItem(item.id)}
+                    >
+                      ✔ Duyệt
+                    </button>
+                  )
+                }
+
+                if (canConfirm) {
+                  return (
+                    <button
+                      type="button"
+                      className="action-btn ok"
+                      onClick={() => onConfirmItem(item.id)}
+                    >
+                      ✔ Đã nhận
+                    </button>
+                  )
+                }
+
+                return null
+              })()}
+            </div>
           </div>
         </article>
       ))}
@@ -70,6 +152,7 @@ AssignedDetailPanel.propTypes = {
   onUpdateAccepted: PropTypes.func.isRequired,
   onSaveApproved: PropTypes.func.isRequired,
   onApproveItem: PropTypes.func.isRequired,
+  onConfirmItem: PropTypes.func.isRequired,
   onRejectItem: PropTypes.func.isRequired,
 }
 

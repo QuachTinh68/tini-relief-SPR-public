@@ -3,6 +3,7 @@ package com.example.cuutro_backend.repositories;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -484,6 +485,8 @@ public class AdminDonationJdbcRepository {
                   di.id as item_id,
                   cast(di.kind as text) as kind_code,
                   coalesce(vp.name, nc.ten_tu_do, di.ten_tu_do, 'Hạng mục') as item_name,
+                  coalesce(di.admin_line_status, 'PENDING') as admin_line_status,
+                  di.donor_ship_confirmed_at as donor_ship_confirmed_at,
                   coalesce(di.pledged_qty, 0) as pledged_qty,
                   coalesce(di.unit, nc.unit, '') as unit,
                   coalesce(nc.required_qty, di.pledged_qty, 0) as required_qty,
@@ -494,39 +497,34 @@ public class AdminDonationJdbcRepository {
                       and di2.pledged_qty is not null
                   ), coalesce(di.pledged_qty, 0)) as registered_qty,
                   coalesce((
-                    select sum(ti.received_qty)
-                    from tiep_nhan_item ti
-                    join dong_gop_item di3 on di3.id = ti.dong_gop_item_id
-                    where di3.nhu_cau_id = di.nhu_cau_id
-                      and ti.received_qty is not null
+                    select sum(sub.line_qty)
+                    from (
+                      select
+                        case
+                          when coalesce((
+                            select sum(coalesce(ti.received_qty, 0))
+                            from tiep_nhan_item ti
+                            where ti.dong_gop_item_id = di_sum.id
+                          ), 0) > 0 then coalesce((
+                            select sum(coalesce(ti.received_qty, 0))
+                            from tiep_nhan_item ti
+                            where ti.dong_gop_item_id = di_sum.id
+                          ), 0)
+                          when cast(d_sum.status as text) in ('CONFIRMED', 'COMPLETED') then coalesce(di_sum.pledged_qty, 0)
+                          else 0
+                        end as line_qty
+                      from dong_gop_item di_sum
+                      join dong_gop d_sum on d_sum.id = di_sum.dong_gop_id
+                      where di_sum.nhu_cau_id = di.nhu_cau_id
+                        and cast(d_sum.status as text) not in ('REJECTED', 'CANCELLED')
+                    ) sub
                   ), 0) as received_qty
                 from dong_gop_item di
                 left join nhu_cau nc on nc.id = di.nhu_cau_id
                 left join vat_pham vp on vp.id = nc.vat_pham_id
                 where di.dong_gop_id = ?
                 order by di.id
-                """, (rs, rowNum) -> {
-            double pledgedQty = rs.getBigDecimal("pledged_qty") == null ? 0d : rs.getBigDecimal("pledged_qty").doubleValue();
-            double requiredQty = rs.getBigDecimal("required_qty") == null ? 0d : rs.getBigDecimal("required_qty").doubleValue();
-            double registeredQty = rs.getBigDecimal("registered_qty") == null ? 0d : rs.getBigDecimal("registered_qty").doubleValue();
-            long receivedQty = rs.getBigDecimal("received_qty") == null ? 0L : Math.max(0L, Math.round(rs.getBigDecimal("received_qty").doubleValue()));
-            long missingQty = Math.max(0L, Math.round(requiredQty - receivedQty - registeredQty));
-            int progressPercent = requiredQty > 0
-                    ? (int) Math.min(100, Math.round((receivedQty * 100d) / requiredQty))
-                    : 0;
-            return new AdminDonationDtos.DonationDetailItem(
-                    rs.getObject("item_id", UUID.class),
-                    rs.getString("kind_code"),
-                    rs.getString("item_name"),
-                    pledgedQty,
-                    rs.getString("unit"),
-                    requiredQty,
-                    registeredQty,
-                    receivedQty,
-                    missingQty,
-                    progressPercent
-            );
-        }, donationId);
+                """, (rs, rowNum) -> mapDonationDetailItem(rs), donationId);
 
         List<AdminDonationDtos.DonationDetailResponse> rows = jdbcTemplate.query("""
                 select
@@ -605,6 +603,8 @@ public class AdminDonationJdbcRepository {
                   di.id as item_id,
                   cast(di.kind as text) as kind_code,
                   coalesce(vp.name, nc.ten_tu_do, di.ten_tu_do, 'Hạng mục') as item_name,
+                  coalesce(di.admin_line_status, 'PENDING') as admin_line_status,
+                  di.donor_ship_confirmed_at as donor_ship_confirmed_at,
                   coalesce(di.pledged_qty, 0) as pledged_qty,
                   coalesce(di.unit, nc.unit, '') as unit,
                   coalesce(nc.required_qty, di.pledged_qty, 0) as required_qty,
@@ -615,39 +615,34 @@ public class AdminDonationJdbcRepository {
                       and di2.pledged_qty is not null
                   ), coalesce(di.pledged_qty, 0)) as registered_qty,
                   coalesce((
-                    select sum(ti.received_qty)
-                    from tiep_nhan_item ti
-                    join dong_gop_item di3 on di3.id = ti.dong_gop_item_id
-                    where di3.nhu_cau_id = di.nhu_cau_id
-                      and ti.received_qty is not null
+                    select sum(sub.line_qty)
+                    from (
+                      select
+                        case
+                          when coalesce((
+                            select sum(coalesce(ti.received_qty, 0))
+                            from tiep_nhan_item ti
+                            where ti.dong_gop_item_id = di_sum.id
+                          ), 0) > 0 then coalesce((
+                            select sum(coalesce(ti.received_qty, 0))
+                            from tiep_nhan_item ti
+                            where ti.dong_gop_item_id = di_sum.id
+                          ), 0)
+                          when cast(d_sum.status as text) in ('CONFIRMED', 'COMPLETED') then coalesce(di_sum.pledged_qty, 0)
+                          else 0
+                        end as line_qty
+                      from dong_gop_item di_sum
+                      join dong_gop d_sum on d_sum.id = di_sum.dong_gop_id
+                      where di_sum.nhu_cau_id = di.nhu_cau_id
+                        and cast(d_sum.status as text) not in ('REJECTED', 'CANCELLED')
+                    ) sub
                   ), 0) as received_qty
                 from dong_gop_item di
                 left join nhu_cau nc on nc.id = di.nhu_cau_id
                 left join vat_pham vp on vp.id = nc.vat_pham_id
                 where di.dong_gop_id = ?
                 order by di.id
-                """, (rs, rowNum) -> {
-            double pledgedQty = rs.getBigDecimal("pledged_qty") == null ? 0d : rs.getBigDecimal("pledged_qty").doubleValue();
-            double requiredQty = rs.getBigDecimal("required_qty") == null ? 0d : rs.getBigDecimal("required_qty").doubleValue();
-            double registeredQty = rs.getBigDecimal("registered_qty") == null ? 0d : rs.getBigDecimal("registered_qty").doubleValue();
-            long receivedQty = rs.getBigDecimal("received_qty") == null ? 0L : Math.max(0L, Math.round(rs.getBigDecimal("received_qty").doubleValue()));
-            long missingQty = Math.max(0L, Math.round(requiredQty - receivedQty - registeredQty));
-            int progressPercent = requiredQty > 0
-                    ? (int) Math.min(100, Math.round((receivedQty * 100d) / requiredQty))
-                    : 0;
-            return new AdminDonationDtos.DonationDetailItem(
-                    rs.getObject("item_id", UUID.class),
-                    rs.getString("kind_code"),
-                    rs.getString("item_name"),
-                    pledgedQty,
-                    rs.getString("unit"),
-                    requiredQty,
-                    registeredQty,
-                    receivedQty,
-                    missingQty,
-                    progressPercent
-            );
-        }, donationId);
+                """, (rs, rowNum) -> mapDonationDetailItem(rs), donationId);
 
         AdminDonationDtos.DonationDetailResponse base = rows.get(0);
         return new AdminDonationDtos.DonationDetailResponse(
@@ -695,16 +690,26 @@ public class AdminDonationJdbcRepository {
     public int updateItemPledgedQty(UUID donationId, UUID itemId, Double pledgedQty) {
         return jdbcTemplate.update("""
                 update dong_gop_item
-                set pledged_qty = ?
+                set pledged_qty = ?,
+                    admin_line_status = case
+                      when ? <= 0 then 'REJECTED'
+                      when admin_line_status = 'REJECTED' and ? > 0 then 'PENDING'
+                      else admin_line_status
+                    end
                 where id = ?
                   and dong_gop_id = ?
-                """, pledgedQty, itemId, donationId);
+                """, pledgedQty, pledgedQty, pledgedQty, itemId, donationId);
     }
 
     public int updateItemPledgedQtyForVolunteer(UUID userId, UUID donationId, UUID itemId, Double pledgedQty) {
         return jdbcTemplate.update("""
                 update dong_gop_item di
-                set pledged_qty = ?
+                set pledged_qty = ?,
+                    admin_line_status = case
+                      when ? <= 0 then 'REJECTED'
+                      when di.admin_line_status = 'REJECTED' and ? > 0 then 'PENDING'
+                      else di.admin_line_status
+                    end
                 where di.id = ?
                   and di.dong_gop_id = ?
                   and exists (
@@ -724,7 +729,157 @@ public class AdminDonationJdbcRepository {
                           )
                       )
                   )
-                """, pledgedQty, itemId, donationId, userId);
+                """, pledgedQty, pledgedQty, pledgedQty, itemId, donationId, userId);
+    }
+
+    public String findDonationStatusCode(UUID donationId) {
+        List<String> rows = jdbcTemplate.queryForList("select cast(status as text) from dong_gop where id = ?", String.class, donationId);
+        return rows.isEmpty() ? null : rows.get(0);
+    }
+
+    public int advanceItemLineToApproved(UUID donationId, UUID itemId) {
+        return jdbcTemplate.update("""
+                update dong_gop_item
+                set admin_line_status = 'APPROVED'
+                where id = ?
+                  and dong_gop_id = ?
+                  and coalesce(pledged_qty, 0) > 0
+                  and admin_line_status = 'PENDING'
+                """, itemId, donationId);
+    }
+
+    public int advanceItemLineToApprovedForVolunteer(UUID userId, UUID donationId, UUID itemId) {
+        return jdbcTemplate.update("""
+                update dong_gop_item di
+                set admin_line_status = 'APPROVED'
+                where di.id = ?
+                  and di.dong_gop_id = ?
+                  and coalesce(di.pledged_qty, 0) > 0
+                  and di.admin_line_status = 'PENDING'
+                  and exists (
+                    select 1
+                    from dong_gop dg
+                    where dg.id = di.dong_gop_id
+                      and exists (
+                        select 1
+                        from diem_tap_ket dtk
+                        left join chien_dich_diem_tap_ket cdtk on cdtk.diem_tap_ket_id = dtk.id
+                        join users me on me.id = ?
+                        where regexp_replace(coalesce(dtk.contact_phone, ''), '[^0-9]', '', 'g')
+                              = regexp_replace(coalesce(me.phone, ''), '[^0-9]', '', 'g')
+                          and (
+                            cdtk.chien_dich_id = dg.chien_dich_id
+                            or dtk.chien_dich_id = dg.chien_dich_id
+                          )
+                      )
+                  )
+                """, itemId, donationId, userId);
+    }
+
+    public int advanceItemLineToConfirmed(UUID donationId, UUID itemId) {
+        return jdbcTemplate.update("""
+                update dong_gop_item
+                set admin_line_status = 'CONFIRMED'
+                where id = ?
+                  and dong_gop_id = ?
+                  and coalesce(pledged_qty, 0) > 0
+                  and admin_line_status = 'APPROVED'
+                """, itemId, donationId);
+    }
+
+    public int advanceItemLineToConfirmedForVolunteer(UUID userId, UUID donationId, UUID itemId) {
+        return jdbcTemplate.update("""
+                update dong_gop_item di
+                set admin_line_status = 'CONFIRMED'
+                where di.id = ?
+                  and di.dong_gop_id = ?
+                  and coalesce(di.pledged_qty, 0) > 0
+                  and di.admin_line_status = 'APPROVED'
+                  and exists (
+                    select 1
+                    from dong_gop dg
+                    where dg.id = di.dong_gop_id
+                      and exists (
+                        select 1
+                        from diem_tap_ket dtk
+                        left join chien_dich_diem_tap_ket cdtk on cdtk.diem_tap_ket_id = dtk.id
+                        join users me on me.id = ?
+                        where regexp_replace(coalesce(dtk.contact_phone, ''), '[^0-9]', '', 'g')
+                              = regexp_replace(coalesce(me.phone, ''), '[^0-9]', '', 'g')
+                          and (
+                            cdtk.chien_dich_id = dg.chien_dich_id
+                            or dtk.chien_dich_id = dg.chien_dich_id
+                          )
+                      )
+                  )
+                """, itemId, donationId, userId);
+    }
+
+    public int bulkApprovePendingItemLines(UUID donationId) {
+        return jdbcTemplate.update("""
+                update dong_gop_item
+                set admin_line_status = 'APPROVED'
+                where dong_gop_id = ?
+                  and coalesce(pledged_qty, 0) > 0
+                  and admin_line_status = 'PENDING'
+                """, donationId);
+    }
+
+    public int bulkConfirmOpenApprovedLines(UUID donationId) {
+        return jdbcTemplate.update("""
+                update dong_gop_item
+                set admin_line_status = 'CONFIRMED'
+                where dong_gop_id = ?
+                  and coalesce(pledged_qty, 0) > 0
+                  and admin_line_status in ('PENDING', 'APPROVED')
+                """, donationId);
+    }
+
+    public DonationItemLineRollup rollupDonationItemLines(UUID donationId) {
+        List<DonationItemLineRollup> rows = jdbcTemplate.query("""
+                        select
+                          coalesce(sum(case
+                            when coalesce(pledged_qty, 0) > 0
+                              and admin_line_status not in ('CONFIRMED', 'REJECTED')
+                            then 1 else 0 end), 0)::int as open_active,
+                          coalesce(sum(case when admin_line_status = 'CONFIRMED' then 1 else 0 end), 0)::int as confirmed_lines
+                        from dong_gop_item
+                        where dong_gop_id = ?
+                        """,
+                (rs, rowNum) -> new DonationItemLineRollup(rs.getInt("open_active"), rs.getInt("confirmed_lines")),
+                donationId);
+        return rows.isEmpty() ? new DonationItemLineRollup(0, 0) : rows.get(0);
+    }
+
+    public record DonationItemLineRollup(int openActiveLines, int confirmedLines) {}
+
+    private AdminDonationDtos.DonationDetailItem mapDonationDetailItem(ResultSet rs) throws SQLException {
+        double pledgedQty = rs.getBigDecimal("pledged_qty") == null ? 0d : rs.getBigDecimal("pledged_qty").doubleValue();
+        double requiredQty = rs.getBigDecimal("required_qty") == null ? 0d : rs.getBigDecimal("required_qty").doubleValue();
+        double registeredQty = rs.getBigDecimal("registered_qty") == null ? 0d : rs.getBigDecimal("registered_qty").doubleValue();
+        long receivedQty = rs.getBigDecimal("received_qty") == null ? 0L : Math.max(0L, Math.round(rs.getBigDecimal("received_qty").doubleValue()));
+        long missingQty = Math.max(0L, Math.round(requiredQty - receivedQty - registeredQty));
+        int progressPercent = requiredQty > 0
+                ? (int) Math.min(100, Math.round((receivedQty * 100d) / requiredQty))
+                : 0;
+        String adminLine = rs.getString("admin_line_status");
+        if (adminLine == null || adminLine.isBlank()) {
+            adminLine = "PENDING";
+        }
+        return new AdminDonationDtos.DonationDetailItem(
+                rs.getObject("item_id", UUID.class),
+                rs.getString("kind_code"),
+                rs.getString("item_name"),
+                pledgedQty,
+                rs.getString("unit"),
+                requiredQty,
+                registeredQty,
+                receivedQty,
+                missingQty,
+                progressPercent,
+                adminLine,
+                rs.getObject("donor_ship_confirmed_at", OffsetDateTime.class)
+        );
     }
 
     private String safeQ(String q) {

@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import logo from '../assets/images/logos/logo.png'
 import AdminReminderList from '../components/history/ui/volunteer-dashboard/AdminReminderList'
 import MobileBottomNav from '../components/history/ui/volunteer-dashboard/MobileBottomNav'
-import NotificationPanel from '../components/history/ui/volunteer-dashboard/NotificationPanel'
 import OperationStatusCard from '../components/history/ui/volunteer-dashboard/OperationStatusCard'
 import RecentVerificationTable from '../components/history/ui/volunteer-dashboard/RecentVerificationTable'
 import TodayTaskList from '../components/history/ui/volunteer-dashboard/TodayTaskList'
@@ -25,11 +24,30 @@ import { resolveApiMediaUrl } from '../features/common/utils/resolveApiMediaUrl'
 import { useVolunteerDashboardPage } from '../features/volunteer-dashboard/hooks/useVolunteerDashboardPage'
 import '../features/volunteer-dashboard/styles/volunteerDashboard.css'
 
+function toVolunteerRoleLabelVi(profile) {
+  const role = String(profile?.role || 'VOLUNTEER').toUpperCase()
+  const verified = String(profile?.verifiedStatus || 'VERIFIED').toUpperCase()
+
+  const roleMap = {
+    VOLUNTEER: 'Tình nguyện viên',
+    ADMIN: 'Quản trị viên',
+    USER: 'Người dùng',
+  }
+  const verifiedMap = {
+    VERIFIED: 'Đã xác minh',
+    PENDING: 'Đang chờ',
+    NEED_MORE_INFO: 'Cần bổ sung',
+    REJECTED: 'Không đạt',
+    UNVERIFIED: 'Chưa xác minh',
+  }
+
+  return `${roleMap[role] || role} · ${verifiedMap[verified] || verified}`
+}
+
 export default function VolunteerDashboardPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [activeMenu, setActiveMenu] = useState(searchParams.get('tab') || 'overview')
-  const contentRef = useRef(null)
   const navigate = useNavigate()
   const authSession = getAuthSession()
   const vm = useVolunteerDashboardPage()
@@ -58,13 +76,6 @@ export default function VolunteerDashboardPage() {
     if (allowed.has(k)) setTaskFilter(k)
   }, [searchParams, setTaskFilter])
 
-  const openNotifications = () => {
-    setActiveMenu('overview')
-    setTimeout(() => {
-      contentRef.current?.querySelector('.vdb-notif')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }, 0)
-  }
-
   const handleSidebarSelect = (menuKey) => {
     if (menuKey === 'home') {
       navigate('/')
@@ -89,9 +100,10 @@ export default function VolunteerDashboardPage() {
         brandLogoSrc={logo}
         avatarSrc={avatarSrc}
         fullName={data?.profile?.fullName}
-        roleLabel={`${data?.profile?.role || 'VOLUNTEER'} · ${data?.profile?.verifiedStatus || 'VERIFIED'}`}
+        roleLabel={toVolunteerRoleLabelVi(data?.profile)}
         onOpenAssignedCampaigns={() => setActiveMenu('assigned-campaigns')}
-        onOpenNotifications={openNotifications}
+        notifications={vm.notificationsQuery.data || []}
+        onNotificationRead={vm.onReadNotification}
         onOpenProfile={() => navigate('/volunteer/profile')}
         onLogout={() => { clearAuthSession(); navigate('/login') }}
       />
@@ -102,7 +114,7 @@ export default function VolunteerDashboardPage() {
           activeKey={activeMenu}
           onSelect={handleSidebarSelect}
         />
-        <main className="vdb-content" ref={contentRef}>
+        <main className="vdb-content">
           {activeMenu === 'assigned-campaigns' ? (
             <VolunteerAssignedCampaignsView />
           ) : activeMenu === 'verify' ? (
@@ -120,7 +132,6 @@ export default function VolunteerDashboardPage() {
           ) : (
             <>
               <VolunteerHeader filter={vm.taskFilter} onFilterChange={vm.setTaskFilter} />
-              <NotificationPanel items={vm.notificationsQuery.data || []} onRead={vm.onReadNotification} />
               {loading ? <div className="vdb-loading">Đang tải dữ liệu dashboard...</div> : null}
               {error ? <div className="vdb-error">{error}</div> : null}
               {!loading && !error ? (

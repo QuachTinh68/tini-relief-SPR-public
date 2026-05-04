@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 
 import {
   fetchAdminDonationDetail,
+  patchAdminDonationItemLineStatus,
   updateAdminDonationItemQty,
   updateAdminDonationStatus,
 } from '../../../features/admin/donations/api/adminDonationsApi'
@@ -43,6 +44,32 @@ function isAwaitingUserConfirmSentStatus(code) {
 
 function isCompletedStatus(code) {
   return String(code || '').toUpperCase() === 'CONFIRMED'
+}
+
+function lineDonorShipConfirmed(item) {
+  return Boolean(item?.donorShipConfirmedAt ?? item?.donor_ship_confirmed_at)
+}
+
+/** Trạng thái duyệt từng dòng — đồng bộ với admin_line_status trên backend */
+function itemUiFromPayload(item) {
+  const qty = Number(item?.pledgedQty || 0)
+  if (qty <= 0) return 'REJECTED'
+  const raw = String(item?.adminLineStatus ?? item?.admin_line_status ?? 'PENDING').toUpperCase()
+  if (raw === 'CONFIRMED') return 'CONFIRMED'
+  if (raw === 'APPROVED') return 'APPROVED'
+  if (raw === 'REJECTED') return 'REJECTED'
+  return 'PENDING'
+}
+
+function itemHeaderStatusLabel(item, donationStatusCode) {
+  const ui = itemUiFromPayload(item)
+  if (ui === 'REJECTED') return 'Từ chối'
+  if (ui === 'CONFIRMED') return 'Đã nhận'
+  if (ui === 'APPROVED') {
+    if (isShippingStatus(donationStatusCode) || lineDonorShipConfirmed(item)) return 'Đang gửi'
+    return 'Đã duyệt'
+  }
+  return 'Chờ duyệt'
 }
 
 export default function DonationDetailPage() {
@@ -91,7 +118,7 @@ export default function DonationDetailPage() {
   const updateQtyMutation = useMutation({
     mutationFn: ({ itemId, pledgedQty }) => updateAdminDonationItemQty(donationId, itemId, pledgedQty),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.admin.donationDetail(donationId) })
+      await queryClient.refetchQueries({ queryKey: queryKeys.admin.donationDetail(donationId) })
       await queryClient.invalidateQueries({ queryKey: ['admin', 'donations', 'process'] })
     },
   })
@@ -99,7 +126,17 @@ export default function DonationDetailPage() {
   const updateStatusMutation = useMutation({
     mutationFn: (statusCode) => updateAdminDonationStatus(donationId, statusCode),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.admin.donationDetail(donationId) })
+      await queryClient.refetchQueries({ queryKey: queryKeys.admin.donationDetail(donationId) })
+      await queryClient.invalidateQueries({ queryKey: ['admin', 'donations', 'process'] })
+      await queryClient.invalidateQueries({ queryKey: queryKeys.myDonations() })
+    },
+  })
+
+  const updateItemLineMutation = useMutation({
+    mutationFn: ({ itemId, statusCode }) =>
+      patchAdminDonationItemLineStatus(donationId, itemId, statusCode),
+    onSuccess: async () => {
+      await queryClient.refetchQueries({ queryKey: queryKeys.admin.donationDetail(donationId) })
       await queryClient.invalidateQueries({ queryKey: ['admin', 'donations', 'process'] })
       await queryClient.invalidateQueries({ queryKey: queryKeys.myDonations() })
     },
@@ -121,7 +158,6 @@ export default function DonationDetailPage() {
 
   const [qtyDrafts, setQtyDrafts] = useState({})
   const [qtyErrors, setQtyErrors] = useState({})
-  const [itemLocalStates, setItemLocalStates] = useState({})
   const donorQtyBaselineRef = useRef({})
   const lastDetailDonationIdRef = useRef(null)
 
@@ -168,11 +204,22 @@ export default function DonationDetailPage() {
     })
     setQtyDrafts(nextDrafts)
     setQtyErrors(nextErrors)
-  }, [detail?.donationId, detail?.items])
-
-  useEffect(() => {
-    setItemLocalStates({})
-  }, [detail?.donationId])
+  }, [
+    detail?.donationId,
+    detail?.items
+      ?.map((i) =>
+        [
+          i.itemId,
+          i.pledgedQty,
+          i.registeredQty,
+          i.receivedQty,
+          i.missingQty,
+          i.progressPercent,
+          i.adminLineStatus,
+        ].join(':'),
+      )
+      .join('|'),
+  ])
 
   function validateQtyDraft(rawValue, ceilingQty) {
     const safeCeiling = Number(ceilingQty || 0)
@@ -235,21 +282,8 @@ export default function DonationDetailPage() {
     updateStatusMutation.mutate(statusCode)
   }
 
-  function getDefaultItemUiState(item) {
-    const qty = Number(item?.pledgedQty || 0)
-    if (qty <= 0) return 'REJECTED'
-    if (isCompletedStatus(detail?.statusCode)) return 'CONFIRMED'
-    if (isShippingStatus(detail?.statusCode)) return 'APPROVED'
-    if (isAwaitingUserConfirmSentStatus(detail?.statusCode)) return 'APPROVED'
-    return 'PENDING'
-  }
-
-  function getItemUiState(item) {
-    return itemLocalStates[item.itemId] || getDefaultItemUiState(item)
-  }
-
   function handleItemPrimaryAction(item) {
-    const current = getItemUiState(item)
+    const current = itemUiFromPayload(item)
     if (current === 'CONFIRMED' || current === 'REJECTED') return
 
     if (current === 'PENDING') {
@@ -258,18 +292,26 @@ export default function DonationDetailPage() {
         message: `Xác nhận duyệt hạng mục "${item.itemName}"?`,
         confirmText: 'Duyệt hạng mục',
         onConfirm: () => {
-          if (isPendingApprovalStatus(detail?.statusCode)) {
-            updateStatusMutation.mutate('SCHEDULED')
-          }
-          setItemLocalStates((prev) => ({ ...prev, [item.itemId]: 'APPROVED' }))
-          showToast('Đã duyệt', 'Hạng mục đã được duyệt và trạng thái phiếu đã đồng bộ.', 'success')
+          updateItemLineMutation.mutate(
+            { itemId: item.itemId, statusCode: 'APPROVED' },
+            {
+              onSuccess: () => {
+                showToast('Đã duyệt', 'Hạng mục đã được duyệt.', 'success')
+              },
+              onError: (err) => {
+                showToast('Không thể duyệt', String(err?.message || 'Vui lòng thử lại.'), 'error')
+              },
+            },
+          )
         },
       })
       return
     }
 
     if (current === 'APPROVED') {
-      if (!isShippingStatus(detail?.statusCode)) {
+      const slipShipping = isShippingStatus(detail?.statusCode)
+      const donorSentLine = lineDonorShipConfirmed(item)
+      if (!slipShipping && !donorSentLine) {
         showToast('Chưa thể xác nhận', 'Vui lòng chờ người ủng hộ xác nhận gửi trước khi xác nhận hạng mục.', 'warning')
         return
       }
@@ -278,18 +320,21 @@ export default function DonationDetailPage() {
         message: `Xác nhận hạng mục "${item.itemName}" đã tiếp nhận xong?`,
         confirmText: 'Xác nhận đã nhận',
         onConfirm: () => {
-          // Backend hiện theo dõi trạng thái ở mức phiếu (dong_gop.status).
-          // Nếu admin xác nhận "đã nhận" cho bất kỳ hạng mục nào thì cần đồng bộ phiếu về CONFIRMED,
-          // tránh tình trạng UI admin đã nhận nhưng phía user vẫn thấy đang gửi.
-          updateStatusMutation.mutate('CONFIRMED', {
-            onSuccess: () => {
-              setItemLocalStates((prev) => ({ ...prev, [item.itemId]: 'CONFIRMED' }))
-              showToast('Đã xác nhận tiếp nhận', 'Phiếu đóng góp đã được cập nhật trạng thái Đã nhận và đồng bộ cho người ủng hộ.', 'success')
+          updateItemLineMutation.mutate(
+            { itemId: item.itemId, statusCode: 'CONFIRMED' },
+            {
+              onSuccess: () => {
+                showToast(
+                  'Đã xác nhận tiếp nhận',
+                  'Hạng mục đã đánh dấu đã nhận. Phiếu chỉ chuyển «Đã nhận» khi mọi hạng mục xong.',
+                  'success',
+                )
+              },
+              onError: (err) => {
+                showToast('Không thể xác nhận', String(err?.message || 'Vui lòng thử lại.'), 'error')
+              },
             },
-            onError: (err) => {
-              showToast('Không thể xác nhận', String(err?.message || 'Vui lòng thử lại.'), 'error')
-            },
-          })
+          )
         },
       })
     }
@@ -305,7 +350,6 @@ export default function DonationDetailPage() {
       tone: 'danger',
       onConfirm: () => {
         saveQty(item.itemId, 0, 'Đã từ chối hạng mục.')
-        setItemLocalStates((prev) => ({ ...prev, [item.itemId]: 'REJECTED' }))
       },
     })
   }
@@ -315,13 +359,21 @@ export default function DonationDetailPage() {
   if (!detail) return <div className="ad-note-warning">Không tìm thấy phiếu đóng góp.</div>
 
   const canApprove = isPendingApprovalStatus(detail.statusCode)
-  const isAwaitingUserConfirmSent = isAwaitingUserConfirmSentStatus(detail.statusCode)
-  const isShipping = isShippingStatus(detail.statusCode)
+  const detailItems = Array.isArray(detail.items) ? detail.items : []
+  const anyApprovedLineDonorConfirmed = detailItems.some(
+    (it) => itemUiFromPayload(it) === 'APPROVED' && lineDonorShipConfirmed(it),
+  )
+  const isShipping =
+    isShippingStatus(detail.statusCode)
+    || (isAwaitingUserConfirmSentStatus(detail.statusCode) && anyApprovedLineDonorConfirmed)
+  const isAwaitingUserConfirmSent =
+    isAwaitingUserConfirmSentStatus(detail.statusCode) && !anyApprovedLineDonorConfirmed
   const isCompleted = isCompletedStatus(detail.statusCode)
   const hasPrimaryAction = canApprove || isAwaitingUserConfirmSent || isShipping
   const primaryActionLabel = canApprove ? '✔ Duyệt' : '✔ Đã nhận'
   const primaryActionStatus = canApprove ? 'SCHEDULED' : 'CONFIRMED'
-  const isPrimaryActionDisabled = !hasPrimaryAction || isCompleted || updateStatusMutation.isPending
+  const isPrimaryActionDisabled =
+    !hasPrimaryAction || isCompleted || updateStatusMutation.isPending || updateItemLineMutation.isPending
 
   return (
     <div className="page">
@@ -408,9 +460,11 @@ export default function DonationDetailPage() {
                 && parsedDraftQty > donorRegisteredQty
               const itemHasQtyError = Boolean(qtyErrors[item.itemId])
               const isQtyInputDisabled = currentQty <= 0 || updateQtyMutation.isPending
-              const itemUiState = getItemUiState(item)
+              const itemUiState = itemUiFromPayload(item)
               const isItemApproved = ['APPROVED', 'CONFIRMED'].includes(itemUiState)
-              const canItemConfirm = itemUiState === 'APPROVED' && isShipping
+              const canItemConfirm =
+                itemUiState === 'APPROVED'
+                && (isShippingStatus(detail.statusCode) || lineDonorShipConfirmed(item))
               const isItemShipping = canItemConfirm && !isCompleted
               const isItemConfirmed = itemUiState === 'CONFIRMED'
               const isItemRejected = itemUiState === 'REJECTED'
@@ -422,7 +476,7 @@ export default function DonationDetailPage() {
                     <div className="item-title">{item.itemName}</div>
                     <div className="item-meta">{item.kindCode} · Theo dõi kho</div>
                   </div>
-                  <span className="status pending">{statusText(detail.statusCode)}</span>
+                  <span className="status pending">{itemHeaderStatusLabel(item, detail.statusCode)}</span>
                 </div>
                 <div className="quantity-group">
                   <div className="metrics metrics--kv">
@@ -520,6 +574,7 @@ export default function DonationDetailPage() {
                       onClick={() => handleItemPrimaryAction(item)}
                       disabled={
                         updateQtyMutation.isPending
+                        || updateItemLineMutation.isPending
                         || isItemRejected
                         || isItemConfirmed
                         || (itemUiState === 'APPROVED' && !isShipping)

@@ -4,13 +4,16 @@ import { STATUS_META } from '../data/assignedCampaignsSeed'
 import {
   fetchCampaignOverviewDetail,
   confirmVolunteerDonation,
+  closeVolunteerCampaign,
   fetchVolunteerAssignedCampaigns,
   fetchVolunteerDonationCash,
   fetchVolunteerDonationDetail,
   fetchVolunteerDonationProcess,
+  patchVolunteerDonationItemLineStatus,
   updateVolunteerDonationItemQty,
   updateVolunteerDonationStatus,
 } from '../api/volunteerAssignedCampaignsApi'
+import { queryKeys } from '../../common/queryKeys'
 
 const TABS = [
   ['ALL', 'Tất cả'],
@@ -174,6 +177,40 @@ export function useVolunteerAssignedCampaignsPage() {
     },
   })
 
+  const lineStatusMutation = useMutation({
+    mutationFn: ({ donationId, itemId, statusCode }) =>
+      patchVolunteerDonationItemLineStatus(donationId, itemId, statusCode),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['volunteer-donations-process'] })
+      queryClient.invalidateQueries({ queryKey: ['volunteer-donations-cash'] })
+      if (detailId) queryClient.invalidateQueries({ queryKey: ['volunteer-donation-detail', detailId] })
+    },
+  })
+
+  const closeCampaignMutation = useMutation({
+    mutationFn: (id) => closeVolunteerCampaign(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['volunteer-assigned-campaigns'] })
+      queryClient.invalidateQueries({ queryKey: queryKeys.volunteer.closeoutAssignedCampaigns() })
+      queryClient.invalidateQueries({ queryKey: ['campaign-overview-detail'] })
+      queryClient.invalidateQueries({ queryKey: ['volunteer-donations-process'] })
+      queryClient.invalidateQueries({ queryKey: ['volunteer-donations-cash'] })
+      setCampaignIdRaw('ALL')
+      saveState('ALL', undefined, undefined)
+    },
+  })
+
+  const campaignPointById = useMemo(() => {
+    const rows = Array.isArray(assignedCampaignsQuery.data) ? assignedCampaignsQuery.data : []
+    const map = new Map()
+    rows.forEach((c) => {
+      const id = c?.campaignId ? String(c.campaignId) : ''
+      if (!id) return
+      map.set(id, normalizeText(c?.point, 'Điểm tập kết'))
+    })
+    return map
+  }, [assignedCampaignsQuery.data])
+
   const processDonations = useMemo(() => {
     const rows = Array.isArray(processQuery.data?.items) ? processQuery.data.items : []
     return rows.map((ticket) => ({
@@ -183,7 +220,7 @@ export function useVolunteerAssignedCampaignsPage() {
       phone: '',
       campaignId: isValidCampaignId(ticket.campaignId) ? String(ticket.campaignId) : '',
       campaignName: normalizeText(ticket.campaignName, 'Chiến dịch'),
-      point: '—',
+      point: campaignPointById.get(String(ticket.campaignId || '')) || 'Điểm tập kết',
       status: mapStatusToUi(ticket.statusCode),
       createdAt: ticket.createdAt,
       scheduledAt: '',
@@ -199,7 +236,7 @@ export function useVolunteerAssignedCampaignsPage() {
         accepted: Number(item.pledgedQty || 0),
       })) : [],
     }))
-  }, [processQuery.data])
+  }, [processQuery.data, campaignPointById])
 
   const cashDonations = useMemo(() => {
     const rows = Array.isArray(cashQuery.data?.items) ? cashQuery.data.items : []
@@ -322,6 +359,8 @@ export function useVolunteerAssignedCampaignsPage() {
       received: Number(item.receivedQty || 0),
       accepted: Number(item.pledgedQty || 0),
       note: '',
+      adminLineStatus: item.adminLineStatus,
+      donorShipConfirmedAt: item.donorShipConfirmedAt,
     })) : []
     return {
       ...(base || {}),
@@ -329,6 +368,7 @@ export function useVolunteerAssignedCampaignsPage() {
       donor: detailPayload.donorName || base?.donor || 'Người ủng hộ',
       phone: detailPayload.donorPhone || '',
       campaignName: detailPayload.campaignName || base?.campaignName || 'Chiến dịch',
+      point: base?.point || 'Điểm tập kết',
       status: mapStatusToUi(detailPayload.statusCode || base?.status),
       createdAt: detailPayload.createdAt || base?.createdAt || '',
       donorNote: detailPayload.message || base?.donorNote || '',
@@ -425,23 +465,27 @@ export function useVolunteerAssignedCampaignsPage() {
     },
     approveItem: (itemId) => {
       if (!detail) return
-      const item = detail.items.find((x) => x.id === itemId)
-      if (!item) return
-      qtyMutation.mutate({ donationId: detail.id, itemId, pledgedQty: Number(item.received || 0) })
+      lineStatusMutation.mutate({ donationId: detail.id, itemId, statusCode: 'APPROVED' })
     },
     approveAll: () => {
       if (!detail) return
-      detail.items.filter((item) => item.kind !== 'CASH').forEach((item) => {
-        qtyMutation.mutate({ donationId: detail.id, itemId: item.id, pledgedQty: Number(item.received || 0) })
-      })
+      statusMutation.mutate({ donationId: detail.id, statusCode: 'SCHEDULED' })
     },
-    rejectItem: () => {
-      if (!detailId) return
-      statusMutation.mutate({ donationId: detailId, statusCode: 'NEED_MORE_INFO' })
+    confirmItem: (itemId) => {
+      if (!detail || !itemId) return
+      lineStatusMutation.mutate({ donationId: detail.id, itemId, statusCode: 'CONFIRMED' })
+    },
+    rejectItem: (itemId) => {
+      if (!detailId || !itemId) return
+      qtyMutation.mutate({ donationId: detailId, itemId, pledgedQty: 0 })
     },
     quickAction: (id, action) => {
       if (action === 'CONTACT') statusMutation.mutate({ donationId: id, statusCode: 'SCHEDULED' })
       if (action === 'FINALIZE') confirmMutation.mutate(id)
+    },
+    closeCampaign: () => {
+      if (campaignId === 'ALL' || !isValidCampaignId(campaignId)) return
+      closeCampaignMutation.mutate(campaignId)
     },
     isLoading: processQuery.isLoading || cashQuery.isLoading || assignedCampaignsQuery.isLoading || campaignOverviewQuery.isLoading,
     errorMessage: processQuery.error?.message || cashQuery.error?.message || detailQuery.error?.message || assignedCampaignsQuery.error?.message || campaignOverviewQuery.error?.message || '',

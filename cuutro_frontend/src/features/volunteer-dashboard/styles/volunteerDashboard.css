@@ -32,6 +32,11 @@
 .vdb-header-meta{font-size:12px;color:#6c757d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vdb-header-greeting{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vdb-header-right{display:flex;align-items:center;gap:10px;position:relative}
+.vdb-notif-trigger-wrap{position:relative}
+.vdb-notif-trigger-wrap .vdb-icon-btn{position:relative}
+.vdb-notif-badge{position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#dc2626;color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;line-height:1;box-shadow:0 1px 4px rgba(220,38,38,.45);pointer-events:none;z-index:2}
+.vdb-notif-dropdown{position:absolute;right:0;top:calc(100% + 10px);width:min(380px,calc(100vw - 28px));max-height:min(420px,70vh);background:#fff;border:1px solid rgba(51,51,51,.12);border-radius:16px;box-shadow:0 24px 70px rgba(15,23,42,.18);padding:12px;z-index:120;overflow:hidden;display:flex;flex-direction:column;gap:8px}
+.vdb-notif-dropdown-empty{padding:16px 12px;text-align:center;color:#6c757d;font-size:13px;font-weight:600;margin:0}
 .vdb-icon-btn{width:42px;height:42px;border-radius:50%;border:0;background:rgba(6,6,32,.04);color:#333;display:grid;place-items:center;font-size:1rem}
 .vdb-icon-btn:hover{background:rgba(32,185,112,.14)}
 .vdb-avatar-mini{border:1px solid rgba(51,51,51,.12);background:#fff;border-radius:999px;padding:8px 12px;display:flex;align-items:center;gap:10px}
@@ -50,6 +55,8 @@
 .vdb-topbar h2{font-size:24px;font-weight:700;margin:0}.vdb-topbar p{font-size:14px;color:#6c757d;margin:4px 0 0}
 .vdb-select{padding:12px 14px;height:44px;border-radius:999px;border:1px solid rgba(51,51,51,.12);background:#fff;color:#6c757d;font-weight:700}
 .vdb-notif{margin-bottom:14px;border:1px solid rgba(51,51,51,.12);border-radius:16px;background:#fff;padding:12px}
+.vdb-notif.vdb-notif--dropdown{margin:0;border:0;padding:0;background:transparent;flex:1;min-height:0;display:flex;flex-direction:column}
+.vdb-notif.vdb-notif--dropdown .vdb-notif-list{overflow-y:auto;max-height:min(340px,55vh);padding-right:2px}
 .vdb-notif h4{margin:0 0 10px;font-size:15px}.vdb-notif-list{display:grid;gap:8px}
 .vdb-notif-item{border:1px solid rgba(51,51,51,.12);border-radius:10px;background:#fff;padding:9px 10px;text-align:left}
 .vdb-notif-item.unread{background:rgba(32,185,112,.12)}

@@ -21,10 +21,13 @@ export function uploadMyAvatar(file) {
   })
 }
 
+/** POST /api/users/me/change-password — 204 No Content on success (VOLUNTEER / USER / ADMIN). */
 export function changeMyPassword(payload) {
+  const currentPassword = String(payload?.currentPassword ?? '').trim()
+  const newPassword = String(payload?.newPassword ?? '').trim()
   return authFetchJson('/api/users/me/change-password', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
+    body: JSON.stringify({ currentPassword, newPassword }),
   })
 }

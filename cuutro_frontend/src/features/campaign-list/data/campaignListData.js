@@ -6,7 +6,7 @@ export const DEFAULT_PAGE_SIZE = 6
 export const STATUS_LABELS = {
   DRAFT: 'Bản nháp',
   READY: 'Chờ mở',
-  FUNDRAISING_OPEN: 'Đang mở gây quỹ',
+  FUNDRAISING_OPEN: 'Đang mở',
   FUNDRAISING_CLOSED: 'Đã đóng gây quỹ',
   CLOSED: 'Đã kết thúc chiến dịch',
   OPERATING: 'Đang vận hành',
@@ -15,7 +15,7 @@ export const STATUS_LABELS = {
 
 export const STATUS_OPTIONS = [
   { value: 'all', label: 'Tất cả trạng thái' },
-  { value: 'FUNDRAISING_OPEN', label: 'Đang mở gây quỹ' },
+  { value: 'FUNDRAISING_OPEN', label: 'Đang mở' },
   { value: 'CLOSED', label: 'Đã kết thúc chiến dịch' },
 ]
 

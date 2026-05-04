@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { formatDateTime, formatRelative, initials } from '../../../../features/history/admin-users/utils/adminUsersUi'
+import AdminUsersListEmptyState from './AdminUsersListEmptyState'
 
 const columns = [
   { key: 'select', label: '' },
@@ -37,10 +38,14 @@ export default function AdminUsersTable({
   onVerify,
   onSuspendToggle,
   onDelete,
+  appliedSearchQuery = '',
+  onClearFilters,
 }) {
   const [openMenuId, setOpenMenuId] = useState('')
   const wrapperRef = useRef(null)
-  const allChecked = useMemo(() => rows.length > 0 && rows.every((row) => selectedIds.includes(row.id)), [rows, selectedIds])
+  const list = rows || []
+  const isEmpty = list.length === 0
+  const allChecked = useMemo(() => list.length > 0 && list.every((row) => selectedIds.includes(row.id)), [list, selectedIds])
 
   useEffect(() => {
     function handleOutside(event) {
@@ -50,21 +55,26 @@ export default function AdminUsersTable({
     return () => document.removeEventListener('click', handleOutside)
   }, [])
 
-  if (!rows.length) return <div className="aum-empty">Không tìm thấy tài khoản phù hợp.</div>
-
   return (
     <div className="aum-table-wrap" ref={wrapperRef}>
       <table className="aum-table">
         <thead>
           <tr>
-            <th><input type="checkbox" checked={allChecked} onChange={(event) => onTogglePageSelect(event.target.checked)} /></th>
+            <th><input type="checkbox" checked={allChecked} disabled={isEmpty} onChange={(event) => onTogglePageSelect(event.target.checked)} /></th>
             {columns.slice(1).map((column) => (
               <th key={column.key} className={column.className}>{column.label}</th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => {
+          {isEmpty ? (
+            <tr className="aum-table-empty-row" aria-live="polite">
+              <td colSpan={7} className="aum-table-empty-cell">
+                <AdminUsersListEmptyState appliedSearchQuery={appliedSearchQuery} onClearFilters={onClearFilters} />
+              </td>
+            </tr>
+          ) : null}
+          {!isEmpty ? list.map((row) => {
             const verifyValue = row.role === 'ADMIN' ? 'NONE' : row.verifiedStatus
             return (
             <tr key={row.id}>
@@ -101,7 +111,7 @@ export default function AdminUsersTable({
               </td>
             </tr>
             )
-          })}
+          }) : null}
         </tbody>
       </table>
     </div>

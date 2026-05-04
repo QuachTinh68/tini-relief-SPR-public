@@ -1,6 +1,7 @@
 package com.example.cuutro_backend.services.donggop;
 
 import java.time.OffsetDateTime;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -17,6 +18,8 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class DongGopAdminService {
+    private static final Set<String> PENDING_APPROVAL = Set.of("PLEDGED", "NEED_MORE_INFO", "PAID_PENDING_CONFIRM");
+
     private final JdbcTemplate jdbcTemplate;
     private final AdminDonationJdbcRepository adminDonationJdbcRepository;
 
@@ -78,11 +81,13 @@ public class DongGopAdminService {
 
     @Transactional
     public int confirmDonation(UUID donationId) {
+        adminDonationJdbcRepository.bulkConfirmOpenApprovedLines(donationId);
         return adminDonationJdbcRepository.updateDonationStatus(donationId, "CONFIRMED");
     }
 
     @Transactional
     public int confirmDonationForVolunteer(UUID userId, UUID donationId) {
+        adminDonationJdbcRepository.bulkConfirmOpenApprovedLines(donationId);
         int updated = adminDonationJdbcRepository.updateDonationStatusForVolunteer(userId, donationId, "CONFIRMED");
         if (updated == 0) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy phiếu trong phạm vi được giao");
@@ -107,7 +112,11 @@ public class DongGopAdminService {
 
     @Transactional
     public int updateDonationStatus(UUID donationId, String statusCode) {
-        return adminDonationJdbcRepository.updateDonationStatus(donationId, statusCode);
+        int updated = adminDonationJdbcRepository.updateDonationStatus(donationId, statusCode);
+        if (updated > 0 && "SCHEDULED".equalsIgnoreCase(statusCode)) {
+            adminDonationJdbcRepository.bulkApprovePendingItemLines(donationId);
+        }
+        return updated;
     }
 
     @Transactional
@@ -116,7 +125,91 @@ public class DongGopAdminService {
         if (updated == 0) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy phiếu trong phạm vi được giao");
         }
+        if ("SCHEDULED".equalsIgnoreCase(statusCode)) {
+            adminDonationJdbcRepository.bulkApprovePendingItemLines(donationId);
+        }
         return updated;
+    }
+
+    @Transactional
+    public int approveDonationItemLine(UUID donationId, UUID itemId) {
+        int updated = adminDonationJdbcRepository.advanceItemLineToApproved(donationId, itemId);
+        if (updated == 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Không duyệt được hạng mục (đã duyệt, đã từ chối hoặc không thuộc phiếu)."
+            );
+        }
+        maybeBumpDonationToScheduled(donationId, null);
+        return updated;
+    }
+
+    @Transactional
+    public int approveDonationItemLineForVolunteer(UUID userId, UUID donationId, UUID itemId) {
+        int updated = adminDonationJdbcRepository.advanceItemLineToApprovedForVolunteer(userId, donationId, itemId);
+        if (updated == 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Không duyệt được hạng mục trong phạm vi được giao."
+            );
+        }
+        maybeBumpDonationToScheduled(donationId, userId);
+        return updated;
+    }
+
+    @Transactional
+    public int confirmDonationItemLine(UUID donationId, UUID itemId) {
+        int updated = adminDonationJdbcRepository.advanceItemLineToConfirmed(donationId, itemId);
+        if (updated == 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Chưa thể xác nhận nhận (chỉ áp dụng sau khi hạng mục đã được duyệt)."
+            );
+        }
+        syncDonationAggregateStatusAfterLineChange(donationId, null);
+        return updated;
+    }
+
+    @Transactional
+    public int confirmDonationItemLineForVolunteer(UUID userId, UUID donationId, UUID itemId) {
+        int updated = adminDonationJdbcRepository.advanceItemLineToConfirmedForVolunteer(userId, donationId, itemId);
+        if (updated == 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Chưa thể xác nhận nhận trong phạm vi được giao."
+            );
+        }
+        syncDonationAggregateStatusAfterLineChange(donationId, userId);
+        return updated;
+    }
+
+    private void maybeBumpDonationToScheduled(UUID donationId, UUID volunteerUserIdOrNull) {
+        String st = adminDonationJdbcRepository.findDonationStatusCode(donationId);
+        String upper = st == null ? "" : st.trim().toUpperCase();
+        if (!PENDING_APPROVAL.contains(upper)) {
+            return;
+        }
+        if (volunteerUserIdOrNull != null) {
+            adminDonationJdbcRepository.updateDonationStatusForVolunteer(volunteerUserIdOrNull, donationId, "SCHEDULED");
+        } else {
+            adminDonationJdbcRepository.updateDonationStatus(donationId, "SCHEDULED");
+        }
+    }
+
+    private void syncDonationAggregateStatusAfterLineChange(UUID donationId, UUID volunteerUserIdOrNull) {
+        AdminDonationJdbcRepository.DonationItemLineRollup roll = adminDonationJdbcRepository.rollupDonationItemLines(donationId);
+        if (roll.openActiveLines() > 0) {
+            return;
+        }
+        String target = roll.confirmedLines() > 0 ? "CONFIRMED" : "REJECTED";
+        if (volunteerUserIdOrNull != null) {
+            int u = adminDonationJdbcRepository.updateDonationStatusForVolunteer(volunteerUserIdOrNull, donationId, target);
+            if (u == 0) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không đồng bộ được trạng thái phiếu.");
+            }
+        } else {
+            adminDonationJdbcRepository.updateDonationStatus(donationId, target);
+        }
     }
 
     @Transactional

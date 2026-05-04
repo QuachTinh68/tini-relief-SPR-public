@@ -41,14 +41,26 @@ export function buildStepperStage(statusKey) {
   return 0
 }
 
-function deriveItemStatus(donationStatus) {
-  const st = String(donationStatus || '').toUpperCase()
-  if (st === 'CONFIRMED' || st === 'COMPLETED') return 'delivered'
-  if (st === 'REJECTED' || st === 'CANCELLED') return 'cancelled'
-  if (st === 'APPROVED' || st === 'SCHEDULED') return 'approved'
-  if (st === 'RECEIVED_PENDING_CONFIRM') return 'shipping'
-  if (st === 'PLEDGED') return 'registered'
-  return 'shipping'
+/** Tiến độ hiển thị cho người ủng hộ — kết hợp trạng thái phiếu và admin_line_status / xác nhận gửi từng dòng */
+function deriveItemLineStatus(donationStatus, item) {
+  const dst = String(donationStatus || '').toUpperCase()
+  const admin = String(item?.adminLineStatus ?? item?.admin_line_status ?? 'PENDING').toUpperCase()
+  const donorConfirmed = Boolean(item?.donorShipConfirmedAt ?? item?.donor_ship_confirmed_at)
+
+  if (dst === 'REJECTED' || dst === 'CANCELLED') return 'cancelled'
+  if (admin === 'REJECTED') return 'cancelled'
+
+  if (admin === 'CONFIRMED') return 'delivered'
+
+  if (admin === 'APPROVED') {
+    if (donorConfirmed) return 'shipping'
+    if (dst === 'RECEIVED_PENDING_CONFIRM') return 'shipping'
+    return 'approved'
+  }
+
+  if (dst === 'CONFIRMED' || dst === 'COMPLETED') return 'delivered'
+
+  return 'registered'
 }
 
 function normalizeEntryFromDonation(donation) {
@@ -96,7 +108,7 @@ function normalizeEntryFromDonation(donation) {
       subtype: kind === 'ASSET' ? 'Phương tiện / tài sản' : 'Hiện vật',
       quantityText: qty > 0 ? `${qty} ${unit}`.trim() : (unit || '—'),
       amountValue: est,
-      status: deriveItemStatus(donation.status),
+      status: deriveItemLineStatus(donation.status, item),
       createdAt: donation.createdAt,
       donationStatus: donation.status,
       message: donation.message || '',

@@ -14,7 +14,6 @@ const CATEGORY_FILTERS = [
 const STATUS_FILTERS = [
   { value: 'all', label: 'Tất cả trạng thái' },
   { value: 'FUNDRAISING_OPEN', label: 'Đang gây quỹ' },
-  { value: 'OPERATING', label: 'Đang triển khai' },
   { value: 'CLOSED', label: 'Đã kết thúc' },
 ]
 

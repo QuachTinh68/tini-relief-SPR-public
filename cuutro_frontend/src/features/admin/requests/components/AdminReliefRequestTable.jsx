@@ -4,7 +4,44 @@ import { Link } from 'react-router-dom'
 import { getReliefRequestStatusMeta } from '../../../common/constants/reliefRequestStatus'
 import { formatDateTime, severityMeta } from '../utils/adminReliefRequestUtils'
 
-export default function AdminReliefRequestTable({ rows, onOpenDetail }) {
+function EmptyTableBody({ appliedSearchQuery, onClearFilters }) {
+  const q = String(appliedSearchQuery || '').trim()
+  return (
+    <tr className="arr-empty-row" aria-live="polite">
+      <td colSpan={7} className="arr-empty-cell">
+        <div className="arr-empty-inner">
+          <div className="arr-empty-icon-wrap" aria-hidden>
+            <i className="fa-solid fa-magnifying-glass arr-empty-icon-main" />
+            <i className="fa-solid fa-xmark arr-empty-icon-x" />
+          </div>
+          <p className="arr-empty-title">Không tìm thấy yêu cầu phù hợp</p>
+          <p className="arr-empty-desc">
+            {q ? (
+              <>
+                Không có kết quả nào khớp với từ khóa <strong className="arr-empty-keyword">&ldquo;{q}&rdquo;</strong>
+                {' '}hoặc bộ lọc bạn đang chọn.
+              </>
+            ) : (
+              <>Không có kết quả nào khớp với từ khóa hoặc bộ lọc bạn đang chọn.</>
+            )}
+          </p>
+          <button type="button" className="btn btn-primary arr-empty-cta" onClick={onClearFilters}>
+            Xóa bộ lọc & Tìm kiếm
+          </button>
+        </div>
+      </td>
+    </tr>
+  )
+}
+
+EmptyTableBody.propTypes = {
+  appliedSearchQuery: PropTypes.string,
+  onClearFilters: PropTypes.func.isRequired,
+}
+
+export default function AdminReliefRequestTable({ rows, onOpenDetail, appliedSearchQuery = '', onClearFilters }) {
+  const isEmpty = !rows || rows.length === 0
+
   return (
     <div className="arr-table-wrap">
       <table className="arr-table">
@@ -20,37 +57,41 @@ export default function AdminReliefRequestTable({ rows, onOpenDetail }) {
           </tr>
         </thead>
         <tbody>
-          {rows.map((item) => {
-            const urgency = severityMeta(item.severity)
-            const statusMeta = getReliefRequestStatusMeta(item.status)
-            return (
-              <tr key={item.id} onClick={() => onOpenDetail(item.id)}>
-                <td><span className="td-code">{item.code}</span></td>
-                <td>
-                  <span className="td-title">{item.title}</span>
-                  <span className="td-meta"><i className="fa-solid fa-location-dot" /> {item.addressText || '—'}</span>
-                </td>
-                <td>
-                  <span className="td-title">{item.requesterName}</span>
-                  <span className="td-meta">{item.contactPhone || '—'}</span>
-                </td>
-                <td><span className={`badge ${urgency.cls}`}>{urgency.label}</span></td>
-                <td><span className={`badge status-${statusMeta.badgeClass}`}>{statusMeta.label}</span></td>
-                <td className="td-meta">{formatDateTime(item.createdAt)}</td>
-                <td>
-                  <Link
-                    to={`/admin/requests/${item.id}`}
-                    className="btn-action"
-                    aria-label={`Xem chi tiết ${item.code || item.id}`}
-                    title="Xem chi tiết"
-                    onClick={(event) => event.stopPropagation()}
-                  >
-                    <i className="fa-solid fa-eye" aria-hidden />
-                  </Link>
-                </td>
-              </tr>
-            )
-          })}
+          {isEmpty ? (
+            <EmptyTableBody appliedSearchQuery={appliedSearchQuery} onClearFilters={onClearFilters} />
+          ) : (
+            rows.map((item) => {
+              const urgency = severityMeta(item.severity)
+              const statusMeta = getReliefRequestStatusMeta(item.status)
+              return (
+                <tr key={item.id} onClick={() => onOpenDetail(item.id)}>
+                  <td><span className="td-code">{item.code}</span></td>
+                  <td>
+                    <span className="td-title">{item.title}</span>
+                    <span className="td-meta"><i className="fa-solid fa-location-dot" /> {item.addressText || '—'}</span>
+                  </td>
+                  <td>
+                    <span className="td-title">{item.requesterName}</span>
+                    <span className="td-meta">{item.contactPhone || '—'}</span>
+                  </td>
+                  <td><span className={`badge ${urgency.cls}`}>{urgency.label}</span></td>
+                  <td><span className={`badge status-${statusMeta.badgeClass}`}>{statusMeta.label}</span></td>
+                  <td className="td-meta">{formatDateTime(item.createdAt)}</td>
+                  <td>
+                    <Link
+                      to={`/admin/requests/${item.id}`}
+                      className="btn-action"
+                      aria-label={`Xem chi tiết ${item.code || item.id}`}
+                      title="Xem chi tiết"
+                      onClick={(event) => event.stopPropagation()}
+                    >
+                      <i className="fa-solid fa-eye" aria-hidden />
+                    </Link>
+                  </td>
+                </tr>
+              )
+            })
+          )}
         </tbody>
       </table>
     </div>
@@ -70,5 +111,7 @@ AdminReliefRequestTable.propTypes = {
     createdAt: PropTypes.string,
   })).isRequired,
   onOpenDetail: PropTypes.func.isRequired,
+  appliedSearchQuery: PropTypes.string,
+  onClearFilters: PropTypes.func.isRequired,
 }
 

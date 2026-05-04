@@ -1,3 +1,4 @@
+import { useCallback } from 'react'
 import logo from '../assets/images/logos/logo.png'
 import Footer from '../components/landing/Footer'
 import FloatingNavbar from '../components/shared/FloatingNavbar'
@@ -25,7 +26,11 @@ export default function CampaignListPage() {
     totalElements,
     totalPages,
   } = useCampaignList()
-  
+
+  const showAllCampaigns = useCallback(() => {
+    fetchCampaigns({ status: 'all', category: 'all', search: '', page: 0 })
+  }, [fetchCampaigns])
+
     return (
     <div className="cl-page-shell">
         <FloatingNavbar brandLabel="TiNi Relief" brandLogoSrc={logo} />
@@ -49,6 +54,7 @@ export default function CampaignListPage() {
         totalPages={totalPages}
         totalElements={totalElements}
         pageSize={pageSize}
+        onShowAllCampaigns={showAllCampaigns}
         onPageChange={(page) => {
           setCurrentPage(page)
           fetchCampaigns({ page })

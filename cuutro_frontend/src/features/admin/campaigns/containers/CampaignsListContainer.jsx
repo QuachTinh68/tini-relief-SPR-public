@@ -20,7 +20,7 @@ const PAGE_SIZE_OPTIONS = [12, 16, 24, 50]
 const STATUS_OPTIONS = [
   { value: 'ALL', label: 'Tất cả trạng thái' },
   { value: 'READY', label: 'Chờ mở' },
-  { value: 'FUNDRAISING_OPEN', label: 'Đang gây quỹ' },
+  { value: 'FUNDRAISING_OPEN', label: 'Đang mở' },
   { value: 'CLOSED', label: 'Đã kết thúc' },
 ]
 
@@ -125,6 +125,12 @@ export default function CampaignsListContainer() {
     navigate(`/admin/campaigns/${id}`)
   }
 
+  const clearFiltersAndSearch = () => {
+    setSearch('')
+    setStatus('ALL')
+    setPage(0)
+  }
+
   const kpi = kpiQuery.data || {}
   const totalPages = Number(listQuery.data?.totalPages ?? 0)
   const totalElements = Number(listQuery.data?.totalElements ?? 0)
@@ -178,15 +184,21 @@ export default function CampaignsListContainer() {
         {listQuery.isPending ? <p className="acm-muted">Đang tải…</p> : null}
         {err ? <p className="acm-banner-error">{err}</p> : null}
 
-        {!listQuery.isPending && !err && rows.length === 0 ? (
-          <p className="acm-muted">Không có chiến dịch phù hợp bộ lọc.</p>
+        {!listQuery.isPending && !err && viewMode === 'list' ? (
+          <CampaignsManagerListTable
+            rows={rows}
+            onRowNavigate={goDetail}
+            appliedSearchQuery={search.trim()}
+            onClearFilters={clearFiltersAndSearch}
+          />
         ) : null}
-
-        {viewMode === 'list' && rows.length > 0 ? (
-          <CampaignsManagerListTable rows={rows} onRowNavigate={goDetail} />
-        ) : null}
-        {viewMode === 'grid' && rows.length > 0 ? (
-          <CampaignsManagerGrid rows={rows} onCardNavigate={goDetail} />
+        {!listQuery.isPending && !err && viewMode === 'grid' ? (
+          <CampaignsManagerGrid
+            rows={rows}
+            onCardNavigate={goDetail}
+            appliedSearchQuery={search.trim()}
+            onClearFilters={clearFiltersAndSearch}
+          />
         ) : null}
 
         {totalElements > 0 ? (

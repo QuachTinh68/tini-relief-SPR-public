@@ -41,13 +41,48 @@ function formatContributionValue(row) {
   return '—'
 }
 
+/** Khớp enum dong_gop.status từ backend */
+function formatDonationWorkflowStatus(code) {
+  const s = String(code || '').toUpperCase()
+  switch (s) {
+    case 'CONFIRMED':
+      return 'Đã nhận'
+    case 'RECEIVED_PENDING_CONFIRM':
+      return 'Đang gửi'
+    case 'SCHEDULED':
+      return 'Đang gửi'
+    case 'PLEDGED':
+      return 'Đăng ký'
+    case 'PAID_PENDING_CONFIRM':
+      return 'Chờ xác nhận thanh toán'
+    case 'NEED_MORE_INFO':
+      return 'Cần bổ sung thông tin'
+    case 'REJECTED':
+      return 'Đã từ chối'
+    case 'CANCELLED':
+      return 'Đã hủy'
+    default:
+      return ''
+  }
+}
+
 function formatStatus(row) {
   const kind = String(row?.kind || '').toUpperCase()
-  if (kind !== 'CASH') return 'Đã đăng ký'
-  const st = String(row?.cashPaymentStatus || '').toUpperCase()
-  if (st === 'VERIFIED') return 'Đã nhận tiền'
-  if (st === 'PENDING') return 'Chờ chuyển khoản'
-  return st || 'Đang xử lý'
+  const donationStatus = String(row?.donationStatus || '').toUpperCase()
+
+  if (donationStatus === 'REJECTED') return 'Đã từ chối'
+  if (donationStatus === 'CANCELLED') return 'Đã hủy'
+
+  if (kind === 'CASH') {
+    const pay = String(row?.cashPaymentStatus || '').toUpperCase()
+    if (pay === 'VERIFIED') return 'Đã nhận tiền'
+    if (pay === 'PENDING') return 'Chờ chuyển khoản'
+    const fallback = formatDonationWorkflowStatus(donationStatus)
+    return fallback || pay || 'Đang xử lý'
+  }
+
+  const label = formatDonationWorkflowStatus(donationStatus)
+  return label || 'Đang xử lý'
 }
 
 function CampaignActivityTabs({
@@ -239,20 +274,15 @@ function CampaignActivityTabs({
                   <div>Thời gian</div>
                 </div>
                 {pagedRows.map((r, idx) => {
-                  const isCash = r.kind === 'CASH'
-                  const pending = isCash && r.cashPaymentStatus === 'PENDING'
-                  const verified = isCash && r.cashPaymentStatus === 'VERIFIED'
-                  const donorSub = [pending ? 'Chờ chuyển khoản' : '', verified ? 'Đã nhận tiền' : '']
-                    .filter(Boolean)
-                    .join(' · ')
+                  const isCash = String(r.kind || '').toUpperCase() === 'CASH'
+                  const verified = isCash && String(r.cashPaymentStatus || '').toUpperCase() === 'VERIFIED'
                   const timeRaw = verified && r.cashPaidAt ? r.cashPaidAt : r.createdAt
+                  const rowKey = `${r.donationId ?? 'd'}:${r.needId ?? r.firstNeedId ?? idx}:${idx}`
                   return (
-                    <div className="cd-donor-row" key={r.donationId ?? `donor-${idx}`}>
+                    <div className="cd-donor-row" key={rowKey}>
                       <div className="cd-donor-name">
                         <div className="cd-donor-name__main">{r.donorName || 'Người ủng hộ'}</div>
-                        <div className="cd-donor-name__sub">
-                          {[formatKindLabel(r.kind), donorSub].filter(Boolean).join(' · ') || '—'}
-                        </div>
+                        <div className="cd-donor-name__sub">{formatKindLabel(r.kind) || '—'}</div>
                       </div>
                       <div>{r.needLabel || '—'}</div>
                       <div className="cd-donor-amount">

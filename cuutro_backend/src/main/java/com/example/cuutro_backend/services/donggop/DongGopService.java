@@ -97,13 +97,13 @@ public class DongGopService {
         return dongGopJdbcRepository.findMyDonationSummary(userId);
     }
 
-    public void confirmSentByUser(String authorizationHeader, UUID donationId) {
+    public void confirmItemSentByUser(String authorizationHeader, UUID donationId, UUID itemId) {
         UUID userId = requireUserId(authorizationHeader);
-        int updated = dongGopJdbcRepository.markDonationAsSentByUser(donationId, userId);
+        int updated = dongGopJdbcRepository.markDonationItemShippedByDonor(donationId, itemId, userId);
         if (updated > 0) return;
         throw new ResponseStatusException(
                 HttpStatus.BAD_REQUEST,
-                "Phiếu chưa ở trạng thái đã duyệt hoặc bạn không có quyền xác nhận gửi."
+                "Không thể xác nhận gửi cho hạng mục này. Chỉ hạng mục đã duyệt, có số lượng và phiếu đang chờ gửi mới được đánh dấu."
         );
     }
 

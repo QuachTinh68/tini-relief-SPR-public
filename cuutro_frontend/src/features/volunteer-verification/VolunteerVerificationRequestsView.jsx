@@ -14,6 +14,10 @@ export default function VolunteerVerificationRequestsView() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
+  const hasAnyAssigned = vm.rowsFromApiCount > 0
+  const hasActiveFilters = Boolean(vm.search?.trim()) || vm.statusFilter !== 'ALL'
+  const showEmpty = !vm.listQuery.isLoading && !vm.listQuery.isError && vm.rows.length === 0
+
   const openRequestDetail = useCallback(async (row) => {
     const id = row?.requestId
     if (!id) return
@@ -85,7 +89,38 @@ export default function VolunteerVerificationRequestsView() {
           ) : null}
 
           {!vm.listQuery.isLoading && !vm.listQuery.isError ? (
-            <VerificationRequestTable rows={vm.rows} onOpenDetail={openRequestDetail} />
+            showEmpty ? (
+              <div className="vvr-empty" role="status" aria-live="polite">
+                <div className="vvr-empty-illus" aria-hidden>
+                  <i className={hasAnyAssigned ? 'fa-solid fa-magnifying-glass' : 'fa-regular fa-face-smile'} />
+                </div>
+                <h4 className="vvr-empty-title">
+                  {hasAnyAssigned
+                    ? 'Không tìm thấy yêu cầu phù hợp.'
+                    : 'Tuyệt vời, bạn không có yêu cầu nào đang tồn đọng!'}
+                </h4>
+                <p className="vvr-empty-desc">
+                  {hasAnyAssigned
+                    ? 'Vui lòng thử lại với từ khóa khác hoặc thay đổi bộ lọc trạng thái.'
+                    : 'Khi có yêu cầu mới được Admin giao, danh sách sẽ tự cập nhật tại đây.'}
+                </p>
+                {hasAnyAssigned && hasActiveFilters ? (
+                  <button
+                    type="button"
+                    className="vvr-btn light"
+                    onClick={() => {
+                      vm.setSearch('')
+                      vm.setStatusFilter('ALL')
+                    }}
+                  >
+                    <i className="fa-solid fa-filter-circle-xmark" aria-hidden />
+                    Xóa bộ lọc
+                  </button>
+                ) : null}
+              </div>
+            ) : (
+              <VerificationRequestTable rows={vm.rows} onOpenDetail={openRequestDetail} />
+            )
           ) : null}
         </div>
       </div>

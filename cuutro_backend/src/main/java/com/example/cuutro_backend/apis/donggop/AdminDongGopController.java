@@ -3,6 +3,7 @@ package com.example.cuutro_backend.apis.donggop;
 import java.util.Map;
 import java.util.UUID;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.example.cuutro_backend.dtos.admin.donations.AdminDonationDtos;
 import com.example.cuutro_backend.services.donggop.DongGopAdminService;
@@ -76,7 +78,31 @@ public class AdminDongGopController {
             @PathVariable UUID itemId,
             @RequestBody AdminDonationDtos.UpdateItemQtyRequest request
     ) {
-        int updated = dongGopAdminService.updateItemPledgedQty(donationId, itemId, request.pledgedQty());
-        return Map.of("updated", updated);
+        int rowsUpdated = dongGopAdminService.updateItemPledgedQty(donationId, itemId, request.pledgedQty());
+        if (rowsUpdated == 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Không cập nhật được số lượng (hạng mục không tồn tại hoặc không thuộc phiếu)."
+            );
+        }
+        return Map.of("updated", rowsUpdated);
+    }
+
+    @PatchMapping("/{donationId}/items/{itemId}/line-status")
+    public Map<String, Object> updateItemLineStatus(
+            @PathVariable UUID donationId,
+            @PathVariable UUID itemId,
+            @RequestBody AdminDonationDtos.UpdateItemLineStatusRequest request
+    ) {
+        String code = request.statusCode() == null ? "" : request.statusCode().trim().toUpperCase();
+        int rowsUpdated = switch (code) {
+            case "APPROVED" -> dongGopAdminService.approveDonationItemLine(donationId, itemId);
+            case "CONFIRMED" -> dongGopAdminService.confirmDonationItemLine(donationId, itemId);
+            default -> throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "statusCode phải là APPROVED hoặc CONFIRMED."
+            );
+        };
+        return Map.of("updated", rowsUpdated);
     }
 }

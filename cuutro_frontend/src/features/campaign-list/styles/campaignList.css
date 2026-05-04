@@ -149,22 +149,60 @@
 
 .cl-empty-state {
   margin-top: 18px;
-  border: 1px dashed #d3e0db;
-  border-radius: 16px;
-  background: #f8fbf9;
-  padding: 18px;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+  background: #fff;
+  padding: 36px 24px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.cl-empty-state-icon-wrap {
+  width: 76px;
+  height: 76px;
+  border-radius: 999px;
+  background: rgba(32, 185, 112, 0.14);
   display: grid;
-  gap: 4px;
-  color: #33584b;
+  place-items: center;
+  margin-bottom: 16px;
+  flex-shrink: 0;
 }
 
-.cl-empty-state strong {
-  font-size: 1rem;
+.cl-empty-state-icon-wrap i {
+  font-size: 30px;
+  color: #15803d;
+  opacity: 0.92;
 }
 
-.cl-empty-state span {
-  font-size: 0.9rem;
-  color: #58776c;
+.cl-empty-state-title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #1f2937;
+  line-height: 1.35;
+}
+
+.cl-empty-state-desc {
+  margin: 10px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: #6b7280;
+  max-width: 34em;
+}
+
+.cl-empty-state .cl-empty-reset-btn {
+  margin-top: 20px;
+  min-height: unset;
+  padding: 12px 22px;
+  border-radius: 14px;
+  align-self: center;
 }
 
 .cl-pagination {

@@ -136,11 +136,16 @@ export default function StagingPointsManagerContainer() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [deleteDialog.open, deleteMutation.isPending])
 
+  const total = Number(listQuery.data?.total || 0)
   const totalPages = useMemo(() => {
-    const total = Number(listQuery.data?.total || 0)
     const size = Number(listQuery.data?.size || PAGE_SIZE)
     return Math.max(1, Math.ceil(total / size))
-  }, [listQuery.data?.total, listQuery.data?.size])
+  }, [listQuery.data?.size, total])
+
+  const clearSearchAndFilters = () => {
+    setQ('')
+    setPage(0)
+  }
   const campaignOptions = useMemo(() => campaignOptionsQuery.data || [], [campaignOptionsQuery.data])
   const contactOptions = useMemo(() => {
     const rows = Array.isArray(volunteersQuery.data) ? volunteersQuery.data : []
@@ -323,8 +328,14 @@ export default function StagingPointsManagerContainer() {
           onEdit={(id) => openEditModal(id)}
           onDelete={openDeleteDialog}
           deleteBusy={deleteMutation.isPending}
+          appliedSearchQuery={q.trim()}
+          onClearFilters={clearSearchAndFilters}
         />
-        <Pagination page={page} totalPages={totalPages} onPrev={() => setPage((p) => Math.max(0, p - 1))} onNext={() => setPage((p) => p + 1)} />
+        {total > 0 ? (
+          <div className="sp-pagination">
+            <Pagination page={page} totalPages={totalPages} onPrev={() => setPage((p) => Math.max(0, p - 1))} onNext={() => setPage((p) => p + 1)} />
+          </div>
+        ) : null}
       </section>
 
       {deleteDialog.open ? (

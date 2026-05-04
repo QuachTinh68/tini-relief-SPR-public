@@ -22,11 +22,6 @@ export default function AssignedCampaignOverview({ campaignDetail, selectedAll, 
   const endedByDate = endDate && !Number.isNaN(endDate.getTime()) ? endDate.getTime() < Date.now() : false
   const endedByStatus = ENDED_STATUSES.has(String(campaignDetail?.status || '').toUpperCase())
   const canShowCloseoutReport = endedByDate || endedByStatus
-  const handleCloseCampaign = () => {
-    const confirmed = window.confirm('Bạn có chắc chắn muốn kết thúc chiến dịch này không?')
-    if (!confirmed) return
-    onCloseCampaign()
-  }
 
   return (
     <section className="campaign-overview" style={selectedAll ? { gridTemplateColumns: '1fr' } : undefined}>
@@ -41,7 +36,7 @@ export default function AssignedCampaignOverview({ campaignDetail, selectedAll, 
             {canShowCloseoutReport ? (
               <button type="button" className="btn btn-primary" onClick={onOpenReport}>Báo cáo tổng kết</button>
             ) : null}
-            <button type="button" className="btn btn-danger" onClick={handleCloseCampaign}>Kết thúc chiến dịch</button>
+            <button type="button" className="btn btn-danger" onClick={onCloseCampaign}>Kết thúc chiến dịch</button>
           </div>
         ) : null}
       </article>

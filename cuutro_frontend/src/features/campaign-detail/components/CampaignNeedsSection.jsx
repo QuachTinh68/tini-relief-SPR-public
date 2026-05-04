@@ -10,7 +10,7 @@ function CampaignNeedsSection({ needs = [], onNeedDonate }) {
           <p className="cd-list-empty">Chưa có hạng mục đóng góp từ dữ liệu hệ thống.</p>
         ) : null}
         {needs.map((need) => (
-          <article className="cd-need-row" key={need.title}>
+          <article className="cd-need-row" key={need.id || need.title}>
             <div className="cd-need-head">
               <div>
                 <div className="cd-need-title">{need.title}</div>
@@ -32,7 +32,7 @@ function CampaignNeedsSection({ needs = [], onNeedDonate }) {
             <div className="cd-need-actions">
               {need.actions.map((action) => (
                 <button
-                  key={`${need.title}-${action.label}`}
+                  key={`${need.id || need.title}-${action.label}`}
                   type="button"
                   className={`cd-btn ${action.tone === 'soft' ? 'cd-btn--soft' : 'cd-btn--secondary'}`}
                   onClick={() => onNeedDonate(action.mode, action.preset)}

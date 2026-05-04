@@ -16,6 +16,7 @@ public record CampaignDonorLedgerRowResponse(
         BigDecimal pledgedQty,
         String pledgedUnit,
         BigDecimal pledgedAmount,
+        String donationStatus,
         Instant createdAt
 ) {
 }

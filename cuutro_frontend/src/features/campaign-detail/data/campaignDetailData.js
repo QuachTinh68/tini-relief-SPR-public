@@ -5,6 +5,15 @@ export const CONFIG = {
   template: 'compact2',
 }
 
+/**
+ * Giới hạn tệp đính kèm đăng ký phương tiện (phía trình duyệt).
+ * Backend hiện chỉ nhận JSON và ghi tên tệp vào trường message — không upload binary.
+ */
+export const VEHICLE_ATTACHMENT_LIMITS = {
+  maxFiles: 10,
+  maxBytesPerFile: 5 * 1024 * 1024,
+}
+
 export const CAMPAIGN = {
   title:
     'Chiến dịch cứu trợ lũ khẩn cấp cho vùng cô lập: tiền mặt, gạo và thuyền máy',

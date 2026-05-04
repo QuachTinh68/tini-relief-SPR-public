@@ -10,6 +10,7 @@ import {
 import Pagination from '../../../features/admin/common/components/Pagination'
 import PanelHeader from '../../../features/admin/common/components/PanelHeader'
 import StatCard from '../../../features/admin/common/components/StatCard'
+import AdminDonationsListEmptyState from '../../../features/admin/donations/components/AdminDonationsListEmptyState'
 import { queryKeys } from '../../../features/common/queryKeys'
 
 import '../../../features/admin/donations/styles/adminDonations.css'
@@ -158,12 +159,38 @@ export default function DonationsListPage() {
   const processRows = processData?.items || []
   const cashStats = cashData?.stats || {}
   const cashRows = cashData?.items || []
-  const processTotalPages = Math.max(1, Math.ceil((processData?.total || 0) / (processData?.size || PROCESS_PAGE_SIZE)))
-  const cashTotalPages = Math.max(1, Math.ceil((cashData?.total || 0) / (cashData?.size || 8)))
+  const processTotal = Number(processData?.total || 0)
+  const cashTotal = Number(cashData?.total || 0)
+  const processTotalPages = Math.max(1, Math.ceil(processTotal / (processData?.size || PROCESS_PAGE_SIZE)))
+  const cashTotalPages = Math.max(1, Math.ceil(cashTotal / (cashData?.size || 8)))
+  const showProcessPagination = processTotal > 0
+  const showCashPagination = cashTotal > 0
+
+  function clearProcessListFilters() {
+    setQProcess('')
+    setKind('ALL')
+    setTab('all')
+    setProcessPage(0)
+  }
+
+  function clearCashListFilters() {
+    setQCash('')
+    applyCashRange('today')
+    setCashPage(0)
+  }
+
+  const processListNarrowed = Boolean(debouncedQProcess.trim()) || kind !== 'ALL'
+  const cashListNarrowed = Boolean(debouncedQCash.trim()) || cashRange !== 'today'
+
+  function refreshDonationsData() {
+    void queryClient.invalidateQueries({ queryKey: ['admin', 'donations'] })
+  }
+
   const pendingCount = Number(stats.pendingCount || 0)
   const shippingCount = Number(stats.shippingCount || 0)
   const doneCount = Number(stats.completedCount || 0)
   const rejectedCount = Number(stats.rejectedCount || 0)
+  const allProcessCount = pendingCount + shippingCount + doneCount + rejectedCount
 
   return (
     <div className="app-shell">
@@ -191,6 +218,7 @@ export default function DonationsListPage() {
             <article className="panel">
               <div className="process-toolbar">
                 <div className="tabs">
+                  <button type="button" className={`tab ${tab === 'all' ? 'active' : ''}`} onClick={() => { setTab('all'); setProcessPage(0) }}>Tất cả ({allProcessCount})</button>
                   <button type="button" className={`tab ${tab === 'pending' ? 'active' : ''}`} onClick={() => { setTab('pending'); setProcessPage(0) }}>Chờ xác nhận ({pendingCount})</button>
                   <button type="button" className={`tab ${tab === 'shipping' ? 'active' : ''}`} onClick={() => { setTab('shipping'); setProcessPage(0) }}>Đang vận chuyển ({shippingCount})</button>
                   <button type="button" className={`tab ${tab === 'done' ? 'active' : ''}`} onClick={() => { setTab('done'); setProcessPage(0) }}>Đã nhận / Hoàn thành ({doneCount})</button>
@@ -216,7 +244,7 @@ export default function DonationsListPage() {
                 </div>
               </div>
 
-              <PanelHeader title="Danh sách xử lý" badgeText={`${processData?.total || 0} phiếu cần xử lý`} />
+              <PanelHeader title="Danh sách xử lý" badgeText={`${processTotal} phiếu cần xử lý`} />
 
               <div className="process-table">
                 <div className="process-head">
@@ -228,42 +256,57 @@ export default function DonationsListPage() {
                   <div style={{ textAlign: 'right' }}>Thao tác</div>
                 </div>
 
-                {processRows.map((row) => (
-                  <div className="process-row" key={row.donationId}>
-                    <div className="cell-main">
-                      <strong>{row.donorName} · {row.donationCode}</strong>
-                      <div className="cell-sub">{row.campaignName}</div>
-                    </div>
-                    <div className="cell-list">
-                      {row.items?.slice(0, 3)?.map((it) => (
-                        <div key={it.itemId}>{it.itemName} <span>{Math.round(Number(it.pledgedQty || 0))} {it.unit || ''}</span></div>
-                      ))}
-                    </div>
-                    <div className="cell-center">{row.itemCount}</div>
-                    <div><span className={statusClass(row.statusCode)}>{statusLabel(row.statusCode)}</span></div>
-                    <div className="cell-time">
-                      ĐK: {row.createdAt}<br />Loại: {row.supportKinds || '-'}<br />{row.note || 'Theo dõi điều phối'}
-                    </div>
-                    <div className="cell-actions">
-                      <Link className="mini-btn" to={`/admin/donations/${row.donationId}`}>Xem</Link>
-                      <button
-                        className="mini-btn solid"
-                        type="button"
-                        onClick={() => approveDonationQuick(row.donationId)}
-                        disabled={approveDonationMutation.isPending || !canQuickApprove(row.statusCode)}
-                      >
-                        Duyệt
-                      </button>
-                    </div>
+                {processRows.length === 0 ? (
+                  <div className="adn-list-empty-host" role="status" aria-live="polite">
+                    <AdminDonationsListEmptyState
+                      variant={processListNarrowed ? 'filtered' : 'natural'}
+                      title={processListNarrowed ? 'Không tìm thấy phiếu đóng góp phù hợp' : 'Chưa có đóng góp nào'}
+                      description="Hiện tại không có đóng góp nào trong mục này."
+                      appliedSearchQuery={debouncedQProcess}
+                      onClearFilters={clearProcessListFilters}
+                      onRefresh={refreshDonationsData}
+                    />
                   </div>
-                ))}
+                ) : (
+                  processRows.map((row) => (
+                    <div className="process-row" key={row.donationId}>
+                      <div className="cell-main">
+                        <strong>{row.donorName} · {row.donationCode}</strong>
+                        <div className="cell-sub">{row.campaignName}</div>
+                      </div>
+                      <div className="cell-list">
+                        {row.items?.slice(0, 3)?.map((it) => (
+                          <div key={it.itemId}>{it.itemName} <span>{Math.round(Number(it.pledgedQty || 0))} {it.unit || ''}</span></div>
+                        ))}
+                      </div>
+                      <div className="cell-center">{row.itemCount}</div>
+                      <div><span className={statusClass(row.statusCode)}>{statusLabel(row.statusCode)}</span></div>
+                      <div className="cell-time">
+                        ĐK: {row.createdAt}<br />Loại: {row.supportKinds || '-'}<br />{row.note || 'Theo dõi điều phối'}
+                      </div>
+                      <div className="cell-actions">
+                        <Link className="mini-btn" to={`/admin/donations/${row.donationId}`}>Xem</Link>
+                        <button
+                          className="mini-btn solid"
+                          type="button"
+                          onClick={() => approveDonationQuick(row.donationId)}
+                          disabled={approveDonationMutation.isPending || !canQuickApprove(row.statusCode)}
+                        >
+                          Duyệt
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
-              <Pagination
-                page={processPage}
-                totalPages={processTotalPages}
-                onPrev={() => setProcessPage((p) => Math.max(0, p - 1))}
-                onNext={() => setProcessPage((p) => p + 1)}
-              />
+              {showProcessPagination ? (
+                <Pagination
+                  page={processPage}
+                  totalPages={processTotalPages}
+                  onPrev={() => setProcessPage((p) => Math.max(0, p - 1))}
+                  onNext={() => setProcessPage((p) => p + 1)}
+                />
+              ) : null}
             </article>
 
             <article className="panel">
@@ -327,27 +370,42 @@ export default function DonationsListPage() {
                   <div>Thời gian</div>
                 </div>
 
-                {cashRows.map((row) => (
-                  <div className="cash-row" key={`${row.donationId}-${row.paidAt}`}>
-                    <div className="cash-main">
-                      <strong>{row.donorName} · {row.donationCode}</strong>
-                      <div className="muted">Trạng thái: {statusLabel(row.paymentStatusCode)}</div>
-                    </div>
-                    <div className="cash-main">
-                      <strong>{row.campaignName}</strong>
-                      <div className="muted">{row.donationCode}</div>
-                    </div>
-                    <div className="cash-amount">{formatMoney(row.amount)}</div>
-                    <div className="cash-time">{row.paidAt}</div>
+                {cashRows.length === 0 ? (
+                  <div className="adn-list-empty-host" role="status" aria-live="polite">
+                    <AdminDonationsListEmptyState
+                      variant={cashListNarrowed ? 'filtered' : 'natural'}
+                      title={cashListNarrowed ? 'Không tìm thấy giao dịch tiền mặt phù hợp' : 'Chưa có giao dịch tiền mặt'}
+                      description="Hiện tại không có giao dịch nào trong mục này."
+                      appliedSearchQuery={debouncedQCash}
+                      onClearFilters={clearCashListFilters}
+                      onRefresh={refreshDonationsData}
+                    />
                   </div>
-                ))}
+                ) : (
+                  cashRows.map((row) => (
+                    <div className="cash-row" key={`${row.donationId}-${row.paidAt}`}>
+                      <div className="cash-main">
+                        <strong>{row.donorName} · {row.donationCode}</strong>
+                        <div className="muted">Trạng thái: {statusLabel(row.paymentStatusCode)}</div>
+                      </div>
+                      <div className="cash-main">
+                        <strong>{row.campaignName}</strong>
+                        <div className="muted">{row.donationCode}</div>
+                      </div>
+                      <div className="cash-amount">{formatMoney(row.amount)}</div>
+                      <div className="cash-time">{row.paidAt}</div>
+                    </div>
+                  ))
+                )}
               </div>
-              <Pagination
-                page={cashPage}
-                totalPages={cashTotalPages}
-                onPrev={() => setCashPage((p) => Math.max(0, p - 1))}
-                onNext={() => setCashPage((p) => p + 1)}
-              />
+              {showCashPagination ? (
+                <Pagination
+                  page={cashPage}
+                  totalPages={cashTotalPages}
+                  onPrev={() => setCashPage((p) => Math.max(0, p - 1))}
+                  onNext={() => setCashPage((p) => p + 1)}
+                />
+              ) : null}
             </article>
           </div>
         </section>

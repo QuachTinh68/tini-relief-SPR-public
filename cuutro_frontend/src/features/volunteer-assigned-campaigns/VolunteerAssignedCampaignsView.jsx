@@ -5,9 +5,13 @@ import AssignedDetailPanel from '../../components/history/ui/volunteer-assigned-
 import AssignedDonationPanel from '../../components/history/ui/volunteer-assigned-campaigns/AssignedDonationPanel'
 import { useVolunteerAssignedCampaignsPage } from './hooks/useVolunteerAssignedCampaignsPage'
 import './styles/volunteerAssignedCampaigns.css'
+import VolunteerCreateReceiptView from '../history/volunteer-receipts/VolunteerCreateReceiptView'
+import ConfirmModal from '../../components/common/overlays/ConfirmModal'
+import { useState } from 'react'
 
 export default function VolunteerAssignedCampaignsView() {
   const vm = useVolunteerAssignedCampaignsPage()
+  const [closeModalOpen, setCloseModalOpen] = useState(false)
   const selectedAll = vm.campaignId === 'ALL'
   const assignedPoints = Array.from(
     new Set(
@@ -49,11 +53,8 @@ export default function VolunteerAssignedCampaignsView() {
       <header className="topbar">
         <div>
           <h1>Chiến dịch được giao</h1>
-          <span className="scope-badge">Phạm vi: {scopeLabel}</span>
         </div>
         <div className="topbar-actions">
-          <button className="btn btn-light" type="button">Xuất dữ liệu</button>
-          <button className="btn btn-light" type="button">In trang</button>
           <button className="btn btn-primary" type="button" onClick={() => vm.setCreateMode(true)}>Tạo phiếu tiếp nhận</button>
         </div>
       </header>
@@ -69,9 +70,22 @@ export default function VolunteerAssignedCampaignsView() {
         campaignDetail={vm.campaignDetail}
         selectedAll={selectedAll}
         factRows={{ campaigns: vm.campaignOptions.filter((item) => item.id !== 'ALL').length, facts }}
-        onOpenReport={() => window.alert(`Demo: mở báo cáo cho ${vm.campaignDetail.code || 'ALL'}`)}
-        onCloseCampaign={() => window.alert(`Demo: kết thúc chiến dịch ${vm.campaignDetail.code || ''}`)}
+        onOpenReport={() => {}}
+        onCloseCampaign={() => setCloseModalOpen(true)}
       />}
+      <ConfirmModal
+        open={closeModalOpen}
+        tone="danger"
+        title="Xác nhận kết thúc chiến dịch"
+        description="Chiến dịch sẽ chuyển sang trạng thái Đã kết thúc và không còn hiển thị ở “Chiến dịch được giao”."
+        confirmText="Kết thúc chiến dịch"
+        cancelText="Hủy"
+        onCancel={() => setCloseModalOpen(false)}
+        onConfirm={() => {
+          setCloseModalOpen(false)
+          vm.closeCampaign()
+        }}
+      />
       {vm.detail || vm.createMode ? null : (
         <section className="stats-grid">
           {stats.map((card) => (
@@ -84,13 +98,10 @@ export default function VolunteerAssignedCampaignsView() {
       )}
 
       {vm.createMode ? (
-        <section className="panel">
-          <div className="section-head">
-            <div><h2>Tạo phiếu tiếp nhận tại điểm tập kết</h2><p>Dùng khi donor giao hàng trực tiếp tại điểm tập kết hoặc Volunteer cần ghi nhanh một phiếu thực nhận mới.</p></div>
-            <button className="btn btn-light" type="button" onClick={() => vm.setCreateMode(false)}>Quay lại danh sách</button>
-          </div>
-          <div className="empty">Bản React đã dựng giao diện; form tạo phiếu chi tiết sẽ được nối API ở bước kế tiếp.</div>
-        </section>
+        <VolunteerCreateReceiptView
+          onBack={() => vm.setCreateMode(false)}
+          defaultCampaignId={vm.campaignId && vm.campaignId !== 'ALL' ? vm.campaignId : ''}
+        />
       ) : null}
       {vm.detail ? (
         <AssignedDetailPanel
@@ -101,6 +112,7 @@ export default function VolunteerAssignedCampaignsView() {
           onUpdateAccepted={vm.updateAccepted}
           onSaveApproved={vm.saveApproved}
           onApproveItem={vm.approveItem}
+          onConfirmItem={vm.confirmItem}
           onRejectItem={vm.rejectItem}
         />
       ) : !vm.createMode ? (

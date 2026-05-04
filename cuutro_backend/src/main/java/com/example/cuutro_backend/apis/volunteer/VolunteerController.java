@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.example.cuutro_backend.dtos.admin.campaigns.AdminCampaignCloseoutDtos;
@@ -168,6 +170,12 @@ public class VolunteerController {
     public List<VolunteerAssignedCampaignDtos.CampaignOption> assignedCampaigns() {
         currentUserProvider.requireVolunteerOrAdmin();
         return volunteerAssignedCampaignService.getAssignedCampaigns();
+    }
+
+    @PatchMapping("/campaigns/{campaignId}/close")
+    public Map<String, Boolean> closeCampaign(@PathVariable UUID campaignId) {
+        volunteerAssignedCampaignService.closeCampaign(campaignId);
+        return Map.of("ok", true);
     }
 
     /** Closed/archived campaigns where this volunteer was assigned closeout reporting rights by admin. */
@@ -379,6 +387,26 @@ public class VolunteerController {
                 itemId,
                 request.pledgedQty()
         );
+        return Map.of("updated", updated);
+    }
+
+    @PatchMapping("/donations/{donationId}/items/{itemId}/line-status")
+    public Map<String, Object> updateDonationItemLineStatus(
+            @org.springframework.web.bind.annotation.PathVariable UUID donationId,
+            @org.springframework.web.bind.annotation.PathVariable UUID itemId,
+            @RequestBody AdminDonationDtos.UpdateItemLineStatusRequest request
+    ) {
+        currentUserProvider.requireVolunteerOrAdmin();
+        UUID userId = currentUserProvider.requireUserId();
+        String code = request.statusCode() == null ? "" : request.statusCode().trim().toUpperCase();
+        int updated = switch (code) {
+            case "APPROVED" -> dongGopAdminService.approveDonationItemLineForVolunteer(userId, donationId, itemId);
+            case "CONFIRMED" -> dongGopAdminService.confirmDonationItemLineForVolunteer(userId, donationId, itemId);
+            default -> throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "statusCode phải là APPROVED hoặc CONFIRMED."
+            );
+        };
         return Map.of("updated", updated);
     }
 }

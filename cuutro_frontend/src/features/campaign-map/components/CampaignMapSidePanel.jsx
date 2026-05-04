@@ -62,10 +62,6 @@ export default function CampaignMapSidePanel({
                 <span>Đang thực hiện</span>
               </div>
               <div>
-                <strong>{summary.targetReached}</strong>
-                <span>Đạt mục tiêu</span>
-              </div>
-              <div>
                 <strong>{summary.closed}</strong>
                 <span>Đã kết thúc</span>
               </div>

@@ -1,5 +1,6 @@
 package com.example.cuutro_backend.dtos.admin.donations;
 
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -90,10 +91,14 @@ public class AdminDonationDtos {
             double registeredQty,
             long receivedQty,
             long missingQty,
-            int progressPercent
+            int progressPercent,
+            String adminLineStatus,
+            OffsetDateTime donorShipConfirmedAt
     ) {}
 
     public record UpdateDonationStatusRequest(String statusCode) {}
 
     public record UpdateItemQtyRequest(Double pledgedQty) {}
+
+    public record UpdateItemLineStatusRequest(String statusCode) {}
 }

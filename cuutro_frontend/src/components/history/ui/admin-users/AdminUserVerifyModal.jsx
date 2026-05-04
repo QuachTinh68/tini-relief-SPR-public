@@ -1,5 +1,5 @@
 import AdminModalFrame from '../../../common/AdminModalFrame'
-import { AVAILABLE_OPTIONS, VERIFY_EDIT_OPTIONS } from '../../../../features/history/admin-users/utils/adminUsersUi'
+import { AVAILABLE_OPTIONS, VERIFY_EDIT_OPTIONS, skillCodeText } from '../../../../features/history/admin-users/utils/adminUsersUi'
 
 function text(value, fallback = 'Chưa cập nhật') {
   const v = String(value || '').trim()
@@ -40,7 +40,10 @@ export default function AdminUserVerifyModal({ open, state, detail, loading, iss
           <div className="aum-sub" style={{ marginBottom: 10 }}>
             CCCD: {maskMiddle(profile?.cccdNumber)} · GPLX: {maskMiddle(profile?.driverLicenseNo)}
           </div>
-          <div className="aum-summary-line"><span>Kỹ năng</span><strong>{text((profile?.skillsCodes || []).join(', '))}</strong></div>
+          <div className="aum-summary-line">
+            <span>Kỹ năng</span>
+            <strong>{text((profile?.skillsCodes || []).map((code) => skillCodeText(code)).join(', '))}</strong>
+          </div>
           <div className="aum-summary-line"><span>Khu vực hoạt động</span><strong>{text((profile?.areaCodes || []).join(', '))}</strong></div>
           <div className="aum-summary-line"><span>Tệp minh chứng</span><strong>{Array.isArray(detail?.files) ? `${detail.files.length} tệp` : '0 tệp'}</strong></div>
         </div>

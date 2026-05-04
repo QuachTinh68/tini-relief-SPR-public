@@ -28,7 +28,9 @@ public record DonationResponse(
             String unit,
             BigDecimal estimatedUnitValue,
             BigDecimal estimatedValue,
-            String note
+            String note,
+            String adminLineStatus,
+            OffsetDateTime donorShipConfirmedAt
     ) {
     }
 }

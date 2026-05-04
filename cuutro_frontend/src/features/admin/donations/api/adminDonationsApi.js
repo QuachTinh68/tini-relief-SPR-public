@@ -38,3 +38,11 @@ export async function updateAdminDonationItemQty(donationId, itemId, pledgedQty)
     body: JSON.stringify({ pledgedQty }),
   })
 }
+
+export async function patchAdminDonationItemLineStatus(donationId, itemId, statusCode) {
+  return authFetchJson(`/api/admin/donations/${donationId}/items/${itemId}/line-status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ statusCode }),
+  })
+}

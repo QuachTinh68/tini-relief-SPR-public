@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types'
 
+import CampaignsListEmptyState from './CampaignsListEmptyState'
 import CampaignPctDonut from './CampaignPctDonut'
 import { campaignStatusBadgeClass, campaignStatusLabelVi } from '../utils/campaignAdminLabels'
 import { formatVnd, progressPct } from '../utils/campaignMoney'
@@ -13,7 +14,15 @@ function shortId(uuid) {
   return s.length > 8 ? s.slice(0, 8) : s
 }
 
-export default function CampaignsManagerGrid({ rows, onCardNavigate }) {
+export default function CampaignsManagerGrid({ rows, onCardNavigate, appliedSearchQuery = '', onClearFilters }) {
+  if (!rows || rows.length === 0) {
+    return (
+      <div className="acm-grid-empty-host" role="status" aria-live="polite">
+        <CampaignsListEmptyState appliedSearchQuery={appliedSearchQuery} onClearFilters={onClearFilters} />
+      </div>
+    )
+  }
+
   return (
     <div className="acm-grid">
       {rows.map((c) => {
@@ -82,4 +91,6 @@ export default function CampaignsManagerGrid({ rows, onCardNavigate }) {
 CampaignsManagerGrid.propTypes = {
   rows: PropTypes.arrayOf(PropTypes.object).isRequired,
   onCardNavigate: PropTypes.func.isRequired,
+  appliedSearchQuery: PropTypes.string,
+  onClearFilters: PropTypes.func,
 }

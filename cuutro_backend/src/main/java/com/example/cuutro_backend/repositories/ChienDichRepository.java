@@ -107,11 +107,27 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
                   and di.pledged_qty is not null
               ), 0) as registeredQty,
               coalesce((
-                select sum(ti.received_qty)
-                from tiep_nhan_item ti
-                join dong_gop_item di on di.id = ti.dong_gop_item_id
-                where di.nhu_cau_id = n.id
-                  and ti.received_qty is not null
+                select sum(sub.line_qty)
+                from (
+                  select
+                    case
+                      when coalesce((
+                        select sum(coalesce(ti.received_qty, 0))
+                        from tiep_nhan_item ti
+                        where ti.dong_gop_item_id = di_line.id
+                      ), 0) > 0 then coalesce((
+                        select sum(coalesce(ti.received_qty, 0))
+                        from tiep_nhan_item ti
+                        where ti.dong_gop_item_id = di_line.id
+                      ), 0)
+                      when cast(d_line.status as text) in ('CONFIRMED', 'COMPLETED') then coalesce(di_line.pledged_qty, 0)
+                      else 0
+                    end as line_qty
+                  from dong_gop_item di_line
+                  join dong_gop d_line on d_line.id = di_line.dong_gop_id
+                  where di_line.nhu_cau_id = n.id
+                    and cast(d_line.status as text) not in ('REJECTED', 'CANCELLED')
+                ) sub
               ), 0) as receivedQty,
               coalesce((
                 select sum(t.amount)
@@ -229,6 +245,7 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
             select
               d.id as donation_id,
               d.created_at as created_at,
+              coalesce(cast(d.status as text), 'PLEDGED') as donation_status,
               case
                 when d.is_anonymous then 'Người ủng hộ ẩn danh'
                 else coalesce(

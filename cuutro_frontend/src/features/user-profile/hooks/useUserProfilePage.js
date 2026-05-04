@@ -116,17 +116,24 @@ export function useUserProfilePage() {
       e.preventDefault()
       setPasswordError('')
       setPasswordSuccess('')
-      if (passwordForm.newPassword.length < 8) {
+      const cur = passwordForm.currentPassword.trim()
+      const next = passwordForm.newPassword.trim()
+      const confirm = passwordForm.confirmPassword.trim()
+      if (!cur) {
+        setPasswordError('Vui lòng nhập mật khẩu hiện tại.')
+        return
+      }
+      if (next.length < 8) {
         setPasswordError('Mật khẩu mới cần tối thiểu 8 ký tự.')
         return
       }
-      if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      if (next !== confirm) {
         setPasswordError('Mật khẩu mới và xác nhận không khớp.')
         return
       }
       passwordMutation.mutate({
-        currentPassword: passwordForm.currentPassword,
-        newPassword: passwordForm.newPassword,
+        currentPassword: cur,
+        newPassword: next,
       })
     },
   }

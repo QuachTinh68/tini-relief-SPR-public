@@ -9,6 +9,8 @@ public interface CampaignDonorLedgerProjection {
 
     Instant getCreatedAt();
 
+    String getDonationStatus();
+
     String getDonorName();
 
     BigDecimal getDisplayCash();

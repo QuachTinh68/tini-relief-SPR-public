@@ -3,6 +3,7 @@ import '../../components/history/ui/campaign-closed/report.css'
 
 import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { useNavigate } from 'react-router-dom'
 
 import CampaignsManagerGrid from '../admin/campaigns/components/CampaignsManagerGrid'
 import CampaignsManagerListTable from '../admin/campaigns/components/CampaignsManagerListTable'
@@ -66,6 +67,7 @@ function buildPageItems(page, totalPages) {
 }
 
 export default function VolunteerCampaignCloseoutReportsView({ selectedCampaignId, onSelectCampaign, onBack }) {
+  const navigate = useNavigate()
   const q = useQuery({
     queryKey: queryKeys.volunteer.closeoutAssignedCampaigns(),
     queryFn: fetchVolunteerCloseoutAssignedCampaigns,
@@ -196,13 +198,36 @@ export default function VolunteerCampaignCloseoutReportsView({ selectedCampaignI
         {err ? <p className="acm-banner-error">{err}</p> : null}
 
         {!q.isPending && !err && campaigns.length === 0 ? (
-          <p className="acm-muted">
-            Không có chiến dịch đã kết thúc nào khớp điểm tập kết của bạn. Kiểm tra số điện thoại tài khoản trùng «Người liên hệ» của điểm tập kết đã gắn chiến dịch khi còn mở gây quỹ.
-          </p>
+          <div className="acm-empty" role="status" aria-live="polite">
+            <div className="acm-empty-illus" aria-hidden>
+              <i className="fa-regular fa-file-lines" />
+            </div>
+            <h3 className="acm-empty-title">Chưa có báo cáo chiến dịch nào</h3>
+            <p className="acm-empty-desc">
+              Hiện tại không có chiến dịch đã kết thúc nào khớp với điểm tập kết của bạn.
+            </p>
+          </div>
         ) : null}
 
         {!q.isPending && !err && campaigns.length > 0 && totalFiltered === 0 ? (
-          <p className="acm-muted">Không có chiến dịch phù hợp bộ lọc.</p>
+          <div className="acm-empty acm-empty--compact" role="status" aria-live="polite">
+            <div className="acm-empty-illus" aria-hidden>
+              <i className="fa-solid fa-magnifying-glass" />
+            </div>
+            <h3 className="acm-empty-title">Không có chiến dịch phù hợp bộ lọc</h3>
+            <p className="acm-empty-desc">Vui lòng thử lại với từ khóa khác hoặc thay đổi trạng thái.</p>
+            <button
+              type="button"
+              className="acm-btn-light"
+              onClick={() => {
+                setSearch('')
+                setStatus('ALL')
+                setPage(0)
+              }}
+            >
+              <i className="fa-solid fa-filter-circle-xmark" /> Xóa bộ lọc
+            </button>
+          </div>
         ) : null}
 
         {viewMode === 'list' && rows.length > 0 ? (

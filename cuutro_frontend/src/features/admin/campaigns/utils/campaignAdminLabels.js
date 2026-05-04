@@ -19,7 +19,7 @@ export function campaignStatusLabelVi(status) {
   const map = {
     DRAFT: 'Nháp',
     READY: 'Chờ mở',
-    FUNDRAISING_OPEN: 'Đang mở gây quỹ',
+    FUNDRAISING_OPEN: 'Đang mở',
     FUNDRAISING_CLOSED: 'Đóng gây quỹ',
     OPERATING: 'Đang vận hành',
     CLOSED: 'Đã kết thúc',

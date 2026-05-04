@@ -138,7 +138,6 @@ export default function CampaignDonationCard({ campaign }) {
 
       <div className="md-actions">
         <Link to={`/my-donations/campaigns/${campaign.campaignId}`} className="md-btn">Xem chi tiết chiến dịch</Link>
-        <button type="button" className="md-btn">Xem minh chứng / biên nhận</button>
         <button type="button" className="md-btn primary">Ủng hộ tiếp</button>
       </div>
     </article>

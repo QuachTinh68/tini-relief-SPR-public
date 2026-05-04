@@ -199,6 +199,7 @@ public class ChienDichService {
                 row.getFirstPledgedQty(),
                 row.getFirstUnit(),
                 row.getFirstPledgedAmount(),
+                row.getDonationStatus(),
                 row.getCreatedAt()
         );
     }

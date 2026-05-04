@@ -32,7 +32,7 @@ export function fetchMyDonationSummary() {
   return authFetchJson('/api/donations/my/summary', { method: 'GET' })
 }
 
-export function confirmMyDonationSent(donationId) {
-  return authFetchJson(`/api/donations/${donationId}/confirm-sent`, { method: 'PATCH' })
+export function confirmMyDonationItemSent(donationId, donationItemId) {
+  return authFetchJson(`/api/donations/${donationId}/items/${donationItemId}/confirm-sent`, { method: 'PATCH' })
 }
 

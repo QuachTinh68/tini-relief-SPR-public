@@ -6,7 +6,7 @@ import FloatingNavbar from '../components/shared/FloatingNavbar'
 import logo from '../assets/images/logos/logo.png'
 import { resolveClientErrorMessage } from '../features/common/utils/apiError'
 import { queryKeys } from '../features/common/queryKeys'
-import { confirmMyDonationSent } from '../features/donations/api/donationApi'
+import { confirmMyDonationItemSent } from '../features/donations/api/donationApi'
 import { buildMyDonationsViewModel, formatDateTime, formatMoney } from '../features/my-donations/utils/myDonationsMapper'
 import { useMyDonationsQuery } from '../features/donations/hooks/useMyDonationsQuery'
 import '../features/my-donations/styles/myDonations.css'
@@ -81,7 +81,7 @@ function matchesRelativeQuery(entry, rawQuery) {
   return tokens.every((token) => haystack.includes(token) || compactHaystack.includes(token))
 }
 
-function ProgressCard({ entry, onConfirmSent, isConfirming }) {
+function ProgressCard({ entry, onConfirmSent, confirmingItemId }) {
   const chip = getStatusChip(entry.status)
   const { steps, current, isCancelled } = getStepper(entry.type, entry.status)
   const donationCode = String(entry.donationId || '').slice(0, 8).toUpperCase()
@@ -143,8 +143,10 @@ function ProgressCard({ entry, onConfirmSent, isConfirming }) {
           <button
             type="button"
             className="mdp-btn primary"
-            onClick={() => onConfirmSent(entry.donationId)}
-            disabled={isConfirming}
+            onClick={() => onConfirmSent(entry)}
+            disabled={Boolean(
+              confirmingItemId && String(confirmingItemId) === String(entry.rawItem?.donationItemId || ''),
+            )}
           >
             <i className="fa-solid fa-truck" aria-hidden />
             <span>Xác nhận gửi</span>
@@ -174,7 +176,8 @@ export default function MyDonationCampaignDetailPage() {
   } = useMyDonationsQuery()
 
   const confirmSentMutation = useMutation({
-    mutationFn: (donationId) => confirmMyDonationSent(donationId),
+    mutationFn: ({ donationId, donationItemId }) =>
+      confirmMyDonationItemSent(donationId, donationItemId),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.myDonations() })
     },
@@ -295,11 +298,13 @@ export default function MyDonationCampaignDetailPage() {
                   <ProgressCard
                     key={entry.entryId}
                     entry={entry}
-                    onConfirmSent={(donationId) => {
-                      if (!donationId || confirmSentMutation.isPending) return
-                      confirmSentMutation.mutate(donationId)
+                    onConfirmSent={(ent) => {
+                      const donationItemId = ent?.rawItem?.donationItemId
+                      const donationId = ent?.donationId
+                      if (!donationId || !donationItemId || confirmSentMutation.isPending) return
+                      confirmSentMutation.mutate({ donationId, donationItemId })
                     }}
-                    isConfirming={confirmSentMutation.isPending}
+                    confirmingItemId={confirmSentMutation.isPending ? confirmSentMutation.variables?.donationItemId : null}
                   />
                 ))}
                 {filteredEntries.length === 0 ? <div className="md-empty">Không có bản ghi phù hợp với bộ lọc.</div> : null}

@@ -29,6 +29,7 @@ function exportCsv(rows) {
 export default function AdminUsersContainer() {
   const state = useAdminUsersPage()
   const rows = state.listQuery.data?.items || []
+  const listTotal = Number(state.listQuery.data?.total || 0)
   const currentDeleteUser = rows.find((item) => item.id === state.deleteUserId) || (state.drawerDetailQuery.data?.id === state.deleteUserId ? state.drawerDetailQuery.data : null)
 
   return (
@@ -60,7 +61,7 @@ export default function AdminUsersContainer() {
         {state.listQuery.isError ? <div className="aum-error">{state.listQuery.error?.message || 'Không thể tải dữ liệu.'}</div> : null}
         {!state.listQuery.isPending && !state.listQuery.isError ? (
           <>
-            {(rows || []).length ? <AdminUsersTable
+            <AdminUsersTable
               rows={rows}
               selectedIds={state.selected}
               onToggleSelect={(userId, checked) => state.setSelected((prev) => (checked ? [...new Set([...prev, userId])] : prev.filter((id) => id !== userId)))}
@@ -70,27 +71,22 @@ export default function AdminUsersContainer() {
               onVerify={(userId) => state.openVerify(userId)}
               onSuspendToggle={state.toggleSuspend}
               onDelete={state.setDeleteUserId}
-            /> : (
-              <div className="aum-empty">
-                <div>Không tìm thấy tài khoản phù hợp.</div>
-                <div style={{ marginTop: 10 }}>
-                  <button type="button" className="aum-btn aum-btn-light aum-btn-sm" onClick={state.resetFilters}>
-                    Hiển thị tất cả
-                  </button>
-                </div>
-              </div>
-            )}
-            <AdminUsersPagination
-              page={state.page}
-              totalPages={state.totalPages}
-              total={Number(state.listQuery.data?.total || 0)}
-              size={Number(state.listQuery.data?.size || state.pageSize || 8)}
-              sizeOptions={state.pageSizeOptions}
-              onSizeChange={state.setPageSize}
-              onPrev={() => state.setPage((v) => Math.max(0, v - 1))}
-              onNext={() => state.setPage((v) => Math.min(state.totalPages - 1, v + 1))}
-              onPick={state.setPage}
+              appliedSearchQuery={String(state.filters.search || '').trim()}
+              onClearFilters={state.resetFilters}
             />
+            {listTotal > 0 ? (
+              <AdminUsersPagination
+                page={state.page}
+                totalPages={state.totalPages}
+                total={listTotal}
+                size={Number(state.listQuery.data?.size || state.pageSize || 8)}
+                sizeOptions={state.pageSizeOptions}
+                onSizeChange={state.setPageSize}
+                onPrev={() => state.setPage((v) => Math.max(0, v - 1))}
+                onNext={() => state.setPage((v) => Math.min(state.totalPages - 1, v + 1))}
+                onPick={state.setPage}
+              />
+            ) : null}
           </>
         ) : null}
         {state.errorMessage ? <div className="aum-error">{state.errorMessage}</div> : null}

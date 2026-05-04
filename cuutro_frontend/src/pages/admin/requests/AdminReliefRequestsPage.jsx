@@ -29,13 +29,22 @@ export default function AdminReliefRequestsPage() {
     refetchInterval: 10000,
   })
 
+  const total = Number(listQuery.data?.total || 0)
   const totalPages = useMemo(() => {
-    const total = Number(listQuery.data?.total || 0)
     const size = Number(listQuery.data?.size || PAGE_SIZE)
     return Math.max(1, Math.ceil(total / size))
-  }, [listQuery.data?.size, listQuery.data?.total])
+  }, [listQuery.data?.size, total])
 
   const stats = listQuery.data?.stats || {}
+  const items = listQuery.data?.items || []
+  const showPagination = total > 0
+
+  const clearFiltersAndSearch = () => {
+    setSearchText('')
+    setStatus('ALL')
+    setSeverity('ALL')
+    setPage(0)
+  }
 
   if (listQuery.isPending) {
     return (
@@ -129,9 +138,16 @@ export default function AdminReliefRequestsPage() {
             }}
           />
 
-          <AdminReliefRequestTable rows={listQuery.data?.items || []} onOpenDetail={(id) => navigate(`/admin/requests/${id}`)} />
+          <AdminReliefRequestTable
+            rows={items}
+            onOpenDetail={(id) => navigate(`/admin/requests/${id}`)}
+            appliedSearchQuery={searchText.trim()}
+            onClearFilters={clearFiltersAndSearch}
+          />
 
-          <Pagination page={page} totalPages={totalPages} onPrev={() => setPage((v) => Math.max(0, v - 1))} onNext={() => setPage((v) => v + 1)} />
+          {showPagination ? (
+            <Pagination page={page} totalPages={totalPages} onPrev={() => setPage((v) => Math.max(0, v - 1))} onNext={() => setPage((v) => v + 1)} />
+          ) : null}
         </section>
       </main>
     </div>

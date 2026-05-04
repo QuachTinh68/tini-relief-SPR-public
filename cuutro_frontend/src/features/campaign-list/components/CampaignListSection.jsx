@@ -12,6 +12,7 @@ function CampaignListSection({
   totalElements,
   pageSize,
   onPageChange,
+  onShowAllCampaigns,
 }) {
   return (
     <section className="cl-container cl-section">
@@ -29,9 +30,24 @@ function CampaignListSection({
         ))}
       </div>
       {!loading && !apiError && campaigns.length === 0 ? (
-        <div className="cl-empty-state">
-          <strong>Không tìm thấy chiến dịch phù hợp.</strong>
-          <span>Thử đổi từ khóa, trạng thái hoặc loại chiến dịch để xem thêm kết quả.</span>
+        <div className="cl-empty-state" role="status">
+          <div className="cl-empty-state-icon-wrap" aria-hidden="true">
+            <i className="fa-solid fa-magnifying-glass" />
+          </div>
+          <h3 className="cl-empty-state-title">Không tìm thấy chiến dịch phù hợp.</h3>
+          <p className="cl-empty-state-desc">
+            Thử đổi từ khóa, trạng thái hoặc loại chiến dịch để xem thêm kết quả.
+          </p>
+          {onShowAllCampaigns ? (
+            <button
+              type="button"
+              className="cl-primary-btn cl-empty-reset-btn"
+              disabled={loading}
+              onClick={onShowAllCampaigns}
+            >
+              Xem tất cả chiến dịch
+            </button>
+          ) : null}
         </div>
       ) : null}
 
