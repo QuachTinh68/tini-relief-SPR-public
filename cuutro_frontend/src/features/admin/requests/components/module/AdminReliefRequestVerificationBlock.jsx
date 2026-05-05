@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
 
 function toVietnameseAvailability(code) {
@@ -174,6 +174,8 @@ export default function AdminReliefRequestVerificationBlock({
   assignmentSavePending = false,
   allowUnassignVolunteer = true,
   unassignPending = false,
+  requestCode = '',
+  requestAddress = '',
   onVerificationChange,
   onRevertAssignmentFields,
   onSaveAssignmentUpdate,
@@ -187,6 +189,9 @@ export default function AdminReliefRequestVerificationBlock({
   const [taskLoadFilter, setTaskLoadFilter] = useState('ALL')
   const [assignmentEditUnlocked, setAssignmentEditUnlocked] = useState(false)
   const [unassignConfirmOpen, setUnassignConfirmOpen] = useState(false)
+  const [assignConfirmOpen, setAssignConfirmOpen] = useState(false)
+  const [assignPending, setAssignPending] = useState(false)
+  const [toast, setToast] = useState(null)
 
   const assigned = String(verification.assignedUserId || '').trim()
   const hasAssignedInList =
@@ -271,6 +276,59 @@ export default function AdminReliefRequestVerificationBlock({
     }
   }
 
+  function openAssignConfirm() {
+    if (!verification.assignedUserId) {
+      const id = Date.now()
+      setToast({ id, type: 'error', message: 'Vui lòng chọn tình nguyện viên.' })
+      window.setTimeout(() => setToast((cur) => (cur?.id === id ? null : cur)), 2400)
+      return
+    }
+    if (!verification.dueAt) {
+      const id = Date.now()
+      setToast({ id, type: 'error', message: 'Vui lòng nhập hạn xác minh.' })
+      window.setTimeout(() => setToast((cur) => (cur?.id === id ? null : cur)), 2400)
+      return
+    }
+    setAssignConfirmOpen(true)
+  }
+
+  function closeAssignConfirm() {
+    if (assignPending) return
+    setAssignConfirmOpen(false)
+  }
+
+  async function confirmAssignVolunteer() {
+    if (assignPending) return
+    setAssignPending(true)
+    try {
+      await onAssignVolunteer?.()
+      setAssignConfirmOpen(false)
+      const id = Date.now()
+      setToast({ id, type: 'success', message: 'Giao nhiệm vụ thành công.' })
+      window.setTimeout(() => {
+        setToast((cur) => (cur?.id === id ? null : cur))
+      }, 2600)
+    } catch {
+      const id = Date.now()
+      setToast({ id, type: 'error', message: 'Không thể giao nhiệm vụ. Vui lòng thử lại.' })
+      window.setTimeout(() => {
+        setToast((cur) => (cur?.id === id ? null : cur))
+      }, 2800)
+    } finally {
+      setAssignPending(false)
+    }
+  }
+
+  useEffect(() => {
+    if (!assignConfirmOpen) return undefined
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') closeAssignConfirm()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [assignConfirmOpen])
+
   const verifyBadge = verifyStatusBadgeMeta(verification.verifyStatus)
   const evidenceBuckets = classifyEvidenceBuckets(requestEvidence)
   const checklistProgress = checklistProgressLabel(verification)
@@ -282,6 +340,12 @@ export default function AdminReliefRequestVerificationBlock({
 
   return (
     <div className="arm-review-block arm-verification-block">
+      {toast ? (
+        <div className={`arm-toast ${toast.type === 'error' ? 'error' : 'success'}`} role="status" aria-live="polite">
+          <i className={`fa-solid ${toast.type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}`} aria-hidden />
+          <span>{toast.message}</span>
+        </div>
+      ) : null}
       <div className="arm-verification-section-head">
         <h3>Thông tin giao việc</h3>
         {assignmentCommitted ? (
@@ -515,7 +579,7 @@ export default function AdminReliefRequestVerificationBlock({
           </div>
           <div className="arm-action-group arm-verification-actions">
             {!assignmentCommitted ? (
-              <button type="button" className="btn btn-primary" onClick={() => void onAssignVolunteer?.()}>
+              <button type="button" className="btn btn-primary" onClick={openAssignConfirm}>
                 Giao Volunteer xác minh
               </button>
             ) : (
@@ -580,24 +644,6 @@ export default function AdminReliefRequestVerificationBlock({
 
           <div className="arm-vol-result-body">
             <div className="arm-vol-result-trio">
-              <div className="arm-vol-result-card arm-vol-result-card--field">
-                <div className="arm-vol-result-card-head">
-                  <span className="arm-vol-result-card-icon" aria-hidden>
-                    <i className="fa-solid fa-location-dot" />
-                  </span>
-                  <span className="arm-vol-result-card-cap">Trạng thái hiện trường</span>
-                </div>
-                <div className="arm-vol-result-card-body">
-                  {verification.volunteerFieldStatus?.trim()
-                    ? fieldStatusLabel(verification.volunteerFieldStatus)
-                    : verifyBadge.label}
-                </div>
-                {!verification.volunteerFieldStatus?.trim() ? (
-                  <div className="arm-vol-result-card-hint">
-                    Theo tiến độ tiền trạm — volunteer có thể bổ sung mã chi tiết sau.
-                  </div>
-                ) : null}
-              </div>
               <div className="arm-vol-result-card arm-vol-result-card--conclusion">
                 <div className="arm-vol-result-card-head">
                   <span className="arm-vol-result-card-icon" aria-hidden>
@@ -607,16 +653,15 @@ export default function AdminReliefRequestVerificationBlock({
                 </div>
                 <div className="arm-vol-result-card-body">{preliminaryDisplay}</div>
               </div>
-            </div>
-
-            <div className="arm-vol-result-section">
-              <div className="arm-vol-section-heading">
-                <i className="fa-solid fa-message" aria-hidden />
-                Ghi chú / báo cáo từ Volunteer
+              <div className="arm-vol-result-card arm-vol-result-card--note">
+                <div className="arm-vol-section-heading">
+                  <i className="fa-solid fa-message" aria-hidden />
+                  Ghi chú / báo cáo từ Volunteer
+                </div>
+                <blockquote className="arm-vol-result-quote arm-vol-result-quote--compact">
+                  {verification.verifyNote?.trim() ? verification.verifyNote : '—'}
+                </blockquote>
               </div>
-              <blockquote className="arm-vol-result-quote">
-                {verification.verifyNote?.trim() ? verification.verifyNote : '—'}
-              </blockquote>
             </div>
 
             <div className="arm-vol-result-section">
@@ -712,6 +757,50 @@ export default function AdminReliefRequestVerificationBlock({
           </div>
         </div>
       ) : null}
+
+      {assignConfirmOpen ? (
+        <div className="arm-confirm-backdrop" role="presentation" onClick={closeAssignConfirm}>
+          <div
+            className="arm-confirm-modal arm-confirm-modal--assign"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="arm-assign-vol-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="arm-confirm-icon arm-confirm-icon--info">
+              <i className="fa-solid fa-user-check" aria-hidden />
+            </div>
+            <h3 id="arm-assign-vol-title">Xác nhận giao nhiệm vụ</h3>
+            <p>
+              Bạn có muốn giao nhiệm vụ xác minh này cho tình nguyện viên{' '}
+              <strong>{selectedVolunteer?.fullName || assignedVolunteerDisplay || 'đã chọn'}</strong> không?
+            </p>
+            <div className="arm-confirm-meta">
+              <div><strong>Mã yêu cầu:</strong> {requestCode || '—'}</div>
+              <div><strong>Địa điểm:</strong> {requestAddress || '—'}</div>
+            </div>
+            <div className="arm-confirm-actions">
+              <button
+                type="button"
+                className="btn arm-confirm-cancel-btn"
+                disabled={assignPending}
+                onClick={closeAssignConfirm}
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                className="btn arm-confirm-primary-btn"
+                disabled={assignPending}
+                onClick={() => void confirmAssignVolunteer()}
+              >
+                <i className={`fa-solid ${assignPending ? 'fa-spinner fa-spin' : 'fa-clipboard-check'}`} aria-hidden />{' '}
+                {assignPending ? 'Đang xử lý...' : 'Giao nhiệm vụ'}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }
@@ -772,6 +861,8 @@ AdminReliefRequestVerificationBlock.propTypes = {
   assignmentSavePending: PropTypes.bool,
   allowUnassignVolunteer: PropTypes.bool,
   unassignPending: PropTypes.bool,
+  requestCode: PropTypes.string,
+  requestAddress: PropTypes.string,
   onVerificationChange: PropTypes.func.isRequired,
   onRevertAssignmentFields: PropTypes.func,
   onSaveAssignmentUpdate: PropTypes.func,

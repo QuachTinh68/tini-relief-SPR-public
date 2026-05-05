@@ -66,6 +66,7 @@ export default function VolunteerRegistrationPage() {
 
   useEffect(() => {
     setShowStepErrors(false)
+    setTouched({})
   }, [step])
 
   const { submitting, submit } = useVolunteerSubmit()
@@ -73,6 +74,7 @@ export default function VolunteerRegistrationPage() {
   const [modalOpen, setModalOpen] = useState(false)
   const [modalBody, setModalBody] = useState('')
   const [showStepErrors, setShowStepErrors] = useState(false)
+  const [touched, setTouched] = useState({})
 
   const showToast = useCallback((title, msg) => {
     const id = Date.now()
@@ -84,9 +86,24 @@ export default function VolunteerRegistrationPage() {
   const invalidNames = useMemo(() => new Set(stepErrors.map(([n]) => n)), [stepErrors])
   const fieldErrors = useMemo(() => toFieldErrorMap(stepErrors), [stepErrors])
 
+  const touchedStepErrors = useMemo(() => {
+    return stepErrors.filter(([name]) => Boolean(touched?.[name]))
+  }, [stepErrors, touched])
+
+  const touchedInvalidNames = useMemo(
+    () => new Set(touchedStepErrors.map(([n]) => n)),
+    [touchedStepErrors],
+  )
+
+  const touchedFieldErrors = useMemo(() => toFieldErrorMap(touchedStepErrors), [touchedStepErrors])
+
   function handleChange(name, value) {
     if (showStepErrors) setShowStepErrors(false)
     updateField(name, value)
+  }
+
+  function handleBlur(name) {
+    setTouched((cur) => ({ ...cur, [name]: true }))
   }
 
   function handleFileSlot(key, fileList) {
@@ -197,10 +214,11 @@ export default function VolunteerRegistrationPage() {
                     <VolunteerAccountFields
                       data={data}
                       onChange={handleChange}
+                      onBlurField={handleBlur}
                       onFiles={handleFileSlot}
                       onRemoveFile={handleRemoveFile}
-                      invalidNames={showStepErrors ? invalidNames : new Set()}
-                      fieldErrors={showStepErrors ? fieldErrors : {}}
+                      invalidNames={showStepErrors ? invalidNames : touchedInvalidNames}
+                      fieldErrors={showStepErrors ? fieldErrors : touchedFieldErrors}
                     />
                   </>
                 )}
@@ -222,11 +240,12 @@ export default function VolunteerRegistrationPage() {
                     <VolunteerEmergencyFields
                       data={data}
                       onChange={handleChange}
+                      onBlurField={handleBlur}
                       onConsent={(k, v) => updateField(k, v)}
                       onCertFiles={handleCertFiles}
                       onRemoveCerts={handleRemoveCerts}
-                      invalidNames={showStepErrors ? invalidNames : new Set()}
-                      fieldErrors={showStepErrors ? fieldErrors : {}}
+                      invalidNames={showStepErrors ? invalidNames : touchedInvalidNames}
+                      fieldErrors={showStepErrors ? fieldErrors : touchedFieldErrors}
                     />
                   </>
                 )}

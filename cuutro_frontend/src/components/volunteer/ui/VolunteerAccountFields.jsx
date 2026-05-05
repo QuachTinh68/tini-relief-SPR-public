@@ -1,7 +1,18 @@
 import { GPLX_OPTIONS } from '../../../features/volunteer-registration/constants/volunteerFormConstants'
 import VolunteerUploadCard from './VolunteerUploadCard'
 
-function Field({ name, label, required, type = 'text', placeholder, value, onChange, error, errorText }) {
+function Field({
+  name,
+  label,
+  required,
+  type = 'text',
+  placeholder,
+  value,
+  onChange,
+  onBlur,
+  error,
+  errorText,
+}) {
   return (
     <div className={`field ${error ? 'invalid' : ''}`} data-name={name}>
       <label>
@@ -14,6 +25,7 @@ function Field({ name, label, required, type = 'text', placeholder, value, onCha
         value={value}
         placeholder={placeholder}
         onChange={(e) => onChange(name, e.target.value)}
+        onBlur={() => onBlur?.(name)}
       />
       <div className="field-error">{errorText || 'Trường này chưa hợp lệ.'}</div>
     </div>
@@ -40,6 +52,7 @@ function Select({ name, label, required, value, options, onChange, error, errorT
 export default function VolunteerAccountFields({
   data,
   onChange,
+  onBlurField,
   onFiles,
   onRemoveFile,
   invalidNames,
@@ -56,6 +69,7 @@ export default function VolunteerAccountFields({
           required
           value={data.full_name}
           onChange={onChange}
+          onBlur={onBlurField}
           placeholder="Nhập họ và tên của bạn..."
           error={err('full_name')}
           errorText={fieldErrors.full_name}
@@ -67,6 +81,7 @@ export default function VolunteerAccountFields({
           type="date"
           value={data.dob}
           onChange={onChange}
+          onBlur={onBlurField}
           placeholder="Chọn ngày sinh"
           error={err('dob')}
           errorText={fieldErrors.dob}
@@ -77,6 +92,7 @@ export default function VolunteerAccountFields({
           type="email"
           value={data.email}
           onChange={onChange}
+          onBlur={onBlurField}
           placeholder="Ví dụ: tenban@example.com"
           error={err('email')}
           errorText={fieldErrors.email}
@@ -87,6 +103,7 @@ export default function VolunteerAccountFields({
           type="tel"
           value={data.phone}
           onChange={onChange}
+          onBlur={onBlurField}
           placeholder="Ví dụ: 090 123 4567"
           error={err('phone')}
           errorText={fieldErrors.phone}
@@ -97,6 +114,7 @@ export default function VolunteerAccountFields({
           required
           value={data.cccd_number}
           onChange={onChange}
+          onBlur={onBlurField}
           placeholder="Nhập 12 chữ số CCCD"
           error={err('cccd_number')}
           errorText={fieldErrors.cccd_number}
@@ -107,6 +125,7 @@ export default function VolunteerAccountFields({
           required
           value={data.address_text}
           onChange={onChange}
+          onBlur={onBlurField}
           placeholder="Ví dụ: Phường A, Quận B, TP C"
           error={err('address_text')}
           errorText={fieldErrors.address_text}
@@ -126,6 +145,7 @@ export default function VolunteerAccountFields({
           label="Số GPLX nếu có"
           value={data.driver_license_no}
           onChange={onChange}
+          onBlur={onBlurField}
           placeholder="Ví dụ: B2-4601234511"
           error={err('driver_license_no')}
           errorText={fieldErrors.driver_license_no}

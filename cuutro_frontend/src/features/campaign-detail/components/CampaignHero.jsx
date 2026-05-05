@@ -7,6 +7,7 @@ function CampaignHero({
   campaignStatusCode,
   fundraisingEndAt,
   isAdmin = false,
+  userReportAvailable = false,
   downloadingReport = false,
   onViewReport,
 }) {
@@ -21,7 +22,7 @@ function CampaignHero({
     || statusCode === 'ARCHIVED'
     || isClosedByDate
   )
-  const canUserViewReport = !isAdmin && (
+  const canViewPublicReport = (
     statusCode === 'CLOSED'
     || statusCode === 'ARCHIVED'
     || isClosedByDate
@@ -55,7 +56,7 @@ function CampaignHero({
                 Quản lý chiến dịch đã kết thúc
               </Link>
             ) : null}
-            {canUserViewReport ? (
+            {canViewPublicReport && userReportAvailable ? (
               <button
                 type="button"
                 className="cd-btn cd-btn--secondary"

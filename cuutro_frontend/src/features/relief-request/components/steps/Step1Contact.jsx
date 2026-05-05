@@ -8,7 +8,6 @@ function Step1Contact({
   otpState,
   onSendOtp,
   onVerifyOtp,
-  onSaveDraft,
   onNext,
 }) {
   const isIndividual = draft.senderType === 'individual'
@@ -178,18 +177,11 @@ function Step1Contact({
                 onChange={(e) => onChange('beneficiary.phone', e.target.value)}
                 placeholder="09xxxxxxxx"
               />
-              {errors.beneficiaryPhone ? <div className="rr-error-text">Vui lòng nhập số điện thoại người được hỗ trợ.</div> : null}
-            </div>
-
-            <div className="rr-field">
-              <label>Số người ảnh hưởng</label>
-              <input
-                type="number"
-                min={0}
-                value={beneficiary.affectedPeople || ''}
-                onChange={(e) => onChange('beneficiary.affectedPeople', e.target.value)}
-                placeholder="Ví dụ: 5"
-              />
+              {errors.beneficiaryPhone ? (
+                <div className="rr-error-text">
+                  {errors.beneficiaryPhoneFormat ? 'Số điện thoại không hợp lệ.' : 'Vui lòng nhập số điện thoại người được hỗ trợ.'}
+                </div>
+              ) : null}
             </div>
 
             <div className="rr-field">
@@ -198,15 +190,6 @@ function Step1Contact({
                 value={beneficiary.addressText || ''}
                 onChange={(e) => onChange('beneficiary.addressText', e.target.value)}
                 placeholder="Số nhà, thôn/xóm, xã/phường..."
-              />
-            </div>
-
-            <div className="rr-field">
-              <label>Mối quan hệ</label>
-              <input
-                value={beneficiary.relation || ''}
-                onChange={(e) => onChange('beneficiary.relation', e.target.value)}
-                placeholder="Ví dụ: người thân, trưởng thôn, đại diện nhóm..."
               />
             </div>
 
@@ -223,9 +206,6 @@ function Step1Contact({
       </div>
 
       <div className="rr-actions">
-        <button className="rr-btn rr-btn-light" type="button" onClick={onSaveDraft}>
-          <i className="fa-regular fa-floppy-disk" /> Lưu nháp
-        </button>
         <button className="rr-btn rr-btn-primary" type="button" onClick={onNext}>
           <i className="fa-solid fa-arrow-right" /> Tiếp tục
         </button>
@@ -242,7 +222,6 @@ Step1Contact.propTypes = {
   otpState: PropTypes.object.isRequired,
   onSendOtp: PropTypes.func.isRequired,
   onVerifyOtp: PropTypes.func.isRequired,
-  onSaveDraft: PropTypes.func.isRequired,
   onNext: PropTypes.func.isRequired,
 }
 

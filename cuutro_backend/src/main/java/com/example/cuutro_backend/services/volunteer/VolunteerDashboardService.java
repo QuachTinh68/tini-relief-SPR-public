@@ -11,9 +11,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.cuutro_backend.dtos.volunteer.dashboard.VolunteerDashboardDtos.AdminReminder;
-import com.example.cuutro_backend.dtos.volunteer.dashboard.VolunteerDashboardDtos.ChartPoint;
+import com.example.cuutro_backend.dtos.volunteer.dashboard.VolunteerDashboardDtos.ProgressPoint;
 import com.example.cuutro_backend.dtos.volunteer.dashboard.VolunteerDashboardDtos.NotificationItem;
 import com.example.cuutro_backend.dtos.volunteer.dashboard.VolunteerDashboardDtos.OperationStatus;
+import com.example.cuutro_backend.dtos.volunteer.dashboard.VolunteerDashboardDtos.SimplePoint;
 import com.example.cuutro_backend.dtos.volunteer.dashboard.VolunteerDashboardDtos.TaskActionResponse;
 import com.example.cuutro_backend.dtos.volunteer.dashboard.VolunteerDashboardDtos.TaskTypePoint;
 import com.example.cuutro_backend.dtos.volunteer.dashboard.VolunteerDashboardDtos.VolunteerChartData;
@@ -61,7 +62,7 @@ public class VolunteerDashboardService {
                 defaultReminders(repository.findReminders(userId)),
                 pins,
                 new OperationStatus("Theo khu vực được phân công", "Sẵn sàng", "Đủ thiết bị cơ bản", "Admin điều phối"),
-                buildChart(tasks)
+                buildChart(userId)
         );
     }
 
@@ -150,16 +151,35 @@ public class VolunteerDashboardService {
                 || "REJECTED".equals(normalized);
     }
 
-    private VolunteerChartData buildChart(List<VolunteerTaskDto> tasks) {
-        int done = (int) tasks.stream().filter(t -> isDoneLike(t.status())).count();
-        int submitted = (int) tasks.stream().filter(t -> "SUBMITTED".equalsIgnoreCase(t.status())).count();
+    private VolunteerChartData buildChart(UUID userId) {
+        var todayStats = repository.countTaskStats(userId, 1);
+        var weekStats = repository.countTaskStats(userId, 7);
+        List<SimplePoint> typeCounts = repository.countTaskTypes(userId, 30);
+        int verifyCnt = typeCounts.stream().filter(p -> "FIELD_VERIFY".equalsIgnoreCase(p.label())).mapToInt(SimplePoint::value).findFirst().orElse(0);
+        int receiptCnt = typeCounts.stream().filter(p -> "RECEIPT".equalsIgnoreCase(p.label())).mapToInt(SimplePoint::value).findFirst().orElse(0);
+        int fieldCnt = typeCounts.stream().filter(p -> "FIELD_REPORT".equalsIgnoreCase(p.label())).mapToInt(SimplePoint::value).findFirst().orElse(0);
+        int returnCnt = typeCounts.stream().filter(p -> "RETURN_HANDOVER".equalsIgnoreCase(p.label())).mapToInt(SimplePoint::value).findFirst().orElse(0);
+
+        List<SimplePoint> statuses = List.of(
+                new SimplePoint("Chờ xử lý", Math.max(0, weekStats.totalCount() - weekStats.doneCount() - weekStats.submittedCount())),
+                new SimplePoint("Đã gửi Admin", weekStats.submittedCount()),
+                new SimplePoint("Hoàn tất", weekStats.doneCount())
+        );
+        List<SimplePoint> receiptCampaigns = repository.countReceiptCampaigns(userId, 30, 6);
+
         return new VolunteerChartData(
-                List.of(new ChartPoint("Hôm nay", done, submitted), new ChartPoint("7 ngày", done * 3, submitted * 3)),
                 List.of(
-                        new TaskTypePoint("Xác minh", (int) tasks.stream().filter(t -> "FIELD_VERIFY".equals(t.type())).count()),
-                        new TaskTypePoint("Tiếp nhận", (int) tasks.stream().filter(t -> "RECEIPT".equals(t.type())).count()),
-                        new TaskTypePoint("Hiện trường", (int) tasks.stream().filter(t -> "FIELD_REPORT".equals(t.type())).count())
-                )
+                        new ProgressPoint("Hôm nay", todayStats.totalCount(), todayStats.doneCount(), todayStats.submittedCount()),
+                        new ProgressPoint("7 ngày", weekStats.totalCount(), weekStats.doneCount(), weekStats.submittedCount())
+                ),
+                List.of(
+                        new TaskTypePoint("Xác minh", verifyCnt),
+                        new TaskTypePoint("Tiếp nhận", receiptCnt),
+                        new TaskTypePoint("Hiện trường", fieldCnt),
+                        new TaskTypePoint("Hoàn trả", returnCnt)
+                ),
+                statuses,
+                receiptCampaigns
         );
     }
 
@@ -173,9 +193,5 @@ public class VolunteerDashboardService {
         return "HIGH".equals(normalized) || "CRITICAL".equals(normalized) || "SOS".equals(normalized);
     }
 
-    private boolean isDoneLike(String status) {
-        String normalized = status == null ? "" : status.trim().toUpperCase(Locale.ROOT);
-        return "SUBMITTED".equals(normalized) || "APPROVED".equals(normalized) || "CLOSED".equals(normalized);
-    }
 }
 

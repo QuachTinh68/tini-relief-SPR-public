@@ -92,15 +92,21 @@ public final class VolunteerDashboardDtos {
     }
 
     public record VolunteerChartData(
-            List<ChartPoint> progress,
-            List<TaskTypePoint> taskTypes
+            List<ProgressPoint> progress,
+            List<TaskTypePoint> taskTypes,
+            List<SimplePoint> taskStatuses,
+            List<SimplePoint> receiptCampaigns
     ) {
     }
 
-    public record ChartPoint(String label, int completed, int submitted) {
+    /** Progress snapshot for a time window (e.g. today / 7 days). */
+    public record ProgressPoint(String label, int total, int done, int submitted) {
     }
 
     public record TaskTypePoint(String type, int value) {
+    }
+
+    public record SimplePoint(String label, int value) {
     }
 
     public record NotificationItem(

@@ -16,8 +16,10 @@ spring:
 
   # Nếu bạn dùng Flyway (khuyến nghị) thì bật
   flyway:
-    enabled: false     # bật true khi bạn có migration
+    enabled: true     # bật true khi bạn có migration
     locations: classpath:db/migration
+    baseline-on-migrate: true
+    baseline-version: 0
 
   mail:
     host: ${MAIL_HOST:smtp.gmail.com}

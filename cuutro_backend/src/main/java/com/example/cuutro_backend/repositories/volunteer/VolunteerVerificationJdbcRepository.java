@@ -133,9 +133,11 @@ public class VolunteerVerificationJdbcRepository {
         ), requestId);
     }
 
-    public List<VolunteerVerificationDtos.EvidenceItemResponse> findEvidence(UUID requestId) {
+    public List<VolunteerVerificationDtos.EvidenceItemResponse> findEvidence(UUID requestId, UUID volunteerId) {
         return jdbcTemplate.query("""
-                select a.id, a.file_url, coalesce(a.mime_type, '') as mime_type, a.file_size
+                select a.id, a.file_url, coalesce(a.mime_type, '') as mime_type, a.file_size,
+                       (a.uploader_user_id = ?) as uploaded_by_volunteer,
+                       ea.created_at as uploaded_at
                 from entity_attachment ea join attachment a on a.id = ea.attachment_id
                 where ea.entity_type = 'yeu_cau' and ea.entity_id = ?
                 order by ea.created_at desc
@@ -144,8 +146,10 @@ public class VolunteerVerificationJdbcRepository {
                 rs.getString("file_url"),
                 fileNameFromUrl(rs.getString("file_url")),
                 rs.getString("mime_type"),
-                rs.getObject("file_size") == null ? null : rs.getLong("file_size")
-        ), requestId);
+                rs.getObject("file_size") == null ? null : rs.getLong("file_size"),
+                rs.getObject("uploaded_by_volunteer") == null ? null : rs.getBoolean("uploaded_by_volunteer"),
+                rs.getObject("uploaded_at") == null ? null : rs.getObject("uploaded_at", OffsetDateTime.class)
+        ), volunteerId, requestId);
     }
 
     public UUID insertAttachmentAndLinkToRequest(UUID requestId, UUID uploaderUserId, String fileUrl, String mimeType, Long fileSize) {

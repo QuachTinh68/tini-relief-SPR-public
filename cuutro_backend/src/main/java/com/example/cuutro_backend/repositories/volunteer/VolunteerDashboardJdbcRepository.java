@@ -10,6 +10,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import com.example.cuutro_backend.dtos.volunteer.dashboard.VolunteerDashboardDtos.AdminReminder;
+import com.example.cuutro_backend.dtos.volunteer.dashboard.VolunteerDashboardDtos.SimplePoint;
 import com.example.cuutro_backend.dtos.volunteer.dashboard.VolunteerDashboardDtos.NotificationItem;
 import com.example.cuutro_backend.dtos.volunteer.dashboard.VolunteerDashboardDtos.VerificationSummary;
 import com.example.cuutro_backend.dtos.volunteer.dashboard.VolunteerDashboardDtos.VolunteerProfileSummary;
@@ -42,7 +43,7 @@ public class VolunteerDashboardJdbcRepository {
     public List<VolunteerTaskDto> findTasks(UUID userId) {
         return jdbcTemplate.query("""
                 select * from (
-                  select 'FIELD_VERIFY_'||tt.id::text id, 'FIELD_VERIFY' type, tt.id ref_id, yc.title, tt.status,
+                  select 'FIELD_VERIFY_'||tt.id::text id, 'FIELD_VERIFY' type, yc.id ref_id, yc.title, tt.status,
                          yc.severity::text priority, 'Yêu cầu cứu trợ' location_name, yc.address_text, yc.lat, yc.lng,
                          tt.created_at + interval '8 hour' due_at, true evidence_required
                   from tien_tram tt join yeu_cau yc on yc.id = tt.yeu_cau_id where tt.assigned_user_id = ?
@@ -77,6 +78,95 @@ public class VolunteerDashboardJdbcRepository {
                 rs.getBoolean("evidence_required")
         ), userId, userId, userId, userId);
     }
+
+    public TaskStats countTaskStats(UUID userId, int daysBack) {
+        int safeDays = Math.max(0, Math.min(365, daysBack));
+        List<TaskStats> rows = jdbcTemplate.query("""
+                with base as (
+                  select tt.status::text as status
+                  from tien_tram tt
+                  where tt.assigned_user_id = ?
+                    and tt.created_at >= now() - (? * interval '1 day')
+                  union all
+                  select tn.status::text as status
+                  from tiep_nhan tn
+                  where tn.received_by_user_id = ?
+                    and tn.received_at >= now() - (? * interval '1 day')
+                  union all
+                  select bc.status::text as status
+                  from bao_cao_hien_truong bc
+                  where bc.submitted_by = ?
+                    and bc.submitted_at >= now() - (? * interval '1 day')
+                  union all
+                  select ph.status::text as status
+                  from phieu_hoan_tra ph
+                  where ph.processed_by_user_id = ?
+                    and coalesce(ph.returned_at, now()) >= now() - (? * interval '1 day')
+                )
+                select
+                  coalesce(sum(case when upper(status) in ('ADMIN_VERIFIED','APPROVED','CLOSED','COMPLETED','CONFIRMED','VERIFIED') then 1 else 0 end), 0)::int as done_cnt,
+                  coalesce(sum(case when upper(status) = 'SUBMITTED' then 1 else 0 end), 0)::int as submitted_cnt,
+                  coalesce(count(*), 0)::int as total_cnt
+                from base
+                """, (rs, __) -> new TaskStats(
+                rs.getInt("done_cnt"),
+                rs.getInt("submitted_cnt"),
+                rs.getInt("total_cnt")
+        ), userId, safeDays, userId, safeDays, userId, safeDays, userId, safeDays);
+        return rows.isEmpty() ? new TaskStats(0, 0, 0) : rows.get(0);
+    }
+
+    public List<SimplePoint> countTaskTypes(UUID userId, int daysBack) {
+        int safeDays = Math.max(0, Math.min(365, daysBack));
+        return jdbcTemplate.query("""
+                with base as (
+                  select 'FIELD_VERIFY'::text as type
+                  from tien_tram tt
+                  where tt.assigned_user_id = ?
+                    and tt.created_at >= now() - (? * interval '1 day')
+                  union all
+                  select 'RECEIPT'::text as type
+                  from tiep_nhan tn
+                  where tn.received_by_user_id = ?
+                    and tn.received_at >= now() - (? * interval '1 day')
+                  union all
+                  select 'FIELD_REPORT'::text as type
+                  from bao_cao_hien_truong bc
+                  where bc.submitted_by = ?
+                    and bc.submitted_at >= now() - (? * interval '1 day')
+                  union all
+                  select 'RETURN_HANDOVER'::text as type
+                  from phieu_hoan_tra ph
+                  where ph.processed_by_user_id = ?
+                    and coalesce(ph.returned_at, now()) >= now() - (? * interval '1 day')
+                )
+                select type, count(*)::int as cnt
+                from base
+                group by type
+                order by cnt desc, type asc
+                """, (rs, __) -> new SimplePoint(rs.getString("type"), rs.getInt("cnt")),
+                userId, safeDays, userId, safeDays, userId, safeDays, userId, safeDays);
+    }
+
+    public List<SimplePoint> countReceiptCampaigns(UUID userId, int daysBack, int limit) {
+        int safeDays = Math.max(0, Math.min(365, daysBack));
+        int safeLimit = Math.max(1, Math.min(12, limit));
+        return jdbcTemplate.query("""
+                select
+                  coalesce(cd.name, 'Chiến dịch') as label,
+                  count(*)::int as cnt
+                from tiep_nhan tn
+                left join chien_dich cd on cd.id = tn.chien_dich_id
+                where tn.received_by_user_id = ?
+                  and tn.received_at >= now() - (? * interval '1 day')
+                group by cd.name
+                order by cnt desc, label asc
+                limit ?
+                """, (rs, __) -> new SimplePoint(rs.getString("label"), rs.getInt("cnt")),
+                userId, safeDays, safeLimit);
+    }
+
+    public record TaskStats(int doneCount, int submittedCount, int totalCount) {}
 
     public List<VerificationSummary> findRecentVerifications(UUID userId) {
         return jdbcTemplate.query("""

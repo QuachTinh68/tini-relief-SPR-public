@@ -145,7 +145,7 @@ public class AdminDonationJdbcRepository {
                 select
                   dg.id as donation_id,
                   ('DG-' || to_char(dg.created_at, 'YYYY') || '-' || upper(substr(replace(cast(dg.id as text), '-', ''), 1, 6))) as donation_code,
-                  coalesce(case when dg.is_anonymous then 'Người ủng hộ ẩn danh' end, u.full_name, 'Người ủng hộ') as donor_name,
+                  coalesce(case when dg.is_anonymous then 'Người ủng hộ ẩn danh' end, u.full_name, dg.donor_display_name, 'Người ủng hộ') as donor_name,
                   dg.chien_dich_id as campaign_id,
                   coalesce(cd.name, 'Chiến dịch') as campaign_name,
                   cast(dg.status as text) as status_code,
@@ -226,7 +226,7 @@ public class AdminDonationJdbcRepository {
                 select
                   dg.id as donation_id,
                   ('DG-' || to_char(dg.created_at, 'YYYY') || '-' || upper(substr(replace(cast(dg.id as text), '-', ''), 1, 6))) as donation_code,
-                  coalesce(case when dg.is_anonymous then 'Người ủng hộ ẩn danh' end, u.full_name, 'Người ủng hộ') as donor_name,
+                  coalesce(case when dg.is_anonymous then 'Người ủng hộ ẩn danh' end, u.full_name, dg.donor_display_name, 'Người ủng hộ') as donor_name,
                   dg.chien_dich_id as campaign_id,
                   coalesce(cd.name, 'Chiến dịch') as campaign_name,
                   cast(dg.status as text) as status_code,
@@ -373,7 +373,7 @@ public class AdminDonationJdbcRepository {
                 select
                   dg.id as donation_id,
                   ('DG-' || to_char(dg.created_at, 'YYYY') || '-' || upper(substr(replace(cast(dg.id as text), '-', ''), 1, 6))) as donation_code,
-                  coalesce(case when dg.is_anonymous then 'Người ủng hộ ẩn danh' end, u.full_name, 'Người ủng hộ') as donor_name,
+                  coalesce(case when dg.is_anonymous then 'Người ủng hộ ẩn danh' end, u.full_name, dg.donor_display_name, 'Người ủng hộ') as donor_name,
                   dg.chien_dich_id as campaign_id,
                   coalesce(cd.name, 'Chiến dịch') as campaign_name,
                   coalesce(g.amount, 0) as amount,
@@ -422,7 +422,7 @@ public class AdminDonationJdbcRepository {
                 select
                   dg.id as donation_id,
                   ('DG-' || to_char(dg.created_at, 'YYYY') || '-' || upper(substr(replace(cast(dg.id as text), '-', ''), 1, 6))) as donation_code,
-                  coalesce(case when dg.is_anonymous then 'Người ủng hộ ẩn danh' end, u.full_name, 'Người ủng hộ') as donor_name,
+                  coalesce(case when dg.is_anonymous then 'Người ủng hộ ẩn danh' end, u.full_name, dg.donor_display_name, 'Người ủng hộ') as donor_name,
                   dg.chien_dich_id as campaign_id,
                   coalesce(cd.name, 'Chiến dịch') as campaign_name,
                   coalesce(g.amount, 0) as amount,
@@ -487,38 +487,60 @@ public class AdminDonationJdbcRepository {
                   coalesce(vp.name, nc.ten_tu_do, di.ten_tu_do, 'Hạng mục') as item_name,
                   coalesce(di.admin_line_status, 'PENDING') as admin_line_status,
                   di.donor_ship_confirmed_at as donor_ship_confirmed_at,
-                  coalesce(di.pledged_qty, 0) as pledged_qty,
+                  case
+                    when di.kind = 'CASH'::need_kind then coalesce(di.pledged_amount, 0)
+                    else coalesce(di.pledged_qty, 0)
+                  end as pledged_qty,
                   coalesce(di.unit, nc.unit, '') as unit,
-                  coalesce(nc.required_qty, di.pledged_qty, 0) as required_qty,
-                  coalesce((
-                    select sum(di2.pledged_qty)
-                    from dong_gop_item di2
-                    where di2.nhu_cau_id = di.nhu_cau_id
-                      and di2.pledged_qty is not null
-                  ), coalesce(di.pledged_qty, 0)) as registered_qty,
-                  coalesce((
-                    select sum(sub.line_qty)
-                    from (
-                      select
-                        case
-                          when coalesce((
-                            select sum(coalesce(ti.received_qty, 0))
-                            from tiep_nhan_item ti
-                            where ti.dong_gop_item_id = di_sum.id
-                          ), 0) > 0 then coalesce((
-                            select sum(coalesce(ti.received_qty, 0))
-                            from tiep_nhan_item ti
-                            where ti.dong_gop_item_id = di_sum.id
-                          ), 0)
-                          when cast(d_sum.status as text) in ('CONFIRMED', 'COMPLETED') then coalesce(di_sum.pledged_qty, 0)
-                          else 0
-                        end as line_qty
-                      from dong_gop_item di_sum
-                      join dong_gop d_sum on d_sum.id = di_sum.dong_gop_id
-                      where di_sum.nhu_cau_id = di.nhu_cau_id
-                        and cast(d_sum.status as text) not in ('REJECTED', 'CANCELLED')
-                    ) sub
-                  ), 0) as received_qty
+                  case
+                    when di.kind = 'CASH'::need_kind then coalesce(nc.required_amount, di.pledged_amount, 0)
+                    else coalesce(nc.required_qty, di.pledged_qty, 0)
+                  end as required_qty,
+                  case
+                    when di.kind = 'CASH'::need_kind then coalesce((
+                      select sum(di2.pledged_amount)
+                      from dong_gop_item di2
+                      where di2.nhu_cau_id = di.nhu_cau_id
+                        and di2.pledged_amount is not null
+                    ), coalesce(di.pledged_amount, 0))
+                    else coalesce((
+                      select sum(di2.pledged_qty)
+                      from dong_gop_item di2
+                      where di2.nhu_cau_id = di.nhu_cau_id
+                        and di2.pledged_qty is not null
+                    ), coalesce(di.pledged_qty, 0))
+                  end as registered_qty,
+                  case
+                    when di.kind = 'CASH'::need_kind then coalesce((
+                      select sum(t.amount)
+                      from giao_dich_tien t
+                      where t.dong_gop_id = di.dong_gop_id
+                        and cast(t.status as text) not in ('FAILED', 'CANCELLED')
+                    ), 0)
+                    else coalesce((
+                      select sum(sub.line_qty)
+                      from (
+                        select
+                          case
+                            when coalesce((
+                              select sum(coalesce(ti.received_qty, 0))
+                              from tiep_nhan_item ti
+                              where ti.dong_gop_item_id = di_sum.id
+                            ), 0) > 0 then coalesce((
+                              select sum(coalesce(ti.received_qty, 0))
+                              from tiep_nhan_item ti
+                              where ti.dong_gop_item_id = di_sum.id
+                            ), 0)
+                            when cast(d_sum.status as text) in ('CONFIRMED', 'COMPLETED') then coalesce(di_sum.pledged_qty, 0)
+                            else 0
+                          end as line_qty
+                        from dong_gop_item di_sum
+                        join dong_gop d_sum on d_sum.id = di_sum.dong_gop_id
+                        where di_sum.nhu_cau_id = di.nhu_cau_id
+                          and cast(d_sum.status as text) not in ('REJECTED', 'CANCELLED')
+                      ) sub
+                    ), 0)
+                  end as received_qty
                 from dong_gop_item di
                 left join nhu_cau nc on nc.id = di.nhu_cau_id
                 left join vat_pham vp on vp.id = nc.vat_pham_id
@@ -531,7 +553,7 @@ public class AdminDonationJdbcRepository {
                   dg.id as donation_id,
                   ('DG-' || to_char(dg.created_at, 'YYYY') || '-' || upper(substr(replace(cast(dg.id as text), '-', ''), 1, 6))) as donation_code,
                   cast(dg.status as text) as status_code,
-                  coalesce(case when dg.is_anonymous then 'Người ủng hộ ẩn danh' end, u.full_name, 'Người ủng hộ') as donor_name,
+                  coalesce(case when dg.is_anonymous then 'Người ủng hộ ẩn danh' end, u.full_name, dg.donor_display_name, 'Người ủng hộ') as donor_name,
                   coalesce(u.phone, '') as donor_phone,
                   dg.chien_dich_id as campaign_id,
                   coalesce(cd.name, 'Chiến dịch') as campaign_name,
@@ -562,7 +584,7 @@ public class AdminDonationJdbcRepository {
                   dg.id as donation_id,
                   ('DG-' || to_char(dg.created_at, 'YYYY') || '-' || upper(substr(replace(cast(dg.id as text), '-', ''), 1, 6))) as donation_code,
                   cast(dg.status as text) as status_code,
-                  coalesce(case when dg.is_anonymous then 'Người ủng hộ ẩn danh' end, u.full_name, 'Người ủng hộ') as donor_name,
+                  coalesce(case when dg.is_anonymous then 'Người ủng hộ ẩn danh' end, u.full_name, dg.donor_display_name, 'Người ủng hộ') as donor_name,
                   coalesce(u.phone, '') as donor_phone,
                   dg.chien_dich_id as campaign_id,
                   coalesce(cd.name, 'Chiến dịch') as campaign_name,
@@ -605,38 +627,60 @@ public class AdminDonationJdbcRepository {
                   coalesce(vp.name, nc.ten_tu_do, di.ten_tu_do, 'Hạng mục') as item_name,
                   coalesce(di.admin_line_status, 'PENDING') as admin_line_status,
                   di.donor_ship_confirmed_at as donor_ship_confirmed_at,
-                  coalesce(di.pledged_qty, 0) as pledged_qty,
+                  case
+                    when di.kind = 'CASH'::need_kind then coalesce(di.pledged_amount, 0)
+                    else coalesce(di.pledged_qty, 0)
+                  end as pledged_qty,
                   coalesce(di.unit, nc.unit, '') as unit,
-                  coalesce(nc.required_qty, di.pledged_qty, 0) as required_qty,
-                  coalesce((
-                    select sum(di2.pledged_qty)
-                    from dong_gop_item di2
-                    where di2.nhu_cau_id = di.nhu_cau_id
-                      and di2.pledged_qty is not null
-                  ), coalesce(di.pledged_qty, 0)) as registered_qty,
-                  coalesce((
-                    select sum(sub.line_qty)
-                    from (
-                      select
-                        case
-                          when coalesce((
-                            select sum(coalesce(ti.received_qty, 0))
-                            from tiep_nhan_item ti
-                            where ti.dong_gop_item_id = di_sum.id
-                          ), 0) > 0 then coalesce((
-                            select sum(coalesce(ti.received_qty, 0))
-                            from tiep_nhan_item ti
-                            where ti.dong_gop_item_id = di_sum.id
-                          ), 0)
-                          when cast(d_sum.status as text) in ('CONFIRMED', 'COMPLETED') then coalesce(di_sum.pledged_qty, 0)
-                          else 0
-                        end as line_qty
-                      from dong_gop_item di_sum
-                      join dong_gop d_sum on d_sum.id = di_sum.dong_gop_id
-                      where di_sum.nhu_cau_id = di.nhu_cau_id
-                        and cast(d_sum.status as text) not in ('REJECTED', 'CANCELLED')
-                    ) sub
-                  ), 0) as received_qty
+                  case
+                    when di.kind = 'CASH'::need_kind then coalesce(nc.required_amount, di.pledged_amount, 0)
+                    else coalesce(nc.required_qty, di.pledged_qty, 0)
+                  end as required_qty,
+                  case
+                    when di.kind = 'CASH'::need_kind then coalesce((
+                      select sum(di2.pledged_amount)
+                      from dong_gop_item di2
+                      where di2.nhu_cau_id = di.nhu_cau_id
+                        and di2.pledged_amount is not null
+                    ), coalesce(di.pledged_amount, 0))
+                    else coalesce((
+                      select sum(di2.pledged_qty)
+                      from dong_gop_item di2
+                      where di2.nhu_cau_id = di.nhu_cau_id
+                        and di2.pledged_qty is not null
+                    ), coalesce(di.pledged_qty, 0))
+                  end as registered_qty,
+                  case
+                    when di.kind = 'CASH'::need_kind then coalesce((
+                      select sum(t.amount)
+                      from giao_dich_tien t
+                      where t.dong_gop_id = di.dong_gop_id
+                        and cast(t.status as text) not in ('FAILED', 'CANCELLED')
+                    ), 0)
+                    else coalesce((
+                      select sum(sub.line_qty)
+                      from (
+                        select
+                          case
+                            when coalesce((
+                              select sum(coalesce(ti.received_qty, 0))
+                              from tiep_nhan_item ti
+                              where ti.dong_gop_item_id = di_sum.id
+                            ), 0) > 0 then coalesce((
+                              select sum(coalesce(ti.received_qty, 0))
+                              from tiep_nhan_item ti
+                              where ti.dong_gop_item_id = di_sum.id
+                            ), 0)
+                            when cast(d_sum.status as text) in ('CONFIRMED', 'COMPLETED') then coalesce(di_sum.pledged_qty, 0)
+                            else 0
+                          end as line_qty
+                        from dong_gop_item di_sum
+                        join dong_gop d_sum on d_sum.id = di_sum.dong_gop_id
+                        where di_sum.nhu_cau_id = di.nhu_cau_id
+                          and cast(d_sum.status as text) not in ('REJECTED', 'CANCELLED')
+                      ) sub
+                    ), 0)
+                  end as received_qty
                 from dong_gop_item di
                 left join nhu_cau nc on nc.id = di.nhu_cau_id
                 left join vat_pham vp on vp.id = nc.vat_pham_id

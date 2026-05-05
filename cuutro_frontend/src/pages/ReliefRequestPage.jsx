@@ -100,6 +100,7 @@ export default function ReliefRequestPage() {
     otpVerified: false,
     beneficiaryName: false,
     beneficiaryPhone: false,
+    beneficiaryPhoneFormat: false,
   })
   const [step2Errors, setStep2Errors] = useState({
     title: false,
@@ -230,8 +231,6 @@ export default function ReliefRequestPage() {
             name: primary?.name || '',
             phone: primary?.phone || '',
             addressText: primary?.addressText || '',
-            affectedPeople: primary?.affectedPeople == null ? '' : String(primary.affectedPeople),
-            relation: primary?.relation || '',
             note: primary?.note || '',
             isPrimary: true,
           }
@@ -265,7 +264,33 @@ export default function ReliefRequestPage() {
     }
     if (key.startsWith('beneficiary.')) {
       const subKey = key.slice('beneficiary.'.length)
-      setStep1Errors((prev) => ({ ...prev, beneficiaryName: false, beneficiaryPhone: false }))
+      if (subKey === 'phone') {
+        const normalizedPhone = normalizePhoneInput(value)
+        setStep1Errors((prev) => ({
+          ...prev,
+          beneficiaryName: false,
+          beneficiaryPhone: false,
+          beneficiaryPhoneFormat: false,
+        }))
+        saveDraft({
+          ...draft,
+          beneficiary: {
+            ...(draft.beneficiary || {}),
+            phone: normalizedPhone,
+          },
+        })
+        return
+      }
+      if (subKey === 'affectedPeople') {
+        // Field removed from UI; ignore updates if any legacy code calls it.
+        return
+      }
+      setStep1Errors((prev) => ({
+        ...prev,
+        beneficiaryName: false,
+        beneficiaryPhone: false,
+        beneficiaryPhoneFormat: false,
+      }))
       saveDraft({
         ...draft,
         beneficiary: {
@@ -525,8 +550,6 @@ export default function ReliefRequestPage() {
               name: (draft.beneficiary?.name || '').trim(),
               phone: (draft.beneficiary?.phone || '').trim() || null,
               addressText: (draft.beneficiary?.addressText || '').trim() || null,
-              affectedPeople: draft.beneficiary?.affectedPeople ? Number(String(draft.beneficiary.affectedPeople).replace(/[^\d]/g, '')) : null,
-              relation: (draft.beneficiary?.relation || '').trim() || null,
               note: (draft.beneficiary?.note || '').trim() || null,
               isPrimary: true,
             }]
@@ -585,12 +608,13 @@ export default function ReliefRequestPage() {
             setOtpState((prev) => ({ ...prev, message: 'Mã OTP không đúng, thử 123456', error: true }))
           }
         }}
-        onSaveDraft={() => alert('Đã lưu nháp bước 1.')}
         onNext={() => {
           const invalidPhoneFormat = Boolean(draft.contactPhone?.trim()) && !isValidVietnamPhone(draft.contactPhone)
           const isRep = draft.senderType === 'individual' && String(draft.requestSubmitterType || 'SELF').toUpperCase() !== 'SELF'
           const beneficiaryNameMissing = isRep && !(draft.beneficiary?.name || '').trim()
-          const beneficiaryPhoneMissing = isRep && !(draft.beneficiary?.phone || '').trim()
+          const beneficiaryPhoneRaw = String(draft.beneficiary?.phone || '').trim()
+          const beneficiaryPhoneMissing = isRep && !beneficiaryPhoneRaw
+          const beneficiaryPhoneInvalidFormat = isRep && beneficiaryPhoneRaw && !isValidVietnamPhone(beneficiaryPhoneRaw)
           const nextErrors = {
             contactName: !draft.contactName?.trim(),
             contactPhone: !draft.contactPhone?.trim() || invalidPhoneFormat,
@@ -598,10 +622,16 @@ export default function ReliefRequestPage() {
             contactAddress: false,
             otpVerified: !draft.otpVerified,
             beneficiaryName: beneficiaryNameMissing,
-            beneficiaryPhone: beneficiaryPhoneMissing,
+            beneficiaryPhone: beneficiaryPhoneMissing || beneficiaryPhoneInvalidFormat,
+            beneficiaryPhoneFormat: beneficiaryPhoneInvalidFormat,
           }
           setStep1Errors(nextErrors)
-          if (nextErrors.contactName || nextErrors.contactPhone || nextErrors.beneficiaryName || nextErrors.beneficiaryPhone) {
+          if (
+            nextErrors.contactName
+            || nextErrors.contactPhone
+            || nextErrors.beneficiaryName
+            || nextErrors.beneficiaryPhone
+          ) {
             alert('Vui lòng nhập đầy đủ các trường bắt buộc.')
             return
           }
@@ -747,7 +777,6 @@ export default function ReliefRequestPage() {
         draft={draft}
         submitState={submitState}
         onBack={() => goStep(4)}
-        onSaveDraft={() => alert('Đã lưu nháp toàn bộ yêu cầu trong trình duyệt.')}
         onSubmit={onSubmit}
         onViewHistory={() => navigate('/relief-request/history')}
         onReset={() => {

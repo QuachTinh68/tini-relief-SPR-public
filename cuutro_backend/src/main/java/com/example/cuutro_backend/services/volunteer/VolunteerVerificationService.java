@@ -107,7 +107,7 @@ public class VolunteerVerificationService {
                 offsetDateTime(row, "due_at"),
                 text(row, "volunteer_report_submitted_at"),
                 repository.findNeeds(requestId),
-                repository.findEvidence(requestId),
+                repository.findEvidence(requestId, volunteerId),
                 repository.findAudit(requestId),
                 parseVolunteerChecklistJson(row)
         );
@@ -129,7 +129,10 @@ public class VolunteerVerificationService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy yêu cầu đã được giao");
         }
         String already = text(row, "volunteer_report_submitted_at");
-        if (already != null && !already.isBlank()) {
+        String verifyStatus = text(row, "verify_status");
+        String requestStatus = text(row, "status");
+        boolean canResubmit = isReverifyRequested(verifyStatus) || isReverifyRequested(requestStatus);
+        if (already != null && !already.isBlank() && !canResubmit) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Báo cáo đã được gửi, không gửi lại.");
         }
         int updated = repository.submitVolunteerReport(
@@ -137,6 +140,15 @@ public class VolunteerVerificationService {
         if (updated <= 0) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy bản ghi xác minh để gửi báo cáo");
         }
+    }
+
+    private static boolean isReverifyRequested(String verifyStatus) {
+        String v = verifyStatus == null ? "" : verifyStatus.trim().toUpperCase();
+        // các trạng thái Admin yêu cầu bổ sung / xác minh lại
+        return switch (v) {
+            case "NEED_MORE_INFO", "WAITING_MORE_INFO", "NEED_MORE", "WAITING_MORE", "REVERIFY", "REVERIFY_REQUESTED" -> true;
+            default -> false;
+        };
     }
 
     public void doAction(UUID requestId, VolunteerVerificationDtos.ActionRequest body) {
@@ -178,7 +190,7 @@ public class VolunteerVerificationService {
         for (ReliefEvidenceUploadResponse.FileItem fi : stored.files()) {
             repository.insertAttachmentAndLinkToRequest(requestId, volunteerId, fi.fileUrl(), fi.mimeType(), fi.fileSize());
         }
-        return new VolunteerVerificationDtos.UploadEvidenceResponse(repository.findEvidence(requestId));
+        return new VolunteerVerificationDtos.UploadEvidenceResponse(repository.findEvidence(requestId, volunteerId));
     }
 
     private void assertAssignedToVerification(UUID requestId) {

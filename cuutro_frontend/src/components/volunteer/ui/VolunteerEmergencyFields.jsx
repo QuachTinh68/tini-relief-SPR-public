@@ -26,6 +26,7 @@ const CONSENTS = [
 export default function VolunteerEmergencyFields({
   data,
   onChange,
+  onBlurField,
   onConsent,
   onCertFiles,
   onRemoveCerts,
@@ -41,6 +42,7 @@ export default function VolunteerEmergencyFields({
           <input
             value={data.emergency_name}
             onChange={(e) => onChange('emergency_name', e.target.value)}
+            onBlur={() => onBlurField?.('emergency_name')}
             placeholder="Họ tên người thân"
           />
           <div className="field-error">{fieldErrors.emergency_name || 'Trường này chưa hợp lệ.'}</div>
@@ -51,17 +53,10 @@ export default function VolunteerEmergencyFields({
             type="tel"
             value={data.emergency_phone}
             onChange={(e) => onChange('emergency_phone', e.target.value)}
+            onBlur={() => onBlurField?.('emergency_phone')}
             placeholder="09xxxxxxxx"
           />
           <div className="field-error">{fieldErrors.emergency_phone || 'Trường này chưa hợp lệ.'}</div>
-        </div>
-        <div className="field full">
-          <label>Kinh nghiệm / lưu ý sức khỏe</label>
-          <textarea
-            value={data.experience_note}
-            onChange={(e) => onChange('experience_note', e.target.value)}
-            placeholder="Ví dụ: từng tham gia đội thanh niên tình nguyện..."
-          />
         </div>
         <div className="field full">
           <label>Chứng chỉ/chứng nhận liên quan (có thể chọn nhiều tệp)</label>

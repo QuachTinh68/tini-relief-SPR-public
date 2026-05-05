@@ -162,6 +162,19 @@ button,input,select{font:inherit}
   cursor:not-allowed;
 }
 
+/* Reuse volunteer receipt form layout (scoped to admin create) */
+.ad-create-receipt .empty{border:1px dashed rgba(15,23,42,.16);border-radius:14px;padding:26px;text-align:center;color:#64748b;font-size:13px;background:#fff}
+.ad-create-receipt .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ad-create-receipt .field label{display:block;font-size:12px;font-weight:900;color:#475569;margin:0 0 6px}
+.ad-create-receipt .field input,.ad-create-receipt .field select,.ad-create-receipt .field textarea{width:100%;border:1px solid #e7edf3;border-radius:12px;padding:10px 12px;background:#fff;color:#0f172a}
+.ad-create-receipt .field input,.ad-create-receipt .field select{height:44px}
+.ad-create-receipt .field textarea{min-height:96px;resize:vertical}
+.ad-create-receipt .receipt-items{display:grid;gap:12px}
+.ad-create-receipt .receipt-item-row{border:1px solid #e7edf3;border-radius:14px;padding:12px;background:#fcfdfd;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}
+.ad-create-receipt .receipt-item-row-actions{grid-column:1/-1;display:flex;justify-content:flex-end}
+.ad-create-receipt .page-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid rgba(15,23,42,.08)}
+.ad-create-receipt .page-actions .btn{min-width:120px}
+
 .adn-list-empty-host{
   display:flex;
   justify-content:center;

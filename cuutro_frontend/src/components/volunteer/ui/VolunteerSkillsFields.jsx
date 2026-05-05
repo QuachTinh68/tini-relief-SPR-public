@@ -154,6 +154,15 @@ export default function VolunteerSkillsFields({ data, onChange, onToggle, invali
             onChange={(e) => onChange('area_note', e.target.value)}
           />
         </div>
+        <div className="field full">
+          <label>Kinh nghiệm / lưu ý sức khỏe</label>
+          <textarea
+            name="experience_note"
+            value={data.experience_note}
+            placeholder="Ví dụ: từng tham gia đội thanh niên tình nguyện..."
+            onChange={(e) => onChange('experience_note', e.target.value)}
+          />
+        </div>
       </div>
     </>
   )

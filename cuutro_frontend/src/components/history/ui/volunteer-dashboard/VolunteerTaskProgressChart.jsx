@@ -9,8 +9,20 @@ export default function VolunteerTaskProgressChart({ charts }) {
         {points.map((p) => (
           <div className="vdb-bar-row" key={p.label}>
             <span>{p.label}</span>
-            <div className="vdb-bar-track"><div className="vdb-bar-fill" style={{ width: `${Math.min(100, p.completed * 10)}%` }} /></div>
-            <small>{p.completed}</small>
+            <div className="vdb-bar-track">
+              <div
+                className="vdb-bar-fill"
+                style={{
+                  width: `${Math.min(
+                    100,
+                    Math.round((((p.done || 0) + (p.submitted || 0)) / Math.max(1, p.total || 0)) * 100),
+                  )}%`,
+                }}
+              />
+            </div>
+            <small>
+              {(p.done || 0) + (p.submitted || 0)}/{p.total || 0}
+            </small>
           </div>
         ))}
       </div>

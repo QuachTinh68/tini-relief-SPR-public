@@ -1,0 +1,285 @@
+Chức năng này nối 2 nghiệp vụ đang tách rời:
+Quản lý chiến dịch đã kết thúc
+→ Tạo snapshot báo cáo hậu chiến dịch
+→ Chuyển sang trang Quản lý báo cáo hậu chiến dịch
+→ Admin duyệt / public / gỡ public / yêu cầu bổ sung
+→ User xem báo cáo public ở trang chiến dịch
+1. Mục tiêu chức năng
+Mục tiêu chính không phải chỉ “xuất PDF”, mà là đưa báo cáo hậu chiến dịch vào một vòng đời quản trị chính thức.
+Chức năng cần đạt được:
+1. Admin tạo báo cáo tổng kết từ một chiến dịch đã kết thúc.
+2. Hệ thống lấy snapshot dữ liệu hậu chiến dịch tại thời điểm tạo báo cáo.
+3. Báo cáo được đưa vào trang Quản lý báo cáo hậu chiến dịch.
+4. Admin xem lại PDF, dữ liệu, minh chứng, checklist public.
+5. Admin duyệt, yêu cầu bổ sung, từ chối hoặc public.
+6. User/Guest chỉ xem được báo cáo đã được public.
+Ý nghĩa nghiệp vụ:
+Trang chiến dịch đã kết thúc = nơi tổng hợp dữ liệu hậu chiến dịch.
+Trang quản lý báo cáo = nơi kiểm duyệt, quản lý vòng đời và công khai báo cáo.
+Cách phân tách này đúng hơn so với để trang chiến dịch tự public trực tiếp, vì báo cáo hậu chiến dịch có thể chứa số liệu tài chính, minh chứng, thông tin người dân và ghi chú nội bộ.
+________________________________________
+2. Luồng hoạt động tổng thể
+Luồng chuẩn nên là:
+Chiến dịch kết thúc
+→ Admin vào trang Quản lý chiến dịch đã kết thúc
+→ Admin kiểm tra số liệu, minh chứng, tài sản mượn, tồn kho, quyết toán
+→ Admin nhấn “Tạo báo cáo & quản lý”
+→ Backend tạo campaign_report + attachment PDF
+→ Hệ thống chuyển sang /admin/campaign-reports/:reportId
+→ Admin xem PDF
+→ Admin kiểm tra checklist public
+→ Admin duyệt báo cáo
+→ Admin public báo cáo
+→ User/Guest xem báo cáo tại trang chiến dịch đã kết thúc
+Trong demo hiện tại, createReportAndGoToManager() đang mô phỏng bước này bằng cách tạo report payload, lưu tạm vào localStorage, sau đó redirect sang trang quản lý báo cáo với campaignId và reportId. 
+Khi triển khai thật, không nên dùng localStorage, mà thay bằng API backend.
+________________________________________
+3. Vai trò của từng trang
+3.1. Trang Quản lý chiến dịch đã kết thúc
+Trang này dùng để tổng hợp dữ liệu đầu vào cho báo cáo.
+Nó nên hiển thị và kiểm tra:
+- Thông tin chiến dịch
+- Trạng thái CLOSED / ARCHIVED
+- Thời gian mở, đóng, lưu trữ
+- Tổng tiền đã xác nhận
+- Tổng đã sử dụng
+- Số người ủng hộ
+- Số lượt ủng hộ
+- Nhu cầu đã đáp ứng
+- Minh chứng ảnh/video
+- Sao kê / đối soát
+- Tồn kho / tồn dư
+- Tài sản mượn chưa hoàn trả
+- Báo cáo hiện trường đã duyệt
+- Checklist hậu chiến dịch
+Trong file demo, trang close-out đang có workspace hậu chiến dịch, tab bằng chứng và tab báo cáo; trước đó nút “Tạo báo cáo tổng kết” chỉ chuyển sang tab report nội bộ, còn bản đã chỉnh chuyển thành “Tạo báo cáo & quản lý”. 
+3.2. Trang Quản lý báo cáo hậu chiến dịch
+Trang này dùng để quản lý vòng đời báo cáo sau khi được tạo.
+Nó nên xử lý:
+- Danh sách báo cáo PDF
+- Lọc theo trạng thái
+- Lọc theo nguồn tạo: Admin / Volunteer
+- Lọc theo loại báo cáo
+- Xem preview PDF
+- Xem thông tin chiến dịch liên quan
+- Kiểm tra checklist public
+- Duyệt báo cáo
+- Yêu cầu bổ sung
+- Từ chối báo cáo
+- Public cho User
+- Gỡ public
+- Xem audit log
+Trang quản lý báo cáo hiện đã thể hiện đúng định hướng: Admin xem PDF do Admin hoặc Volunteer tạo, duyệt nội dung và công khai lên trang chiến dịch đã kết thúc; User chỉ xem báo cáo PUBLISHED + PUBLIC. 
+________________________________________
+4. Phân quyền nghiệp vụ
+Admin
+Admin được phép:
+- Tạo báo cáo từ chiến dịch đã kết thúc.
+- Xem tất cả báo cáo hậu chiến dịch.
+- Xem báo cáo do Volunteer gửi.
+- Upload báo cáo PDF.
+- Duyệt báo cáo.
+- Yêu cầu bổ sung.
+- Từ chối báo cáo.
+- Public báo cáo.
+- Gỡ public báo cáo.
+- Tải xuống PDF.
+
+Volunteer
+Volunteer được phép:
+- Gửi báo cáo phần tác nghiệp hoặc báo cáo chiến dịch được giao.
+- Bổ sung báo cáo nếu Admin yêu cầu.
+- Xem báo cáo mình đã gửi.
+- Không được public báo cáo cho User.
+User / Guest
+User hoặc Guest chỉ được phép:
+- Xem báo cáo đã public.
+- Xem báo cáo thuộc chiến dịch đã kết thúc.
+- Không xem báo cáo nháp, nội bộ, bị từ chối, hoặc chưa duyệt.
+Quy tắc này thống nhất với tài liệu nghiệp vụ bạn đưa: Admin quản lý và public báo cáo, Volunteer chỉ gửi/bổ sung, còn User/Guest chỉ xem báo cáo đã được Admin public. 
+5. Hướng nên làm
+Nên bổ sung bảng riêng:
+campaign_report
+và vẫn dùng attachment để lưu file PDF.
+Luồng đúng:
+PDF vật lý
+→ lưu ở attachment
+
+Nghiệp vụ báo cáo
+→ lưu ở campaign_report
+
+Liên kết:
+campaign_report.pdf_attachment_id → attachment.id
+________________________________________
+6. Migration SQL đề xuất
+Bạn có thể thêm migration như sau:
+CREATE TYPE campaign_report_status AS ENUM (
+  'DRAFT',
+  'SUBMITTED',
+  'NEED_MORE_INFO',
+  'APPROVED',
+  'PUBLISHED',
+  'UNPUBLISHED',
+  'REJECTED',
+  'ARCHIVED'
+);
+
+CREATE TYPE campaign_report_visibility AS ENUM (
+  'INTERNAL',
+  'PUBLIC'
+);
+
+CREATE TYPE campaign_report_source_role AS ENUM (
+  'ADMIN',
+  'VOLUNTEER'
+);
+
+CREATE TYPE campaign_report_type AS ENUM (
+  'FINAL_REPORT',
+  'VOLUNTEER_REPORT',
+  'FINANCIAL_REPORT',
+  'DISTRIBUTION_REPORT'
+);
+
+CREATE TABLE campaign_report (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+
+  campaign_id uuid NOT NULL REFERENCES chien_dich(id) ON DELETE CASCADE,
+
+  title text NOT NULL,
+  summary text,
+
+  public_title text,
+  public_summary text,
+
+  report_type campaign_report_type NOT NULL DEFAULT 'FINAL_REPORT',
+  source_role campaign_report_source_role NOT NULL,
+
+  created_by uuid REFERENCES users(id) ON DELETE SET NULL,
+  pdf_attachment_id uuid NOT NULL REFERENCES attachment(id) ON DELETE RESTRICT,
+
+  status campaign_report_status NOT NULL DEFAULT 'SUBMITTED',
+  visibility campaign_report_visibility NOT NULL DEFAULT 'INTERNAL',
+
+  version_no integer NOT NULL DEFAULT 1,
+  is_featured boolean NOT NULL DEFAULT false,
+  is_public_safe boolean NOT NULL DEFAULT false,
+
+  closeout_snapshot_json jsonb,
+
+  reviewed_by uuid REFERENCES users(id) ON DELETE SET NULL,
+  reviewed_at timestamptz,
+  review_note text,
+
+  published_by uuid REFERENCES users(id) ON DELETE SET NULL,
+  published_at timestamptz,
+
+  unpublished_by uuid REFERENCES users(id) ON DELETE SET NULL,
+  unpublished_at timestamptz,
+  unpublished_reason text,
+
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+Nên thêm index:
+CREATE INDEX idx_campaign_report_campaign
+ON campaign_report(campaign_id, created_at DESC);
+
+CREATE INDEX idx_campaign_report_status
+ON campaign_report(status, visibility, created_at DESC);
+
+CREATE INDEX idx_campaign_report_public
+ON campaign_report(campaign_id, published_at DESC)
+WHERE status = 'PUBLISHED' AND visibility = 'PUBLIC';
+
+CREATE INDEX idx_campaign_report_pdf_attachment
+ON campaign_report(pdf_attachment_id);
+________________________________________
+7. Có cần sửa entity_attachment không?
+Nên sửa nhẹ.
+Hiện tại entity_attachment chỉ có entity_type, entity_id, attachment_id, created_at. 
+Nên thêm:
+ALTER TABLE entity_attachment
+ADD COLUMN purpose text,
+ADD COLUMN uploaded_by uuid REFERENCES users(id) ON DELETE SET NULL,
+ADD COLUMN note text;
+Sau đó có thể dùng:
+entity_type = 'CAMPAIGN_REPORT'
+entity_id = campaign_report.id
+purpose = 'POST_CAMPAIGN_REPORT_PDF'
+hoặc:
+entity_type = 'CHIEN_DICH'
+entity_id = campaignId
+purpose = 'PUBLIC_FINAL_REPORT'
+Nhưng với báo cáo PDF chính, vẫn nên ưu tiên:
+campaign_report.pdf_attachment_id
+entity_attachment chỉ nên dùng cho file phụ:
+- ảnh minh chứng kèm báo cáo
+- phụ lục
+- bảng kê Excel
+- biên bản scan
+________________________________________
+8. Có nên dùng public_share không?
+Có thể dùng, nhưng không phải thay thế campaign_report.
+public_share hiện chỉ có chien_dich_id, token, content_type, expires_at, revoked_at, created_by_admin, created_at. 
+Nên dùng public_share cho các case như:
+- tạo link chia sẻ tạm thời
+- chia sẻ ledger/sao kê
+- link public có thời hạn
+Không nên dùng làm bảng chính cho báo cáo hậu chiến dịch, vì nó không có:
+- report status
+- pdf_attachment_id
+- source_role
+- version_no
+- review_note
+- published_by
+- is_public_safe
+________________________________________
+9. Điều kiện public nên kiểm tra bằng DB
+Khi Admin bấm public, backend nên kiểm tra:
+SELECT cr.*
+FROM campaign_report cr
+JOIN chien_dich cd ON cd.id = cr.campaign_id
+JOIN attachment a ON a.id = cr.pdf_attachment_id
+WHERE cr.id = :reportId
+  AND cd.status IN ('CLOSED', 'ARCHIVED')
+  AND a.mime_type = 'application/pdf'
+  AND cr.status = 'APPROVED'
+  AND cr.visibility = 'INTERNAL'
+  AND cr.is_public_safe = true;
+Sau đó update:
+UPDATE campaign_report
+SET status = 'PUBLISHED',
+    visibility = 'PUBLIC',
+    published_by = :adminId,
+    published_at = now(),
+    updated_at = now()
+WHERE id = :reportId;
+________________________________________
+10. API public nên query theo bảng mới
+User/Guest xem báo cáo public:
+SELECT
+  cr.id,
+  cr.public_title,
+  cr.public_summary,
+  cr.report_type,
+  cr.published_at,
+  a.original_name,
+  a.file_size
+FROM campaign_report cr
+JOIN attachment a ON a.id = cr.pdf_attachment_id
+JOIN chien_dich cd ON cd.id = cr.campaign_id
+WHERE cr.campaign_id = :campaignId
+  AND cr.status = 'PUBLISHED'
+  AND cr.visibility = 'PUBLIC'
+  AND cd.status IN ('CLOSED', 'ARCHIVED')
+ORDER BY cr.is_featured DESC, cr.published_at DESC;
+Không nên để User query trực tiếp từ attachment bằng is_public = true, vì attachment có thể chứa nhiều loại file khác: ảnh yêu cầu, giấy tờ Volunteer, file chứng chỉ, ảnh minh chứng nội bộ.
+
+Hướng đúng nhất là:
+attachment lưu file PDF
+campaign_report quản lý nghiệp vụ báo cáo
+audit_log ghi lịch sử thao tác
+User chỉ đọc campaign_report PUBLISHED + PUBLIC
+
+

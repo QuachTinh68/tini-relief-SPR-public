@@ -7,12 +7,6 @@ const verificationLabelMap = {
   REJECTED: 'Từ chối',
 }
 
-function mask(cccd) {
-  if (!cccd) return '—'
-  const s = String(cccd)
-  return `${s.slice(0, 3)}******${s.slice(-3)}`
-}
-
 function ReviewLine({ label, value }) {
   return (
     <div className="review-line">
@@ -40,7 +34,7 @@ export default function VolunteerReviewPanel({ data }) {
       </div>
       <div className="review-card">
         <h3><i className="fa-solid fa-id-card" aria-hidden /> Xác minh</h3>
-        <ReviewLine label="CCCD" value={mask(data.cccd_number)} />
+        <ReviewLine label="CCCD" value={data.cccd_number || '—'} />
         <ReviewLine label="Địa chỉ" value={data.address_text || '—'} />
         <ReviewLine label="GPLX" value={data.driver_license_no || 'Không có'} />
         <ReviewLine

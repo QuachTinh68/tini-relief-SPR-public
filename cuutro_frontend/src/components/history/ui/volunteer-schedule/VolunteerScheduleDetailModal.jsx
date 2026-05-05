@@ -2,31 +2,21 @@ import PropTypes from 'prop-types'
 import { useNavigate } from 'react-router-dom'
 
 import { fdt } from '../../../../features/volunteer-schedule/utils/scheduleDateUtils'
-import { scheduleDirectionsUrl, scheduleMissionHref } from '../../../../features/volunteer-schedule/utils/scheduleNavigate'
+import { scheduleMissionHref } from '../../../../features/volunteer-schedule/utils/scheduleNavigate'
 import { STATUS_LABELS, isCampaignScheduleUi } from '../../../../features/volunteer-schedule/utils/scheduleLabels'
 
-const ACTION_TASK_TYPES = new Set(['FIELD_VERIFY', 'RECEIPT', 'FIELD_REPORT', 'RETURN_HANDOVER'])
-
-export default function VolunteerScheduleDetailModal({ event, onClose, onStart, onSubmit, busy }) {
+export default function VolunteerScheduleDetailModal({ event, onClose }) {
   const navigate = useNavigate()
   if (!event) return null
 
-  const canMutate = ACTION_TASK_TYPES.has(event.taskType)
   const uiUpper = String(event.uiType || '').toUpperCase()
   const isCampaign =
     String(event.taskType || '').toUpperCase() === 'CAMPAIGN' || isCampaignScheduleUi(event.uiType)
   const isCampaignManage = uiUpper === 'CAMPAIGN_MANAGE'
-  const st = String(event.status || '').toUpperCase()
-  const startDisabled = busy || ['IN_PROGRESS', 'DONE', 'SUBMITTED'].includes(st)
-  const submitDisabled = busy || ['DONE', 'SUBMITTED', 'ASSIGNED'].includes(st)
 
   const openMission = () => {
     scheduleMissionHref(event, navigate)
     onClose()
-  }
-
-  const directions = () => {
-    window.open(scheduleDirectionsUrl(event), '_blank', 'noopener,noreferrer')
   }
 
   return (
@@ -78,22 +68,9 @@ export default function VolunteerScheduleDetailModal({ event, onClose, onStart, 
           <button type="button" className="vsc-btn vsc-btn-light" onClick={onClose}>
             Đóng
           </button>
-          {canMutate ? (
-            <button type="button" className="vsc-btn vsc-btn-light" disabled={startDisabled} onClick={() => onStart(event.id)}>
-              Bắt đầu
-            </button>
-          ) : null}
-          <button type="button" className="vsc-btn vsc-btn-light" onClick={directions}>
-            Chỉ đường
-          </button>
           <button type="button" className="vsc-btn vsc-btn-primary" onClick={openMission}>
-            {isCampaign ? (isCampaignManage ? 'Mở chiến dịch (điều phối)' : 'Mở chiến dịch được giao') : 'Mở nghiệp vụ'}
+            {isCampaign ? (isCampaignManage ? 'Mở chiến dịch (điều phối)' : 'Mở chiến dịch được giao') : 'Mở yêu cầu'}
           </button>
-          {canMutate ? (
-            <button type="button" className="vsc-btn vsc-btn-primary" disabled={submitDisabled} onClick={() => onSubmit(event.id)}>
-              Gửi Admin
-            </button>
-          ) : null}
         </div>
       </div>
     </div>
@@ -103,7 +80,4 @@ export default function VolunteerScheduleDetailModal({ event, onClose, onStart, 
 VolunteerScheduleDetailModal.propTypes = {
   event: PropTypes.object.isRequired,
   onClose: PropTypes.func.isRequired,
-  onStart: PropTypes.func.isRequired,
-  onSubmit: PropTypes.func.isRequired,
-  busy: PropTypes.bool.isRequired,
 }

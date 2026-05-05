@@ -71,7 +71,7 @@ public class AdminUserManagementService {
         String role = pickRequired(request.role(), ROLES, "Vai trò không hợp lệ");
         String status = pickRequired(request.status(), STATUS, "Trạng thái không hợp lệ");
         String rawPassword = (request.systemPassword() == null || request.systemPassword().isBlank()) ? randomPassword() : request.systemPassword().trim();
-        UUID userId = writeRepository.insertUser(fullName, email, phone, passwordEncoder.encode(rawPassword), request.dob(), status);
+        UUID userId = writeRepository.insertUser(fullName, email, phone, passwordEncoder.encode(rawPassword), request.dob(), safe(request.addressText()), status);
         writeRepository.upsertRole(userId, role);
         if ("VOLUNTEER".equals(role)) upsertVolunteer(userId, request.dob(), request.addressText(), request.volunteer(), null);
         writeRepository.insertAudit("USER_ACCOUNT", userId, "ADMIN_CREATE_ACCOUNT", actorId(authorizationHeader), toAuditJson("note", request.notes()));
@@ -89,7 +89,8 @@ public class AdminUserManagementService {
         assertUniqueIdentity(email, phone, userId);
         String role = request.role() == null ? current.role() : pickRequired(request.role(), ROLES, "Vai trò không hợp lệ");
         String status = request.status() == null ? current.status() : pickRequired(request.status(), STATUS, "Trạng thái không hợp lệ");
-        int updated = writeRepository.updateUser(userId, fullName, email, phone, request.dob() == null ? current.dob() : request.dob(), status);
+        String addressText = request.addressText() == null ? safe(current.addressText()) : safe(request.addressText());
+        int updated = writeRepository.updateUser(userId, fullName, email, phone, request.dob() == null ? current.dob() : request.dob(), addressText, status);
         if (updated <= 0) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy tài khoản để cập nhật");
         writeRepository.upsertRole(userId, role);
         if ("VOLUNTEER".equals(role)) {

@@ -7,7 +7,7 @@ const NAV = [
   { to: '/admin/staging-points', tab: 'coordination', label: 'Điều phối & kho', icon: 'fa-solid fa-warehouse fa-fw', mode: 'path' },
   { to: '/admin/donations', tab: 'donations', label: 'Đóng góp', icon: 'fa-solid fa-circle-dollar-to-slot fa-fw', mode: 'path' },
   { to: '/admin/users', tab: 'users', label: 'Người dùng', icon: 'fa-solid fa-user-group fa-fw', mode: 'path' },
-  { to: '/admin?tab=reports', tab: 'reports', label: 'Báo cáo', icon: 'fa-solid fa-chart-line fa-fw', mode: 'tab' },
+  { to: '/admin/campaign-reports', tab: 'campaign-reports', label: 'Báo cáo', icon: 'fa-solid fa-chart-line fa-fw', mode: 'path' },
   { to: '/admin?tab=settings', tab: 'settings', label: 'Cài đặt', icon: 'fa-solid fa-gear fa-fw', mode: 'tab' },
 ]
 

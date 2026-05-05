@@ -3,6 +3,7 @@ package com.example.cuutro_backend.services.volunteer;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -11,6 +12,7 @@ import com.example.cuutro_backend.dtos.volunteer.VolunteerOnsiteDonationDtos;
 import com.example.cuutro_backend.repositories.DongGopJdbcRepository;
 import com.example.cuutro_backend.repositories.DongGopJdbcRepository.OnsiteItemLineInput;
 import com.example.cuutro_backend.security.CurrentUserProvider;
+import com.example.cuutro_backend.services.auth.JwtService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -22,18 +24,22 @@ public class VolunteerOnsiteDonationService {
     private final DongGopJdbcRepository dongGopJdbcRepository;
 
     public UUID createOnsiteDonation(VolunteerOnsiteDonationDtos.CreateOnsiteDonationRequest req) {
-        currentUserProvider.requireVolunteer();
+        currentUserProvider.requireVolunteerOrAdmin();
+        JwtService.TokenPrincipal p = currentUserProvider.requirePrincipal();
         if (req == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Thiếu dữ liệu.");
         }
         if (req.campaignId() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Thiếu campaignId.");
         }
-        boolean inScope = volunteerAssignedCampaignService.getAssignedCampaigns()
-                .stream()
-                .anyMatch(c -> c != null && req.campaignId().equals(c.campaignId()));
-        if (!inScope) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền thao tác chiến dịch này.");
+        boolean isAdmin = "ADMIN".equalsIgnoreCase(p.role());
+        if (!isAdmin) {
+            boolean inScope = volunteerAssignedCampaignService.getAssignedCampaigns()
+                    .stream()
+                    .anyMatch(c -> c != null && req.campaignId().equals(c.campaignId()));
+            if (!inScope) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền thao tác chiến dịch này.");
+            }
         }
         String donorDisplay = normalizeDisplay(req.anonymous(), req.donorName(), req.donorPhone());
         List<OnsiteItemLineInput> lines = req.items().stream()
@@ -45,13 +51,22 @@ public class VolunteerOnsiteDonationService {
                         i.note()
                 ))
                 .toList();
-        return dongGopJdbcRepository.insertOnsiteDonation(
-                req.campaignId(),
-                req.anonymous(),
-                donorDisplay,
-                normalizeMessage(req.message()),
-                lines
-        );
+        try {
+            return dongGopJdbcRepository.insertOnsiteDonation(
+                    req.campaignId(),
+                    req.anonymous(),
+                    donorDisplay,
+                    normalizeMessage(req.message()),
+                    lines
+            );
+        } catch (DataAccessException ex) {
+            String detail = ex.getMostSpecificCause() != null ? ex.getMostSpecificCause().getMessage() : ex.getMessage();
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Không thể ghi nhận ủng hộ trực tiếp. " + (detail == null ? "" : detail),
+                    ex
+            );
+        }
     }
 
     private String normalizeMessage(String s) {

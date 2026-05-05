@@ -26,6 +26,7 @@ import {
   normalizeReliefRequestStatus,
   RELIEF_REQUEST_STATUS,
 } from '../../../features/common/constants/reliefRequestStatus'
+import { skillCodeText } from '../../../features/history/admin-users/utils/adminUsersUi'
 import '../../../features/admin/donations/styles/adminDonations.css'
 import '../../../features/admin/requests/styles/adminRequestModule.css'
 import '../../../features/request-history/styles/requestHistory.css'
@@ -93,6 +94,48 @@ function formatDueAtVi(value) {
   })
 }
 
+function normalizeStringList(value) {
+  if (!Array.isArray(value)) return []
+  return value.map((x) => String(x || '').trim()).filter(Boolean)
+}
+
+function firstNonEmptyList(...candidates) {
+  for (const c of candidates) {
+    if (Array.isArray(c) && c.length > 0) return c
+  }
+  return []
+}
+
+function resolveVolunteerAreaNote(raw) {
+  const direct = String(raw?.areaNote || '').trim()
+  if (direct) return direct
+  const areaCodes = firstNonEmptyList(
+    normalizeStringList(raw?.areaCodes),
+    normalizeStringList(raw?.area_codes),
+    normalizeStringList(raw?.volunteerProfile?.areaCodes),
+    normalizeStringList(raw?.volunteerProfile?.area_codes),
+    normalizeStringList(raw?.volunteer_profile?.areaCodes),
+    normalizeStringList(raw?.volunteer_profile?.area_codes),
+  )
+  if (areaCodes.length) return areaCodes.join(', ')
+  return ''
+}
+
+function resolveVolunteerSkillsNote(raw) {
+  const direct = String(raw?.skillsNote || '').trim()
+  if (direct) return direct
+  const codes = firstNonEmptyList(
+    normalizeStringList(raw?.skillsCodes),
+    normalizeStringList(raw?.skills_codes),
+    normalizeStringList(raw?.volunteerProfile?.skillsCodes),
+    normalizeStringList(raw?.volunteerProfile?.skills_codes),
+    normalizeStringList(raw?.volunteer_profile?.skillsCodes),
+    normalizeStringList(raw?.volunteer_profile?.skills_codes),
+  )
+  if (codes.length) return codes.map((c) => skillCodeText(c)).join(', ')
+  return ''
+}
+
 export default function AdminReliefRequestDetailPage() {
   const { requestId } = useParams()
   const navigate = useNavigate()
@@ -100,6 +143,15 @@ export default function AdminReliefRequestDetailPage() {
 
   const [verification, setVerification] = useState(emptyVerification)
   const [decision, setDecision] = useState({ statusCode: '', reason: '', deadline: '' })
+  const [toast, setToast] = useState(null)
+
+  const showToast = (type, message) => {
+    const id = Date.now()
+    setToast({ id, type, message })
+    window.setTimeout(() => {
+      setToast((cur) => (cur?.id === id ? null : cur))
+    }, 2600)
+  }
 
   const detailQuery = useQuery({
     queryKey: queryKeys.admin.requestDetail(requestId),
@@ -136,8 +188,8 @@ export default function AdminReliefRequestDetailPage() {
         email: v?.email || '',
         verifiedStatus: String(v?.verifiedStatus || '').toUpperCase(),
         availableStatus: String(v?.availableStatus || v?.status || '').toUpperCase(),
-        areaNote: v?.areaNote || '',
-        skillsNote: v?.skillsNote || '',
+        areaNote: resolveVolunteerAreaNote(v),
+        skillsNote: resolveVolunteerSkillsNote(v),
         distanceKm: v?.distanceKm == null ? null : Number(v.distanceKm),
         openTaskCount: Number(v?.openTaskCount || 0),
         overdueTaskCount: Number(v?.overdueTaskCount || 0),
@@ -197,8 +249,7 @@ export default function AdminReliefRequestDetailPage() {
       const cid = data?.campaignId
       if (cid) navigate(`/admin/campaigns/${cid}`)
     },
-    onError: (e) =>
-      window.alert(resolveClientErrorMessage(e, 'Không thể tạo chiến dịch từ yêu cầu. Vui lòng thử lại.')),
+    onError: (e) => showToast('error', resolveClientErrorMessage(e, 'Không thể tạo chiến dịch từ yêu cầu. Vui lòng thử lại.')),
   })
 
   const busy = statusMut.isPending || verMut.isPending || convertMut.isPending || assignMut.isPending
@@ -240,7 +291,7 @@ export default function AdminReliefRequestDetailPage() {
 
   async function handleSaveAssignmentUpdate() {
     await verMut.mutateAsync(patchVerificationPayload)
-    window.alert('Đã cập nhật phân công.')
+    showToast('success', 'Đã cập nhật phân công.')
   }
 
   function revertVerificationFromServer() {
@@ -261,23 +312,22 @@ export default function AdminReliefRequestDetailPage() {
           reason: '',
         })
       }
-      window.alert('Đã bỏ phân công tình nguyện viên.')
+      showToast('success', 'Đã bỏ phân công tình nguyện viên.')
     } catch (e) {
-      window.alert(resolveClientErrorMessage(e, 'Không thể bỏ phân công. Vui lòng thử lại.'))
+      showToast('error', resolveClientErrorMessage(e, 'Không thể bỏ phân công. Vui lòng thử lại.'))
       throw e
     }
   }
 
   async function handleAssignVolunteer() {
     if (!verification.assignedUserId) {
-      window.alert('Vui lòng chọn tình nguyện viên.')
+      showToast('error', 'Vui lòng chọn tình nguyện viên.')
       return
     }
     if (!verification.dueAt) {
-      window.alert('Vui lòng nhập hạn xác minh.')
+      showToast('error', 'Vui lòng nhập hạn xác minh.')
       return
     }
-    if (!window.confirm('Xác nhận giao nhiệm vụ xác minh cho tình nguyện viên đã chọn?')) return
     await assignMut.mutateAsync({
       ...patchVerificationPayload,
       actionCode: 'ASSIGN',
@@ -286,23 +336,12 @@ export default function AdminReliefRequestDetailPage() {
       statusCode: RELIEF_REQUEST_STATUS.FIELD_VERIFYING,
       reason: '',
     })
-    const selectedVolunteer = volunteerOptions.find((v) => String(v.id) === String(verification.assignedUserId))
-    const volunteerName = selectedVolunteer?.fullName || 'Tình nguyện viên đã chọn'
-    const requestCode = detail?.code || 'YC'
-    const dueAtLabel = formatDueAtVi(verification.dueAt)
-    window.alert(
-      `Giao thành công\n\n` +
-        `${requestCode} đã được giao cho ${volunteerName}.\n` +
-        `Hạn xác minh: ${dueAtLabel}.\n` +
-        `Trạng thái: Đã giao.\n\n` +
-        `Volunteer sẽ thấy nhiệm vụ này trong trang “Yêu cầu cần xác minh”.`,
-    )
   }
 
   async function handleApplyDecision() {
     const code = decision.statusCode
     if (!code) {
-      window.alert('Vui lòng chọn quyết định.')
+      showToast('error', 'Vui lòng chọn quyết định.')
       return
     }
     if (
@@ -311,20 +350,20 @@ export default function AdminReliefRequestDetailPage() {
         code === RELIEF_REQUEST_STATUS.CLOSED) &&
       !decision.reason.trim()
     ) {
-      window.alert('Vui lòng nhập ghi chú hoặc lý do.')
+      showToast('error', 'Vui lòng nhập ghi chú hoặc lý do.')
       return
     }
     await statusMut.mutateAsync({ statusCode: code, reason: decision.reason.trim() })
-    window.alert('Đã áp dụng kết luận.')
+    showToast('success', 'Đã áp dụng kết luận.')
   }
 
   async function handleConvertCampaign() {
     if (detail?.linkedCampaign?.id) {
-      window.alert('Yêu cầu này đã gắn với một chiến dịch.')
+      showToast('error', 'Yêu cầu này đã gắn với một chiến dịch.')
       return
     }
     if (normalizeReliefRequestStatus(detail?.status) !== RELIEF_REQUEST_STATUS.VERIFIED) {
-      window.alert('Chỉ yêu cầu đã xác minh (VERIFIED) mới có thể chuyển thành chiến dịch.')
+      showToast('error', 'Chỉ yêu cầu đã xác minh (VERIFIED) mới có thể chuyển thành chiến dịch.')
       return
     }
     await convertMut.mutateAsync()
@@ -349,6 +388,12 @@ export default function AdminReliefRequestDetailPage() {
 
   return (
     <div className="arm-root arm-page-shell">
+      {toast ? (
+        <div className={`arm-toast ${toast.type === 'error' ? 'error' : 'success'}`} role="status" aria-live="polite">
+          <i className={`fa-solid ${toast.type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}`} aria-hidden />
+          <span>{toast.message}</span>
+        </div>
+      ) : null}
       <AdminRequestModuleTopbar title="Chi tiết xử lý yêu cầu cứu trợ" eyebrow="">
         <button type="button" className="btn btn-light" onClick={() => navigate('/admin/requests')}>
           Quay lại danh sách
@@ -379,6 +424,8 @@ export default function AdminReliefRequestDetailPage() {
           <AdminReliefRequestVerificationBlock
             verification={verification}
             requestEvidence={detail?.evidence || []}
+            requestCode={detail?.code || ''}
+            requestAddress={detail?.addressText || ''}
             assignedVolunteerDisplay={detail?.verification?.assignedUserDisplay || ''}
             assignmentCommitted={assignmentCommitted}
             volunteerOptions={volunteerOptions}

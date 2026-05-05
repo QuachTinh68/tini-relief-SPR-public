@@ -25,6 +25,13 @@ const STATUS_OPTIONS = [
 ]
 
 function deriveCampaignStatusByDates(rawStatus, fundraisingStartAt, fundraisingEndAt) {
+  const statusUpper = String(rawStatus || '').toUpperCase()
+  // Source of truth should be backend status (admin can reopen campaigns without changing dates).
+  // Only fall back to deriving by dates when backend does not provide a recognized status.
+  if (['DRAFT', 'READY', 'FUNDRAISING_OPEN', 'FUNDRAISING_CLOSED', 'OPERATING', 'CLOSED', 'ARCHIVED'].includes(statusUpper)) {
+    return statusUpper
+  }
+
   const now = Date.now()
   const startMs = fundraisingStartAt ? new Date(fundraisingStartAt).getTime() : NaN
   const endMs = fundraisingEndAt ? new Date(fundraisingEndAt).getTime() : NaN
@@ -34,7 +41,7 @@ function deriveCampaignStatusByDates(rawStatus, fundraisingStartAt, fundraisingE
   if (hasStart && now < startMs) return 'READY'
   if (hasStart && hasEnd && now >= startMs && now < endMs) return 'FUNDRAISING_OPEN'
   if (hasEnd && now >= endMs) return 'CLOSED'
-  return String(rawStatus || '').toUpperCase()
+  return statusUpper
 }
 
 function mapCampaignRow(raw) {

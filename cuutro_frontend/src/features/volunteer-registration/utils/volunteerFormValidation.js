@@ -8,6 +8,28 @@ export function ageFromDob(dob) {
   return a
 }
 
+function normalizeVietnamPhone(raw) {
+  const s = String(raw ?? '').trim()
+  if (!s) return ''
+  // allow spaces/dots/dashes
+  const compact = s.replace(/[\s.-]/g, '')
+  if (!compact) return ''
+  if (compact.startsWith('+84')) return `0${compact.slice(3)}`
+  if (compact.startsWith('84')) return `0${compact.slice(2)}`
+  return compact
+}
+
+function isValidVietnamPhone(raw) {
+  const original = String(raw ?? '').trim()
+  if (!original) return false
+  // Reject leading/trailing separators and any non-allowed characters (letters, etc.)
+  // Allowed: digits, spaces, dots, dashes; optional '+' only at start.
+  if (!/^[+0-9][0-9\s.-]*$/.test(original)) return false
+  const normalized = normalizeVietnamPhone(raw)
+  // VN mobile: 10 digits, starts with 03/05/07/08/09
+  return /^(03|05|07|08|09)\d{8}$/.test(normalized)
+}
+
 export function validateStep(step, data) {
   const errors = []
   const d = data
@@ -17,7 +39,7 @@ export function validateStep(step, data) {
     if (!d.dob || ageFromDob(d.dob) < 18) errors.push(['dob', 'Tình nguyện viên cần đủ 18 tuổi.'])
     if (!d.email?.trim() && !d.phone?.trim()) errors.push(['email', 'Cần email hoặc số điện thoại.'])
     if (d.email?.trim() && !/^\S+@\S+\.\S+$/.test(d.email.trim())) errors.push(['email', 'Email không hợp lệ.'])
-    if (d.phone?.trim() && !/^[0-9+\s.-]{9,15}$/.test(d.phone.trim())) errors.push(['phone', 'Số điện thoại không hợp lệ.'])
+    if (d.phone?.trim() && !isValidVietnamPhone(d.phone)) errors.push(['phone', 'Số điện thoại không hợp lệ (VD: 0901234567 hoặc +84901234567).'])
     if (!/^\d{12}$/.test(String(d.cccd_number || ''))) errors.push(['cccd_number', 'CCCD cần đúng 12 chữ số.'])
     if (!d.address_text) errors.push(['address_text', 'Nhập địa chỉ.'])
     if (d.has_driver_license !== 'NO' && !String(d.driver_license_no || '').trim()) {
@@ -40,7 +62,7 @@ export function validateStep(step, data) {
 
   if (step === 2) {
     if (!d.emergency_name) errors.push(['emergency_name', 'Nhập người liên hệ khẩn cấp.'])
-    if (!/^[0-9+\s.-]{9,15}$/.test(String(d.emergency_phone || ''))) {
+    if (!isValidVietnamPhone(d.emergency_phone)) {
       errors.push(['emergency_phone', 'SĐT khẩn cấp không hợp lệ.'])
     }
     if (!d.consent_truth || !d.consent_safety || !d.consent_privacy || !d.consent_contact) {

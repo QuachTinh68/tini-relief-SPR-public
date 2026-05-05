@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { useNavigate } from 'react-router-dom'
 
 import ReportConfigForm from '../../../components/history/ui/campaign-closed/ReportConfigForm'
 import PdfLetterPage from '../../../components/history/ui/campaign-closed/PdfLetterPage'
@@ -7,6 +8,7 @@ import PdfAccountabilityPage from '../../../components/history/ui/campaign-close
 import PdfEvidenceAppendixPage from '../../../components/history/ui/campaign-closed/PdfEvidenceAppendixPage'
 import PdfLedgerPage from '../../../components/history/ui/campaign-closed/PdfLedgerPage'
 import CampaignSignatureModalFull from '../../../features/admin/campaigns/components/campaign-mail/CampaignSignatureModalFull'
+import { createAdminCampaignReportFromSnapshot, uploadAdminCampaignReportVersion } from '../admin-reports/api/adminCampaignReportsApi'
 import { getAuthSession } from '../../auth/api/authStorage'
 import { queryKeys } from '../../common/queryKeys'
 import { fetchAdminCampaignCloseoutReportData } from './api/reportApi'
@@ -40,7 +42,8 @@ function defaultConfig(variant = 'admin') {
   }
 }
 
-export default function ReportTabContainer({ campaignId, variant = 'admin' }) {
+export default function ReportTabContainer({ campaignId, variant = 'admin', closeoutKpis = null }) {
+  const navigate = useNavigate()
   const isVolunteer = variant === 'volunteer'
   const reportKey = isVolunteer
     ? queryKeys.volunteer.campaignCloseoutReportData(campaignId)
@@ -134,8 +137,29 @@ export default function ReportTabContainer({ campaignId, variant = 'admin' }) {
         pdf.addImage(imgData, 'JPEG', 0, 0, pageW, pageH, undefined, 'FAST')
       }
 
-      const safeCode = String(reportQ.data?.header?.code || 'campaign').replace(/[^a-zA-Z0-9-_]+/g, '-')
-      pdf.save(`bao-cao-${safeCode}.pdf`)
+      if (isVolunteer) {
+        // Volunteer flow will be implemented separately (needs auth + role + UX decisions).
+        // Keep current button disabled/hidden for volunteer if needed.
+        return
+      }
+
+      const header = reportQ.data?.header
+      const reportTitle = `Báo cáo hậu chiến dịch: ${header?.name || header?.code || 'Chiến dịch'}`
+      const created = await createAdminCampaignReportFromSnapshot(campaignId, {
+        title: reportTitle,
+        summary: '',
+        reportType: 'FINAL_REPORT',
+        includeSignedPdf: true,
+      })
+      const reportId = created?.reportId
+      if (!reportId) return
+
+      const safeCode = String(header?.code || 'campaign').replace(/[^a-zA-Z0-9-_]+/g, '-')
+      const blob = pdf.output('blob')
+      const file = new File([blob], `bao-cao-${safeCode}.pdf`, { type: 'application/pdf' })
+      await uploadAdminCampaignReportVersion(reportId, { file, note: 'Tạo từ preview PDF' })
+
+      navigate(`/admin/campaign-reports/${reportId}`)
     } finally {
       setExportingAll(false)
     }
@@ -151,8 +175,6 @@ export default function ReportTabContainer({ campaignId, variant = 'admin' }) {
       <div className="section-head">
         <div><h2>Xuất báo cáo & preview PDF</h2></div>
         <div className="toolbar-inline hidden-print">
-          <button className="btn btn-blue btn-sm" type="button" onClick={() => printMode('ledger')}>Xuất sao kê</button>
-          <button className="btn btn-light btn-sm" type="button" onClick={() => printMode('evidence')}>Xuất phụ lục ảnh/video</button>
           <button className="btn btn-primary btn-sm" type="button" onClick={exportAllPdf} disabled={exportingAll}>
             {exportingAll ? 'Đang xuất…' : 'Xuất toàn bộ'}
           </button>
@@ -182,9 +204,7 @@ export default function ReportTabContainer({ campaignId, variant = 'admin' }) {
               <PdfLedgerPage
                 header={data.header}
                 stats={data.stats}
-                kindDist={data.kindDist}
-                statusDist={data.statusDist}
-                ops={data.ops}
+                closeoutKpis={closeoutKpis}
                 cashLedger={data.cashLedger}
                 itemLedger={data.itemLedger}
               />

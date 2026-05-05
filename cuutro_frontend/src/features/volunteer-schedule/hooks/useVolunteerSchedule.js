@@ -7,7 +7,6 @@ import {
   submitVolunteerTask,
 } from '../../volunteer-dashboard/api/volunteerDashboardApi'
 import { fetchVolunteerScheduleEvents } from '../api/volunteerScheduleApi'
-import { exportScheduleCsv } from '../utils/scheduleExportCsv'
 import {
   loadLocalReminderEvents,
   persistLocalReminder,
@@ -140,11 +139,6 @@ export function useVolunteerSchedule() {
     if (v === 'day' || v === 'week') setCursor(selectedDate)
   }, [selectedDate])
 
-  const exportCsv = useCallback(() => {
-    exportScheduleCsv(filtered)
-    toast('Đã xuất CSV', 'Đã xuất lịch theo bộ lọc hiện tại.')
-  }, [filtered, toast])
-
   useEffect(() => {
     const x = String(typeFilter || 'ALL').toUpperCase()
     if (!SCHEDULE_TYPE_FILTER_OPTIONS.has(x)) setTypeFilterRaw('ALL')
@@ -189,8 +183,6 @@ export function useVolunteerSchedule() {
     eventsInRange: (a, b) => eventsInRange(filtered, a, b),
     movePeriod,
     goToday,
-    exportCsv,
-    printCalendar: () => window.print(),
     detailEvent,
     setDetailEvent,
     reminderOpen,

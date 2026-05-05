@@ -6,13 +6,6 @@ function text(value, fallback = 'Chưa cập nhật') {
   return v || fallback
 }
 
-function maskMiddle(value, start = 3, end = 3) {
-  const raw = String(value || '').trim()
-  if (!raw) return 'Chưa cập nhật'
-  if (raw.length <= start + end) return raw
-  return `${raw.slice(0, start)}******${raw.slice(-end)}`
-}
-
 export default function AdminUserVerifyModal({ open, state, detail, loading, issues = [], setState, error, onClose, onSubmit, pending }) {
   const profile = detail?.volunteerProfile
   const hasIssues = issues.length > 0
@@ -38,7 +31,7 @@ export default function AdminUserVerifyModal({ open, state, detail, loading, iss
         <div className="aum-section-card" style={{ marginBottom: 12 }}>
           <h3>{text(detail?.fullName, 'Tình nguyện viên')}</h3>
           <div className="aum-sub" style={{ marginBottom: 10 }}>
-            CCCD: {maskMiddle(profile?.cccdNumber)} · GPLX: {maskMiddle(profile?.driverLicenseNo)}
+            CCCD: {text(profile?.cccdNumber)} · GPLX: {text(profile?.driverLicenseNo)}
           </div>
           <div className="aum-summary-line">
             <span>Kỹ năng</span>

@@ -4,7 +4,6 @@ export default function RequestHistoryHeader({ onRefresh, onCreate }) {
   return (
     <header className="rh-topbar">
       <div>
-        <div className="rh-eyebrow">TiNi Relief</div>
         <h1>Lịch sử yêu cầu cứu trợ</h1>
       </div>
       <div className="rh-topbar-actions">

@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom'
 
 import AdminLayout from '../features/admin/layouts/AdminLayout'
 import CampaignDetailPage from '../pages/CampaignDetailPage'
+import CampaignPublicReportsPage from '../pages/CampaignPublicReportsPage'
 import CampaignListPage from '../pages/CampaignListPage'
 import ForgotPasswordPage from '../pages/ForgotPasswordPage'
 import LandingPage from '../pages/LandingPage'
@@ -22,6 +23,8 @@ import AdminReliefRequestFormPage from '../pages/admin/requests/AdminReliefReque
 import AdminStagingPointDetailPage from '../pages/admin/staging-points/AdminStagingPointDetailPage'
 import AdminStagingPointsPage from '../pages/admin/staging-points/AdminStagingPointsPage'
 import UsersListPage from '../pages/admin/users/UsersListPage'
+import AdminCampaignReportsPage from '../features/history/admin-reports/pages/AdminCampaignReportsPage'
+import AdminCampaignReportDetailPage from '../features/history/admin-reports/pages/AdminCampaignReportDetailPage'
 import MyDonationsPage from '../pages/MyDonationsPage'
 import MyDonationCampaignDetailPage from '../pages/MyDonationCampaignDetailPage'
 import CampaignMapPage from '../pages/CampaignMapPage'
@@ -89,6 +92,7 @@ export default function AppRoutes() {
       <Route path="/relief-request/history" element={<ReliefRequestHistoryPage />} />
       <Route path="/relief-request/history/:requestId" element={<ReliefRequestDetailPage />} />
       <Route path="/campaigns/:campaignId" element={<CampaignDetailPage />} />
+      <Route path="/campaigns/:campaignId/reports" element={<CampaignPublicReportsPage />} />
       <Route path="/my-donations" element={<MyDonationsPage />} />
       <Route path="/my-donations/campaigns/:campaignId" element={<MyDonationCampaignDetailPage />} />
 
@@ -106,6 +110,8 @@ export default function AppRoutes() {
         <Route path="staging-points" element={<AdminStagingPointsPage />} />
         <Route path="staging-points/:pointId" element={<AdminStagingPointDetailPage />} />
         <Route path="users" element={<UsersListPage />} />
+        <Route path="campaign-reports" element={<AdminCampaignReportsPage />} />
+        <Route path="campaign-reports/:reportId" element={<AdminCampaignReportDetailPage />} />
       </Route>
     </Routes>
   )

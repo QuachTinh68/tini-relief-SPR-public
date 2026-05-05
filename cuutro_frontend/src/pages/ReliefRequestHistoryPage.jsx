@@ -62,16 +62,20 @@ export default function ReliefRequestHistoryPage() {
     .filter((row) => !severity || row.severity === severity)
     .filter((row) => matchesQuery(row, query)), [rows, status, severity, query])
 
+  const summaryBaseRows = useMemo(() => rows
+    .filter((row) => !severity || row.severity === severity)
+    .filter((row) => matchesQuery(row, query)), [rows, severity, query])
+
   const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize))
   const safePage = Math.max(1, Math.min(page, totalPages))
   const pagedRows = filteredRows.slice((safePage - 1) * pageSize, safePage * pageSize)
 
   const summary = useMemo(() => ({
-    total: rows.length,
-    processing: rows.filter((x) => PROCESSING_STATUSES.includes(x.status)).length,
-    needMore: rows.filter((x) => x.status === RELIEF_REQUEST_STATUS.NEED_MORE_INFO).length,
-    accepted: rows.filter((x) => COMPLETED_STATUSES.includes(x.status)).length,
-  }), [rows])
+    total: summaryBaseRows.length,
+    processing: summaryBaseRows.filter((x) => PROCESSING_STATUSES.includes(x.status)).length,
+    needMore: summaryBaseRows.filter((x) => x.status === RELIEF_REQUEST_STATUS.NEED_MORE_INFO).length,
+    accepted: summaryBaseRows.filter((x) => COMPLETED_STATUSES.includes(x.status)).length,
+  }), [summaryBaseRows])
 
   const currentSearch = useMemo(() => {
     const next = new URLSearchParams()
@@ -105,6 +109,11 @@ export default function ReliefRequestHistoryPage() {
             processing={summary.processing}
             needMore={summary.needMore}
             accepted={summary.accepted}
+            activeKey={status}
+            onSelect={(key) => {
+              setStatus(key)
+              setPage(1)
+            }}
           />
 
           <section className="rh-panel">
@@ -119,6 +128,12 @@ export default function ReliefRequestHistoryPage() {
               onStatusChange={(value) => { setStatus(value); setPage(1) }}
               onSeverityChange={(value) => { setSeverity(value); setPage(1) }}
               onQueryChange={(value) => { setQuery(value); setPage(1) }}
+              onClear={() => {
+                setStatus('ALL')
+                setSeverity('')
+                setQuery('')
+                setPage(1)
+              }}
             />
 
             {isLoading ? (

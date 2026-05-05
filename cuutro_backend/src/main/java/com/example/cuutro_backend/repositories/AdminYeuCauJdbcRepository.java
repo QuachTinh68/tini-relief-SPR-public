@@ -20,6 +20,24 @@ public class AdminYeuCauJdbcRepository {
     private final JdbcTemplate jdbcTemplate;
     private final ObjectMapper objectMapper;
 
+    private List<String> parseJsonTextArray(String rawJsonArrayText) {
+        if (rawJsonArrayText == null || rawJsonArrayText.isBlank()) {
+            return List.of();
+        }
+        try {
+            JsonNode node = objectMapper.readTree(rawJsonArrayText);
+            if (!node.isArray()) return List.of();
+            List<String> out = new ArrayList<>();
+            node.forEach((n) -> {
+                String v = n.asText("");
+                if (v != null && !v.isBlank()) out.add(v);
+            });
+            return out;
+        } catch (Exception ignored) {
+            return List.of();
+        }
+    }
+
     public boolean existsById(UUID id) {
         Long c = jdbcTemplate.queryForObject("select count(*) from yeu_cau where id = ?", Long.class, id);
         return c != null && c > 0;
@@ -430,12 +448,20 @@ public class AdminYeuCauJdbcRepository {
                     jsonIntegerField(resultJson, "checklistDone"),
                     jsonIntegerField(resultJson, "checklistTotal"),
                     parseVolunteerChecklist(resultJson),
-                    jsonTextField(resultJson, "volunteerFieldStatus"),
-                    jsonTextField(resultJson, "volunteerPreliminaryConclusion"),
-                    jsonTextField(resultJson, "volunteerDeclarationMatch")
+                    preferJsonText(resultJson, "volunteerFieldStatus", "fieldStatus", "tinh_trang_hien_truong"),
+                    preferJsonText(resultJson, "volunteerPreliminaryConclusion", "preliminaryConclusion", "ket_luan_so_bo"),
+                    preferJsonText(resultJson, "volunteerDeclarationMatch", "declarationMatch", "doi_chieu_khai_bao")
             );
         }, requestId);
         return rows.isEmpty() ? null : rows.get(0);
+    }
+
+    private String preferJsonText(String json, String... keys) {
+        for (String k : keys) {
+            String v = jsonTextField(json, k);
+            if (v != null && !v.isBlank()) return v;
+        }
+        return "";
     }
 
     private AdminReliefRequestDtos.LinkedCampaignResponse loadLinkedCampaign(UUID requestId) {
@@ -461,6 +487,9 @@ public class AdminYeuCauJdbcRepository {
             return "NOT_STARTED";
         }
         return switch (dbStatus.toUpperCase()) {
+            case "ASSIGNED" -> "ASSIGNED";
+            case "SUBMITTED" -> "SUBMITTED";
+            case "NEED_MORE_INFO" -> "WAITING_MORE_INFO";
             case "VERIFIED" -> "VERIFIED";
             case "REJECTED" -> "REJECTED";
             default -> "IN_FIELD";
@@ -741,6 +770,8 @@ public class AdminYeuCauJdbcRepository {
                        upper(coalesce(vp.available_status, 'OFFLINE')) as available_status,
                        coalesce(vp.area_note, '') as area_note,
                        coalesce(vp.skills_note, '') as skills_note,
+                       coalesce(vp.area_codes::text, '[]') as area_codes_json,
+                       coalesce(vp.skills_codes::text, '[]') as skills_codes_json,
                        case
                          when req.req_lat is null or req.req_lng is null then null
                          when vp.address_text is null or vp.address_text = '' then null
@@ -786,6 +817,8 @@ public class AdminYeuCauJdbcRepository {
                             available,
                             rs.getString("area_note"),
                             rs.getString("skills_note"),
+                            parseJsonTextArray(rs.getString("area_codes_json")),
+                            parseJsonTextArray(rs.getString("skills_codes_json")),
                             rs.getObject("distance_km") == null ? null : rs.getDouble("distance_km"),
                             openCount,
                             overdueCount,

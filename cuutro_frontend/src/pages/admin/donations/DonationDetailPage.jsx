@@ -19,6 +19,12 @@ function formatQty(v) {
   return Number.isInteger(n) ? String(n) : n.toFixed(2)
 }
 
+function formatMoneyVnd(v) {
+  const n = Number(v || 0)
+  if (!Number.isFinite(n) || n <= 0) return '0 đ'
+  return `${Math.round(n).toLocaleString('vi-VN')} đ`
+}
+
 function statusText(code) {
   switch (code) {
     case 'CONFIRMED': return 'Đã nhận'
@@ -52,8 +58,11 @@ function lineDonorShipConfirmed(item) {
 
 /** Trạng thái duyệt từng dòng — đồng bộ với admin_line_status trên backend */
 function itemUiFromPayload(item) {
-  const qty = Number(item?.pledgedQty || 0)
-  if (qty <= 0) return 'REJECTED'
+  const kind = String(item?.kindCode || item?.kind_code || '').toUpperCase()
+  const basis = kind === 'CASH'
+    ? Number(item?.pledgedQty || 0) // backend maps pledged_amount into pledgedQty for CASH
+    : Number(item?.pledgedQty || 0)
+  if (basis <= 0) return 'REJECTED'
   const raw = String(item?.adminLineStatus ?? item?.admin_line_status ?? 'PENDING').toUpperCase()
   if (raw === 'CONFIRMED') return 'CONFIRMED'
   if (raw === 'APPROVED') return 'APPROVED'
@@ -360,6 +369,8 @@ export default function DonationDetailPage() {
 
   const canApprove = isPendingApprovalStatus(detail.statusCode)
   const detailItems = Array.isArray(detail.items) ? detail.items : []
+  const hasNonCashItems = detailItems.some((it) => String(it?.kindCode || '').toUpperCase() !== 'CASH')
+  const isCashOnlyTicket = detailItems.length > 0 && !hasNonCashItems
   const anyApprovedLineDonorConfirmed = detailItems.some(
     (it) => itemUiFromPayload(it) === 'APPROVED' && lineDonorShipConfirmed(it),
   )
@@ -391,7 +402,7 @@ export default function DonationDetailPage() {
           <h2>Thông tin phiếu</h2>
           <div className="ticket-topline">
             <div className="ticket-code">Mã phiếu: <strong>{detail.donationCode}</strong></div>
-            <span className="status pending">{statusText(detail.statusCode)}</span>
+            <span className="status pending">{isCashOnlyTicket ? 'Đã ghi nhận' : statusText(detail.statusCode)}</span>
             <span className="priority-badge urgent">🚨 Cấp bách</span>
           </div>
           <div className="ticket-grid">
@@ -416,32 +427,50 @@ export default function DonationDetailPage() {
 
         <article className="card">
           <h2>Tiến trình xử lý phiếu</h2>
-          <div className="ticket-progress">
-            <div className="ticket-progress-step done">
-              <div className="ticket-progress-label">Đăng ký</div>
-              <div className="ticket-progress-rail"><span className="ticket-progress-dot" aria-hidden>✓</span></div>
-              <div className="ticket-progress-content"><strong>Phiếu đã được tạo</strong><small>{detail.createdAt}</small></div>
+          {isCashOnlyTicket ? (
+            <div className="ticket-progress">
+              <div className="ticket-progress-step done">
+                <div className="ticket-progress-label">Ghi nhận</div>
+                <div className="ticket-progress-rail"><span className="ticket-progress-dot" aria-hidden>✓</span></div>
+                <div className="ticket-progress-content">
+                  <strong>Đã ghi nhận tiền mặt và cộng thẳng vào chiến dịch</strong>
+                  <small>{detail.createdAt}</small>
+                </div>
+              </div>
             </div>
-            <div className={`ticket-progress-step ${canApprove ? 'active' : 'done'}`}>
-              <div className="ticket-progress-label">Duyệt</div>
-              <div className="ticket-progress-rail"><span className="ticket-progress-dot" aria-hidden>{canApprove ? '' : '✓'}</span></div>
-              <div className="ticket-progress-content"><strong>Đang duyệt từng hạng mục</strong><small>{canApprove ? 'Đang thực hiện' : 'Đã duyệt'}</small></div>
+          ) : (
+            <div className="ticket-progress">
+              <div className="ticket-progress-step done">
+                <div className="ticket-progress-label">Đăng ký</div>
+                <div className="ticket-progress-rail"><span className="ticket-progress-dot" aria-hidden>✓</span></div>
+                <div className="ticket-progress-content"><strong>Phiếu đã được tạo</strong><small>{detail.createdAt}</small></div>
+              </div>
+              <div className={`ticket-progress-step ${canApprove ? 'active' : 'done'}`}>
+                <div className="ticket-progress-label">Duyệt</div>
+                <div className="ticket-progress-rail"><span className="ticket-progress-dot" aria-hidden>{canApprove ? '' : '✓'}</span></div>
+                <div className="ticket-progress-content"><strong>Đang duyệt từng hạng mục</strong><small>{canApprove ? 'Đang thực hiện' : 'Đã duyệt'}</small></div>
+              </div>
+              <div className={`ticket-progress-step ${isShipping ? 'active' : isCompleted ? 'done' : 'pending'}`}>
+                <div className="ticket-progress-label">Đang gửi</div>
+                <div className="ticket-progress-rail"><span className="ticket-progress-dot" aria-hidden>{isCompleted ? '✓' : ''}</span></div>
+                <div className="ticket-progress-content"><strong>Đang vận chuyển đến điểm tiếp nhận</strong><small>{isShipping ? 'Đã có xác nhận gửi từ người ủng hộ' : isCompleted ? 'Hoàn tất' : isAwaitingUserConfirmSent ? 'Chờ người ủng hộ xác nhận gửi' : 'Chưa chuyển gửi'}</small></div>
+              </div>
             </div>
-            <div className={`ticket-progress-step ${isShipping ? 'active' : isCompleted ? 'done' : 'pending'}`}>
-              <div className="ticket-progress-label">Đang gửi</div>
-              <div className="ticket-progress-rail"><span className="ticket-progress-dot" aria-hidden>{isCompleted ? '✓' : ''}</span></div>
-              <div className="ticket-progress-content"><strong>Đang vận chuyển đến điểm tiếp nhận</strong><small>{isShipping ? 'Đã có xác nhận gửi từ người ủng hộ' : isCompleted ? 'Hoàn tất' : isAwaitingUserConfirmSent ? 'Chờ người ủng hộ xác nhận gửi' : 'Chưa chuyển gửi'}</small></div>
-            </div>
-          </div>
+          )}
         </article>
 
         <article className="card" style={{ gridColumn: '1 / -1' }}>
           <div className="card-head">
             <h2>Hạng mục trong phiếu và tiến độ từng hạng mục</h2>
-            <button type="button" className="btn primary" onClick={() => updateStatus('SCHEDULED')} disabled={!canApprove}>Duyệt tất cả hạng mục đạt yêu cầu</button>
+            {hasNonCashItems ? (
+              <button type="button" className="btn primary" onClick={() => updateStatus('SCHEDULED')} disabled={!canApprove}>
+                Duyệt tất cả hạng mục đạt yêu cầu
+              </button>
+            ) : null}
           </div>
           <div className="items">
             {detail.items?.map((item) => {
+              const isCash = String(item?.kindCode || '').toUpperCase() === 'CASH'
               const requiredQty = Number(item.requiredQty || 0)
               const receivedQty = Number(item.receivedQty || 0)
               const fallbackPercent = requiredQty > 0
@@ -474,22 +503,44 @@ export default function DonationDetailPage() {
                 <div className="item-top">
                   <div>
                     <div className="item-title">{item.itemName}</div>
-                    <div className="item-meta">{item.kindCode} · Theo dõi kho</div>
+                    <div className="item-meta">{isCash ? `${item.kindCode}` : `${item.kindCode} · Theo dõi kho`}</div>
                   </div>
-                  <span className="status pending">{itemHeaderStatusLabel(item, detail.statusCode)}</span>
+                  <span className="status pending">{isCash ? 'Đã ghi nhận' : itemHeaderStatusLabel(item, detail.statusCode)}</span>
                 </div>
                 <div className="quantity-group">
                   <div className="metrics metrics--kv">
                     <div className="m-k">Đã tiếp nhận</div>
                     <div className="m-k">Còn thiếu</div>
-                    <div className="m-k">Số lượng</div>
+                    <div className="m-k">{isCash ? 'Số tiền' : 'Số lượng'}</div>
                     <div className="m-v">
-                      <div className="v">{formatQty(item.receivedQty)}{item.unit ? ` ${item.unit}` : ''}</div>
+                      <div className="v">
+                        {isCash ? formatMoneyVnd(item.receivedQty) : `${formatQty(item.receivedQty)}${item.unit ? ` ${item.unit}` : ''}`}
+                      </div>
                     </div>
                     <div className="m-v">
-                      <div className="v warn">{formatQty(item.missingQty)}{item.unit ? ` ${item.unit}` : ''}</div>
+                      <div className="v warn">
+                        {isCash ? formatMoneyVnd(item.missingQty) : `${formatQty(item.missingQty)}${item.unit ? ` ${item.unit}` : ''}`}
+                      </div>
                     </div>
                     <div className="m-v m-v--edit">
+                      {isCash ? (
+                        <div className="metric-edit-dual">
+                          <div className="metric-edit-field metric-edit-field--readonly">
+                            <span className="metric-edit-sublabel">Người ủng hộ đăng ký</span>
+                            <div className="qty-inline-readonly" title="Chỉ hiển thị">
+                              <strong className="qty-inline-readonly__num">{formatMoneyVnd(item.registeredQty)}</strong>
+                            </div>
+                          </div>
+                          <div className="metric-edit-field metric-edit-field--approved">
+                            <span className="metric-edit-sublabel">Đã duyệt</span>
+                            <div className="qty-approved-row">
+                              <div className="qty-inline-readonly" title="Tiền mặt không duyệt theo dòng">
+                                <strong className="qty-inline-readonly__num">{formatMoneyVnd(item.pledgedQty)}</strong>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
                       <div className="metric-edit-dual">
                         <div className="metric-edit-field metric-edit-field--readonly">
                           <span className="metric-edit-sublabel">Người ủng hộ đăng ký</span>
@@ -537,6 +588,7 @@ export default function DonationDetailPage() {
                           </div>
                         </div>
                       </div>
+                      )}
                     </div>
                   </div>
                   <div className="progress-wrap">
@@ -549,6 +601,7 @@ export default function DonationDetailPage() {
                     </div>
                   </div>
                 </div>
+                {isCash ? null : (
                 <div className="flow-row">
                   <div className="item-stepper">
                     <div className="item-stepper-title">Tiến trình hạng mục</div>
@@ -584,6 +637,7 @@ export default function DonationDetailPage() {
                     </button>
                   </div>
                 </div>
+                )}
                 </div>
               )
             })}

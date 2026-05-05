@@ -8,7 +8,14 @@ export default function RequestHistoryFilters({
   onStatusChange,
   onSeverityChange,
   onQueryChange,
+  onClear,
 }) {
+  const hasFilter = Boolean(
+    (status && status !== 'ALL')
+    || severity
+    || (query && String(query).trim()),
+  )
+
   return (
     <section className="rh-toolbar">
       <div className="rh-toolbar-field">
@@ -44,6 +51,11 @@ export default function RequestHistoryFilters({
               onChange={(event) => onQueryChange(event.target.value)}
               placeholder="Mã yêu cầu, địa chỉ, tiêu đề..."
             />
+            {hasFilter ? (
+              <button className="rh-clear-btn" type="button" onClick={onClear} title="Xóa bộ lọc">
+                <i className="fa-solid fa-xmark" aria-hidden="true" />
+              </button>
+            ) : null}
           </div>
         </div>
       </div>
@@ -58,5 +70,10 @@ RequestHistoryFilters.propTypes = {
   onStatusChange: PropTypes.func.isRequired,
   onSeverityChange: PropTypes.func.isRequired,
   onQueryChange: PropTypes.func.isRequired,
+  onClear: PropTypes.func,
+}
+
+RequestHistoryFilters.defaultProps = {
+  onClear: () => {},
 }
 

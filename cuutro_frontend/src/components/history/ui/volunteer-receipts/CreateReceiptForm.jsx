@@ -1,7 +1,37 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
 
 import FormField from '../../../common/form/FormField'
+
+function normalizeVietnamPhone(raw) {
+  const s = String(raw ?? '').trim()
+  if (!s) return ''
+  const compact = s.replace(/[\s.-]/g, '')
+  if (!compact) return ''
+  if (compact.startsWith('+84')) return `0${compact.slice(3)}`
+  if (compact.startsWith('84')) return `0${compact.slice(2)}`
+  return compact
+}
+
+function isValidVietnamPhone(raw) {
+  const original = String(raw ?? '').trim()
+  if (!original) return false
+  if (!/^[+0-9][0-9\s.-]*$/.test(original)) return false
+  const normalized = normalizeVietnamPhone(raw)
+  return /^(03|05|07|08|09)\d{8}$/.test(normalized)
+}
+
+function digitsOnly(raw) {
+  return String(raw ?? '').replace(/[^\d]/g, '')
+}
+
+function formatNumberVi(raw) {
+  const d = digitsOnly(raw)
+  if (!d) return ''
+  const n = Number(d)
+  if (!Number.isFinite(n)) return ''
+  return new Intl.NumberFormat('vi-VN').format(n)
+}
 
 function toInputDateTimeLocal(iso) {
   if (!iso) return ''
@@ -30,6 +60,9 @@ export default function CreateReceiptForm({
   onSubmit,
   submitting,
 }) {
+  const [phoneTouched, setPhoneTouched] = useState(false)
+  const [editingQtyKey, setEditingQtyKey] = useState(null)
+
   const needById = useMemo(() => {
     const m = new Map()
     ;(Array.isArray(needOptions) ? needOptions : []).forEach((n) => {
@@ -47,12 +80,24 @@ export default function CreateReceiptForm({
     return Array.from(set)
   }, [needOptions])
 
+  const firstCashNeed = useMemo(() => {
+    return (Array.isArray(needOptions) ? needOptions : []).find((n) => String(n?.kind || '').toUpperCase() === 'CASH') || null
+  }, [needOptions])
+
+  const phoneErr = useMemo(() => {
+    const raw = String(form?.donorPhone || '')
+    if (!raw.trim()) return 'Vui lòng nhập số điện thoại.'
+    if (!isValidVietnamPhone(raw)) return 'Số điện thoại không hợp lệ (VD: 0901234567 hoặc +84901234567).'
+    return ''
+  }, [form?.donorPhone])
+
+  const canSubmit = !submitting && (!phoneTouched || !phoneErr)
+
   return (
     <section className="panel">
       <div className="section-head">
         <div>
           <h2>Tạo phiếu tiếp nhận tại điểm tập kết</h2>
-          <p>Dùng khi donor giao hàng trực tiếp tại điểm tập kết hoặc Volunteer cần ghi nhanh một phiếu thực nhận mới.</p>
         </div>
         <button className="btn btn-light" type="button" onClick={onCancel} disabled={submitting}>
           <i className="fa-solid fa-arrow-left" aria-hidden /> Quay lại danh sách
@@ -95,14 +140,16 @@ export default function CreateReceiptForm({
             disabled={submitting}
           />
         </FormField>
-        <FormField label="Số điện thoại" htmlFor="vr-phone">
+        <FormField label="Số điện thoại" htmlFor="vr-phone" className={phoneTouched && phoneErr ? 'invalid' : ''}>
           <input
             id="vr-phone"
             value={form.donorPhone || ''}
             placeholder="090..."
             onChange={(e) => onChange({ donorPhone: e.target.value })}
+            onBlur={() => setPhoneTouched(true)}
             disabled={submitting}
           />
+          {phoneTouched && phoneErr ? <div className="field-error">{phoneErr}</div> : null}
         </FormField>
         <FormField label="Thời điểm nhận" htmlFor="vr-receivedAt">
           <input
@@ -149,14 +196,16 @@ export default function CreateReceiptForm({
                   onChange={(e) => {
                     const nextKind = e.target.value
                     if (nextKind === 'CASH') {
+                      const cashNeedId = firstCashNeed?.needId ? String(firstCashNeed.needId) : ''
                       onChangeItem(idx, {
                         kind: nextKind,
-                        needId: '',
+                        needId: cashNeedId,
                         vatPhamId: '',
                         name: 'Tiền mặt',
                         unit: 'VNĐ',
                         mode: 'DONATE',
                         expectedReturnAt: '',
+                        receivedQty: '',
                       })
                       return
                     }
@@ -209,9 +258,38 @@ export default function CreateReceiptForm({
               <div className="field">
                 <label>{it.kind === 'CASH' ? 'Số tiền' : 'Số lượng'}</label>
                 <input
-                  type="number"
-                  value={it.receivedQty}
-                  onChange={(e) => onChangeItem(idx, { receivedQty: e.target.value })}
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  value={editingQtyKey === it.clientId ? digitsOnly(it.receivedQty) : formatNumberVi(it.receivedQty)}
+                  onChange={(e) => onChangeItem(idx, { receivedQty: digitsOnly(e.target.value) })}
+                  onFocus={() => setEditingQtyKey(it.clientId)}
+                  onBlur={() => setEditingQtyKey(null)}
+                  onKeyDown={(e) => {
+                    // Chặn nhập chữ/ký tự không phải số (vẫn cho phép phím điều hướng/xóa).
+                    if (e.ctrlKey || e.metaKey || e.altKey) return
+                    const allowed = [
+                      'Backspace',
+                      'Delete',
+                      'Tab',
+                      'Enter',
+                      'Escape',
+                      'ArrowLeft',
+                      'ArrowRight',
+                      'ArrowUp',
+                      'ArrowDown',
+                      'Home',
+                      'End',
+                    ]
+                    if (allowed.includes(e.key)) return
+                    if (/^\d$/.test(e.key)) return
+                    e.preventDefault()
+                  }}
+                  onPaste={(e) => {
+                    e.preventDefault()
+                    const text = e.clipboardData?.getData('text') || ''
+                    onChangeItem(idx, { receivedQty: digitsOnly(text) })
+                  }}
                   disabled={submitting}
                 />
               </div>
@@ -242,7 +320,17 @@ export default function CreateReceiptForm({
         <button className="btn btn-light" type="button" onClick={onReset} disabled={submitting}>
           <i className="fa-solid fa-rotate-left" aria-hidden /> Làm mới
         </button>
-        <button className="btn btn-primary" type="button" onClick={onSubmit} disabled={submitting}>
+        <button
+          className="btn btn-primary"
+          type="button"
+          onClick={() => {
+            setPhoneTouched(true)
+            if (phoneErr) return
+            onSubmit()
+          }}
+          disabled={!canSubmit}
+          title={phoneTouched && phoneErr ? phoneErr : undefined}
+        >
           <i className="fa-solid fa-check" aria-hidden /> Xác nhận
         </button>
       </div>

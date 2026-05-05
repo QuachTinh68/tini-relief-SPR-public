@@ -315,9 +315,15 @@ export default function AdminCampaignDetailPage() {
     return { label: 'Vật phẩm', cls: 'kind-badge item', icon: 'fa-solid fa-box-open' }
   }
 
+  function resolveNeedKindForApi(kind) {
+    const k = String(kind || '').trim().toUpperCase()
+    if (k === 'ITEM_MISC') return 'ITEM'
+    return k
+  }
+
   async function submitNeed() {
     setNeedSubmitError('')
-    const kind = String(needModal.kind || '').trim().toUpperCase()
+    const kind = resolveNeedKindForApi(needModal.kind)
     const name = String(needModal.name || '').trim()
     const unit = String(needModal.unit || '').trim()
     const qty = needModal.qty === '' ? null : Number(String(needModal.qty).replace(',', '.'))
@@ -1155,9 +1161,10 @@ export default function AdminCampaignDetailPage() {
               <div className="field">
                 <label>Loại nhu cầu</label>
                 <select value={needModal.kind} onChange={(e) => setNeedModal((m) => ({ ...m, kind: e.target.value }))}>
-                  <option value="ITEM">Hiện vật (ITEM)</option>
-                  <option value="ASSET">Phương tiện (ASSET)</option>
-                  <option value="CASH">Tiền mặt (CASH)</option>
+                  <option value="ITEM">Vật phẩm</option>
+                  <option value="ITEM_MISC">Khác</option>
+                  <option value="ASSET">Phương tiện</option>
+                  <option value="CASH">Tiền mặt</option>
                 </select>
               </div>
               {String(needModal.kind).toUpperCase() === 'CASH' ? (

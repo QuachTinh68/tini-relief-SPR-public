@@ -8,9 +8,25 @@ function displayFileLabel(value) {
   return parts[parts.length - 1] || raw
 }
 
-function Step5Review({ draft, submitState, onBack, onSaveDraft, onSubmit, onReset, onViewHistory }) {
+function beneficiaryKindLabel(code) {
+  const v = String(code || '').toUpperCase()
+  switch (v) {
+    case 'SELF': return 'Chính tôi'
+    case 'HOUSEHOLD': return 'Hộ gia đình'
+    case 'GROUP': return 'Nhóm'
+    case 'ORGANIZATION': return 'Tổ chức'
+    case 'INDIVIDUAL':
+    default: return 'Cá nhân'
+  }
+}
+
+function Step5Review({ draft, submitState, onBack, onSubmit, onReset, onViewHistory }) {
   const imageLabels = (draft.evidence.imageNames || []).map(displayFileLabel)
   const docLabels = (draft.evidence.docNames || []).map(displayFileLabel)
+  const isRepresentative =
+    draft.senderType === 'individual'
+    && String(draft.requestSubmitterType || 'SELF').toUpperCase() !== 'SELF'
+  const beneficiary = draft.beneficiary || {}
   return (
     <>
       <div className="rr-section-title">
@@ -22,8 +38,18 @@ function Step5Review({ draft, submitState, onBack, onSaveDraft, onSubmit, onRese
         <div className="rr-review-line"><span>Loại người gửi</span><strong>{draft.senderType === 'organization' ? 'Tổ chức' : 'Cá nhân'}</strong></div>
         <div className="rr-review-line"><span>Người đại diện</span><strong>{draft.contactName || '—'}</strong></div>
         <div className="rr-review-line"><span>Số điện thoại</span><strong>{draft.contactPhone || '—'}</strong></div>
-        <div className="rr-review-line"><span>Email</span><strong>{draft.contactEmail || '—'}</strong></div>
       </div>
+
+      {isRepresentative ? (
+        <div className="rr-review-block">
+          <h3>Người được hỗ trợ</h3>
+          <div className="rr-review-line"><span>Đối tượng</span><strong>{beneficiaryKindLabel(beneficiary.kind) || '—'}</strong></div>
+          <div className="rr-review-line"><span>Tên</span><strong>{beneficiary.name || '—'}</strong></div>
+          <div className="rr-review-line"><span>Số điện thoại</span><strong>{beneficiary.phone || '—'}</strong></div>
+          <div className="rr-review-line"><span>Địa chỉ</span><strong>{beneficiary.addressText || '—'}</strong></div>
+          <div className="rr-review-line"><span>Ghi chú</span><strong>{beneficiary.note || '—'}</strong></div>
+        </div>
+      ) : null}
 
       <div className="rr-review-block">
         <h3>Tình huống</h3>
@@ -57,9 +83,6 @@ function Step5Review({ draft, submitState, onBack, onSaveDraft, onSubmit, onRese
           <i className="fa-solid fa-arrow-left" /> Quay lại
         </button>
         <div className="rr-inline">
-          <button className="rr-btn rr-btn-light" type="button" onClick={onSaveDraft}>
-            <i className="fa-regular fa-floppy-disk" /> Lưu nháp
-          </button>
           <button className="rr-btn rr-btn-success" type="button" onClick={onSubmit} disabled={submitState.loading}>
             <i className="fa-solid fa-paper-plane" /> {submitState.loading ? 'Đang gửi...' : 'Gửi yêu cầu'}
           </button>
@@ -94,7 +117,6 @@ Step5Review.propTypes = {
   draft: PropTypes.object.isRequired,
   submitState: PropTypes.object.isRequired,
   onBack: PropTypes.func.isRequired,
-  onSaveDraft: PropTypes.func.isRequired,
   onSubmit: PropTypes.func.isRequired,
   onReset: PropTypes.func.isRequired,
   onViewHistory: PropTypes.func.isRequired,

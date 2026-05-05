@@ -162,20 +162,31 @@ public class DongGopJdbcRepository {
 
         String insertCashItem = """
                 insert into dong_gop_item(id, dong_gop_id, nhu_cau_id, kind, pledged_amount, admin_line_status, donor_ship_confirmed_at)
-                values (?, ?, ?, cast(? as need_kind), ?, cast(? as donation_line_status), ?)
+                values (?, ?, ?, 'CASH'::need_kind, ?, 'CONFIRMED', now())
                 """;
         String insertQtyItem = """
-                insert into dong_gop_item(id, dong_gop_id, nhu_cau_id, kind, pledged_qty, unit, note, admin_line_status, donor_ship_confirmed_at)
-                values (?, ?, ?, cast(? as need_kind), ?, ?, ?, cast(? as donation_line_status), ?)
+                insert into dong_gop_item(id, dong_gop_id, nhu_cau_id, kind, ten_tu_do, pledged_qty, unit, note, admin_line_status, donor_ship_confirmed_at)
+                values (
+                  ?, ?, ?, cast(? as need_kind),
+                  (select coalesce(vp.name, n.ten_tu_do, 'Hạng mục')
+                   from nhu_cau n
+                   left join vat_pham vp on vp.id = n.vat_pham_id
+                   where n.id = ?),
+                  ?, ?, ?, 'CONFIRMED', now()
+                )
                 """;
         String insertCashPayment = """
-                insert into giao_dich_tien(id, dong_gop_id, amount, method, bank_ref, status)
-                values (?, ?, ?, cast(? as payment_method), ?, cast(? as payment_status))
+                insert into giao_dich_tien(id, dong_gop_id, amount, method, bank_ref, status, paid_at, verified_at)
+                values (?, ?, ?, cast(? as payment_method), ?, cast(? as payment_status), now(), now())
                 """;
 
         for (OnsiteItemLineInput line : items) {
             String kind = line == null ? null : line.kind();
             String upper = kind == null ? "" : kind.trim().toUpperCase();
+            // DB enum need_kind có thể không có SERVICE; map để tránh lỗi cast.
+            if ("SERVICE".equals(upper)) {
+                upper = "ASSET";
+            }
             UUID itemId = UUID.randomUUID();
             if ("CASH".equals(upper)) {
                 jdbcTemplate.update(
@@ -183,17 +194,14 @@ public class DongGopJdbcRepository {
                         itemId,
                         dongGopId,
                         line.needId(),
-                        "CASH",
-                        line.qty(),
-                        "CONFIRMED",
-                        now
+                        line.qty()
                 );
                 jdbcTemplate.update(
                         insertCashPayment,
                         UUID.randomUUID(),
                         dongGopId,
                         line.qty(),
-                        "CASH",
+                        "BANK_TRANSFER",
                         "ONSITE-" + itemId.toString().replace("-", "").substring(0, 12).toUpperCase(),
                         "VERIFIED"
                 );
@@ -204,11 +212,10 @@ public class DongGopJdbcRepository {
                         dongGopId,
                         line.needId(),
                         upper,
+                        line.needId(),
                         line.qty(),
                         line.unit(),
-                        line.note(),
-                        "CONFIRMED",
-                        now
+                        line.note()
                 );
             }
         }

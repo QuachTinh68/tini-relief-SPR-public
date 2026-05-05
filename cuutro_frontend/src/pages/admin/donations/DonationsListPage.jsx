@@ -11,6 +11,7 @@ import Pagination from '../../../features/admin/common/components/Pagination'
 import PanelHeader from '../../../features/admin/common/components/PanelHeader'
 import StatCard from '../../../features/admin/common/components/StatCard'
 import AdminDonationsListEmptyState from '../../../features/admin/donations/components/AdminDonationsListEmptyState'
+import AdminCreateReceiptView from '../../../features/admin/donations/components/AdminCreateReceiptView'
 import { queryKeys } from '../../../features/common/queryKeys'
 
 import '../../../features/admin/donations/styles/adminDonations.css'
@@ -90,6 +91,7 @@ export default function DonationsListPage() {
   const queryClient = useQueryClient()
   const [tab, setTab] = useState('pending')
   const [kind, setKind] = useState('ALL')
+  const [createMode, setCreateMode] = useState(false)
   const [qProcess, setQProcess] = useState('')
   const [qCash, setQCash] = useState('')
   const [dateFrom, setDateFrom] = useState(() => formatDateInput(new Date()))
@@ -192,6 +194,21 @@ export default function DonationsListPage() {
   const rejectedCount = Number(stats.rejectedCount || 0)
   const allProcessCount = pendingCount + shippingCount + doneCount + rejectedCount
 
+  if (createMode) {
+    return (
+      <div className="app-shell">
+        <main className="main-content">
+          <header className="topbar">
+            <div>
+              <h1>Quản lý đóng góp</h1>
+            </div>
+          </header>
+          <AdminCreateReceiptView onBack={() => setCreateMode(false)} defaultCampaignId="" />
+        </main>
+      </div>
+    )
+  }
+
   return (
     <div className="app-shell">
       <main className="main-content">
@@ -200,8 +217,7 @@ export default function DonationsListPage() {
             <h1>Quản lý đóng góp</h1>
           </div>
           <div className="topbar-actions">
-            <button type="button" className="btn btn-light">Xuất dữ liệu</button>
-            <button type="button" className="btn btn-primary" onClick={() => navigate('/admin/staging-points')}>Tạo tiếp nhận</button>
+            <button type="button" className="btn btn-primary" onClick={() => setCreateMode(true)}>Tạo tiếp nhận</button>
           </div>
         </header>
 

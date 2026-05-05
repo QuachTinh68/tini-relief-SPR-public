@@ -43,27 +43,28 @@ public class AdminUserWriteJdbcRepository {
         return Boolean.TRUE.equals(exists);
     }
 
-    public UUID insertUser(String fullName, String email, String phone, String passwordHash, java.time.LocalDate dob, String status) {
+    public UUID insertUser(String fullName, String email, String phone, String passwordHash, java.time.LocalDate dob, String addressText, String status) {
         UUID id = UUID.randomUUID();
         OffsetDateTime now = OffsetDateTime.now();
         jdbcTemplate.update("""
-                insert into users(id, full_name, email, phone, password_hash, dob, status, created_at, updated_at)
-                values (?, ?, ?, ?, ?, ?::date, cast(? as user_status), ?, ?)
-                """, id, fullName, email, phone, passwordHash, dob == null ? null : dob.toString(), status, now, now);
+                insert into users(id, full_name, email, phone, password_hash, dob, address_text, status, created_at, updated_at)
+                values (?, ?, ?, ?, ?, ?::date, ?, cast(? as user_status), ?, ?)
+                """, id, fullName, email, phone, passwordHash, dob == null ? null : dob.toString(), addressText, status, now, now);
         return id;
     }
 
-    public int updateUser(UUID userId, String fullName, String email, String phone, java.time.LocalDate dob, String status) {
+    public int updateUser(UUID userId, String fullName, String email, String phone, java.time.LocalDate dob, String addressText, String status) {
         return jdbcTemplate.update("""
                 update users
                    set full_name = ?,
                        email = ?,
                        phone = ?,
                        dob = ?::date,
+                       address_text = ?,
                        status = cast(? as user_status),
                        updated_at = now()
                  where id = ?
-                """, fullName, email, phone, dob == null ? null : dob.toString(), status, userId);
+                """, fullName, email, phone, dob == null ? null : dob.toString(), addressText, status, userId);
     }
 
     public void upsertRole(UUID userId, String role) {

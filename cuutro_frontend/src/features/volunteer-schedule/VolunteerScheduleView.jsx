@@ -73,11 +73,7 @@ export default function VolunteerScheduleView() {
       <div className="vsc-main">
         {vm.loading ? <div className="vsc-loading">Đang tải lịch phân công...</div> : null}
         {vm.error ? <div className="vdb-error">{vm.error}</div> : null}
-        <VolunteerScheduleHead
-          onExportCsv={vm.exportCsv}
-          onPrint={vm.printCalendar}
-          onOpenReminder={() => vm.setReminderOpen(true)}
-        />
+        <VolunteerScheduleHead onOpenReminder={() => vm.setReminderOpen(true)} />
         <section className="vsc-layout">
           <div>
             <article className="vsc-panel">

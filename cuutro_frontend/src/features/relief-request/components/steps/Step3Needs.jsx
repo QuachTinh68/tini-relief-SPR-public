@@ -1,4 +1,13 @@
 import PropTypes from 'prop-types'
+import { useEffect, useMemo, useState } from 'react'
+
+function formatQtyDisplay(raw) {
+  const digitsOnly = String(raw ?? '').replace(/[^\d]/g, '')
+  if (!digitsOnly) return '0'
+  const n = Number(digitsOnly)
+  if (!Number.isFinite(n)) return digitsOnly
+  return new Intl.NumberFormat('vi-VN').format(n)
+}
 
 function Step3Needs({
   form,
@@ -18,6 +27,46 @@ function Step3Needs({
   onBack,
   onNext,
 }) {
+  const [deleteDialog, setDeleteDialog] = useState(null)
+  const [deleting, setDeleting] = useState(false)
+
+  const deleteItem = useMemo(() => {
+    const idx = deleteDialog?.idx
+    if (idx == null) return null
+    return needs?.[idx] || null
+  }, [deleteDialog?.idx, needs])
+
+  const openDeleteDialog = (idx) => {
+    setDeleting(false)
+    setDeleteDialog({ idx })
+  }
+
+  const closeDeleteDialog = () => {
+    if (deleting) return
+    setDeleteDialog(null)
+  }
+
+  const confirmDelete = async () => {
+    if (deleteDialog?.idx == null) return
+    setDeleting(true)
+    try {
+      await Promise.resolve(onRemove(deleteDialog.idx))
+      setDeleteDialog(null)
+    } finally {
+      setDeleting(false)
+    }
+  }
+
+  useEffect(() => {
+    if (!deleteDialog) return undefined
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') closeDeleteDialog()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deleteDialog])
+
   return (
     <>
       <div className="rr-section-title">
@@ -92,7 +141,7 @@ function Step3Needs({
                   <div>
                     <strong>{item.name}</strong>
                     <div className="rr-help">
-                      {(item.kind === 'CASH' ? 'Tiền' : item.kind === 'ITEM' ? 'Hiện vật' : 'Khác')} - {item.qty} {item.unit}
+                      {(item.kind === 'CASH' ? 'Tiền' : item.kind === 'ITEM' ? 'Hiện vật' : 'Khác')} - {formatQtyDisplay(item.qty)} {item.unit}
                     </div>
                   </div>
                   <span className="rr-badge">{item.kind === 'CASH' ? 'Tiền' : item.kind === 'ITEM' ? 'Hiện vật' : 'Khác'}</span>
@@ -104,7 +153,7 @@ function Step3Needs({
                     <button className="rr-icon-btn rr-btn-edit" type="button" onClick={() => onEdit(idx)} title="Chỉnh sửa">
                       <i className="fas fa-pen" />
                     </button>
-                    <button className="rr-icon-btn rr-btn-delete" type="button" onClick={() => onRemove(idx)} title="Xóa">
+                    <button className="rr-icon-btn rr-btn-delete" type="button" onClick={() => openDeleteDialog(idx)} title="Xóa">
                       <i className="fa-solid fa-trash" />
                     </button>
                   </div>
@@ -123,6 +172,41 @@ function Step3Needs({
           <i className="fa-solid fa-arrow-right" /> Tiếp tục
         </button>
       </div>
+
+      {deleteDialog ? (
+        <div className="rr-modal-backdrop" role="presentation" onClick={closeDeleteDialog}>
+          <div
+            className="rr-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Xác nhận xóa"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="rr-modal-head">
+              <div className="rr-modal-icon" aria-hidden>
+                <i className="fa-solid fa-triangle-exclamation" />
+              </div>
+              <div>
+                <div className="rr-modal-title">Xác nhận xóa</div>
+                <div className="rr-modal-sub">
+                  Bạn có chắc chắn muốn xóa hạng mục <strong>{deleteItem?.name || 'này'}</strong>?
+                </div>
+              </div>
+            </div>
+            <div className="rr-modal-body">
+              <div className="rr-modal-warning">Hành động này không thể hoàn tác.</div>
+            </div>
+            <div className="rr-modal-actions">
+              <button className="rr-btn rr-btn-light" type="button" onClick={closeDeleteDialog} disabled={deleting}>
+                Hủy
+              </button>
+              <button className="rr-btn rr-btn-danger" type="button" onClick={confirmDelete} disabled={deleting}>
+                <i className={`fa-solid ${deleting ? 'fa-spinner fa-spin' : 'fa-trash'}`} /> Xóa
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </>
   )
 }

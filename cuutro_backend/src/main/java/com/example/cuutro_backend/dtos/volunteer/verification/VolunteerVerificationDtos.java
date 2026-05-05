@@ -47,7 +47,10 @@ public class VolunteerVerificationDtos {
             String fileUrl,
             String fileName,
             String mimeType,
-            Long fileSize
+            Long fileSize,
+            /** true nếu uploader_user_id == volunteer đang được giao tiền trạm. */
+            Boolean uploadedByVolunteer,
+            OffsetDateTime uploadedAt
     ) {}
 
     public record AuditItemResponse(

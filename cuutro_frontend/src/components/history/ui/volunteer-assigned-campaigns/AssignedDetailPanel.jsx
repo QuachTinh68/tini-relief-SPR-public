@@ -2,6 +2,21 @@ import PropTypes from 'prop-types'
 
 const STEP = ['Đăng ký', 'Duyệt', 'Đang gửi', 'Đã nhận']
 
+function validateQtyDraft(rawValue, ceilingQty) {
+  const safeCeiling = Number(ceilingQty || 0)
+  if (!Number.isFinite(safeCeiling) || safeCeiling <= 0) {
+    return 'Số lượng đăng ký hiện tại bằng 0, không thể chỉnh.'
+  }
+  const normalizedRaw = String(rawValue ?? '').trim()
+  if (!normalizedRaw) return 'Vui lòng nhập số lượng.'
+  if (!/^\d+(\.\d+)?$/.test(normalizedRaw)) return 'Chỉ được nhập số hợp lệ.'
+  const qty = Number(normalizedRaw)
+  if (!Number.isFinite(qty)) return 'Giá trị không hợp lệ.'
+  if (qty <= 0) return 'Số lượng phải lớn hơn 0.'
+  if (qty > safeCeiling) return 'Tối đa bằng số lượng đăng ký'
+  return null
+}
+
 function isShippingStatus(code) {
   const st = String(code || '').toUpperCase()
   return st === 'RECEIVED_PENDING_CONFIRM'
@@ -64,9 +79,36 @@ export default function AssignedDetailPanel({
                   <div>
                     <div className="metric-title">Đã duyệt</div>
                     <div className="metric-inline">
-                      <input className="qty-input" value={acceptedValues[item.id] ?? item.accepted} onChange={(event) => onUpdateAccepted(item.id, event.target.value)} type="number" />
-                      <span className="unit">{item.unit}</span>
-                      <button type="button" className="mini-btn solid" onClick={() => onSaveApproved(item.id)}>Lưu</button>
+                      {(() => {
+                        const ceiling = Number(item.pledged || 0)
+                        const raw = acceptedValues[item.id] ?? item.accepted
+                        const err = validateQtyDraft(raw, ceiling)
+                        const hasError = Boolean(err)
+                        return (
+                          <>
+                            <input
+                              className={`qty-input ${hasError ? 'is-error' : ''}`}
+                              value={raw}
+                              onChange={(event) => onUpdateAccepted(item.id, event.target.value)}
+                              type="number"
+                              min="1"
+                              max={Math.max(1, ceiling)}
+                              aria-invalid={hasError ? 'true' : 'false'}
+                              title={err || ''}
+                            />
+                            <span className="unit">{item.unit}</span>
+                            <button
+                              type="button"
+                              className="mini-btn solid"
+                              onClick={() => onSaveApproved(item.id)}
+                              disabled={hasError}
+                              title={hasError ? err : 'Lưu'}
+                            >
+                              Lưu
+                            </button>
+                          </>
+                        )
+                      })()}
                     </div>
                   </div>
                 </div>

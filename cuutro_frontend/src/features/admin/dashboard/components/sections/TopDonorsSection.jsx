@@ -54,29 +54,10 @@ const COLUMNS = [
     header: thIcon('fa-clock', 'Lần gần nhất'),
     render: (value) => tdIcon('fa-calendar-day', <span>{value}</span>),
   },
-  {
-    key: 'detail',
-    header: thIcon('fa-circle-info', 'Chi tiết'),
-    render: (value) => tdIcon('fa-receipt', <span className="ad-donor-detail">{value}</span>),
-  },
-  {
-    key: 'action',
-    header: thIcon('fa-up-right-from-square', ''),
-    render: (_, row) => (
-      <button type="button" className="ad-profile-btn" aria-label={`Xem hồ sơ ${row?.donor || ''}`}>
-        <i className="fa-solid fa-id-card" aria-hidden />
-        Xem hồ sơ
-      </button>
-    ),
-  },
 ]
 
 export default function TopDonorsSection({ items = [] }) {
-  const rows = items.map((row) => ({
-    ...row,
-    detail: `${Number(row?.turns || 0)} lượt đóng góp`,
-    action: 'view-profile',
-  }))
+  const rows = items
 
   return (
     <AidCard

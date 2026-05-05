@@ -1,18 +1,17 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import logo from '../assets/images/logos/logo.png'
-import AdminReminderList from '../components/history/ui/volunteer-dashboard/AdminReminderList'
 import MobileBottomNav from '../components/history/ui/volunteer-dashboard/MobileBottomNav'
-import OperationStatusCard from '../components/history/ui/volunteer-dashboard/OperationStatusCard'
 import RecentVerificationTable from '../components/history/ui/volunteer-dashboard/RecentVerificationTable'
 import TodayTaskList from '../components/history/ui/volunteer-dashboard/TodayTaskList'
 import VolunteerPageHeader from '../components/history/ui/volunteer-dashboard/VolunteerPageHeader'
 import VolunteerHeader from '../components/history/ui/volunteer-dashboard/VolunteerHeader'
 import VolunteerKpiGrid from '../components/history/ui/volunteer-dashboard/VolunteerKpiGrid'
 import VolunteerSidebar from '../components/history/ui/volunteer-dashboard/VolunteerSidebar'
-import VolunteerTaskMap from '../components/history/ui/volunteer-dashboard/VolunteerTaskMap'
 import VolunteerTaskProgressChart from '../components/history/ui/volunteer-dashboard/VolunteerTaskProgressChart'
 import VolunteerTaskTypeDonut from '../components/history/ui/volunteer-dashboard/VolunteerTaskTypeDonut'
+import VolunteerTaskStatusDonut from '../components/history/ui/volunteer-dashboard/VolunteerTaskStatusDonut'
+import VolunteerReceiptsByCampaignBar from '../components/history/ui/volunteer-dashboard/VolunteerReceiptsByCampaignBar'
 import VolunteerAssignedCampaignsView from '../features/volunteer-assigned-campaigns/VolunteerAssignedCampaignsView'
 import VolunteerVerificationRequestsView from '../features/volunteer-verification/VolunteerVerificationRequestsView'
 import VolunteerCampaignCloseoutReportsView from '../features/volunteer-closeout-reports/VolunteerCampaignCloseoutReportsView'
@@ -141,16 +140,13 @@ export default function VolunteerDashboardPage() {
                     <VolunteerTaskProgressChart charts={data?.charts} />
                     <VolunteerTaskTypeDonut charts={data?.charts} />
                   </section>
-                  <section className="vdb-grid">
-                    <VolunteerTaskMap pins={data?.mapPins || []} />
+                  <section className="vdb-grid vdb-two">
+                    <VolunteerTaskStatusDonut charts={data?.charts} />
+                    <VolunteerReceiptsByCampaignBar charts={data?.charts} />
                   </section>
                   <section className="vdb-grid vdb-two">
                     <TodayTaskList tasks={vm.tasks} onTaskAction={vm.onTaskAction} loading={vm.actionLoading} />
                     <RecentVerificationTable rows={data?.recentVerifications || []} />
-                  </section>
-                  <section className="vdb-grid vdb-two">
-                    <AdminReminderList reminders={data?.reminders || []} />
-                    <OperationStatusCard operationStatus={data?.operationStatus} />
                   </section>
                 </>
               ) : null}

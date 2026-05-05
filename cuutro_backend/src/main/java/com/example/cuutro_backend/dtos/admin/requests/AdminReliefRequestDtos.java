@@ -100,6 +100,8 @@ public class AdminReliefRequestDtos {
             String availableStatus,
             String areaNote,
             String skillsNote,
+            List<String> areaCodes,
+            List<String> skillsCodes,
             Double distanceKm,
             int openTaskCount,
             int overdueTaskCount,

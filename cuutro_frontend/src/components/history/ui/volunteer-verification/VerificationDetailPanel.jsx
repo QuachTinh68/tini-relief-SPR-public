@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import PropTypes from 'prop-types'
 
 import { formatNeedValueLine, needKindCode } from '../../../../features/volunteer-verification/utils/needDisplay'
+import { resolveApiMediaUrl } from '../../../../features/common/utils/resolveApiMediaUrl'
 
 const CHECKS = {
   contactedRequester: ['Đã liên hệ người gửi', 'Xác nhận người liên hệ có thật và còn cần hỗ trợ.'],
@@ -48,16 +49,21 @@ function getFileKind(name, mime) {
   const type = String(mime || '').toLowerCase()
   if (type.includes('pdf') || ext.endsWith('.pdf')) return ['pdf', 'fa-file-pdf']
   if (type.includes('video') || ext.endsWith('.mp4')) return ['video', 'fa-file-video']
-  if (type.includes('image') || ext.endsWith('.jpg') || ext.endsWith('.jpeg') || ext.endsWith('.png')) return ['image', 'fa-file-image']
+  if (
+    type.includes('image') ||
+    ext.endsWith('.jpg') ||
+    ext.endsWith('.jpeg') ||
+    ext.endsWith('.png') ||
+    ext.endsWith('.webp') ||
+    ext.endsWith('.gif')
+  ) {
+    return ['image', 'fa-file-image']
+  }
   return ['doc', 'fa-file-lines']
 }
 
 function resolveMediaUrl(path) {
-  if (!path) return ''
-  const p = String(path)
-  if (p.startsWith('http://') || p.startsWith('https://')) return p
-  if (p.startsWith('/')) return `${window.location.origin}${p}`
-  return p
+  return resolveApiMediaUrl(path)
 }
 
 function truncateMiddleFilename(name, maxChars = 36) {
@@ -320,6 +326,7 @@ export default function VerificationDetailPanel({
   const [recommendation, setRecommendation] = useState(detail?.recommendation || '')
   const [check, setCheck] = useState(initialCheckState)
   const [lightboxUrl, setLightboxUrl] = useState(null)
+  const [evidenceView, setEvidenceView] = useState('grid')
   const imageUploadRef = useRef(null)
   const docUploadRef = useRef(null)
   const [pendingImageFiles, setPendingImageFiles] = useState([])
@@ -382,7 +389,17 @@ export default function VerificationDetailPanel({
     (Array.isArray(detail?.audit) && detail.audit.length > 0 ? detail.audit[0]?.atTime : '')
   const endDeadlineValue = detail?.dueAt || detail?.deadline || detail?.endAt
   const uploadBlocked = Boolean(busy || uploadEvidenceBusy)
-  const reportSubmitted = Boolean(String(detail?.volunteerReportSubmittedAt || '').trim())
+  const verifyStatusUpper = String(detail?.verifyStatus || '').trim().toUpperCase()
+  const requestStatusUpper = String(detail?.status || '').trim().toUpperCase()
+  const canReverify =
+    Boolean(String(detail?.volunteerReportSubmittedAt || '').trim()) &&
+    ['NEED_MORE_INFO', 'WAITING_MORE_INFO', 'NEED_MORE', 'WAITING_MORE', 'REVERIFY', 'REVERIFY_REQUESTED'].some((k) =>
+      k === verifyStatusUpper || k === requestStatusUpper,
+    )
+  const reportSubmitted = Boolean(String(detail?.volunteerReportSubmittedAt || '').trim()) && !canReverify
+  const evidenceList = Array.isArray(detail?.evidence) ? detail.evidence : []
+  const volunteerEvidence = evidenceList.filter((ev) => ev?.uploadedByVolunteer === true)
+  const requesterEvidence = evidenceList.filter((ev) => ev?.uploadedByVolunteer !== true)
 
   function bumpImageDrag(delta) {
     imageDragDepth.current += delta
@@ -510,18 +527,75 @@ export default function VerificationDetailPanel({
                 <p className="vvr-needs-index-hint">Chưa có dữ liệu nhu cầu.</p>
               </div>
             )}
-            {detail.evidence?.length ? (
+            {evidenceList.length ? (
               <div className="vvr-evidence-block">
-                <h4 className="vvr-evidence-title">Minh chứng đính kèm</h4>
-                <div className="vvr-evidence-list">
-                  {detail.evidence.map((ev) => (
-                    <VerificationEvidenceAttachment
-                      key={ev.id || ev.fileUrl}
-                      ev={ev}
-                      onOpenLightbox={setLightboxUrl}
-                      onRemove={onRemoveEvidence}
-                    />
-                  ))}
+                <div className="vvr-evidence-head">
+                  <h4 className="vvr-evidence-title">Minh chứng đính kèm</h4>
+                  <div className="vvr-evidence-view-toggle" role="group" aria-label="Kiểu hiển thị minh chứng">
+                    <button
+                      type="button"
+                      className={`vvr-evidence-view-btn${evidenceView === 'grid' ? ' is-active' : ''}`}
+                      aria-pressed={evidenceView === 'grid'}
+                      onClick={() => setEvidenceView('grid')}
+                      title="Hiển thị dạng lưới"
+                    >
+                      <i className="fa-solid fa-grip" aria-hidden />
+                      Lưới
+                    </button>
+                    <button
+                      type="button"
+                      className={`vvr-evidence-view-btn${evidenceView === 'list' ? ' is-active' : ''}`}
+                      aria-pressed={evidenceView === 'list'}
+                      onClick={() => setEvidenceView('list')}
+                      title="Hiển thị dạng danh sách"
+                    >
+                      <i className="fa-solid fa-list" aria-hidden />
+                      Danh sách
+                    </button>
+                  </div>
+                </div>
+                <div className="vvr-evidence-groups">
+                  {requesterEvidence.length ? (
+                    <section className="vvr-evidence-group" aria-label="Minh chứng từ người gửi">
+                      <div className="vvr-evidence-group-head">
+                        <span className="vvr-evidence-group-title">
+                          <i className="fa-solid fa-user" aria-hidden /> Từ người gửi yêu cầu
+                        </span>
+                        <span className="vvr-evidence-group-count">{requesterEvidence.length}</span>
+                      </div>
+                      <div className={`vvr-evidence-list${evidenceView === 'grid' ? ' vvr-evidence-list--grid' : ''}`}>
+                        {requesterEvidence.map((ev) => (
+                          <VerificationEvidenceAttachment
+                            key={ev.id || ev.fileUrl}
+                            ev={ev}
+                            onOpenLightbox={setLightboxUrl}
+                            onRemove={onRemoveEvidence}
+                          />
+                        ))}
+                      </div>
+                    </section>
+                  ) : null}
+
+                  {volunteerEvidence.length ? (
+                    <section className="vvr-evidence-group" aria-label="Minh chứng volunteer bổ sung">
+                      <div className="vvr-evidence-group-head">
+                        <span className="vvr-evidence-group-title">
+                          <i className="fa-solid fa-camera" aria-hidden /> Volunteer bổ sung
+                        </span>
+                        <span className="vvr-evidence-group-count">{volunteerEvidence.length}</span>
+                      </div>
+                      <div className={`vvr-evidence-list${evidenceView === 'grid' ? ' vvr-evidence-list--grid' : ''}`}>
+                        {volunteerEvidence.map((ev) => (
+                          <VerificationEvidenceAttachment
+                            key={ev.id || ev.fileUrl}
+                            ev={ev}
+                            onOpenLightbox={setLightboxUrl}
+                            onRemove={onRemoveEvidence}
+                          />
+                        ))}
+                      </div>
+                    </section>
+                  ) : null}
                 </div>
               </div>
             ) : null}
@@ -730,6 +804,10 @@ export default function VerificationDetailPanel({
                 {detail.volunteerReportSubmittedAt ? ` · ${formatDateTimeVi(detail.volunteerReportSubmittedAt)}` : ''}. Không
                 thể chỉnh sửa hoặc gửi lại — chờ Admin xử lý.
               </p>
+            ) : canReverify ? (
+              <p className="vvr-submit-readonly-note" role="status">
+                <i className="fa-solid fa-rotate-right" aria-hidden /> Admin yêu cầu bổ sung thông tin. Bạn có thể cập nhật và gửi lại báo cáo.
+              </p>
             ) : null}
             <section className="vvr-update-panel">
               <div className="vvr-update-panel-head">
@@ -778,7 +856,7 @@ export default function VerificationDetailPanel({
                 title={reportSubmitted ? 'Đã gửi báo cáo' : undefined}
                 onClick={() => void handleSubmitReport()}
               >
-                {reportSubmitted ? 'Đã gửi báo cáo Admin' : 'Gửi báo cáo Admin'}
+                {reportSubmitted ? 'Đã gửi báo cáo Admin' : canReverify ? 'Gửi lại báo cáo Admin' : 'Gửi báo cáo Admin'}
               </button>
             </div>
           </div>

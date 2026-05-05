@@ -88,7 +88,7 @@ public class AdminUserReadJdbcRepository {
                 select u.id, u.full_name, u.email::text as email, u.phone,
                        coalesce(uar.role::text, 'USER') as role,
                        u.status::text as status, u.dob, u.created_at, u.updated_at,
-                       coalesce(vp.address_text, '') as address_text,
+                       coalesce(nullif(u.address_text, ''), vp.address_text, '') as address_text,
                        coalesce(vp.skills_note, '') as notes,
                        vp.verified_status, vp.available_status,
                        vp.cccd_number, vp.driver_license_no,

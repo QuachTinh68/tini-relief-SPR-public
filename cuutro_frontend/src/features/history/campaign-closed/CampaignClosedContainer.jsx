@@ -132,7 +132,7 @@ export default function CampaignClosedContainer({ campaignId, variant = 'admin' 
       ) : null}
       {tab === 'report' ? (
         <section className="panel tab-panel active">
-          <ReportTabContainer campaignId={campaignId} variant={variant} />
+          <ReportTabContainer campaignId={campaignId} variant={variant} closeoutKpis={kpis} />
         </section>
       ) : null}
     </>
