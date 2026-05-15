@@ -1,15 +1,10 @@
 const STATUS_LABELS = {
-  PLEDGED: 'Đã đăng ký',
-  APPROVED: 'Đã duyệt',
-  CONFIRMED: 'Đã xác nhận',
-  COMPLETED: 'Đã hoàn tất',
-  REJECTED: 'Bị từ chối',
-  CANCELLED: 'Đã hủy',
-  PENDING: 'Đang xử lý',
-  VERIFIED: 'Đã xác minh',
-  NEED_MORE_INFO: 'Cần bổ sung thông tin',
-  PAID_PENDING_CONFIRM: 'Chờ xác nhận thanh toán',
-  SCHEDULED: 'Đã hẹn / đang gửi',
+  // UI-level statuses (role USER)
+  registered: 'Đã đăng ký',
+  approved: 'Đã duyệt',
+  shipping: 'Đã hẹn / đang gửi',
+  delivered: 'Đã xác nhận',
+  cancelled: 'Bị từ chối / Đã hủy',
 }
 
 function statusLabel(status) {
@@ -17,6 +12,7 @@ function statusLabel(status) {
 }
 
 export default function DonationFilters({ filters, onChange, onReset, statusOptions = [] }) {
+  const filteredStatusOptions = statusOptions.filter((s) => String(s || '').toUpperCase() !== 'RECEIVED_PENDING_CONFIRM')
   return (
     <div className="md-filters">
       <div className="md-filter-field search">
@@ -37,7 +33,7 @@ export default function DonationFilters({ filters, onChange, onReset, statusOpti
         </span>
         <select value={filters.status} onChange={(e) => onChange({ status: e.target.value })}>
           <option value="all">Trạng thái</option>
-          {statusOptions.map((status) => (
+          {filteredStatusOptions.map((status) => (
             <option key={status} value={status}>
               {statusLabel(status)}
             </option>

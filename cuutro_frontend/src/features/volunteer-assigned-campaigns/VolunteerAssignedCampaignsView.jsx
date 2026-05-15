@@ -8,10 +8,12 @@ import './styles/volunteerAssignedCampaigns.css'
 import VolunteerCreateReceiptView from '../history/volunteer-receipts/VolunteerCreateReceiptView'
 import ConfirmModal from '../../components/common/overlays/ConfirmModal'
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 
 export default function VolunteerAssignedCampaignsView() {
   const vm = useVolunteerAssignedCampaignsPage()
   const [closeModalOpen, setCloseModalOpen] = useState(false)
+  const [, setSearchParams] = useSearchParams()
   const selectedAll = vm.campaignId === 'ALL'
   const assignedPoints = Array.from(
     new Set(
@@ -28,7 +30,7 @@ export default function VolunteerAssignedCampaignsView() {
   const stats = [
     { cls: 'accent-money', icon: 'fa-solid fa-sack-dollar', label: 'Tiền trong phạm vi', value: vm.money(cashAmount) },
     { cls: 'accent-yellow', icon: 'fa-solid fa-hourglass-half', label: 'Chờ xử lý', value: vm.campaignRows.filter((row) => ['PLEDGED', 'NEED_MORE_INFO'].includes(row.status)).length },
-    { cls: 'accent-blue', icon: 'fa-solid fa-truck-fast', label: 'Đã hẹn / đang gửi', value: vm.campaignRows.filter((row) => row.status === 'SCHEDULED').length },
+    { cls: 'accent-blue', icon: 'fa-solid fa-truck-fast', label: 'Đang gửi', value: vm.campaignRows.filter((row) => row.status === 'SCHEDULED').length },
     { cls: 'accent-green', icon: 'fa-solid fa-circle-check', label: 'Đã xác nhận', value: vm.campaignRows.filter((row) => ['CONFIRMED', 'CASH_VERIFIED'].includes(row.status)).length },
     { cls: 'accent-red', icon: 'fa-solid fa-triangle-exclamation', label: 'Vấn đề', value: vm.campaignRows.filter((row) => ['NEED_MORE_INFO', 'REJECTED', 'CANCELLED'].includes(row.status)).length },
   ]
@@ -70,7 +72,10 @@ export default function VolunteerAssignedCampaignsView() {
         campaignDetail={vm.campaignDetail}
         selectedAll={selectedAll}
         factRows={{ campaigns: vm.campaignOptions.filter((item) => item.id !== 'ALL').length, facts }}
-        onOpenReport={() => {}}
+        onOpenReport={() => {
+          const id = String(vm.campaignId || '').trim()
+          setSearchParams({ tab: 'reports', closeoutCampaign: id }, { replace: true })
+        }}
         onCloseCampaign={() => setCloseModalOpen(true)}
       />}
       <ConfirmModal
@@ -106,6 +111,7 @@ export default function VolunteerAssignedCampaignsView() {
       {vm.detail ? (
         <AssignedDetailPanel
           detail={vm.detail}
+          campaignDetail={vm.campaignDetail}
           acceptedValues={vm.acceptedDraft}
           onBack={() => vm.setDetailId(null)}
           onApproveAll={vm.approveAll}

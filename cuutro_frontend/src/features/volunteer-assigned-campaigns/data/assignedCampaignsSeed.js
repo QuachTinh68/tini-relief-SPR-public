@@ -6,8 +6,8 @@ export const KIND_META = {
 }
 
 export const STATUS_META = {
-  PLEDGED: { label: 'Chờ liên hệ', cls: 'status-blue', tab: 'PENDING' },
-  SCHEDULED: { label: 'Đã hẹn / đang gửi', cls: 'status-amber', tab: 'IN_TRANSIT' },
+  PLEDGED: { label: 'Chờ duyệt', cls: 'status-blue', tab: 'PENDING' },
+  SCHEDULED: { label: 'Đang gửi', cls: 'status-amber', tab: 'IN_TRANSIT' },
   RECEIVED_PENDING_CONFIRM: { label: 'Chờ xác nhận hoàn tất', cls: 'status-purple', tab: 'RECEIVED_PENDING' },
   CONFIRMED: { label: 'Đã xác nhận', cls: 'status-green', tab: 'DONE' },
   NEED_MORE_INFO: { label: 'Cần bổ sung', cls: 'status-blue', tab: 'PENDING' },

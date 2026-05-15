@@ -27,6 +27,7 @@ public final class VolunteerMissionMapDtos {
             String code,
             String title,
             String status,
+            String volunteerReportSubmittedAt,
             String severity,
             double lat,
             double lng,

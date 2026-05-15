@@ -947,7 +947,8 @@ public class AdminDonationJdbcRepository {
 
     private String kindWhereClause(String col, String kind) {
         String safeKind = kind == null ? "all" : kind.trim().toUpperCase();
-        if ("ALL".equals(safeKind) || safeKind.isBlank()) return "1=1";
+        // Process list: CASH donations are shown in the cash table, not in the process table.
+        if ("ALL".equals(safeKind) || safeKind.isBlank()) return col + " <> 'CASH'";
         if (!List.of("ITEM", "SERVICE", "ASSET", "CASH", "HUMAN").contains(safeKind)) return "1=1";
         return col + " = '" + safeKind + "'";
     }

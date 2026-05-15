@@ -148,6 +148,13 @@
   color: #244239;
 }
 
+.cd-badge--ended{
+  background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%);
+  border-color: rgba(234, 88, 12, 0.28);
+  color: #9a3412;
+  box-shadow: 0 10px 24px rgba(234, 88, 12, 0.14);
+}
+
 .cd-hero-actions,
 .cd-need-actions {
   display: flex;

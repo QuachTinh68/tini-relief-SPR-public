@@ -21,22 +21,22 @@ export default function AssignedCampaignOverview({ campaignDetail, selectedAll, 
   const endDate = campaignDetail?.end ? new Date(campaignDetail.end) : null
   const endedByDate = endDate && !Number.isNaN(endDate.getTime()) ? endDate.getTime() < Date.now() : false
   const endedByStatus = ENDED_STATUSES.has(String(campaignDetail?.status || '').toUpperCase())
-  const canShowCloseoutReport = endedByDate || endedByStatus
+  const isEnded = endedByDate || endedByStatus
+  const canShowCloseoutReport = isEnded
 
   return (
     <section className="campaign-overview" style={selectedAll ? { gridTemplateColumns: '1fr' } : undefined}>
       <article className="campaign-hero">
         <h3>{selectedAll ? 'Tổng quan tất cả chiến dịch được giao' : `${campaignDetail.code} · ${campaignDetail.name}`}</h3>
         <p>{selectedAll ? `Volunteer đang xem ${factRows.campaigns} chiến dịch được giao.` : campaignDetail.description}</p>
-        <div className="campaign-facts">
-          {factRows.facts.map((fact) => <div key={fact.label} className="fact-item"><span>{fact.label}: <strong>{fact.value}</strong></span></div>)}
-        </div>
         {!selectedAll ? (
           <div className="campaign-cta">
             {canShowCloseoutReport ? (
               <button type="button" className="btn btn-primary" onClick={onOpenReport}>Báo cáo tổng kết</button>
             ) : null}
-            <button type="button" className="btn btn-danger" onClick={onCloseCampaign}>Kết thúc chiến dịch</button>
+            {!isEnded ? (
+              <button type="button" className="btn btn-danger" onClick={onCloseCampaign}>Kết thúc chiến dịch</button>
+            ) : null}
           </div>
         ) : null}
       </article>

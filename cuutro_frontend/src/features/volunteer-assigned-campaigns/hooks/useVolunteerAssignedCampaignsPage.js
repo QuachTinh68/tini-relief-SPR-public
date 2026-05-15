@@ -187,6 +187,48 @@ export function useVolunteerAssignedCampaignsPage() {
     },
   })
 
+  const approveAllItemsMutation = useMutation({
+    mutationFn: async (donationId) => {
+      const id = String(donationId || '').trim()
+      if (!id) throw new Error('Invalid donation id')
+      const detail = await fetchVolunteerDonationDetail(id)
+      const items = Array.isArray(detail?.items) ? detail.items : []
+      for (const item of items) {
+        const itemId = String(item?.id || item?.itemId || '').trim()
+        if (!itemId) continue
+        await patchVolunteerDonationItemLineStatus(id, itemId, 'APPROVED')
+      }
+      await updateVolunteerDonationStatus(id, 'SCHEDULED')
+      return true
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['volunteer-donations-process'] })
+      queryClient.invalidateQueries({ queryKey: ['volunteer-donations-cash'] })
+      if (detailId) queryClient.invalidateQueries({ queryKey: ['volunteer-donation-detail', detailId] })
+    },
+  })
+
+  const confirmAllItemsMutation = useMutation({
+    mutationFn: async (donationId) => {
+      const id = String(donationId || '').trim()
+      if (!id) throw new Error('Invalid donation id')
+      const detail = await fetchVolunteerDonationDetail(id)
+      const items = Array.isArray(detail?.items) ? detail.items : []
+      for (const item of items) {
+        const itemId = String(item?.id || item?.itemId || '').trim()
+        if (!itemId) continue
+        await patchVolunteerDonationItemLineStatus(id, itemId, 'CONFIRMED')
+      }
+      await confirmVolunteerDonation(id)
+      return true
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['volunteer-donations-process'] })
+      queryClient.invalidateQueries({ queryKey: ['volunteer-donations-cash'] })
+      if (detailId) queryClient.invalidateQueries({ queryKey: ['volunteer-donation-detail', detailId] })
+    },
+  })
+
   const closeCampaignMutation = useMutation({
     mutationFn: (id) => closeVolunteerCampaign(id),
     onSuccess: () => {
@@ -469,7 +511,7 @@ export function useVolunteerAssignedCampaignsPage() {
     },
     approveAll: () => {
       if (!detail) return
-      statusMutation.mutate({ donationId: detail.id, statusCode: 'SCHEDULED' })
+      approveAllItemsMutation.mutate(detail.id)
     },
     confirmItem: (itemId) => {
       if (!detail || !itemId) return
@@ -480,7 +522,8 @@ export function useVolunteerAssignedCampaignsPage() {
       qtyMutation.mutate({ donationId: detailId, itemId, pledgedQty: 0 })
     },
     quickAction: (id, action) => {
-      if (action === 'CONTACT') statusMutation.mutate({ donationId: id, statusCode: 'SCHEDULED' })
+      if (action === 'APPROVE_ALL') approveAllItemsMutation.mutate(id)
+      if (action === 'CONFIRM_ALL') confirmAllItemsMutation.mutate(id)
       if (action === 'FINALIZE') confirmMutation.mutate(id)
     },
     closeCampaign: () => {

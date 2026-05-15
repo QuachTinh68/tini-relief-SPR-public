@@ -1,6 +1,32 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
+function formatLocationTitleCase(value) {
+  const raw = String(value || '').trim()
+  if (!raw) return ''
+
+  const ACRONYMS = new Set(['tp', 'tt', 'hcm', 'hn'])
+
+  return raw
+    .toLowerCase()
+    .split(/(\s+|,|\.)/)
+    .map((token) => {
+      if (!token) return token
+      if (/^\s+$/.test(token)) return token
+      if (token === ',' || token === '.') return token
+
+      const compact = token.replace(/[^\p{L}\p{N}]+/gu, '')
+      if (!compact) return token
+      if (/\d/.test(compact)) return token
+
+      const base = compact.toLowerCase()
+      if (ACRONYMS.has(base)) return base.toUpperCase()
+
+      return token.replace(/^\p{L}/u, (ch) => ch.toUpperCase())
+    })
+    .join('')
+}
+
 function formatCurrency(value) {
   return new Intl.NumberFormat('vi-VN', {
     style: 'currency',
@@ -15,8 +41,18 @@ function progressPercent(received, requested) {
 }
 
 function getCreatorLabel(item) {
-  if (item?.donors > 0) return `${item.donors} người ủng hộ`
+  if (item?.donors > 0) return `${Number(item.donors || 0).toLocaleString('vi-VN')} lượt ủng hộ`
   return 'Tổ chức thiện nguyện'
+}
+
+function isCampaignEnded(item) {
+  const s = String(item?.status || item?.statusCode || '').toUpperCase()
+  if (s === 'CLOSED' || s === 'ARCHIVED') return true
+  const endAt = item?.fundraisingEndAt || item?.endAt || item?.endedAt
+  if (!endAt) return false
+  const d = new Date(endAt)
+  if (Number.isNaN(d.getTime())) return false
+  return d.getTime() < Date.now()
 }
 
 export default function CampaignMapSidePanel({
@@ -83,8 +119,8 @@ export default function CampaignMapSidePanel({
                 <img src={preview.imageUrl} alt={preview.title} className="cm-selected-cover" />
               ) : null}
               <h4>{preview.title}</h4>
-              <p>{preview.location}</p>
-              <small>Tạo bởi {getCreatorLabel(preview)}</small>
+              <p>{formatLocationTitleCase(preview.location)}</p>
+              <small>{getCreatorLabel(preview)}</small>
               <div className="cm-progress">
                 <div className="cm-progress__track">
                   <span style={{ width: `${previewProgress}%` }} />
@@ -127,13 +163,14 @@ export default function CampaignMapSidePanel({
               <div className="cm-nearby-list">
                 {topVisible.map((item) => {
                   const progress = progressPercent(item.received, item.requested)
+                  const ended = isCampaignEnded(item)
                   return (
-                    <article key={item.id} className="cm-nearby-item">
+                    <article key={item.id} className={`cm-nearby-item ${ended ? 'is-ended' : ''}`.trim()}>
                       <button type="button" className="cm-nearby-item__main" onClick={() => onSelectItem(item)}>
                         {item.imageUrl ? <img src={item.imageUrl} alt={item.title} className="cm-nearby-thumb" /> : null}
                         <div className="cm-nearby-body">
                           <strong>{item.title}</strong>
-                          <p className="cm-nearby-creator">Tạo bởi {getCreatorLabel(item)}</p>
+                          <p className="cm-nearby-creator">{getCreatorLabel(item)}</p>
                           <span className="cm-tag">{item.categoryName || 'Khác'}</span>
                           <div className="cm-progress cm-progress--mini">
                             <div className="cm-progress__track">

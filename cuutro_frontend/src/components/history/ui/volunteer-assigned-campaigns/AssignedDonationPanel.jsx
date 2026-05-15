@@ -25,8 +25,9 @@ export default function AssignedDonationPanel({
   }, [page, totalPages])
 
   const rowAction = (row) => {
-    if (row.status === 'PLEDGED') return <button type="button" className="mini-btn solid" onClick={() => onQuickAction(row.id, 'CONTACT')}>Liên hệ</button>
-    if (row.status === 'SCHEDULED' || row.status === 'NEED_MORE_INFO') return <button type="button" className="mini-btn solid" onClick={() => onOpenDetail(row.id)}>Tiếp nhận</button>
+    if (row.status === 'PLEDGED') return <button type="button" className="mini-btn solid" onClick={() => onQuickAction(row.id, 'APPROVE_ALL')}>Duyệt</button>
+    if (row.status === 'SCHEDULED') return <button type="button" className="mini-btn solid" onClick={() => onQuickAction(row.id, 'CONFIRM_ALL')}>Đã nhận</button>
+    if (row.status === 'NEED_MORE_INFO') return <button type="button" className="mini-btn solid" onClick={() => onOpenDetail(row.id)}>Tiếp nhận</button>
     if (row.status === 'RECEIVED_PENDING_CONFIRM') return <button type="button" className="mini-btn blue" onClick={() => onQuickAction(row.id, 'FINALIZE')}>Xác nhận</button>
     return <button type="button" className="mini-btn" disabled>Đã đóng</button>
   }
@@ -66,9 +67,8 @@ export default function AssignedDonationPanel({
       </div>
       <div className="process-table">
         <div className="process-head">
-          <div>Phiếu đóng góp</div>
+          <div>Đóng góp</div>
           <div>Hạng mục</div>
-          <div>Số mục</div>
           <div>Trạng thái</div>
           <div>Thông tin vận hành</div>
           <div style={{ textAlign: 'right' }}>Thao tác</div>
@@ -82,9 +82,8 @@ export default function AssignedDonationPanel({
             <div className="cell-list">
               {row.items.slice(0, 3).map((item) => <div key={item.id}>{item.name} <span>{item.kind === 'CASH' ? row.cash?.amount || 0 : item.pledged} {item.kind === 'CASH' ? 'đ' : item.unit}</span></div>)}
             </div>
-            <div className="cell-center">{row.items.length}</div>
             <div><span className={`status ${statusMeta[row.status]?.cls || 'status-blue'}`}>{statusMeta[row.status]?.label || row.status}</span></div>
-            <div className="cell-time">Tạo: {fmt(row.createdAt)}<br />Hẹn: {fmt(row.scheduledAt)}<br />Điểm: {row.point}<br />Role: {row.assignedRole}</div>
+            <div className="cell-time">Tạo: {fmt(row.createdAt)}<br />Điểm: {row.point}<br />Role: {row.assignedRole}</div>
             <div className="cell-actions">
               <button type="button" className="mini-btn" onClick={() => onOpenDetail(row.id)}><i className="fa-solid fa-eye" /> Xem</button>
               {rowAction(row)}

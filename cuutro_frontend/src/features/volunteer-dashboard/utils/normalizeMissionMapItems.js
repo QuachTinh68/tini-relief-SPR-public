@@ -40,6 +40,7 @@ export function normalizeMissionMapItems(raw) {
       rawRequestId: String(r.requestId || ''),
       title: r.title || 'Yêu cầu cứu trợ',
       status: String(r.status || '').toUpperCase(),
+      volunteerReportSubmittedAt: r.volunteerReportSubmittedAt || '',
       severity: String(r.severity || ''),
       lat,
       lng,

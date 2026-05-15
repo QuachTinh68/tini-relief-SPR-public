@@ -30,11 +30,12 @@ public class UserProfileJdbcRepository {
                        u.phone,
                        u.avatar_url,
                        u.dob,
-                       null::text as address,
+                       coalesce(nullif(u.address_text, ''), vp.address_text, '') as address,
                        u.created_at,
                        u.updated_at
                   from users u
              left join user_account_role r on r.user_id = u.id
+             left join volunteer_profile vp on vp.user_id = u.id
                  where u.id = ?
                  limit 1
                 """;
@@ -73,6 +74,7 @@ public class UserProfileJdbcRepository {
                        email = ?,
                        phone = ?,
                        dob = ?::date,
+                       address_text = ?,
                        updated_at = ?
                  where id = ?
                 """;
@@ -82,6 +84,7 @@ public class UserProfileJdbcRepository {
                 email,
                 phone,
                 dobIso,
+                address,
                 OffsetDateTime.now(),
                 userId
         );

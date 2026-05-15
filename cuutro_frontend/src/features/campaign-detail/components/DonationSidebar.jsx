@@ -24,7 +24,7 @@ function isVehicleImageFile(file) {
   return /\.(jpe?g|png|gif|webp|bmp)$/i.test(name)
 }
 
-function DonationSidebar({ donation, needs = [], onCashVerified, onContributionSubmitted }) {
+function DonationSidebar({ donation, needs = [], onCashVerified, onContributionSubmitted, disabled = false }) {
   const queryClient = useQueryClient()
   const { tabs, cashNeeds } = useMemo(() => {
     const safeNeeds = Array.isArray(needs) ? needs : []
@@ -257,6 +257,14 @@ function DonationSidebar({ donation, needs = [], onCashVerified, onContributionS
   return (
     <aside className="cd-aside" id="help">
       <section className="cd-card cd-donation-card">
+        {disabled ? (
+          <>
+            <h3>Đóng góp theo hạng mục</h3>
+            <p style={{ color: '#b91c1c', marginTop: 8 }}>
+              Chiến dịch đã kết thúc, hệ thống không nhận đóng góp thêm.
+            </p>
+          </>
+        ) : null}
         {tabs.length ? (
           <>
             <h3>Đóng góp theo hạng mục</h3>
@@ -284,7 +292,7 @@ function DonationSidebar({ donation, needs = [], onCashVerified, onContributionS
           </>
         ) : null}
 
-        {tabs.some((tab) => tab.key === 'cash') && effectiveMode === 'cash' ? (
+        {!disabled && tabs.some((tab) => tab.key === 'cash') && effectiveMode === 'cash' ? (
           <div className="cd-panel cd-panel--cash">
             <div className="cd-panel__scroll">
               {cashNeeds.length ? (
@@ -411,7 +419,7 @@ function DonationSidebar({ donation, needs = [], onCashVerified, onContributionS
           </div>
         ) : null}
 
-        {tabs.some((tab) => tab.key === 'goods') && effectiveMode === 'goods' ? (
+        {!disabled && tabs.some((tab) => tab.key === 'goods') && effectiveMode === 'goods' ? (
           <div className="cd-panel">
             <ResourceList
               items={donation.goodsItems}
@@ -436,7 +444,7 @@ function DonationSidebar({ donation, needs = [], onCashVerified, onContributionS
           </div>
         ) : null}
 
-        {tabs.some((tab) => tab.key === 'vehicle') && effectiveMode === 'vehicle' ? (
+        {!disabled && tabs.some((tab) => tab.key === 'vehicle') && effectiveMode === 'vehicle' ? (
           <div className="cd-panel">
             <ResourceList
               items={donation.vehicleItems}

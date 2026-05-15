@@ -57,9 +57,6 @@ export default function AppHeader() {
         <button type="button" className="ad-icon-btn" aria-label="Thông báo">
           <i className="fa-solid fa-bell" aria-hidden />
         </button>
-        <button type="button" className="ad-icon-btn" aria-label="Cài đặt">
-          <i className="fa-solid fa-gear" aria-hidden />
-        </button>
         <div className={`ad-admin-menu ${openAdminMenu ? 'open' : ''}`} ref={adminMenuRef}>
           <button
             type="button"

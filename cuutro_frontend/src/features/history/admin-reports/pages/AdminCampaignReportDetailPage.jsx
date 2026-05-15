@@ -106,7 +106,6 @@ export default function AdminCampaignReportDetailPage() {
         { label: 'Chiến dịch', value: `${data.campaignName || data.campaignId} · ${data.campaignStatus}` },
         { label: 'Nguồn', value: `${data.sourceRole} · ${data.createdBy || '—'}` },
         { label: 'Loại báo cáo', value: REPORT_TYPE_LABEL[data.reportType] ?? data.reportType },
-        { label: 'Phiên bản', value: `v${data.versionNo}` },
         { label: 'File PDF', value: data.pdf?.originalName ? `${data.pdf.originalName} · ${formatBytesMb(data.pdf.fileSize)}` : 'Chưa có PDF' },
         { label: 'Công khai', value: data.visibility === 'PUBLIC' ? 'Công khai' : (data.visibility === 'INTERNAL' ? 'Nội bộ' : (data.visibility || '—')) },
         { label: 'Ngày tạo', value: fmtDateTimeVi(data.createdAt) },

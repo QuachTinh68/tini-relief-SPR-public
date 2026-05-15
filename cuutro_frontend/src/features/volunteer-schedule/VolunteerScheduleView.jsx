@@ -37,10 +37,11 @@ export default function VolunteerScheduleView() {
   const meta = useMemo(() => {
     const c = parseYmd(vm.cursor)
     if (vm.view === 'month') {
+      const vCount = vm.verificationOpenCount ?? 0
       return {
         title: `Tháng ${String(c.getMonth() + 1).padStart(2, '0')}, ${c.getFullYear()}`,
         subtitle:
-          'Xác minh yêu cầu, chiến dịch tham gia / điều phối, báo cáo và nhắc hẹn trong tháng',
+          `Xác minh yêu cầu (${vCount}), chiến dịch tham gia / điều phối, báo cáo và nhắc hẹn trong tháng`,
       }
     }
     if (vm.view === 'week') {
@@ -91,6 +92,7 @@ export default function VolunteerScheduleView() {
                 onStatusFilter={vm.setStatusFilter}
                 searchInput={vm.searchInput}
                 onSearchInput={vm.setSearchInput}
+                verificationOpenCount={vm.verificationOpenCount}
               />
               <VolunteerScheduleLegend />
               <div className="vsc-cal-scroll">

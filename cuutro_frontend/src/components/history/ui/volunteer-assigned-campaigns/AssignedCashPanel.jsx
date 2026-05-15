@@ -1,6 +1,14 @@
 import PropTypes from 'prop-types'
 import { useEffect, useMemo, useState } from 'react'
 
+function displayCashCode(row) {
+  const code = String(row?.code || '').trim()
+  if (code) return code
+  const raw = String(row?.id || '').trim()
+  if (raw.length <= 12) return raw.toUpperCase()
+  return `${raw.slice(0, 8).toUpperCase()}...`
+}
+
 export default function AssignedCashPanel({ cashRows, money, fmt }) {
   const PAGE_SIZE = 5
   const [page, setPage] = useState(1)
@@ -40,7 +48,7 @@ export default function AssignedCashPanel({ cashRows, money, fmt }) {
         </div>
         {pagedRows.map((row) => (
           <div key={row.id} className="cash-row">
-            <div className="cash-main"><strong>{row.donor} · {row.id}</strong><div className="muted">{row.cash.bank}</div></div>
+            <div className="cash-main"><strong>{row.donor} · {displayCashCode(row)}</strong><div className="muted">{row.cash.bank}</div></div>
             <div className="cash-main"><strong>{row.campaignName}</strong><div className="muted">{row.cash.bankRef}</div></div>
             <div className="cash-amount">{money(row.cash.amount)}</div>
             <div className="cash-time">{fmt(row.cash.paidAt)}</div>

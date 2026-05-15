@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { formatDateTime, formatMoney, statusToBadge } from '../utils/myDonationsMapper'
 
 function badgeClassFromCampaignStatus(statusText) {
@@ -11,6 +11,7 @@ function badgeClassFromCampaignStatus(statusText) {
 export default function CampaignDonationCard({ campaign }) {
   const PAGE_SIZE = 3
   const [page, setPage] = useState(1)
+  const navigate = useNavigate()
   const badgeClass = badgeClassFromCampaignStatus(campaign.campaignStatus)
   const totalItems = campaign.entries.length
   const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE))
@@ -66,36 +67,15 @@ export default function CampaignDonationCard({ campaign }) {
         </span>
       </div>
 
-      <div className="md-campaign-stats">
-        <div className="md-stat">
-          <div className="k">Tổng giá trị</div>
-          <div className="v">{formatMoney(aggregateStats.totalValue)}</div>
-        </div>
-        <div className="md-stat">
-          <div className="k">Tiền mặt</div>
-          <div className="v">{formatMoney(aggregateStats.cashValue)}</div>
-        </div>
-        <div className="md-stat">
-          <div className="k">Hiện vật quy đổi</div>
-          <div className="v">{formatMoney(aggregateStats.inKindValue)}</div>
-        </div>
-        <div className="md-stat">
-          <div className="k">Số lượt</div>
-          <div className="v">{aggregateStats.totalDonations}</div>
-        </div>
-        <div className="md-stat">
-          <div className="k">Đang xử lý</div>
-          <div className="v">{aggregateStats.processingCount}</div>
-        </div>
-      </div>
-
       <div className="md-table-wrap">
         <table className="md-table">
           <thead>
             <tr>
+              <th>Mã</th>
               <th>Hạng mục</th>
               <th>Loại đóng góp</th>
               <th>Số lượng / Giá trị</th>
+              <th>Thời gian</th>
               <th>Trạng thái</th>
             </tr>
           </thead>
@@ -104,9 +84,11 @@ export default function CampaignDonationCard({ campaign }) {
               const badge = statusToBadge(entry.status)
               return (
                 <tr key={`${entry.entryId}-row`}>
+                  <td>{String(entry.donationId || '').slice(0, 8).toUpperCase()}</td>
                   <td><strong>{entry.title}</strong></td>
                   <td>{entry.subtype}</td>
                   <td>{entry.quantityText}</td>
+                  <td>{formatDateTime(entry.createdAt)}</td>
                   <td><span className={`md-chip ${badge.className}`}>{badge.label}</span></td>
                 </tr>
               )
@@ -138,7 +120,9 @@ export default function CampaignDonationCard({ campaign }) {
 
       <div className="md-actions">
         <Link to={`/my-donations/campaigns/${campaign.campaignId}`} className="md-btn">Xem chi tiết chiến dịch</Link>
-        <button type="button" className="md-btn primary">Ủng hộ tiếp</button>
+        <button type="button" className="md-btn primary" onClick={() => navigate('/campaigns')}>
+          Ủng hộ tiếp
+        </button>
       </div>
     </article>
   )

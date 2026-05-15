@@ -27,9 +27,6 @@ export default function ReportTable({ items, onOpenDetail, onDelete }) {
           <div key={r.id} className="acr-row">
             <div>
               <strong>{r.title}</strong>
-              <div className="acr-sub">
-                {r.versionNo ? `v${r.versionNo}` : '—'}
-              </div>
             </div>
             <div>
               <strong>{r.campaignId}</strong>

@@ -2,6 +2,10 @@ import PropTypes from 'prop-types'
 
 const STEP = ['Đăng ký', 'Duyệt', 'Đang gửi', 'Đã nhận']
 
+function normalizeNeedKey(value) {
+  return String(value || '').trim().toLowerCase()
+}
+
 function validateQtyDraft(rawValue, ceilingQty) {
   const safeCeiling = Number(ceilingQty || 0)
   if (!Number.isFinite(safeCeiling) || safeCeiling <= 0) {
@@ -45,10 +49,31 @@ function itemStepIndex(item, donationStatus) {
   return 1
 }
 
+function itemModeMeta(item, donationStatus) {
+  const ui = itemUiFromPayload(item)
+  const donorSent = Boolean(item?.donorShipConfirmedAt ?? item?.donor_ship_confirmed_at)
+  if (ui === 'REJECTED') return { label: 'Từ chối', cls: 'status-red' }
+  if (ui === 'CONFIRMED') return { label: 'Đã nhận', cls: 'status-green' }
+  if (ui === 'APPROVED' && (donorSent || isShippingStatus(donationStatus))) return { label: 'Đang gửi', cls: 'status-amber' }
+  if (ui === 'APPROVED') return { label: 'Đã duyệt', cls: 'status-purple' }
+  return { label: 'Chờ duyệt', cls: 'status-blue' }
+}
+
 export default function AssignedDetailPanel({
-  detail, acceptedValues, onBack, onApproveAll, onUpdateAccepted, onSaveApproved, onApproveItem, onConfirmItem, onRejectItem,
+  detail,
+  campaignDetail,
+  acceptedValues,
+  onBack,
+  onApproveAll,
+  onUpdateAccepted,
+  onSaveApproved,
+  onApproveItem,
+  onConfirmItem,
+  onRejectItem,
 }) {
   if (!detail) return null
+  const needs = Array.isArray(campaignDetail?.needs) ? campaignDetail.needs : []
+  const needsByName = new Map(needs.map((n) => [normalizeNeedKey(n?.name), n]))
   return (
     <section className="panel">
       <div className="section-head">
@@ -82,30 +107,37 @@ export default function AssignedDetailPanel({
                       {(() => {
                         const ceiling = Number(item.pledged || 0)
                         const raw = acceptedValues[item.id] ?? item.accepted
-                        const err = validateQtyDraft(raw, ceiling)
+                        const qtyLocked = itemUiFromPayload(item) !== 'PENDING'
+                        const err = qtyLocked ? null : validateQtyDraft(raw, ceiling)
                         const hasError = Boolean(err)
                         return (
                           <>
                             <input
                               className={`qty-input ${hasError ? 'is-error' : ''}`}
                               value={raw}
-                              onChange={(event) => onUpdateAccepted(item.id, event.target.value)}
+                              onChange={(event) => {
+                                if (qtyLocked) return
+                                onUpdateAccepted(item.id, event.target.value)
+                              }}
                               type="number"
                               min="1"
                               max={Math.max(1, ceiling)}
                               aria-invalid={hasError ? 'true' : 'false'}
                               title={err || ''}
+                              disabled={qtyLocked}
                             />
                             <span className="unit">{item.unit}</span>
-                            <button
-                              type="button"
-                              className="mini-btn solid"
-                              onClick={() => onSaveApproved(item.id)}
-                              disabled={hasError}
-                              title={hasError ? err : 'Lưu'}
-                            >
-                              Lưu
-                            </button>
+                            {!qtyLocked ? (
+                              <button
+                                type="button"
+                                className="mini-btn solid"
+                                onClick={() => onSaveApproved(item.id)}
+                                disabled={hasError}
+                                title={hasError ? err : 'Lưu'}
+                              >
+                                Lưu
+                              </button>
+                            ) : null}
                           </>
                         )
                       })()}
@@ -114,7 +146,35 @@ export default function AssignedDetailPanel({
                 </div>
               </div>
             </div>
-            <div className="progress-wrap"><div className="progress-label"><span>Tiến độ thực nhận</span><strong>{Math.min(100, Math.round((item.received / (item.pledged || 1)) * 100))}%</strong></div><div className="progress"><span style={{ width: `${Math.min(100, Math.round((item.received / (item.pledged || 1)) * 100))}%` }} /></div></div>
+            <div className="progress-wrap">
+              {(() => {
+                const received = Number(item.received ?? item.receivedQty ?? 0)
+                const target = Number(item.required ?? item.requiredQty ?? item.pledged ?? item.pledgedQty ?? 0)
+                const matchedNeed = needsByName.get(normalizeNeedKey(item.name))
+                const needReceived = matchedNeed ? Number(matchedNeed.received ?? 0) : null
+                const needTarget = matchedNeed ? Number(matchedNeed.target ?? 0) : null
+                const pctByNeed =
+                  matchedNeed && Number.isFinite(needReceived) && Number.isFinite(needTarget) && needTarget > 0
+                    ? Math.round((needReceived / needTarget) * 100)
+                    : null
+                const pctRaw = Number(
+                  pctByNeed ?? item.progressPercent ?? item.progress ?? (target > 0 ? Math.round((received / target) * 100) : 0),
+                )
+                const pct = Math.min(100, Math.max(0, Number.isFinite(pctRaw) ? pctRaw : 0))
+                const mode = itemModeMeta(item, detail.status)
+                return (
+                  <>
+                    <div className="progress-label">
+                      <span>Tiến độ hạng mục</span>
+                      <strong>{pct}%</strong>
+                    </div>
+                    <div className="progress">
+                      <span style={{ width: `${pct}%` }} />
+                    </div>
+                  </>
+                )
+              })()}
+            </div>
           </div>
           <div className="flow-row">
             <div className="item-stepper">
@@ -188,6 +248,13 @@ export default function AssignedDetailPanel({
 
 AssignedDetailPanel.propTypes = {
   detail: PropTypes.object,
+  campaignDetail: PropTypes.shape({
+    needs: PropTypes.arrayOf(PropTypes.shape({
+      name: PropTypes.string,
+      target: PropTypes.number,
+      received: PropTypes.number,
+    })),
+  }),
   acceptedValues: PropTypes.object,
   onBack: PropTypes.func.isRequired,
   onApproveAll: PropTypes.func.isRequired,
@@ -200,5 +267,6 @@ AssignedDetailPanel.propTypes = {
 
 AssignedDetailPanel.defaultProps = {
   detail: null,
+  campaignDetail: null,
   acceptedValues: {},
 }

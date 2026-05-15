@@ -14,7 +14,9 @@ export default function VolunteerScheduleToolbar({
   onStatusFilter,
   searchInput,
   onSearchInput,
+  verificationOpenCount,
 }) {
+  const verifyLabel = `Xác minh yêu cầu${verificationOpenCount != null ? ` (${verificationOpenCount})` : ''}`
   return (
     <>
       <div className="vsc-toolbar">
@@ -50,7 +52,7 @@ export default function VolunteerScheduleToolbar({
         <div className="vsc-tools">
           <select className="vsc-input" value={typeFilter} onChange={(e) => onTypeFilter(e.target.value)}>
             <option value="ALL">Tất cả nghiệp vụ</option>
-            <option value="VERIFY">Xác minh yêu cầu</option>
+            <option value="VERIFY">{verifyLabel}</option>
             <option value="CAMPAIGN">Chiến dịch (tham gia)</option>
             <option value="CAMPAIGN_MANAGE">Chiến dịch (điều phối)</option>
             <option value="REPORT">Báo cáo</option>
@@ -90,4 +92,5 @@ VolunteerScheduleToolbar.propTypes = {
   onStatusFilter: PropTypes.func.isRequired,
   searchInput: PropTypes.string.isRequired,
   onSearchInput: PropTypes.func.isRequired,
+  verificationOpenCount: PropTypes.number,
 }

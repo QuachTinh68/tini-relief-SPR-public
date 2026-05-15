@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import heartGif from '../../../assets/icons/ui/heart.gif'
 import {
   formatCurrency,
+  formatLocationTitleCase,
   getProgress,
   getRemainingDaysLabel,
 } from '../utils/campaignListUtils'
@@ -35,7 +36,7 @@ function CampaignCard({ campaign }) {
 
       <div className="cl-campaign-body">
         <div className="cl-meta-line">
-          <span>{campaign.location}</span>
+          <span>{formatLocationTitleCase(campaign.location)}</span>
           <span>Xác minh: {campaign.verifiedAt}</span>
         </div>
 

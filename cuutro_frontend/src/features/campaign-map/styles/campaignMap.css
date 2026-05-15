@@ -347,6 +347,10 @@
   border-right: none;
 }
 
+.cm-stats div:last-child strong {
+  color: #f97316;
+}
+
 .cm-stats strong {
   display: block;
   font-size: 22px;
@@ -383,6 +387,32 @@
   border-radius: 16px;
   background: #fff;
   padding: 10px;
+}
+
+.cm-nearby-item.is-ended .cm-nearby-body strong {
+  color: #ea580c;
+}
+
+.cm-nearby-item.is-ended .cm-nearby-creator {
+  color: #ea580c !important;
+}
+
+.cm-nearby-item.is-ended .cm-tag {
+  color: #ea580c;
+  background: rgba(249, 115, 22, 0.12);
+}
+
+.cm-nearby-item.is-ended .cm-nearby-row small {
+  color: #ea580c;
+}
+
+.cm-nearby-item.is-ended .cm-progress__track span {
+  background: linear-gradient(90deg, #fb923c, #f97316);
+}
+
+.cm-nearby-item.is-ended .cm-btn--primary {
+  border-color: #f97316;
+  background: #f97316;
 }
 
 .cm-nearby-item__main {
@@ -543,6 +573,16 @@
   object-fit: contain;
 }
 
+.cm-marker__pin.is-ended {
+  border-color: #f97316;
+  box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35);
+}
+
+.cm-marker__pin.is-ended.is-active {
+  border-color: #ea580c;
+  box-shadow: 0 6px 18px rgba(234, 88, 12, 0.4);
+}
+
 .cm-marker__pin.is-active {
   border-color: #15803d;
   box-shadow: 0 4px 14px rgba(21, 128, 61, 0.35);
@@ -566,6 +606,14 @@
   font-weight: 900;
   background: linear-gradient(180deg, #22c55e, #16a34a);
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+}
+
+.cm-cluster__bubble.is-ended {
+  background: linear-gradient(180deg, #fb923c, #f97316);
+}
+
+.cm-cluster__bubble.is-mixed {
+  background: linear-gradient(180deg, #fbbf24, #f97316);
 }
 
 .cm-cluster__bubble.md {

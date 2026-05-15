@@ -68,6 +68,36 @@ export function getRemainingDaysLabel(fundraisingEndAt) {
   return `Còn ${days} ngày`
 }
 
+export function formatLocationTitleCase(value) {
+  const raw = String(value || '').trim()
+  if (!raw) return ''
+
+  const ACRONYMS = new Set(['tp', 'tt', 'hcm', 'hn', 'vn', 'việt', 'nam'])
+
+  return raw
+    .toLowerCase()
+    .split(/(\s+|,|\.)/)
+    .map((token) => {
+      if (!token) return token
+      if (/^\s+$/.test(token)) return token
+      if (token === ',' || token === '.') return token
+
+      const compact = token.replace(/[^\p{L}\p{N}]+/gu, '')
+      if (!compact) return token
+      if (/\d/.test(compact)) return token
+
+      const base = compact.toLowerCase()
+      if (ACRONYMS.has(base)) {
+        if (base === 'việt') return 'Việt'
+        if (base === 'nam') return 'Nam'
+        return base.toUpperCase()
+      }
+
+      return token.replace(/^\p{L}/u, (ch) => ch.toUpperCase())
+    })
+    .join('')
+}
+
 export function mapCampaigns(rows) {
   function resolveImageUrl(value) {
     const raw = String(value || '').trim()

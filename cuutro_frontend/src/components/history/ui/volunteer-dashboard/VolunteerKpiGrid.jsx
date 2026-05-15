@@ -6,7 +6,7 @@ const KPI_TARGETS = {
   verify: '/volunteer/dashboard?tab=verify&verifyStatus=FIELD_VERIFYING_OPEN',
   manage: '/volunteer/dashboard?tab=assigned-campaigns',
   report: '/volunteer/dashboard?tab=reports',
-  overdue: '/volunteer/dashboard?tab=overview&kpiTask=OVERDUE',
+  overdue: '/volunteer/dashboard?tab=verify&verifyStatus=FIELD_VERIFYING_OPEN&verifyOverdue=1',
   pending: '/volunteer/dashboard?tab=overview&kpiTask=WAIT_ADMIN',
   done: '/volunteer/dashboard?tab=overview&kpiTask=DONE',
 }
@@ -47,7 +47,7 @@ KpiCard.propTypes = {
   onNavigate: PropTypes.func.isRequired,
 }
 
-export default function VolunteerKpiGrid({ kpis }) {
+export default function VolunteerKpiGrid({ kpis, verificationCounts }) {
   const navigate = useNavigate()
 
   const onNavigate = useCallback(
@@ -59,13 +59,14 @@ export default function VolunteerKpiGrid({ kpis }) {
   )
 
   const v = kpis || {}
+  const vc = verificationCounts || {}
   const cards = [
     {
       variant: 'verify',
       icon: 'fa-magnifying-glass-location',
       title: 'Cần xác minh',
       subtitle: 'yêu cầu cứu trợ',
-      value: v.verificationNeededCount ?? 0,
+      value: vc.openCount ?? (v.verificationNeededCount ?? 0),
     },
     {
       variant: 'manage',
@@ -86,7 +87,7 @@ export default function VolunteerKpiGrid({ kpis }) {
       icon: 'fa-triangle-exclamation',
       title: 'Quá hạn',
       subtitle: 'cần ưu tiên xử lý',
-      value: v.overdueCount ?? 0,
+      value: vc.overdueCount ?? (v.overdueCount ?? 0),
     },
     {
       variant: 'pending',
@@ -121,4 +122,10 @@ export default function VolunteerKpiGrid({ kpis }) {
   )
 }
 
-VolunteerKpiGrid.propTypes = { kpis: PropTypes.object }
+VolunteerKpiGrid.propTypes = {
+  kpis: PropTypes.object,
+  verificationCounts: PropTypes.shape({
+    openCount: PropTypes.number,
+    overdueCount: PropTypes.number,
+  }),
+}

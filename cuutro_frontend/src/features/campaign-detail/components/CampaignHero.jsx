@@ -27,36 +27,54 @@ function CampaignHero({
     || statusCode === 'ARCHIVED'
     || isClosedByDate
   )
+  const canShowNeedsDetail = !canViewPublicReport
+  const donationDisabled = canViewPublicReport
 
   return (
     <section className="cd-hero" id="home">
       <div className="cd-hero-card">
         <div className="cd-hero-copy">
           <div className="cd-badges">
-            {heroBadges.map((badge) => (
-              <span className="cd-badge" key={badge}>
-                {badge}
-              </span>
-            ))}
+            {heroBadges.map((badge) => {
+              const raw = String(badge || '')
+              const lower = raw.toLowerCase()
+              const isEndedBadge = donationDisabled && lower.includes('đã kết thúc')
+              const isRemainingTime = lower.includes('thời gian còn lại:')
+              return (
+                <span
+                  className={`cd-badge ${isEndedBadge ? 'cd-badge--ended' : ''}`.trim()}
+                  key={raw}
+                >
+                  {isRemainingTime ? <i className="fa-regular fa-clock" aria-hidden /> : null}
+                  {raw}
+                </span>
+              )
+            })}
           </div>
 
-          <div className="cd-kicker">Chi tiết chiến dịch {campaignId ? `#${campaignId}` : ''}</div>
           <h1>{campaign?.title || 'Chiến dịch'}</h1>
           <p>{campaign?.subtitle || 'Thông tin chiến dịch đang được cập nhật từ cơ sở dữ liệu.'}</p>
 
           <div className="cd-hero-actions">
-            <a className="cd-btn cd-btn--primary" href="#help">
+            <a
+              className="cd-btn cd-btn--primary"
+              href={donationDisabled ? undefined : '#help'}
+              aria-disabled={donationDisabled}
+              onClick={(e) => {
+                if (!donationDisabled) return
+                e.preventDefault()
+              }}
+              style={donationDisabled ? { opacity: 0.55, cursor: 'not-allowed', pointerEvents: 'auto' } : undefined}
+              title={donationDisabled ? 'Chiến dịch đã kết thúc' : undefined}
+            >
               Chọn hạng mục ủng hộ
             </a>
-            <a className="cd-btn cd-btn--secondary" href="#campaigns">
-              Xem nhu cầu chi tiết
-            </a>
-            {canManageClosedCampaign ? (
-              <Link className="cd-btn cd-btn--secondary" to={`/admin/campaigns/${campaignId}`}>
-                Quản lý chiến dịch đã kết thúc
-              </Link>
+            {canShowNeedsDetail ? (
+              <a className="cd-btn cd-btn--secondary" href="#campaigns">
+                Xem nhu cầu chi tiết
+              </a>
             ) : null}
-            {canViewPublicReport && userReportAvailable ? (
+            {!canShowNeedsDetail && canViewPublicReport && userReportAvailable ? (
               <button
                 type="button"
                 className="cd-btn cd-btn--secondary"
@@ -65,6 +83,11 @@ function CampaignHero({
               >
                 {downloadingReport ? 'Đang tải báo cáo...' : 'Xem Báo cáo'}
               </button>
+            ) : null}
+            {canManageClosedCampaign ? (
+              <Link className="cd-btn cd-btn--secondary" to={`/admin/campaigns/${campaignId}`}>
+                Quản lý chiến dịch đã kết thúc
+              </Link>
             ) : null}
           </div>
         </div>
@@ -81,11 +104,11 @@ function CampaignHero({
               <strong>{campaign?.stagingPointName || 'Chưa cập nhật'}</strong>
             </div>
             <div>
-              <small>Volunteer phụ trách</small>
+              <small>Tình nguyện viên phụ trách</small>
               <strong>{campaign?.stagingVolunteerName || 'Chưa cập nhật'}</strong>
             </div>
             <div>
-              <small>Số điện thoại volunteer</small>
+              <small>Số điện thoại tình nguyện viên</small>
               <strong>{campaign?.stagingVolunteerPhone || 'Chưa cập nhật'}</strong>
             </div>
           </div>

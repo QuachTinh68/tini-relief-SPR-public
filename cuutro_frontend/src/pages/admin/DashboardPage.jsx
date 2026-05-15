@@ -3,10 +3,8 @@ import { useQuery } from '@tanstack/react-query'
 import { useLocation } from 'react-router-dom'
 
 import ActivityFeedSection from '../../features/admin/dashboard/components/sections/ActivityFeedSection'
-import AssetReturnSection from '../../features/admin/dashboard/components/sections/AssetReturnSection'
 import CampaignStatusSection from '../../features/admin/dashboard/components/sections/CampaignStatusSection'
 import ContributionStructureSection from '../../features/admin/dashboard/components/sections/ContributionStructureSection'
-import InventorySection from '../../features/admin/dashboard/components/sections/InventorySection'
 import KpiOverviewSection from '../../features/admin/dashboard/components/sections/KpiOverviewSection'
 import QuarterCampaignSection from '../../features/admin/dashboard/components/sections/QuarterCampaignSection'
 import ReliefMapSection from '../../features/admin/dashboard/components/sections/ReliefMapSection'
@@ -100,13 +98,7 @@ export default function DashboardPage() {
       </section>
 
       <section className="ad-row ad-row-6-6">
-        <TopNeedsSection items={overview?.topNeeds || []} />
         <ContributionStructureSection items={overview?.contributionStructure || []} />
-      </section>
-
-      <section className="ad-row ad-row-6-6">
-        <InventorySection items={overview?.inventories || []} />
-        <AssetReturnSection items={overview?.assetReturns || []} />
       </section>
 
       <section className="ad-row ad-row-6-6">

@@ -22,6 +22,7 @@ export default function UserProfileEditForm({
         <AppInput label="Email" name="email" type="email" value={form.email} onChange={onChange} error={errors.email} />
         <AppInput label="Số điện thoại" name="phone" value={form.phone} onChange={onChange} error={errors.phone} />
         <AppInput label="Ngày sinh" name="dob" type="date" value={form.dob} onChange={onChange} />
+        <AppInput label="Địa chỉ" name="address" value={form.address || ''} onChange={onChange} />
         <div className="up-form-actions">
           <button className="up-btn up-btn-secondary" type="button" onClick={onCancel}>Hủy</button>
           <button className="up-btn" type="submit" disabled={saving}>{saving ? 'Đang lưu...' : 'Lưu thay đổi'}</button>

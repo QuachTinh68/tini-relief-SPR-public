@@ -82,7 +82,8 @@ function buildNeedRow(need) {
   const percent = percentBase > 0 ? Math.min(100, Math.round((percentValue / percentBase) * 100)) : 0
 
   const remainingAmount = Math.max(targetAmount - receivedAmount, 0)
-  const remainingQty = Math.max(targetQty - receivedQty - registeredQty, 0)
+  // "Còn mở" = Tổng (target) - Thực nhận (received). Do not subtract registeredQty.
+  const remainingQty = Math.max(targetQty - receivedQty, 0)
   const unit = need.unit || (need.kind === 'CASH' ? 'đ' : '')
 
   return {
@@ -105,7 +106,7 @@ function buildGoodsResource(need) {
   const requiredQty = Number(need.requiredQty || 0)
   const receivedQty = Number(need.receivedQty || 0)
   const registeredQty = Number(need.registeredQty || 0)
-  const remainingQty = Math.max(requiredQty - receivedQty - registeredQty, 0)
+  const remainingQty = Math.max(requiredQty - receivedQty, 0)
 
   return {
     needId: need.id,
@@ -116,7 +117,7 @@ function buildGoodsResource(need) {
     actual: `Thực nhận ${formatQuantity(receivedQty, unit)}`,
     registered: `Đăng ký ${formatQuantity(registeredQty, unit)}`,
     remaining: `Còn mở ${formatQuantity(remainingQty, unit)}`,
-    qty: 1,
+    qty: 0,
   }
 }
 
@@ -134,7 +135,7 @@ function buildVehicleResource(need) {
   const requiredQty = Number(need.requiredQty || 0)
   const receivedQty = Number(need.receivedQty || 0)
   const registeredQty = Number(need.registeredQty || 0)
-  const remainingQty = Math.max(requiredQty - receivedQty - registeredQty, 0)
+  const remainingQty = Math.max(requiredQty - receivedQty, 0)
 
   return {
     needId: need.id,
@@ -145,7 +146,7 @@ function buildVehicleResource(need) {
     actual: `Thực nhận ${formatQuantity(receivedQty, unit)}`,
     registered: `Đăng ký ${formatQuantity(registeredQty, unit)}`,
     remaining: `Còn mở ${formatQuantity(remainingQty, unit)}`,
-    qty: 1,
+    qty: 0,
   }
 }
 
@@ -187,7 +188,7 @@ export function mapCampaignDetailResponse(payload) {
     badgeList.push('Đang tiếp nhận')
   }
   badgeList.push(`${needs.length} hạng mục`)
-  badgeList.push(`Thời hạn: ${remainingDaysLabel}`)
+  badgeList.push(`Thời gian còn lại: ${remainingDaysLabel}`)
 
   const campaign = {
     title: payload.title || 'Chiến dịch',

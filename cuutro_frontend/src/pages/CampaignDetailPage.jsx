@@ -51,6 +51,13 @@ export default function CampaignDetailPage() {
     return role === 'ADMIN' || role === 'ROLE_ADMIN'
   }, [authSession])
 
+  const isClosedCampaign = useMemo(() => {
+    const statusCode = String(detail.statusCode || '').toUpperCase()
+    const endAtMs = detail.fundraisingEndAt ? new Date(detail.fundraisingEndAt).getTime() : NaN
+    const isClosedByDate = Number.isFinite(endAtMs) && Date.now() >= endAtMs
+    return statusCode === 'CLOSED' || statusCode === 'ARCHIVED' || isClosedByDate
+  }, [detail.fundraisingEndAt, detail.statusCode])
+
   const canUserReportByStatus = useMemo(() => {
     const statusCode = String(detail.statusCode || '').toUpperCase()
     const endAtMs = detail.fundraisingEndAt ? new Date(detail.fundraisingEndAt).getTime() : NaN
@@ -117,7 +124,17 @@ export default function CampaignDetailPage() {
             {detail.loading ? <div className="cd-card">Đang tải dữ liệu chiến dịch...</div> : null}
             {!detail.loading && detail.error ? <div className="cd-card" style={{ color: '#b91c1c' }}>{detail.error}</div> : null}
             <CampaignOverviewSection campaign={detail.campaign} />
-            <CampaignNeedsSection needs={detail.needs} onNeedDonate={donation.openNeedDonate} />
+            <CampaignNeedsSection
+              needs={detail.needs}
+              disabled={isClosedCampaign}
+              onNeedDonate={(mode, preset) => {
+                if (isClosedCampaign) {
+                  window.alert('Chiến dịch đã kết thúc, không thể đóng góp thêm.')
+                  return
+                }
+                donation.openNeedDonate(mode, preset)
+              }}
+            />
             <CampaignActivityTabs
               storyParagraphs={detail.storyParagraphs}
               updates={detail.updates}
@@ -131,6 +148,7 @@ export default function CampaignDetailPage() {
           <DonationSidebar
             donation={donation}
             needs={detail.needs}
+            disabled={isClosedCampaign}
             onCashVerified={() => {
               setDonorLedgerRefreshKey((k) => k + 1)
               setDetailRefreshKey((k) => k + 1)

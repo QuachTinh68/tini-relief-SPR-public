@@ -9,6 +9,7 @@ function toForm(profile) {
     email: profile?.email || '',
     phone: profile?.phone || '',
     dob: profile?.dob || '',
+    address: profile?.address || '',
   }
 }
 

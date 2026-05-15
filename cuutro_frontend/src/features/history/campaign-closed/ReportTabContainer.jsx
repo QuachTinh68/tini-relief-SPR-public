@@ -7,13 +7,14 @@ import PdfLetterPage from '../../../components/history/ui/campaign-closed/PdfLet
 import PdfAccountabilityPage from '../../../components/history/ui/campaign-closed/PdfAccountabilityPage'
 import PdfEvidenceAppendixPage from '../../../components/history/ui/campaign-closed/PdfEvidenceAppendixPage'
 import PdfLedgerPage from '../../../components/history/ui/campaign-closed/PdfLedgerPage'
+import ToastMessage from '../../../components/shared/ToastMessage'
 import CampaignSignatureModalFull from '../../../features/admin/campaigns/components/campaign-mail/CampaignSignatureModalFull'
 import { createAdminCampaignReportFromSnapshot, uploadAdminCampaignReportVersion } from '../admin-reports/api/adminCampaignReportsApi'
 import { getAuthSession } from '../../auth/api/authStorage'
 import { queryKeys } from '../../common/queryKeys'
 import { fetchAdminCampaignCloseoutReportData } from './api/reportApi'
 import { fetchAdminCampaignCloseoutEvidence } from './api/evidenceApi'
-import { fetchVolunteerCampaignCloseoutEvidence, fetchVolunteerCampaignCloseoutReportData } from './api/volunteerCloseoutApi'
+import { fetchVolunteerCampaignCloseoutEvidence, fetchVolunteerCampaignCloseoutReportData, submitVolunteerCampaignCloseoutReport } from './api/volunteerCloseoutApi'
 
 function sessionSignerName() {
   const u = getAuthSession()?.user
@@ -71,7 +72,16 @@ export default function ReportTabContainer({ campaignId, variant = 'admin', clos
   const [sigModalOpen, setSigModalOpen] = useState(false)
   const [signatureDataUrl, setSignatureDataUrl] = useState('')
   const [exportingAll, setExportingAll] = useState(false)
+  const [toast, setToast] = useState({ open: false, title: '', message: '', variant: 'info' })
   const previewRef = useRef(null)
+
+  function showToast(title, message, variant = 'info') {
+    setToast({ open: true, title, message, variant })
+  }
+
+  function closeToast() {
+    setToast((current) => ({ ...current, open: false }))
+  }
 
   useEffect(() => {
     const h = reportQ.data?.header
@@ -138,8 +148,21 @@ export default function ReportTabContainer({ campaignId, variant = 'admin', clos
       }
 
       if (isVolunteer) {
-        // Volunteer flow will be implemented separately (needs auth + role + UX decisions).
-        // Keep current button disabled/hidden for volunteer if needed.
+        const header = reportQ.data?.header
+        const reportTitle = `Báo cáo hậu chiến dịch: ${header?.name || header?.code || 'Chiến dịch'}`
+        const safeCode = String(header?.code || 'campaign').replace(/[^a-zA-Z0-9-_]+/g, '-')
+        const blob = pdf.output('blob')
+        const file = new File([blob], `bao-cao-${safeCode}.pdf`, { type: 'application/pdf' })
+        const created = await submitVolunteerCampaignCloseoutReport(campaignId, {
+          file,
+          title: reportTitle,
+          summary: '',
+          reportType: 'FINAL_REPORT',
+          note: 'Volunteer xuất từ preview PDF',
+        })
+        const reportId = created?.reportId
+        if (!reportId) return
+        showToast('Xuất báo cáo thành công', 'Báo cáo đã được gửi để Admin duyệt và public.', 'success')
         return
       }
 
@@ -159,7 +182,8 @@ export default function ReportTabContainer({ campaignId, variant = 'admin', clos
       const file = new File([blob], `bao-cao-${safeCode}.pdf`, { type: 'application/pdf' })
       await uploadAdminCampaignReportVersion(reportId, { file, note: 'Tạo từ preview PDF' })
 
-      navigate(`/admin/campaign-reports/${reportId}`)
+      showToast('Xuất báo cáo thành công', 'Đang mở trang báo cáo để duyệt/public.', 'success')
+      setTimeout(() => navigate(`/admin/campaign-reports/${reportId}`), 450)
     } finally {
       setExportingAll(false)
     }
@@ -223,6 +247,14 @@ export default function ReportTabContainer({ campaignId, variant = 'admin', clos
           }
         }}
         defaultSavedHint="Chưa có chữ ký mặc định được lưu (trình duyệt)."
+      />
+
+      <ToastMessage
+        open={toast.open}
+        title={toast.title}
+        message={toast.message}
+        variant={toast.variant}
+        onClose={closeToast}
       />
     </>
   )

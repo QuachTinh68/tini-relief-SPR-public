@@ -47,6 +47,7 @@ import com.example.cuutro_backend.services.volunteer.VolunteerProfileViewService
 import com.example.cuutro_backend.services.volunteer.VolunteerMissionMapService;
 import com.example.cuutro_backend.services.volunteer.VolunteerScheduleService;
 import com.example.cuutro_backend.services.volunteer.VolunteerVerificationService;
+import com.example.cuutro_backend.services.volunteer.VolunteerCampaignReportSubmissionService;
 import com.example.cuutro_backend.services.volunteer.VolunteerRegistrationService.VolunteerMultipartFiles;
 import com.example.cuutro_backend.services.donggop.DongGopAdminService;
 import com.example.cuutro_backend.services.chiendich.AdminCampaignCloseoutService;
@@ -71,6 +72,7 @@ public class VolunteerController {
     private final VolunteerScheduleService volunteerScheduleService;
     private final DongGopAdminService dongGopAdminService;
     private final CurrentUserProvider currentUserProvider;
+    private final VolunteerCampaignReportSubmissionService volunteerCampaignReportSubmissionService;
     private final VolunteerCampaignCloseoutJdbcRepository volunteerCampaignCloseoutJdbcRepository;
     private final AdminCampaignCloseoutService adminCampaignCloseoutService;
     private final AdminCampaignCloseoutReportService adminCampaignCloseoutReportService;
@@ -214,6 +216,21 @@ public class VolunteerController {
         currentUserProvider.requireVolunteer();
         UUID uid = currentUserProvider.requireUserId();
         return adminCampaignEvidenceService.uploadForVolunteerDelegate(campaignId, files, uid);
+    }
+
+    /** Volunteer exports a closeout PDF for admin review/publish. */
+    @PostMapping(value = "/campaigns/{campaignId}/campaign-reports", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public com.example.cuutro_backend.dtos.admin.reports.AdminCampaignReportDtos.CreateResponse submitVolunteerCloseoutReport(
+            @PathVariable UUID campaignId,
+            @RequestPart("file") MultipartFile file,
+            @RequestPart("title") String title,
+            @RequestPart(name = "summary", required = false) String summary,
+            @RequestPart(name = "reportType", required = false) String reportType,
+            @RequestPart(name = "note", required = false) String note
+    ) {
+        currentUserProvider.requireVolunteer();
+        UUID uid = currentUserProvider.requireUserId();
+        return volunteerCampaignReportSubmissionService.submitVolunteerCloseoutPdf(uid, campaignId, title, summary, reportType, file, note);
     }
 
     @PatchMapping("/campaigns/{campaignId}/closeout/evidence/{evidenceId}")

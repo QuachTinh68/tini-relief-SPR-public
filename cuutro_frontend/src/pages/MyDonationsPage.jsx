@@ -51,13 +51,16 @@ export default function MyDonationsPage() {
     return (viewModel.entries || []).slice(start, start + RECORDS_PER_PAGE)
   }, [viewModel.entries, recordsPage])
   const statusOptions = useMemo(() => {
+    // USER view: filter by UI statuses (registered/approved/shipping/delivered/cancelled),
+    // not raw DB donation status codes.
     const statuses = new Set(
-      rows
-        .map((r) => String(r?.status || '').trim().toUpperCase())
+      (viewModel.entries || [])
+        .map((e) => String(e?.status || '').trim().toLowerCase())
         .filter(Boolean),
     )
-    return [...statuses].sort()
-  }, [rows])
+    const order = ['delivered', 'shipping', 'approved', 'registered', 'cancelled']
+    return [...statuses].sort((a, b) => order.indexOf(a) - order.indexOf(b))
+  }, [viewModel.entries])
 
   function updateFilters(partial) {
     setFilters((current) => ({ ...current, ...partial }))

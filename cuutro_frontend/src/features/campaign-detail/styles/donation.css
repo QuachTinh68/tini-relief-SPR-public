@@ -324,6 +324,10 @@
   line-height: 1.5;
 }
 
+.cd-resource-controls input[type='number'] {
+  text-align: right;
+}
+
 .cd-field textarea {
   min-height: 92px;
   resize: vertical;

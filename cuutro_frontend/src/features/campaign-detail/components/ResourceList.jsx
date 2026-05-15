@@ -20,50 +20,54 @@ function ResourceList({ items, onItemChange, secondaryField, noteRenderer }) {
             </label>
           </div>
 
-          <div className="cd-resource-stats">
-            <span className="cd-pill cd-pill--total">{item.total}</span>
-            <span className="cd-pill cd-pill--actual">{item.actual}</span>
-            <span className="cd-pill cd-pill--registered">{item.registered}</span>
-            <span className="cd-pill cd-pill--remaining">{item.remaining}</span>
-          </div>
-
-          <div className={`cd-resource-controls ${secondaryField ? '' : 'cd-resource-controls--single'}`}>
-            <div className="cd-field">
-              <label>Số lượng</label>
-              <input
-                type="number"
-                min="1"
-                value={item.qty}
-                onChange={(event) => onItemChange(index, 'qty', Number(event.target.value || 0))}
-              />
-            </div>
-
-            {secondaryField ? (
-              <div className="cd-field">
-                <label>{secondaryField.label}</label>
-                {secondaryField.type === 'select' ? (
-                  <select
-                    value={item[secondaryField.key]}
-                    onChange={(event) => onItemChange(index, secondaryField.key, event.target.value)}
-                  >
-                    {secondaryField.options.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <input
-                    type="text"
-                    value={item[secondaryField.key]}
-                    onChange={(event) => onItemChange(index, secondaryField.key, event.target.value)}
-                  />
-                )}
+          {item.checked ? (
+            <>
+              <div className="cd-resource-stats">
+                <span className="cd-pill cd-pill--total">{item.total}</span>
+                <span className="cd-pill cd-pill--actual">{item.actual}</span>
+                <span className="cd-pill cd-pill--registered">{item.registered}</span>
+                <span className="cd-pill cd-pill--remaining">{item.remaining}</span>
               </div>
-            ) : null}
-          </div>
 
-          {noteRenderer ? <div className="cd-resource-note">{noteRenderer(item)}</div> : null}
+              <div className={`cd-resource-controls ${secondaryField ? '' : 'cd-resource-controls--single'}`}>
+                <div className="cd-field">
+                  <label>Số lượng</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={item.qty}
+                    onChange={(event) => onItemChange(index, 'qty', Number(event.target.value || 0))}
+                  />
+                </div>
+
+                {secondaryField ? (
+                  <div className="cd-field">
+                    <label>{secondaryField.label}</label>
+                    {secondaryField.type === 'select' ? (
+                      <select
+                        value={item[secondaryField.key]}
+                        onChange={(event) => onItemChange(index, secondaryField.key, event.target.value)}
+                      >
+                        {secondaryField.options.map((option) => (
+                          <option key={option.value} value={option.value}>
+                            {option.label}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        type="text"
+                        value={item[secondaryField.key]}
+                        onChange={(event) => onItemChange(index, secondaryField.key, event.target.value)}
+                      />
+                    )}
+                  </div>
+                ) : null}
+              </div>
+
+              {noteRenderer ? <div className="cd-resource-note">{noteRenderer(item)}</div> : null}
+            </>
+          ) : null}
         </article>
       ))}
     </div>

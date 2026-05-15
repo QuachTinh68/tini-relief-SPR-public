@@ -20,6 +20,8 @@ import { DEFAULT_DRAFT } from '../features/relief-request/constants/reliefReques
 import { clearReliefDraft, readReliefDraft, writeReliefDraft } from '../features/relief-request/utils/reliefDraftStorage'
 import { hasValidIncidentCoordinates } from '../features/relief-request/utils/mapCoordinates'
 import { fetchRequestHistoryDetail } from '../features/request-history/api/requestHistoryApi'
+import { getAuthSession } from '../features/auth/api/authStorage'
+import { fetchMyProfile } from '../features/user-profile/api/userProfileApi'
 import '../features/relief-request/styles/reliefRequest.css'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080').replace(/\/+$/, '')
@@ -159,6 +161,53 @@ export default function ReliefRequestPage() {
       return value
     })
   }
+
+  useEffect(() => {
+    // Prefill contact info from current session (create mode only).
+    if (requestId) return
+    const session = getAuthSession()
+    const user = session?.user || {}
+    const fullName = String(user.fullName || user.name || '').trim()
+    const phone = String(user.phone || '').trim()
+    const address = String(user.address || user.addressText || user.address_text || '').trim()
+    const verifiedStatus = String(user.verifiedStatus || '').toUpperCase()
+    const shouldMarkVerified = verifiedStatus === 'VERIFIED'
+
+    if (!fullName && !phone && !address) return
+
+    saveDraft((prev) => {
+      const next = { ...prev }
+      if (!String(prev.contactName || '').trim() && fullName) next.contactName = fullName
+      if (!String(prev.contactPhone || '').trim() && phone) next.contactPhone = phone
+      if (!String(prev.contactAddress || '').trim() && address) next.contactAddress = address
+      if (shouldMarkVerified && phone && !prev.otpVerified) next.otpVerified = true
+      return next
+    })
+  }, [requestId])
+
+  useEffect(() => {
+    // Fallback: load address from DB if session doesn't have it.
+    if (requestId) return
+    if (String(draft.contactAddress || '').trim()) return
+    let cancelled = false
+
+    async function loadAddress() {
+      try {
+        const p = await fetchMyProfile()
+        const addr = String(p?.address || '').trim()
+        if (!addr || cancelled) return
+        saveDraft((prev) => {
+          if (String(prev.contactAddress || '').trim()) return prev
+          return { ...prev, contactAddress: addr }
+        })
+      } catch {
+        // ignore
+      }
+    }
+
+    loadAddress()
+    return () => { cancelled = true }
+  }, [requestId, draft.contactAddress])
 
   useEffect(() => {
     let cancelled = false

@@ -44,6 +44,7 @@ export default function UserProfileOverviewCard({ profile }) {
           <Line label="Ngày sinh" value={profile?.dob} />
           <Line label="Email" value={profile?.email} />
           <Line label="Số điện thoại" value={profile?.phone} />
+          <Line label="Địa chỉ" value={profile?.address} />
         </div>
         <div className="up-overview-col">
           <Line label="User ID" value={profile?.id} />

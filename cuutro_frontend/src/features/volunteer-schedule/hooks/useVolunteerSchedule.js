@@ -6,6 +6,8 @@ import {
   startVolunteerTask,
   submitVolunteerTask,
 } from '../../volunteer-dashboard/api/volunteerDashboardApi'
+import { fetchVolunteerVerificationRequests } from '../../volunteer-verification/api/volunteerVerificationApi'
+import { matchesVolunteerVerificationStatusFilter } from '../../volunteer-verification/utils/volunteerVerificationListFilters'
 import { fetchVolunteerScheduleEvents } from '../api/volunteerScheduleApi'
 import {
   loadLocalReminderEvents,
@@ -56,6 +58,8 @@ const SCHEDULE_TYPE_FILTER_OPTIONS = new Set([
   'REMINDER',
 ])
 
+const DEFAULT_VERIFY_KPI_SIZE = 500
+
 export function useVolunteerSchedule() {
   const queryClient = useQueryClient()
   const [reminderTick, setReminderTick] = useState(0)
@@ -78,6 +82,17 @@ export function useVolunteerSchedule() {
     queryFn: fetchVolunteerScheduleEvents,
     staleTime: 20_000,
   })
+
+  const verificationKpiQuery = useQuery({
+    queryKey: queryKeys.volunteer.verificationList({ search: '', page: 0, size: DEFAULT_VERIFY_KPI_SIZE, scope: 'schedule' }),
+    queryFn: () => fetchVolunteerVerificationRequests({ q: '', page: 0, size: DEFAULT_VERIFY_KPI_SIZE }),
+    staleTime: 20_000,
+  })
+
+  const verificationOpenCount = useMemo(() => {
+    const items = Array.isArray(verificationKpiQuery.data?.items) ? verificationKpiQuery.data.items : []
+    return items.filter((row) => matchesVolunteerVerificationStatusFilter(row, 'FIELD_VERIFYING_OPEN')).length
+  }, [verificationKpiQuery.data])
 
   const localReminders = useMemo(() => {
     void reminderTick
@@ -166,6 +181,7 @@ export function useVolunteerSchedule() {
   return {
     loading: eventsQuery.isLoading,
     error: eventsQuery.error?.message,
+    verificationOpenCount,
     view,
     setView: setViewWrap,
     cursor,

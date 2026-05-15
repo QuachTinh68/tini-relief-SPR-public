@@ -58,21 +58,33 @@ function resolveMarkerIcon(item) {
   return ICON_RELIEF
 }
 
+function isCampaignEnded(item) {
+  const s = String(item?.status || item?.statusCode || '').toUpperCase()
+  if (s === 'CLOSED' || s === 'ARCHIVED') return true
+  const endAt = item?.fundraisingEndAt || item?.endAt || item?.endedAt
+  if (!endAt) return false
+  const d = new Date(endAt)
+  if (Number.isNaN(d.getTime())) return false
+  return d.getTime() < Date.now()
+}
+
 function createCampaignMarker(item, isActive) {
   const iconUrl = resolveMarkerIcon(item)
+  const isEnded = isCampaignEnded(item)
   return L.divIcon({
     className: 'cm-marker',
-    html: `<span class="cm-marker__pin ${isActive ? 'is-active' : ''}"><img src="${iconUrl}" alt="" /></span>`,
+    html: `<span class="cm-marker__pin ${isEnded ? 'is-ended' : ''} ${isActive ? 'is-active' : ''}"><img src="${iconUrl}" alt="" /></span>`,
     iconSize: [34, 34],
     iconAnchor: [17, 17],
   })
 }
 
-function createClusterMarker(count) {
+function createClusterMarker(count, tone = 'active') {
   const size = count >= 80 ? 'xl' : count >= 30 ? 'lg' : count >= 10 ? 'md' : 'sm'
+  const toneClass = tone === 'ended' ? 'is-ended' : tone === 'mixed' ? 'is-mixed' : 'is-active'
   return L.divIcon({
     className: 'cm-cluster',
-    html: `<span class="cm-cluster__bubble ${size}">${count}</span>`,
+    html: `<span class="cm-cluster__bubble ${size} ${toneClass}">${count}</span>`,
     iconSize: [44, 44],
     iconAnchor: [22, 22],
   })
@@ -145,7 +157,9 @@ export default function CampaignMapCanvas({
 
       const avgLat = group.reduce((sum, item) => sum + item.lat, 0) / group.length
       const avgLng = group.reduce((sum, item) => sum + item.lng, 0) / group.length
-      const clusterMarker = L.marker([avgLat, avgLng], { icon: createClusterMarker(group.length) })
+      const endedCount = group.reduce((acc, it) => acc + (isCampaignEnded(it) ? 1 : 0), 0)
+      const tone = endedCount === 0 ? 'active' : endedCount === group.length ? 'ended' : 'mixed'
+      const clusterMarker = L.marker([avgLat, avgLng], { icon: createClusterMarker(group.length, tone) })
       clusterMarker.on('click', () => {
         const bounds = L.latLngBounds(group.map((item) => [item.lat, item.lng]))
         map.fitBounds(bounds, { padding: [32, 32], maxZoom: 17 })

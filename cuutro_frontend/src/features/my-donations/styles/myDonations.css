@@ -21,7 +21,7 @@
 
 .md-summary-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 16px;
 }
@@ -69,8 +69,7 @@
 .md-s2 { background: #42a5f5; }
 .md-s3 { background: #66bb6a; }
 .md-s4 { background: #ffca28; }
-.md-s5 { background: #f57c00; }
-.md-s5 .value { font-size: 1.58rem; line-height: 1.15; }
+/* md-s5 removed (totalValue card removed) */
 
 .md-controls {
   border: 1px solid #e6ebea;
@@ -312,7 +311,7 @@
 .md-table {
   width: 100%;
   border-collapse: collapse;
-  table-layout: fixed;
+  table-layout: auto;
   border: 1px solid #e4ece9;
   border-radius: 10px;
   overflow: hidden;

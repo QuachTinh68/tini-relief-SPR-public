@@ -8,7 +8,6 @@ const NAV = [
   { to: '/admin/donations', tab: 'donations', label: 'Đóng góp', icon: 'fa-solid fa-circle-dollar-to-slot fa-fw', mode: 'path' },
   { to: '/admin/users', tab: 'users', label: 'Người dùng', icon: 'fa-solid fa-user-group fa-fw', mode: 'path' },
   { to: '/admin/campaign-reports', tab: 'campaign-reports', label: 'Báo cáo', icon: 'fa-solid fa-chart-line fa-fw', mode: 'path' },
-  { to: '/admin?tab=settings', tab: 'settings', label: 'Cài đặt', icon: 'fa-solid fa-gear fa-fw', mode: 'tab' },
 ]
 
 export default function Sidebar({ collapsed, onToggle }) {

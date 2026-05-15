@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
 import logo from '../assets/images/logos/logo.png'
 import MobileBottomNav from '../components/history/ui/volunteer-dashboard/MobileBottomNav'
 import RecentVerificationTable from '../components/history/ui/volunteer-dashboard/RecentVerificationTable'
@@ -18,10 +19,20 @@ import VolunteerCampaignCloseoutReportsView from '../features/volunteer-closeout
 import VolunteerMissionMapView from '../features/volunteer-dashboard/components/VolunteerMissionMapView'
 import VolunteerScheduleView from '../features/volunteer-schedule/VolunteerScheduleView'
 import { clearAuthSession, getAuthSession } from '../features/auth/api/authStorage'
+import { queryKeys } from '../features/common/queryKeys'
 import { getDefaultAvatarForUser } from '../features/common/utils/defaultAvatarForUser'
 import { resolveApiMediaUrl } from '../features/common/utils/resolveApiMediaUrl'
 import { useVolunteerDashboardPage } from '../features/volunteer-dashboard/hooks/useVolunteerDashboardPage'
+import { fetchVolunteerVerificationRequests } from '../features/volunteer-verification/api/volunteerVerificationApi'
+import { matchesVolunteerVerificationStatusFilter } from '../features/volunteer-verification/utils/volunteerVerificationListFilters'
 import '../features/volunteer-dashboard/styles/volunteerDashboard.css'
+
+function isOverdueDeadline(deadline) {
+  if (!deadline) return false
+  const d = new Date(deadline)
+  if (Number.isNaN(d.getTime())) return false
+  return d.getTime() < Date.now()
+}
 
 function toVolunteerRoleLabelVi(profile) {
   const role = String(profile?.role || 'VOLUNTEER').toUpperCase()
@@ -56,6 +67,20 @@ export default function VolunteerDashboardPage() {
   const error = vm.dashboardQuery.error?.message
   const brandLabel = import.meta.env.VITE_APP_NAME || 'TiNi Relief'
   const avatarSrc = resolveApiMediaUrl(authSession?.user?.avatarUrl) || getDefaultAvatarForUser(authSession?.user)
+
+  const verificationKpiQuery = useQuery({
+    queryKey: queryKeys.volunteer.verificationList({ search: '', page: 0, size: 500, scope: 'kpi' }),
+    queryFn: () => fetchVolunteerVerificationRequests({ q: '', page: 0, size: 500 }),
+  })
+
+  const verificationCounts = useMemo(() => {
+    const items = Array.isArray(verificationKpiQuery.data?.items) ? verificationKpiQuery.data.items : []
+    const open = items.filter((row) => matchesVolunteerVerificationStatusFilter(row, 'FIELD_VERIFYING_OPEN'))
+    return {
+      openCount: open.length,
+      overdueCount: open.filter((row) => isOverdueDeadline(row.deadline)).length,
+    }
+  }, [verificationKpiQuery.data])
 
   useEffect(() => {
     const tab = searchParams.get('tab') || 'overview'
@@ -135,7 +160,7 @@ export default function VolunteerDashboardPage() {
               {error ? <div className="vdb-error">{error}</div> : null}
               {!loading && !error ? (
                 <>
-                  <VolunteerKpiGrid kpis={data?.kpis} />
+                  <VolunteerKpiGrid kpis={data?.kpis} verificationCounts={verificationCounts} />
                   <section className="vdb-grid vdb-two">
                     <VolunteerTaskProgressChart charts={data?.charts} />
                     <VolunteerTaskTypeDonut charts={data?.charts} />

@@ -1,9 +1,14 @@
 import { memo } from 'react'
 
-function CampaignNeedsSection({ needs = [], onNeedDonate }) {
+function CampaignNeedsSection({ needs = [], onNeedDonate, disabled = false }) {
   return (
     <section className="cd-card" id="campaigns">
       <h2 className="cd-section-title">Các hạng mục cần đóng góp</h2>
+      {disabled ? (
+        <p className="cd-list-empty" style={{ color: '#b91c1c' }}>
+          Chiến dịch đã kết thúc, không thể đóng góp thêm.
+        </p>
+      ) : null}
 
       <div className="cd-needs-list">
         {needs.length === 0 ? (
@@ -36,6 +41,7 @@ function CampaignNeedsSection({ needs = [], onNeedDonate }) {
                   type="button"
                   className={`cd-btn ${action.tone === 'soft' ? 'cd-btn--soft' : 'cd-btn--secondary'}`}
                   onClick={() => onNeedDonate(action.mode, action.preset)}
+                  disabled={disabled}
                 >
                   {action.label}
                 </button>

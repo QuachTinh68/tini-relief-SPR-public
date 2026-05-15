@@ -115,6 +115,7 @@ public class VolunteerScheduleJdbcRepository {
                   join yeu_cau yc on yc.id = tt.yeu_cau_id
                   left join chien_dich cd_by_yc on cd_by_yc.yeu_cau_id = yc.id
                   where tt.assigned_user_id = ?
+                    and nullif(btrim(tt.result_json->>'volunteerReportSubmittedAt'), '') is null
 
                   union all
 
