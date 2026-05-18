@@ -1,46 +1,71 @@
+import { useMemo } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
+
 import ldpImage from '../../assets/images/usefull/ldp.jpg'
 import '../../assets/styles/landing/Programs.css'
+import '../../features/campaign-list/styles/campaignList.css'
+import CampaignCard from '../../features/campaign-list/components/CampaignCard'
+import { fetchTopOpenCampaigns } from '../../features/campaign-list/api/topOpenCampaignsApi'
+import { mapCampaigns } from '../../features/campaign-list/utils/campaignListUtils'
+import { queryKeys } from '../../features/common/queryKeys'
 
-const programs = [
-  {
-    img: 'https://file3.qdnd.vn/data/images/0/2025/09/06/upload_2083/0709thuy6.jpg?dpi=150&quality=100&w=870',
-    title: 'Giáo dục & Học bổng',
-    desc: 'Học bổng, dụng cụ học tập và lớp kỹ năng giúp trẻ duy trì việc học và tự tin phát triển.',
-    delay: 100,
-  },
-  {
-    img: 'https://suckhoedoisong.qltns.mediacdn.vn/Images/trongnguyen/2021/06/01/Tu-van-dinh-duong-895x597.jpg',
-    title: 'Y tế & Dinh dưỡng',
-    desc: 'Khám sàng lọc, hỗ trợ điều trị và dinh dưỡng học đường để trẻ khỏe mạnh mỗi ngày.',
-    delay: 200,
-  },
-  {
-    img: 'https://i.pinimg.com/1200x/3c/57/e3/3c57e32966f8cdf2e566a0dd7b3d4901.jpg',
-    title: 'Nước sạch & Vệ sinh',
-    desc: 'Hệ thống lọc nước, bồn rửa tay và truyền thông vệ sinh để giảm bệnh tật, tăng ngày đến lớp.',
-    delay: 300,
-  },
-]
+const TOP_LIMIT = 3
 
 function ProgramsSection() {
+  const navigate = useNavigate()
+
+  const topQuery = useQuery({
+    queryKey: queryKeys.campaignTopOpen(TOP_LIMIT),
+    queryFn: () => fetchTopOpenCampaigns(TOP_LIMIT),
+    staleTime: 60_000,
+  })
+
+  const topCampaigns = useMemo(() => {
+    const rows = topQuery.data
+    if (!Array.isArray(rows) || rows.length === 0) return []
+    return mapCampaigns(rows)
+  }, [topQuery.data])
+
   return (
     <section className="t3-container t3-programs-sec">
-      <div data-aos="fade-up">
-        <h4>Trọng tâm hoạt động</h4>
-        <h2 className="t3-heading-serif">Các chương trình của chúng tôi</h2>
+      <div className="t3-programs-sec-head" data-aos="fade-up">
+        <h4>Đang gây quỹ</h4>
+        <h2>Chiến dịch được ủng hộ nhiều nhất</h2>
       </div>
 
-      <div className="t3-prog-grid">
-        {programs.map((p) => (
+      <div className="t3-prog-grid cl-campaign-grid">
+        {topQuery.isPending
+          ? Array.from({ length: TOP_LIMIT }, (_, index) => (
+              <div
+                key={`loading-${index}`}
+                className="t3-prog-skeleton cl-campaign-card"
+                data-aos="fade-up"
+                data-aos-delay={String((index + 1) * 100)}
+              >
+                <div className="t3-prog-skeleton-img" />
+                <p className="t3-prog-skeleton-text">Đang tải…</p>
+              </div>
+            ))
+          : null}
+
+        {!topQuery.isPending && topCampaigns.length === 0 ? (
+          <div className="cl-empty-state t3-prog-empty" data-aos="fade-up">
+            <p>Hiện chưa có chiến dịch đang mở. Vui lòng quay lại sau.</p>
+            <button className="t3-btn t3-btn-black" type="button" onClick={() => navigate('/campaigns')}>
+              XEM CHIẾN DỊCH
+            </button>
+          </div>
+        ) : null}
+
+        {topCampaigns.map((campaign, index) => (
           <div
-            key={p.title}
-            className="t3-prog-card"
+            key={campaign.id}
+            className="t3-prog-card-wrap"
             data-aos="fade-up"
-            data-aos-delay={String(p.delay)}
+            data-aos-delay={String((index + 1) * 100)}
           >
-            <img src={p.img} alt={p.title} />
-            <h3 className="t3-heading-serif">{p.title}</h3>
-            <p>{p.desc}</p>
+            <CampaignCard campaign={campaign} />
           </div>
         ))}
       </div>
@@ -56,4 +81,3 @@ function ProgramsSection() {
 }
 
 export default ProgramsSection
-

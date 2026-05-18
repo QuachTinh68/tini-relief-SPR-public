@@ -29,3 +29,12 @@ export function fetchMyReliefRequests() {
   return authFetchJson('/api/relief-requests/my')
 }
 
+/** Danh mục hạng mục chuẩn (bảng vat_pham) — tránh nhập trùng ten_tu_do */
+export function searchReliefVatPham(q, kind = '', size = 20) {
+  const search = new URLSearchParams()
+  if (q != null) search.set('q', String(q))
+  if (kind) search.set('kind', String(kind))
+  search.set('size', String(size))
+  return authFetchJson(`/api/relief-requests/vat-pham?${search.toString()}`)
+}
+

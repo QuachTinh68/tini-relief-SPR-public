@@ -46,6 +46,7 @@ public record ReliefRequestResponse(
             UUID id,
             String kind,
             String name,
+            UUID vatPhamId,
             String unit,
             String qty,
             String amount,

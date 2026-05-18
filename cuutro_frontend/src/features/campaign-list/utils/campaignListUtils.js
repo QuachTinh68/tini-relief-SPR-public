@@ -54,6 +54,15 @@ export function getProgress(received, requested) {
   return Math.min(100, Math.round((received / requested) * 100))
 }
 
+/** Nhãn tháng cho meta thẻ chiến dịch, ví dụ "02/2026". */
+export function formatCampaignMonthLabel(value) {
+  if (!value) return ''
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  return `Tháng ${month}/${date.getFullYear()}`
+}
+
 export function getRemainingDaysLabel(fundraisingEndAt) {
   if (!fundraisingEndAt) return 'Chưa có hạn'
 
@@ -128,7 +137,9 @@ export function mapCampaigns(rows) {
       received: Number(item.received ?? 0),
       donors: Number(item.donors ?? 0),
       verifiedAt: formatDate(item.verifiedAt || item.createdAt, '—'),
+      fundraisingStartAt: item.fundraisingStartAt ?? null,
       fundraisingEndAt: item.fundraisingEndAt ?? null,
+      createdAt: item.createdAt ?? null,
       location: item.location || 'Chưa cập nhật địa điểm',
       category: item.categoryName || 'Chưa phân loại',
       urgency,

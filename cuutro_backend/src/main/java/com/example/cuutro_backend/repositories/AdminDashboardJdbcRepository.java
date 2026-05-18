@@ -254,13 +254,15 @@ public class AdminDashboardJdbcRepository {
     }
 
     private List<AdminDashboardOverviewResponse.CampaignStatusPoint> queryCampaignStatus() {
+        long ready = queryLong("select count(*) from chien_dich where status = 'READY'");
         long open = queryLong("select count(*) from chien_dich where status = 'FUNDRAISING_OPEN'");
-        long partial = queryLong("select count(*) from chien_dich where status in ('FUNDRAISING_CLOSED', 'OPERATING')");
-        long closed = queryLong("select count(*) from chien_dich where status in ('CLOSED', 'ARCHIVED')");
+        long closedFunding = queryLong("select count(*) from chien_dich where status = 'FUNDRAISING_CLOSED'");
+        long ended = queryLong("select count(*) from chien_dich where status in ('CLOSED', 'ARCHIVED')");
         return List.of(
-                new AdminDashboardOverviewResponse.CampaignStatusPoint("open", "Đang gây quỹ", open),
-                new AdminDashboardOverviewResponse.CampaignStatusPoint("partial", "Đang triển khai", partial),
-                new AdminDashboardOverviewResponse.CampaignStatusPoint("closed", "Đã đóng", closed)
+                new AdminDashboardOverviewResponse.CampaignStatusPoint("ready", "Chờ mở", ready),
+                new AdminDashboardOverviewResponse.CampaignStatusPoint("open", "Đang mở", open),
+                new AdminDashboardOverviewResponse.CampaignStatusPoint("closed_funding", "Đóng gây quỹ", closedFunding),
+                new AdminDashboardOverviewResponse.CampaignStatusPoint("ended", "Đã kết thúc", ended)
         );
     }
 

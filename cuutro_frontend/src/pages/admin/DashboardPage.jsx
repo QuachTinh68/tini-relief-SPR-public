@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 
-import ActivityFeedSection from '../../features/admin/dashboard/components/sections/ActivityFeedSection'
+import { getAdminKpiLink } from '../../features/admin/dashboard/constants/adminKpiLinks'
+
 import CampaignStatusSection from '../../features/admin/dashboard/components/sections/CampaignStatusSection'
 import ContributionStructureSection from '../../features/admin/dashboard/components/sections/ContributionStructureSection'
 import KpiOverviewSection from '../../features/admin/dashboard/components/sections/KpiOverviewSection'
@@ -27,6 +28,7 @@ function formatVndExact(value) {
 
 export default function DashboardPage() {
   const location = useLocation()
+  const navigate = useNavigate()
   const currentTab = new URLSearchParams(location.search).get('tab') || ''
   const [timelineGranularity, setTimelineGranularity] = useState('month')
 
@@ -59,12 +61,11 @@ export default function DashboardPage() {
     const k = overview?.kpi
     if (!k) return []
     return [
-      { id: 'impact', label: 'Tổng giá trị đã hỗ trợ', value: formatVndExact(k.totalSupportValue), icon: 'fa-solid fa-sack-dollar', tone: 'hot' },
-      { id: 'pending-requests', label: 'Yêu cầu chờ xử lý', value: String(k.pendingRequests || 0), icon: 'fa-solid fa-triangle-exclamation', tone: 'warm' },
-      { id: 'recorded-cash', label: 'Đóng góp tiền đã ghi nhận', value: String(k.recordedCashDonations || 0), icon: 'fa-solid fa-building-columns', tone: 'yellow' },
-      { id: 'shipping', label: 'Hàng đang vận chuyển', value: String(k.shippingLots || 0), icon: 'fa-solid fa-truck-fast', tone: 'green' },
-      { id: 'asset-return', label: 'Tài sản cần hoàn trả', value: String(k.assetsNeedReturn || 0), icon: 'fa-solid fa-rotate-left', tone: 'cool' },
-      { id: 'active-campaign', label: 'Chiến dịch đang hoạt động', value: String(k.activeCampaigns || 0), icon: 'fa-solid fa-bullhorn', tone: 'cold' },
+      { id: 'impact', label: 'Tổng giá trị đã hỗ trợ', value: formatVndExact(k.totalSupportValue), icon: 'fa-solid fa-sack-dollar', tone: 'hot', to: getAdminKpiLink('impact') },
+      { id: 'pending-requests', label: 'Yêu cầu chờ xử lý', value: String(k.pendingRequests || 0), icon: 'fa-solid fa-triangle-exclamation', tone: 'warm', to: getAdminKpiLink('pending-requests') },
+      { id: 'recorded-cash', label: 'Đóng góp tiền đã ghi nhận', value: String(k.recordedCashDonations || 0), icon: 'fa-solid fa-building-columns', tone: 'yellow', to: getAdminKpiLink('recorded-cash') },
+      { id: 'shipping', label: 'Hàng đang vận chuyển', value: String(k.shippingLots || 0), icon: 'fa-solid fa-truck-fast', tone: 'green', to: getAdminKpiLink('shipping') },
+      { id: 'active-campaign', label: 'Chiến dịch đang hoạt động', value: String(k.activeCampaigns || 0), icon: 'fa-solid fa-bullhorn', tone: 'cold', to: getAdminKpiLink('active-campaign') },
     ]
   }, [overview])
 
@@ -81,7 +82,7 @@ export default function DashboardPage() {
         </div>
       ) : null}
 
-      <KpiOverviewSection items={kpiItems} />
+      <KpiOverviewSection items={kpiItems} onKpiNavigate={(to) => navigate(to)} />
 
       <section className="ad-row ad-row-8-4">
         <SupportTimelineSection
@@ -99,11 +100,7 @@ export default function DashboardPage() {
 
       <section className="ad-row ad-row-6-6">
         <ContributionStructureSection items={overview?.contributionStructure || []} />
-      </section>
-
-      <section className="ad-row ad-row-6-6">
         <TodayTasksSection items={overview?.todayTasks || []} />
-        <ActivityFeedSection items={overview?.activities || []} />
       </section>
 
       <section className="ad-row ad-row-6-6">

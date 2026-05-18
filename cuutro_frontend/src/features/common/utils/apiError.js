@@ -4,12 +4,20 @@ function pickFirstValidationMessage(errors) {
   return first || ''
 }
 
+function normalizeSqlErrorMessage(message) {
+  const text = String(message || '')
+  if (text.toLowerCase().includes('numeric field overflow')) {
+    return 'Số lượng hoặc số tiền nhu cầu vượt quá giới hạn cho phép. Vui lòng kiểm tra lại.'
+  }
+  return text
+}
+
 export async function parseBackendErrorMessage(response) {
   try {
     const payload = await response.json()
 
     if (payload?.message && typeof payload.message === 'string') {
-      return payload.message
+      return normalizeSqlErrorMessage(payload.message)
     }
 
     const validationMsg = pickFirstValidationMessage(payload?.errors)
@@ -32,7 +40,7 @@ export async function parseBackendErrorMessage(response) {
 
 export function resolveClientErrorMessage(error, fallbackMessage) {
   if (error instanceof Error && error.message?.trim()) {
-    return error.message
+    return normalizeSqlErrorMessage(error.message)
   }
   return fallbackMessage
 }

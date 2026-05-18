@@ -67,19 +67,7 @@ public class YeuCauRepository {
 
         replaceBeneficiaries(requestId, request.beneficiaries());
         for (CreateReliefRequestRequest.NeedPayload need : request.needs()) {
-            jdbcTemplate.update("""
-                    insert into yeu_cau_nhu_cau(id, yeu_cau_id, kind, ten_tu_do, unit, qty, amount, note)
-                    values (?, ?, ?::need_kind, ?, ?, ?, ?, ?)
-                    """,
-                    UUID.randomUUID(),
-                    requestId,
-                    need.kind(),
-                    need.name(),
-                    need.unit(),
-                    need.qty(),
-                    need.amount(),
-                    need.note()
-            );
+            insertNeed(requestId, need);
         }
         return requestId;
     }
@@ -257,14 +245,23 @@ public class YeuCauRepository {
         }
 
         List<ReliefRequestResponse.NeedSummary> needs = jdbcTemplate.query("""
-                select id, kind::text as kind, coalesce(ten_tu_do, '') as name, unit, qty, amount, note
-                from yeu_cau_nhu_cau
-                where yeu_cau_id = ?
-                order by kind, ten_tu_do nulls last
+                select y.id,
+                       y.kind::text as kind,
+                       y.vat_pham_id,
+                       coalesce(vp.name, y.ten_tu_do, '') as name,
+                       y.unit,
+                       y.qty,
+                       y.amount,
+                       y.note
+                from yeu_cau_nhu_cau y
+                left join vat_pham vp on vp.id = y.vat_pham_id
+                where y.yeu_cau_id = ?
+                order by y.kind, coalesce(vp.name, y.ten_tu_do) nulls last
                 """, (rs, __) -> new ReliefRequestResponse.NeedSummary(
                 rs.getObject("id", UUID.class),
                 rs.getString("kind"),
                 rs.getString("name"),
+                rs.getObject("vat_pham_id", UUID.class),
                 rs.getString("unit"),
                 decimalText(rs.getBigDecimal("qty")),
                 decimalText(rs.getBigDecimal("amount")),
@@ -575,20 +572,27 @@ public class YeuCauRepository {
                 """, requestId);
 
         for (CreateReliefRequestRequest.NeedPayload need : needs) {
-            jdbcTemplate.update("""
-                    insert into yeu_cau_nhu_cau(id, yeu_cau_id, kind, ten_tu_do, unit, qty, amount, note)
-                    values (?, ?, ?::need_kind, ?, ?, ?, ?, ?)
-                    """,
-                    UUID.randomUUID(),
-                    requestId,
-                    need.kind(),
-                    need.name(),
-                    need.unit(),
-                    need.qty(),
-                    need.amount(),
-                    need.note()
-            );
+            insertNeed(requestId, need);
         }
+    }
+
+    private void insertNeed(UUID requestId, CreateReliefRequestRequest.NeedPayload need) {
+        UUID vatPhamId = need.vatPhamId();
+        String tenTuDo = vatPhamId == null ? need.name() : null;
+        jdbcTemplate.update("""
+                insert into yeu_cau_nhu_cau(id, yeu_cau_id, kind, vat_pham_id, ten_tu_do, unit, qty, amount, note)
+                values (?, ?, ?::need_kind, ?, ?, ?, ?, ?, ?)
+                """,
+                UUID.randomUUID(),
+                requestId,
+                need.kind(),
+                vatPhamId,
+                tenTuDo,
+                need.unit(),
+                need.qty(),
+                need.amount(),
+                need.note()
+        );
     }
 
     private void replaceBeneficiaries(UUID requestId, List<CreateReliefRequestRequest.BeneficiaryPayload> beneficiaries) {

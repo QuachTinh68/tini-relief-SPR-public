@@ -22,6 +22,7 @@ public class DongGopAdminService {
 
     private final JdbcTemplate jdbcTemplate;
     private final AdminDonationJdbcRepository adminDonationJdbcRepository;
+    private final DonationItemApprovalNotificationService donationItemApprovalNotificationService;
 
     public AdminDonationDtos.ProcessListResponse getProcessList(String tab, String kind, String q, int page, int size) {
         int safePage = Math.max(0, page);
@@ -141,6 +142,7 @@ public class DongGopAdminService {
             );
         }
         maybeBumpDonationToScheduled(donationId, null);
+        donationItemApprovalNotificationService.notifyDonorItemApproved(donationId, itemId);
         return updated;
     }
 
@@ -154,6 +156,7 @@ public class DongGopAdminService {
             );
         }
         maybeBumpDonationToScheduled(donationId, userId);
+        donationItemApprovalNotificationService.notifyDonorItemApproved(donationId, itemId);
         return updated;
     }
 

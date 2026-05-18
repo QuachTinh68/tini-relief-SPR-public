@@ -6,8 +6,11 @@ import org.springframework.mail.MailAuthenticationException;
 import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+
+import jakarta.mail.internet.MimeMessage;
 
 import lombok.RequiredArgsConstructor;
 
@@ -115,6 +118,52 @@ public class MailService {
                     HttpStatus.BAD_GATEWAY,
                     "Không thể gửi email lúc này. Vui lòng thử lại sau."
             );
+        }
+    }
+
+    public void sendHtml(String recipientEmail, String subject, String htmlBody, String textBody) {
+        ensureMailConfigured();
+
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+            if (fromEmail != null && !fromEmail.isBlank()) {
+                helper.setFrom(fromEmail);
+            }
+            helper.setTo(recipientEmail);
+            helper.setSubject(subject);
+            helper.setText(textBody, htmlBody);
+            mailSender.send(message);
+        } catch (MailAuthenticationException ex) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    "Xác thực tài khoản gửi mail thất bại. Vui lòng kiểm tra MAIL_USERNAME/MAIL_PASSWORD."
+            );
+        } catch (Exception ex) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    "Không thể gửi email lúc này. Vui lòng thử lại sau."
+            );
+        }
+    }
+
+    private void ensureMailConfigured() {
+        String resolvedUsername = firstNonBlank(mailUsername, System.getenv("MAIL_USERNAME"));
+        String resolvedPassword = firstNonBlank(mailPassword, System.getenv("MAIL_PASSWORD"));
+
+        boolean hasUser = resolvedUsername != null && !resolvedUsername.isBlank();
+        boolean hasPass = resolvedPassword != null && !resolvedPassword.isBlank();
+
+        if (!hasUser || !hasPass) {
+            String msg;
+            if (!hasUser && !hasPass) {
+                msg = "Hệ thống email chưa được cấu hình (thiếu MAIL_USERNAME và MAIL_PASSWORD).";
+            } else if (!hasUser) {
+                msg = "Hệ thống email chưa được cấu hình (thiếu MAIL_USERNAME).";
+            } else {
+                msg = "Hệ thống email chưa được cấu hình (thiếu MAIL_PASSWORD).";
+            }
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, msg);
         }
     }
 

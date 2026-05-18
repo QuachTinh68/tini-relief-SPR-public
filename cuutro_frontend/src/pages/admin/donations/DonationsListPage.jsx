@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 
 import {
   fetchAdminCashList,
@@ -14,9 +14,13 @@ import AdminDonationsListEmptyState from '../../../features/admin/donations/comp
 import AdminCreateReceiptView from '../../../features/admin/donations/components/AdminCreateReceiptView'
 import { queryKeys } from '../../../features/common/queryKeys'
 
+import { formatDonationDisplayCode } from '../../../features/my-donations/utils/myDonationsMapper'
+import '../../../features/my-donations/styles/donationCodeDisplay.css'
 import '../../../features/admin/donations/styles/adminDonations.css'
 
 const PROCESS_PAGE_SIZE = 5
+const PROCESS_TABS = new Set(['all', 'pending', 'shipping', 'done', 'rejected'])
+const DONATION_KINDS = new Set(['ALL', 'ITEM', 'SERVICE', 'ASSET', 'CASH'])
 
 function formatDateInput(value) {
   const date = value instanceof Date ? value : new Date(value)
@@ -88,9 +92,16 @@ function canQuickApprove(statusCode) {
 
 export default function DonationsListPage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const queryClient = useQueryClient()
-  const [tab, setTab] = useState('pending')
-  const [kind, setKind] = useState('ALL')
+  const [tab, setTab] = useState(() => {
+    const fromUrl = String(searchParams.get('processTab') || '').toLowerCase()
+    return PROCESS_TABS.has(fromUrl) ? fromUrl : 'pending'
+  })
+  const [kind, setKind] = useState(() => {
+    const fromUrl = String(searchParams.get('kind') || 'ALL').toUpperCase()
+    return DONATION_KINDS.has(fromUrl) ? fromUrl : 'ALL'
+  })
   const [createMode, setCreateMode] = useState(false)
   const [qProcess, setQProcess] = useState('')
   const [qCash, setQCash] = useState('')
@@ -262,14 +273,15 @@ export default function DonationsListPage() {
 
               <PanelHeader title="Danh sách xử lý" badgeText={`${processTotal} phiếu cần xử lý`} />
 
-              <div className="process-table">
+              <div className="process-table adn-donations-process">
                 <div className="process-head">
+                  <div>Mã ủng hộ</div>
                   <div>Phiếu đóng góp</div>
                   <div>Hạng mục</div>
                   <div>Số mục</div>
                   <div>Trạng thái</div>
                   <div>Thông tin bổ sung</div>
-                  <div style={{ textAlign: 'right' }}>Thao tác</div>
+                  <div className="cell-actions-head">Thao tác</div>
                 </div>
 
                 {processRows.length === 0 ? (
@@ -286,8 +298,11 @@ export default function DonationsListPage() {
                 ) : (
                   processRows.map((row) => (
                     <div className="process-row" key={row.donationId}>
+                      <div className="cell-code md-donation-code">
+                        <strong>{formatDonationDisplayCode(row.donationId)}</strong>
+                      </div>
                       <div className="cell-main">
-                        <strong>{row.donorName} · {row.donationCode}</strong>
+                        <strong>{row.donorName}</strong>
                         <div className="cell-sub">{row.campaignName}</div>
                       </div>
                       <div className="cell-list">

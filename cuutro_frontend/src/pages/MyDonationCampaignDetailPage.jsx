@@ -1,13 +1,21 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 
 import FloatingNavbar from '../components/shared/FloatingNavbar'
 import logo from '../assets/images/logos/logo.png'
 import { resolveClientErrorMessage } from '../features/common/utils/apiError'
 import { queryKeys } from '../features/common/queryKeys'
 import { confirmMyDonationItemSent } from '../features/donations/api/donationApi'
-import { buildMyDonationsViewModel, formatDateTime, formatMoney } from '../features/my-donations/utils/myDonationsMapper'
+import {
+  buildMyDonationsViewModel,
+  formatDateTime,
+  formatMoney,
+  resolveDonationItemId,
+} from '../features/my-donations/utils/myDonationsMapper'
+import CancelRegistrationButton from '../features/my-donations/components/CancelRegistrationButton'
+import MyDonationCancelRegistrationOverlay from '../features/my-donations/components/MyDonationCancelRegistrationOverlay'
+import { useMyDonationCancelRegistrationFlow } from '../features/my-donations/hooks/useMyDonationCancelRegistrationFlow'
 import { useMyDonationsQuery } from '../features/donations/hooks/useMyDonationsQuery'
 import '../features/my-donations/styles/myDonations.css'
 import '../features/my-donations/styles/myDonationCampaignDetail.css'
@@ -81,9 +89,17 @@ function matchesRelativeQuery(entry, rawQuery) {
   return tokens.every((token) => haystack.includes(token) || compactHaystack.includes(token))
 }
 
-function ProgressCard({ entry, onConfirmSent, confirmingItemId }) {
+function ProgressCard({
+  entry,
+  onConfirmSent,
+  confirmingItemId,
+  onCancelRegistration,
+  cancellingItemId,
+  highlightConfirm = false,
+}) {
   const chip = getStatusChip(entry.status)
   const { steps, current, isCancelled } = getStepper(entry.type, entry.status)
+  const itemId = resolveDonationItemId(entry.rawItem)
   const donationCode = String(entry.donationId || '').slice(0, 8).toUpperCase()
   const expectedReturn = entry?.rawItem?.expectedReturnDate
   const metaList = entry.type === 'asset'
@@ -101,7 +117,10 @@ function ProgressCard({ entry, onConfirmSent, confirmingItemId }) {
       ]
 
   return (
-    <article className="mdp-asset-card">
+    <article
+      id={itemId ? `mdp-entry-${itemId}` : undefined}
+      className={`mdp-asset-card${highlightConfirm ? ' mdp-entry--highlight' : ''}`.trim()}
+    >
       <div className="mdp-head">
         <div className="mdp-title">
           <i className={getTypeIconClass(entry.type)} aria-hidden />
@@ -138,19 +157,28 @@ function ProgressCard({ entry, onConfirmSent, confirmingItemId }) {
         })}
       </ul>
 
-      {entry.type !== 'money' && entry.status === 'approved' ? (
+      {entry.type !== 'money' && (entry.status === 'approved' || entry.status === 'registered') ? (
         <div className="mdp-actions">
-          <button
-            type="button"
-            className="mdp-btn primary"
-            onClick={() => onConfirmSent(entry)}
+          {entry.status === 'approved' ? (
+            <button
+              type="button"
+              className={`mdp-btn primary${highlightConfirm ? ' mdp-btn--pulse' : ''}`.trim()}
+              onClick={() => onConfirmSent(entry)}
+              disabled={Boolean(
+                confirmingItemId && String(confirmingItemId) === String(resolveDonationItemId(entry.rawItem) || ''),
+              )}
+            >
+              <i className="fa-solid fa-truck" aria-hidden />
+              <span>Xác nhận gửi</span>
+            </button>
+          ) : null}
+          <CancelRegistrationButton
+            entry={entry}
             disabled={Boolean(
-              confirmingItemId && String(confirmingItemId) === String(entry.rawItem?.donationItemId || ''),
+              cancellingItemId && String(cancellingItemId) === String(resolveDonationItemId(entry.rawItem) || ''),
             )}
-          >
-            <i className="fa-solid fa-truck" aria-hidden />
-            <span>Xác nhận gửi</span>
-          </button>
+            onClick={() => onCancelRegistration(entry)}
+          />
         </div>
       ) : null}
 
@@ -164,10 +192,23 @@ function ProgressCard({ entry, onConfirmSent, confirmingItemId }) {
 export default function MyDonationCampaignDetailPage() {
   const PAGE_SIZE = 5
   const { campaignId } = useParams()
+  const [searchParams] = useSearchParams()
+  const focusItemId = String(searchParams.get('itemId') || '').trim()
+  const focusAction = String(searchParams.get('action') || '').trim().toLowerCase()
   const queryClient = useQueryClient()
   const [query, setQuery] = useState('')
   const [timeRange, setTimeRange] = useState('all')
   const [page, setPage] = useState(1)
+  const {
+    cancelTarget,
+    toast,
+    cancellingItemId,
+    openCancelRegistration,
+    confirmCancelRegistration,
+    dismissCancelRegistration,
+    closeToast,
+    cancelRegistrationMutation,
+  } = useMyDonationCancelRegistrationFlow()
   const {
     data: rows = [],
     isPending: loading,
@@ -239,6 +280,26 @@ export default function MyDonationCampaignDetailPage() {
     setPage((prev) => Math.min(prev, totalPages))
   }, [totalPages])
 
+  useEffect(() => {
+    if (!focusItemId || !filteredEntries.length) return undefined
+    const matchIndex = filteredEntries.findIndex(
+      (entry) => String(resolveDonationItemId(entry.rawItem) || '') === focusItemId,
+    )
+    if (matchIndex < 0) return undefined
+    const targetPage = Math.floor(matchIndex / PAGE_SIZE) + 1
+    setPage(targetPage)
+    return undefined
+  }, [focusItemId, filteredEntries])
+
+  useEffect(() => {
+    if (!focusItemId || focusAction !== 'confirm-sent') return undefined
+    const timer = window.setTimeout(() => {
+      const el = document.getElementById(`mdp-entry-${focusItemId}`)
+      el?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+    }, 180)
+    return () => window.clearTimeout(timer)
+  }, [focusItemId, focusAction, pagedEntries, page])
+
   const siblingCampaign = useMemo(() => {
     const vm = buildMyDonationsViewModel(rows, {
       tab: 'campaign',
@@ -294,17 +355,30 @@ export default function MyDonationCampaignDetailPage() {
                   </div>
                 </section>
 
+                {focusItemId && focusAction === 'confirm-sent' ? (
+                  <div className="mdp-mail-hint" role="status">
+                    Bạn có thể bấm <strong>Xác nhận gửi</strong> cho hạng mục được tô sáng bên dưới.
+                  </div>
+                ) : null}
+
                 {pagedEntries.map((entry) => (
                   <ProgressCard
                     key={entry.entryId}
                     entry={entry}
+                    highlightConfirm={
+                      focusAction === 'confirm-sent'
+                      && String(resolveDonationItemId(entry.rawItem) || '') === focusItemId
+                      && entry.status === 'approved'
+                    }
                     onConfirmSent={(ent) => {
-                      const donationItemId = ent?.rawItem?.donationItemId
+                      const donationItemId = resolveDonationItemId(ent?.rawItem)
                       const donationId = ent?.donationId
                       if (!donationId || !donationItemId || confirmSentMutation.isPending) return
                       confirmSentMutation.mutate({ donationId, donationItemId })
                     }}
                     confirmingItemId={confirmSentMutation.isPending ? confirmSentMutation.variables?.donationItemId : null}
+                    onCancelRegistration={openCancelRegistration}
+                    cancellingItemId={cancelRegistrationMutation.isPending ? cancelRegistrationMutation.variables?.donationItemId : null}
                   />
                 ))}
                 {filteredEntries.length === 0 ? <div className="md-empty">Không có bản ghi phù hợp với bộ lọc.</div> : null}
@@ -347,6 +421,14 @@ export default function MyDonationCampaignDetailPage() {
           </div>
         </section>
       </main>
+      <MyDonationCancelRegistrationOverlay
+        cancelTarget={cancelTarget}
+        toast={toast}
+        isPending={cancelRegistrationMutation.isPending}
+        onCancel={dismissCancelRegistration}
+        onConfirm={confirmCancelRegistration}
+        onCloseToast={closeToast}
+      />
     </div>
   )
 }

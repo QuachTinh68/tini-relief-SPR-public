@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { formatDateTime, formatMoney, statusToBadge } from '../utils/myDonationsMapper'
+import { formatDateTime, formatMoney, formatDonationDisplayCode, statusToBadge } from '../utils/myDonationsMapper'
+import '../styles/donationCodeDisplay.css'
 
 function badgeClassFromCampaignStatus(statusText) {
   const s = String(statusText || '').toUpperCase()
@@ -77,6 +78,7 @@ export default function CampaignDonationCard({ campaign }) {
               <th>Số lượng / Giá trị</th>
               <th>Thời gian</th>
               <th>Trạng thái</th>
+              <th>Thao tác</th>
             </tr>
           </thead>
           <tbody>
@@ -84,12 +86,24 @@ export default function CampaignDonationCard({ campaign }) {
               const badge = statusToBadge(entry.status)
               return (
                 <tr key={`${entry.entryId}-row`}>
-                  <td>{String(entry.donationId || '').slice(0, 8).toUpperCase()}</td>
+                  <td className="md-donation-code">{formatDonationDisplayCode(entry.donationId)}</td>
                   <td><strong>{entry.title}</strong></td>
                   <td>{entry.subtype}</td>
                   <td>{entry.quantityText}</td>
                   <td>{formatDateTime(entry.createdAt)}</td>
                   <td><span className={`md-chip ${badge.className}`}>{badge.label}</span></td>
+                  <td>
+                    <div className="md-entry-actions">
+                      <Link
+                        to={`/my-donations/campaigns/${campaign.campaignId}`}
+                        className="md-btn icon-only"
+                        title="Xem chi tiết"
+                        aria-label="Xem chi tiết"
+                      >
+                        <i className="fa-solid fa-eye" aria-hidden />
+                      </Link>
+                    </div>
+                  </td>
                 </tr>
               )
             })}

@@ -503,7 +503,6 @@ export default function DonationDetailPage() {
                 <div className="item-top">
                   <div>
                     <div className="item-title">{item.itemName}</div>
-                    <div className="item-meta">{isCash ? `${item.kindCode}` : `${item.kindCode} · Theo dõi kho`}</div>
                   </div>
                   <span className="status pending">{isCash ? 'Đã ghi nhận' : itemHeaderStatusLabel(item, detail.statusCode)}</span>
                 </div>

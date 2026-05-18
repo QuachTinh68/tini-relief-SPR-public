@@ -107,6 +107,16 @@ public class DongGopService {
         );
     }
 
+    public void cancelItemRegistrationByUser(String authorizationHeader, UUID donationId, UUID itemId) {
+        UUID userId = requireUserId(authorizationHeader);
+        int updated = dongGopJdbcRepository.cancelDonationItemRegistrationByDonor(donationId, itemId, userId);
+        if (updated > 0) return;
+        throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Không thể hủy đăng ký. Chỉ hạng mục chưa được duyệt (chờ duyệt) mới được hủy."
+        );
+    }
+
     private UUID requireUserId(String authorizationHeader) {
         String token = SecurityHeaderUtil.extractBearerToken(authorizationHeader);
         if (token == null) {

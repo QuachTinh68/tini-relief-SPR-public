@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -987,6 +988,48 @@ public class AdminDonationJdbcRepository {
             Double pledgedQty,
             String unit
     ) {}
+
+    public Optional<AdminDonationDtos.DonationItemApprovalMailContext> findItemApprovalMailContext(
+            UUID donationId,
+            UUID itemId
+    ) {
+        List<AdminDonationDtos.DonationItemApprovalMailContext> rows = jdbcTemplate.query("""
+                select
+                  dg.id as donation_id,
+                  di.id as item_id,
+                  dg.chien_dich_id as campaign_id,
+                  coalesce(u.email::text, '') as donor_email,
+                  coalesce(
+                    case when dg.is_anonymous then 'Người ủng hộ' end,
+                    u.full_name,
+                    dg.donor_display_name,
+                    'Người ủng hộ'
+                  ) as donor_name,
+                  coalesce(cd.name, 'Chiến dịch') as campaign_name,
+                  coalesce(vp.name, nc.ten_tu_do, di.ten_tu_do, 'Hạng mục') as item_name,
+                  cast(di.kind as text) as kind_code,
+                  coalesce(dg.is_anonymous, false) as is_anonymous
+                from dong_gop_item di
+                join dong_gop dg on dg.id = di.dong_gop_id
+                left join users u on u.id = dg.user_id
+                left join chien_dich cd on cd.id = dg.chien_dich_id
+                left join nhu_cau nc on nc.id = di.nhu_cau_id
+                left join vat_pham vp on vp.id = nc.vat_pham_id
+                where di.id = ?
+                  and dg.id = ?
+                """, (rs, rowNum) -> new AdminDonationDtos.DonationItemApprovalMailContext(
+                rs.getObject("donation_id", UUID.class),
+                rs.getObject("item_id", UUID.class),
+                rs.getObject("campaign_id", UUID.class),
+                rs.getString("donor_email"),
+                rs.getString("donor_name"),
+                rs.getString("campaign_name"),
+                rs.getString("item_name"),
+                rs.getString("kind_code"),
+                rs.getBoolean("is_anonymous")
+        ), itemId, donationId);
+        return rows.isEmpty() ? Optional.empty() : Optional.of(rows.get(0));
+    }
 
     private static class TicketBuilder {
         UUID donationId;

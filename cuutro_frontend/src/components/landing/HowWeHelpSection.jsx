@@ -47,9 +47,6 @@ function HowWeHelpSection() {
           chúng tôi hỗ trợ nước sạch, chăm sóc sức khỏe, học bổng, kỹ năng sống và sinh kế
           để tạo ra tác động dài hạn.
         </p>
-        <button className="t3-btn t3-btn-green" type="button">
-          <i className="fa-regular fa-heart" aria-hidden="true" /> BẢO TRỢ MỘT EM NHỎ
-        </button>
       </div>
 
       <div className="t3-hwh-right">

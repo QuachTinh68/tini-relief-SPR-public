@@ -10,6 +10,19 @@ export async function fetchAdminCampaignDetail(campaignId) {
   return authFetchJson(buildAdminCampaignDetailUrl(campaignId))
 }
 
+/** Backend OpenChecklist không serialize field allOk — tính từ các cờ boolean. */
+export function isOpenChecklistOk(checklist) {
+  if (!checklist) return false
+  return Boolean(
+    checklist.hasName &&
+    checklist.hasValidSchedule &&
+    checklist.hasNeeds &&
+    checklist.hasTeam &&
+    checklist.hasOperationPoints &&
+    checklist.isReadyStatus
+  )
+}
+
 export async function patchAdminCampaign(campaignId, body) {
   return authFetchJson(`${API_BASE_URL}/api/admin/campaigns/${campaignId}`, {
     method: 'PATCH',

@@ -70,7 +70,7 @@ export default function VolunteerMissionMapSidePanel({
                   </button>
                   <button
                     type="button"
-                    className={`vdb-mission-filter-chip ${showRequests ? 'is-active' : ''}`}
+                    className={`vdb-mission-filter-chip vdb-mission-filter-chip--requests ${showRequests ? 'is-active' : ''}`}
                     aria-pressed={showRequests}
                     onClick={onToggleRequests}
                   >
@@ -95,7 +95,7 @@ export default function VolunteerMissionMapSidePanel({
               {preview.imageUrl ? (
                 <img src={preview.imageUrl} alt="" className="cm-selected-cover" />
               ) : null}
-              <span className="cm-tag">{preview.categoryName}</span>
+              <span className={`cm-tag ${preview.kind === 'request' ? 'cm-tag--request' : ''}`}>{preview.categoryName}</span>
               <h4>{preview.title}</h4>
               <p>{preview.location || '—'}</p>
               {preview.rawCode ? <small>Mã: {preview.rawCode}</small> : null}
@@ -149,11 +149,11 @@ export default function VolunteerMissionMapSidePanel({
             ) : (
               <div className="cm-nearby-list">
                 {topVisible.map((item) => (
-                  <article key={item.id} className="cm-nearby-item">
+                  <article key={item.id} className={`cm-nearby-item ${item.kind === 'request' ? 'is-mission-request' : ''}`}>
                     <button type="button" className="cm-nearby-item__main" onClick={() => onSelectItem(item)}>
                       {item.imageUrl ? <img src={item.imageUrl} alt="" className="cm-nearby-thumb" /> : null}
                       <div className="cm-nearby-body">
-                        <span className="cm-tag" style={{ marginBottom: 6 }}>
+                        <span className={`cm-tag ${item.kind === 'request' ? 'cm-tag--request' : ''}`} style={{ marginBottom: 6 }}>
                           {item.categoryName}
                         </span>
                         <strong>{item.title}</strong>

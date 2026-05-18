@@ -101,4 +101,16 @@ public class AdminDonationDtos {
     public record UpdateItemQtyRequest(Double pledgedQty) {}
 
     public record UpdateItemLineStatusRequest(String statusCode) {}
+
+    public record DonationItemApprovalMailContext(
+            UUID donationId,
+            UUID itemId,
+            UUID campaignId,
+            String donorEmail,
+            String donorName,
+            String campaignName,
+            String itemName,
+            String kindCode,
+            boolean anonymous
+    ) {}
 }

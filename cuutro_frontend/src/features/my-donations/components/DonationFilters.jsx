@@ -1,14 +1,7 @@
-const STATUS_LABELS = {
-  // UI-level statuses (role USER)
-  registered: 'Đã đăng ký',
-  approved: 'Đã duyệt',
-  shipping: 'Đã hẹn / đang gửi',
-  delivered: 'Đã xác nhận',
-  cancelled: 'Bị từ chối / Đã hủy',
-}
+import { statusToBadge } from '../utils/myDonationsMapper'
 
 function statusLabel(status) {
-  return STATUS_LABELS[status] || status
+  return statusToBadge(status).label
 }
 
 export default function DonationFilters({ filters, onChange, onReset, statusOptions = [] }) {

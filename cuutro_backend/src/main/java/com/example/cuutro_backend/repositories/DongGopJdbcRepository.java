@@ -359,6 +359,50 @@ public class DongGopJdbcRepository {
         );
     }
 
+    /**
+     * Donor withdraws a pledged line before admin approval (status «Đã đăng ký»).
+     */
+    @Transactional
+    public int cancelDonationItemRegistrationByDonor(UUID donationId, UUID itemId, UUID userId) {
+        int updated = jdbcTemplate.update("""
+                update dong_gop_item di
+                set pledged_qty = 0,
+                    admin_line_status = 'REJECTED'
+                from dong_gop d
+                where di.id = ?
+                  and di.dong_gop_id = ?
+                  and d.id = di.dong_gop_id
+                  and d.user_id = ?
+                  and cast(d.status as text) not in ('REJECTED', 'CANCELLED', 'CONFIRMED')
+                  and cast(di.kind as text) <> 'CASH'
+                  and coalesce(di.pledged_qty, 0) > 0
+                  and coalesce(di.admin_line_status, 'PENDING') = 'PENDING'
+                """,
+                itemId,
+                donationId,
+                userId
+        );
+        if (updated > 0) {
+            jdbcTemplate.update("""
+                    update dong_gop dg
+                    set status = cast('CANCELLED' as dong_gop_status)
+                    where dg.id = ?
+                      and cast(dg.status as text) not in ('REJECTED', 'CANCELLED', 'CONFIRMED')
+                      and not exists (
+                        select 1
+                        from dong_gop_item di
+                        where di.dong_gop_id = dg.id
+                          and cast(di.kind as text) <> 'CASH'
+                          and coalesce(di.pledged_qty, 0) > 0
+                          and coalesce(di.admin_line_status, 'PENDING') not in ('REJECTED')
+                      )
+                    """,
+                    donationId
+            );
+        }
+        return updated;
+    }
+
     private RowMapper<MyDonationRow> myDonationRowMapper() {
         return (rs, rowNum) -> toMyDonationRow(rs);
     }

@@ -111,7 +111,7 @@ export default function ReliefRequestPage() {
     addressText: false,
     location: false,
   })
-  const [needForm, setNeedForm] = useState({ kind: 'CASH', name: '', qty: '', unit: 'VNĐ', note: '' })
+  const [needForm, setNeedForm] = useState({ kind: 'CASH', name: '', vatPhamId: '', qty: '', unit: 'VNĐ', note: '' })
   const [needFormErrors, setNeedFormErrors] = useState({ qty: '' })
   const [isQtyFocused, setIsQtyFocused] = useState(false)
   const [editingNeedIndex, setEditingNeedIndex] = useState(-1)
@@ -266,6 +266,7 @@ export default function ReliefRequestPage() {
             ? detail.needs.map((n) => ({
               kind: n.kind,
               name: n.name,
+              vatPhamId: n.vatPhamId || '',
               qty: String(n.kind === 'CASH' ? (n.amount || '') : (n.qty || '')).replace(/[^\d]/g, ''),
               unit: n.kind === 'CASH' ? 'VNĐ' : (n.unit || ''),
               note: n.note || '',
@@ -398,8 +399,13 @@ export default function ReliefRequestPage() {
       setNeedForm((prev) => ({
         ...prev,
         kind: value,
+        vatPhamId: value === 'CASH' ? '' : prev.vatPhamId,
         unit: value === 'CASH' ? 'VNĐ' : (prev.unit === 'VNĐ' ? '' : prev.unit),
       }))
+      return
+    }
+    if (key === 'name') {
+      setNeedForm((prev) => ({ ...prev, name: value, vatPhamId: '' }))
       return
     }
     if (key === 'qty') {
@@ -443,9 +449,21 @@ export default function ReliefRequestPage() {
     } else {
       saveDraft({ ...draft, needs: [...draft.needs, nextItem] })
     }
-    setNeedForm({ kind: 'CASH', name: '', qty: '', unit: 'VNĐ', note: '' })
+    setNeedForm({ kind: 'CASH', name: '', vatPhamId: '', qty: '', unit: 'VNĐ', note: '' })
     setNeedFormErrors({ qty: '' })
     setIsQtyFocused(false)
+  }
+
+  const onPickNeedCatalogItem = (item) => {
+    if (!item?.vatPhamId) return
+    const kindDefault = String(item.kindDefault || '').toUpperCase()
+    setNeedForm((prev) => ({
+      ...prev,
+      vatPhamId: item.vatPhamId,
+      name: item.name || prev.name,
+      kind: kindDefault || prev.kind,
+      unit: kindDefault === 'CASH' ? 'VNĐ' : (item.unitDefault || prev.unit),
+    }))
   }
 
   const onEditNeed = (idx) => {
@@ -463,7 +481,7 @@ export default function ReliefRequestPage() {
     saveDraft({ ...draft, needs: next })
     if (editingNeedIndex === idx) {
       setEditingNeedIndex(-1)
-      setNeedForm({ kind: 'CASH', name: '', qty: '', unit: 'VNĐ', note: '' })
+      setNeedForm({ kind: 'CASH', name: '', vatPhamId: '', qty: '', unit: 'VNĐ', note: '' })
     }
   }
 
@@ -606,6 +624,7 @@ export default function ReliefRequestPage() {
         needs: draft.needs.map((item) => ({
           kind: item.kind,
           name: item.name,
+          vatPhamId: item.vatPhamId || null,
           unit: item.unit,
           qty: item.kind === 'CASH' ? null : Number(item.qty),
           amount: item.kind === 'CASH' ? Number(item.qty) : null,
@@ -765,6 +784,7 @@ export default function ReliefRequestPage() {
         moneyHints={moneyHints}
         moneyPreview={moneyPreview}
         onPickMoneyHint={(value) => setNeedForm((prev) => ({ ...prev, qty: String(value) }))}
+        onPickCatalogItem={onPickNeedCatalogItem}
         needs={draft.needs}
         onAddOrUpdate={onAddNeed}
         onEdit={onEditNeed}
@@ -826,6 +846,7 @@ export default function ReliefRequestPage() {
         draft={draft}
         submitState={submitState}
         onBack={() => goStep(4)}
+        onEditStep={goStep}
         onSubmit={onSubmit}
         onViewHistory={() => navigate('/relief-request/history')}
         onReset={() => {

@@ -15,10 +15,14 @@ export default function CampaignsManagerListTable({
   onRowNavigate,
   statusColumnLabel = 'Trạng thái',
   showActionsColumn = false,
+  pinnedIds = [],
+  onTogglePin,
   appliedSearchQuery = '',
   onClearFilters,
 }) {
-  const colSpan = showActionsColumn ? 6 : 5
+  const hasActions = showActionsColumn || typeof onTogglePin === 'function'
+  const pinnedSet = new Set(pinnedIds)
+  const colSpan = hasActions ? 6 : 5
   const isEmpty = !rows || rows.length === 0
 
   return (
@@ -31,7 +35,7 @@ export default function CampaignsManagerListTable({
             <th>Tiến độ</th>
             <th>Ủng hộ</th>
             <th>{statusColumnLabel}</th>
-            {showActionsColumn ? <th className="acm-th-actions">Thao tác</th> : null}
+            {hasActions ? <th className="acm-th-actions">Thao tác</th> : null}
           </tr>
         </thead>
         <tbody>
@@ -47,7 +51,7 @@ export default function CampaignsManagerListTable({
               return (
                 <tr
                   key={c.id}
-                  className="acm-row"
+                  className={`acm-row ${pinnedSet.has(c.id) ? 'acm-row-pinned' : ''}`.trim()}
                   onClick={() => onRowNavigate(c.id)}
                   onKeyDown={(e) => e.key === 'Enter' && onRowNavigate(c.id)}
                   role="button"
@@ -86,8 +90,23 @@ export default function CampaignsManagerListTable({
                       {campaignStatusLabelVi(c.status)}
                     </span>
                   </td>
-                  {showActionsColumn ? (
+                  {hasActions ? (
                     <td className="acm-cell-actions">
+                      {typeof onTogglePin === 'function' ? (
+                        <button
+                          type="button"
+                          className={`acm-table-actions-btn acm-table-pin-btn ${pinnedSet.has(c.id) ? 'is-pinned' : ''}`.trim()}
+                          aria-label={pinnedSet.has(c.id) ? 'Bỏ ghim chiến dịch' : 'Ghim chiến dịch'}
+                          aria-pressed={pinnedSet.has(c.id)}
+                          title={pinnedSet.has(c.id) ? 'Bỏ ghim' : 'Ghim chiến dịch'}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            onTogglePin(c.id)
+                          }}
+                        >
+                          <i className="fa-solid fa-thumbtack" aria-hidden="true" />
+                        </button>
+                      ) : null}
                       <button
                         type="button"
                         className="acm-table-actions-btn"
@@ -117,6 +136,8 @@ CampaignsManagerListTable.propTypes = {
   onRowNavigate: PropTypes.func.isRequired,
   statusColumnLabel: PropTypes.string,
   showActionsColumn: PropTypes.bool,
+  pinnedIds: PropTypes.arrayOf(PropTypes.string),
+  onTogglePin: PropTypes.func,
   appliedSearchQuery: PropTypes.string,
   onClearFilters: PropTypes.func,
 }

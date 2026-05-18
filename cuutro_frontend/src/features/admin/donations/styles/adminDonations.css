@@ -95,19 +95,90 @@ button,input,select{font:inherit}
 .pill{display:inline-flex;align-items:center;padding:7px 11px;border-radius:999px;background:var(--amber-soft);color:var(--amber);font-size:12px;font-weight:700}
 .pill.soft{background:var(--primary-soft);color:var(--primary)}
 .process-table{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
-.process-head,.process-row{display:grid;grid-template-columns:1.25fr 1.2fr .75fr .9fr 1fr .9fr;gap:12px;align-items:start;padding:12px 14px}
-.process-head{background:#f8fafc;border-bottom:1px solid var(--line);font-size:12px;font-weight:800;color:#475569;text-transform:uppercase;letter-spacing:.02em}
-.process-row{border-top:1px solid #eef2f7}
-.process-row:first-of-type{border-top:0}
-.cell-main strong{display:block;font-size:14px;line-height:1.35}
-.cell-sub{margin-top:3px;font-size:12px;color:#64748b}
-.cell-list{display:grid;gap:4px}
-.cell-list div{font-size:12px;color:#334155}
-.cell-list span{color:#0f172a;font-weight:700}
-.cell-center{font-size:13px;font-weight:700;color:#1f2937;padding-top:2px}
-.cell-time{font-size:12px;color:#64748b;line-height:1.4}
-.cell-actions{display:flex;gap:6px;justify-content:flex-end}
-.cell-actions .mini-btn{padding:7px 10px}
+/* Bảng xử lý đóng góp admin — scope riêng, tránh đè bởi .process-* volunteer (5 cột) */
+.adn-donations-process{
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.adn-donations-process .process-head,
+.adn-donations-process .process-row{
+  display:grid;
+  grid-template-columns:minmax(88px,.5fr) minmax(180px,1.2fr) minmax(140px,1.1fr) 52px minmax(100px,.85fr) minmax(160px,1fr) 148px;
+  gap:12px;
+  align-items:center;
+  padding:12px 14px;
+  min-width:min(100%,1060px);
+  width:100%;
+  box-sizing:border-box;
+}
+.adn-donations-process .process-head > *,
+.adn-donations-process .process-row > *{
+  min-width:0;
+}
+.adn-donations-process .process-head > :nth-child(1),
+.adn-donations-process .process-row > :nth-child(1){grid-column:1}
+.adn-donations-process .process-head > :nth-child(2),
+.adn-donations-process .process-row > :nth-child(2){grid-column:2}
+.adn-donations-process .process-head > :nth-child(3),
+.adn-donations-process .process-row > :nth-child(3){grid-column:3}
+.adn-donations-process .process-head > :nth-child(4),
+.adn-donations-process .process-row > :nth-child(4){grid-column:4}
+.adn-donations-process .process-head > :nth-child(5),
+.adn-donations-process .process-row > :nth-child(5){grid-column:5}
+.adn-donations-process .process-head > :nth-child(6),
+.adn-donations-process .process-row > :nth-child(6){grid-column:6}
+.adn-donations-process .process-head > :nth-child(7),
+.adn-donations-process .process-row > :nth-child(7){grid-column:7}
+.adn-donations-process .process-head{
+  background:#f8fafc;
+  border-bottom:1px solid var(--line);
+  font-size:12px;
+  font-weight:800;
+  color:#475569;
+  text-transform:uppercase;
+  letter-spacing:.02em;
+}
+.adn-donations-process .process-row{border-top:1px solid #eef2f7}
+.adn-donations-process .process-row:first-of-type{border-top:0}
+.adn-donations-process .cell-main strong{display:block;font-size:14px;line-height:1.35}
+.adn-donations-process .cell-sub{margin-top:3px;font-size:12px;color:#64748b}
+.adn-donations-process .cell-list{display:grid;gap:4px}
+.adn-donations-process .cell-list div{font-size:12px;color:#334155}
+.adn-donations-process .cell-list span{color:#0f172a;font-weight:700}
+.adn-donations-process .cell-center{
+  font-size:13px;
+  font-weight:700;
+  color:#1f2937;
+  text-align:center;
+}
+.adn-donations-process .cell-time{font-size:12px;color:#64748b;line-height:1.4}
+.adn-donations-process .cell-actions{
+  display:flex;
+  flex-direction:row;
+  flex-wrap:nowrap;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  grid-column:7;
+  width:148px;
+  max-width:148px;
+  justify-self:center;
+}
+.adn-donations-process .cell-actions .mini-btn{
+  flex:0 0 auto;
+  width:auto;
+  min-width:0;
+  padding:7px 10px;
+  white-space:nowrap;
+}
+.adn-donations-process .process-head .cell-actions-head{
+  grid-column:7;
+  text-align:center;
+  align-self:center;
+  justify-self:center;
+  width:148px;
+  max-width:148px;
+}
 .type,.status{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700}
 .status-blue{background:#fef3c7;color:#92400e}
 .status-purple{background:#f3e8ff;color:#6b21a8}

@@ -45,6 +45,9 @@ function resolveMarkerIcon(item) {
     : []
   const categoryName = normalizeText(item?.categoryName)
 
+  if (item?.kind === 'request' || codes.some((v) => v.includes('cuu_tro')) || categoryName.includes('yeu cau')) {
+    return ICON_DISASTER
+  }
   if (codes.some((v) => v.includes('thien_tai')) || categoryName.includes('thien tai')) return ICON_DISASTER
   if (codes.some((v) => v.includes('moi_truong')) || categoryName.includes('moi truong')) return ICON_ENVIRONMENT
   if (codes.some((v) => v.includes('giao_duc')) || categoryName.includes('giao duc')) return ICON_EDUCATION
@@ -68,12 +71,34 @@ function isCampaignEnded(item) {
   return d.getTime() < Date.now()
 }
 
-function createCampaignMarker(item, isActive) {
+function isMissionRequest(item) {
+  return item?.kind === 'request'
+}
+
+function resolveClusterTone(group) {
+  const requestCount = group.filter((it) => isMissionRequest(it)).length
+  const campaignCount = group.length - requestCount
+  if (requestCount > 0 && campaignCount > 0) return 'scope-mixed'
+  if (requestCount > 0) return 'request'
+  const endedCount = group.reduce((acc, it) => acc + (isCampaignEnded(it) ? 1 : 0), 0)
+  if (endedCount === 0) return 'active'
+  if (endedCount === group.length) return 'ended'
+  return 'mixed'
+}
+
+function createMapMarker(item, isActive) {
   const iconUrl = resolveMarkerIcon(item)
-  const isEnded = isCampaignEnded(item)
+  const isRequest = isMissionRequest(item)
+  const isEnded = !isRequest && isCampaignEnded(item)
+  const pinClass = [
+    'cm-marker__pin',
+    isRequest ? 'is-mission-request' : '',
+    isEnded ? 'is-ended' : '',
+    isActive ? 'is-active' : '',
+  ].filter(Boolean).join(' ')
   return L.divIcon({
     className: 'cm-marker',
-    html: `<span class="cm-marker__pin ${isEnded ? 'is-ended' : ''} ${isActive ? 'is-active' : ''}"><img src="${iconUrl}" alt="" /></span>`,
+    html: `<span class="${pinClass}"><img src="${iconUrl}" alt="" /></span>`,
     iconSize: [34, 34],
     iconAnchor: [17, 17],
   })
@@ -81,7 +106,12 @@ function createCampaignMarker(item, isActive) {
 
 function createClusterMarker(count, tone = 'active') {
   const size = count >= 80 ? 'xl' : count >= 30 ? 'lg' : count >= 10 ? 'md' : 'sm'
-  const toneClass = tone === 'ended' ? 'is-ended' : tone === 'mixed' ? 'is-mixed' : 'is-active'
+  const toneClass =
+    tone === 'ended' ? 'is-ended'
+      : tone === 'mixed' ? 'is-mixed'
+        : tone === 'request' ? 'is-request'
+          : tone === 'scope-mixed' ? 'is-scope-mixed'
+            : 'is-active'
   return L.divIcon({
     className: 'cm-cluster',
     html: `<span class="cm-cluster__bubble ${size} ${toneClass}">${count}</span>`,
@@ -148,7 +178,7 @@ export default function CampaignMapCanvas({
       const shouldShowDetailIcons = mapZoom >= DETAIL_ICON_ZOOM
       if (shouldShowDetailIcons && group.length === 1) {
         const item = group[0]
-        const marker = L.marker([item.lat, item.lng], { icon: createCampaignMarker(item, item.id === selectedId) })
+        const marker = L.marker([item.lat, item.lng], { icon: createMapMarker(item, item.id === selectedId) })
         marker.bindTooltip(item.title, { direction: 'top', offset: [0, -8] })
         marker.on('click', () => onSelectItem?.(item))
         marker.addTo(layer)
@@ -157,8 +187,7 @@ export default function CampaignMapCanvas({
 
       const avgLat = group.reduce((sum, item) => sum + item.lat, 0) / group.length
       const avgLng = group.reduce((sum, item) => sum + item.lng, 0) / group.length
-      const endedCount = group.reduce((acc, it) => acc + (isCampaignEnded(it) ? 1 : 0), 0)
-      const tone = endedCount === 0 ? 'active' : endedCount === group.length ? 'ended' : 'mixed'
+      const tone = resolveClusterTone(group)
       const clusterMarker = L.marker([avgLat, avgLng], { icon: createClusterMarker(group.length, tone) })
       clusterMarker.on('click', () => {
         const bounds = L.latLngBounds(group.map((item) => [item.lat, item.lng]))

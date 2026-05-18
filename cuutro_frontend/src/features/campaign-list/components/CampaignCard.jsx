@@ -29,8 +29,16 @@ function CampaignCard({ campaign }) {
     >
       <div
         className={`cl-campaign-image ${hasImage ? '' : 'cl-campaign-image--placeholder'}`.trim()}
-        style={hasImage ? { backgroundImage: `url(${campaign.image})` } : undefined}
       >
+        {hasImage ? (
+          <img
+            className="cl-campaign-image-media"
+            src={campaign.image}
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+        ) : null}
         <div className="cl-overlay-row" />
       </div>
 

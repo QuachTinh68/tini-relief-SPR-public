@@ -1,7 +1,11 @@
+import { useNavigate } from 'react-router-dom'
+
 import ldpImage from '../../assets/images/usefull/ldp.jpg'
 import '../../assets/styles/landing/Hero.css'
 
 function HeroSection() {
+  const navigate = useNavigate()
+
   return (
     <section id="home" className="t3-hero" data-aos="fade-up">
       <div className="t3-hero-green-box">
@@ -23,7 +27,11 @@ function HeroSection() {
             khoản đóng góp đều được theo dõi và công khai minh bạch theo từng chiến dịch.
           </p>
           <div data-aos="fade-up" data-aos-delay="600">
-            <button className="t3-btn t3-btn-orange" type="button">
+            <button
+              className="t3-btn t3-btn-orange"
+              type="button"
+              onClick={() => navigate('/campaigns')}
+            >
               ỦNG HỘ NGAY
             </button>
           </div>

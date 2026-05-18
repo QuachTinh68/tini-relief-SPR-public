@@ -7,8 +7,12 @@ import DonationSummaryCards from '../features/my-donations/components/DonationSu
 import DonationFilters from '../features/my-donations/components/DonationFilters'
 import CampaignDonationCard from '../features/my-donations/components/CampaignDonationCard'
 import DonationRecordsTable from '../features/my-donations/components/DonationRecordsTable'
-import { buildMyDonationsViewModel } from '../features/my-donations/utils/myDonationsMapper'
+import {
+  buildMyDonationStatusFilterOptions,
+  buildMyDonationsViewModel,
+} from '../features/my-donations/utils/myDonationsMapper'
 import { useMyDonationsQuery, useMyDonationSummaryQuery } from '../features/donations/hooks/useMyDonationsQuery'
+import '../features/my-donations/styles/donationCodeDisplay.css'
 import '../features/my-donations/styles/myDonations.css'
 
 export default function MyDonationsPage() {
@@ -50,17 +54,10 @@ export default function MyDonationsPage() {
     const start = (recordsPage - 1) * RECORDS_PER_PAGE
     return (viewModel.entries || []).slice(start, start + RECORDS_PER_PAGE)
   }, [viewModel.entries, recordsPage])
-  const statusOptions = useMemo(() => {
-    // USER view: filter by UI statuses (registered/approved/shipping/delivered/cancelled),
-    // not raw DB donation status codes.
-    const statuses = new Set(
-      (viewModel.entries || [])
-        .map((e) => String(e?.status || '').trim().toLowerCase())
-        .filter(Boolean),
-    )
-    const order = ['delivered', 'shipping', 'approved', 'registered', 'cancelled']
-    return [...statuses].sort((a, b) => order.indexOf(a) - order.indexOf(b))
-  }, [viewModel.entries])
+  const statusOptions = useMemo(
+    () => buildMyDonationStatusFilterOptions(rows, filters),
+    [rows, filters.query, filters.timeRange, filters.tab],
+  )
 
   function updateFilters(partial) {
     setFilters((current) => ({ ...current, ...partial }))
@@ -140,7 +137,10 @@ export default function MyDonationsPage() {
                 {viewMode === 'campaign' ? (
                   viewModel.campaigns.length ? (
                     pagedCampaigns.map((campaign) => (
-                      <CampaignDonationCard key={campaign.campaignId || campaign.campaignName} campaign={campaign} />
+                      <CampaignDonationCard
+                        key={campaign.campaignId || campaign.campaignName}
+                        campaign={campaign}
+                      />
                     ))
                   ) : (
                     <div className="md-empty">Không có dữ liệu phù hợp với bộ lọc.</div>

@@ -210,14 +210,21 @@
   min-height: 0;
   height: 100%;
   border-radius: 0;
-  background: rgba(255, 255, 255, 0.48);
+  background: linear-gradient(180deg, #e8eeeb 0%, #d5e0db 100%);
 }
 
-.cd-hero-cover img {
+.cd-hero-cover-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.cd-hero-cover-media img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
 }
 
 .cd-hero-no-image {
@@ -250,6 +257,7 @@
 
 .cd-hero-mini {
   position: absolute;
+  z-index: 1;
   left: 16px;
   right: 16px;
   bottom: 16px;

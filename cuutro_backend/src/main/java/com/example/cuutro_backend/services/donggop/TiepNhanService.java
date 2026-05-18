@@ -37,7 +37,7 @@ public class TiepNhanService {
 
     public List<VolunteerReceiptDtos.VatPhamOption> searchVatPham(String q, int size) {
         currentUserProvider.requireVolunteerOrAdmin();
-        return volunteerReceiptJdbcRepository.searchVatPham(q, size);
+        return volunteerReceiptJdbcRepository.searchVatPham(q, "", size);
     }
 
     public List<VolunteerReceiptDtos.CampaignNeedOption> listCampaignNeedsForVolunteer(UUID campaignId) {

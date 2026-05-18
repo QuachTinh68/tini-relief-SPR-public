@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 
-import { formatMoneyVnd } from '../../utils/adminCampaignFormat'
+import { formatCampaignDisplayCode, formatMoneyVnd } from '../../utils/adminCampaignFormat'
 import { formatViDateTime, publicCampaignUrl } from '../../utils/campaignUiFormat'
 
 import CampaignMailPreviewModal from './CampaignMailPreviewModal'
@@ -85,11 +85,14 @@ export default function AdminCampaignMailFormSection({
     setPage(1)
   }, [recipients])
 
-  const campaignCode = useMemo(() => {
-    const slug = (campaign?.publicSlug || '').trim()
-    if (slug) return slug
-    return yeu?.shortId || String(campaignId || '').slice(0, 8)
-  }, [campaign?.publicSlug, yeu?.shortId, campaignId])
+  const campaignCode = useMemo(
+    () => formatCampaignDisplayCode({
+      publicSlug: campaign?.publicSlug,
+      campaignId,
+      yeuShortId: yeu?.shortId,
+    }),
+    [campaign?.publicSlug, yeu?.shortId, campaignId]
+  )
 
   const linkHref = publicCampaignUrl(campaignId, campaign?.publicSlug)
   const linkLabel = linkHref

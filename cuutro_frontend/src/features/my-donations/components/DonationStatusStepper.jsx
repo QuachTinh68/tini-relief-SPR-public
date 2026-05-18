@@ -1,4 +1,4 @@
-const STEPS = ['Đã đăng ký', 'Đã duyệt', 'Đang vận chuyển', 'Đã giao']
+const STEPS = ['Chờ duyệt', 'Đã duyệt', 'Đang gửi', 'Đã nhận']
 
 export default function DonationStatusStepper({ stage = 0 }) {
   return (

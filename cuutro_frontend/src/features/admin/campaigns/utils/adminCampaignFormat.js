@@ -3,6 +3,21 @@ export function formatMoneyVnd(value) {
   return `${n.toLocaleString('vi-VN')} đ`
 }
 
+/** Mã hiển thị ngắn: phần sau dấu "-" cuối của slug, hoặc 8 ký tự cuối UUID. */
+export function formatCampaignDisplayCode({ publicSlug, campaignId, yeuShortId } = {}) {
+  const slug = String(publicSlug || '').trim()
+  if (slug) {
+    const parts = slug.split('-').filter(Boolean)
+    if (parts.length) return parts[parts.length - 1]
+    return slug
+  }
+  const short = String(yeuShortId || '').trim()
+  if (short) return short
+  const compact = String(campaignId || '').replace(/-/g, '')
+  if (!compact) return '—'
+  return compact.length > 8 ? compact.slice(-8) : compact
+}
+
 /** ISO instant -> datetime-local string (local) */
 export function instantToDatetimeLocal(iso) {
   if (!iso) return ''

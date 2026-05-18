@@ -94,7 +94,12 @@ function CampaignHero({
 
         <div className="cd-hero-cover">
           {campaign?.heroImage ? (
-            <img src={campaign.heroImage} alt="Hoạt động cứu trợ cộng đồng" />
+            <div className="cd-hero-cover-media">
+              <img
+                src={campaign.heroImage}
+                alt={campaign?.title ? `Ảnh chiến dịch ${campaign.title}` : 'Hoạt động cứu trợ cộng đồng'}
+              />
+            </div>
           ) : (
             <div className="cd-hero-no-image">Chưa có ảnh chiến dịch</div>
           )}

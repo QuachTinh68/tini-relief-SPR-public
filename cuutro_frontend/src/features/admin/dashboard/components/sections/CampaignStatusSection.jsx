@@ -3,7 +3,12 @@ import DonutChart from '../widgets/DonutChart'
 import Legend from '../widgets/Legend'
 import EmptyState from '../widgets/EmptyState'
 
-const COLORS = { open: '#22c55e', partial: '#f59e0b', closed: '#9ca3af' }
+const COLORS = {
+  ready: '#eab308',
+  open: '#22c55e',
+  closed_funding: '#3b82f6',
+  ended: '#9ca3af',
+}
 
 export default function CampaignStatusSection({ items = [] }) {
   if (!items.length) {

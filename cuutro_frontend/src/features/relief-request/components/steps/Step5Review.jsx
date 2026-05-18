@@ -20,7 +20,40 @@ function beneficiaryKindLabel(code) {
   }
 }
 
-function Step5Review({ draft, submitState, onBack, onSubmit, onReset, onViewHistory }) {
+function severityLabel(code) {
+  const v = String(code || '').toUpperCase()
+  switch (v) {
+    case 'LOW': return 'Thấp'
+    case 'MEDIUM': return 'Vừa'
+    case 'HIGH': return 'Cao'
+    case 'CRITICAL': return 'Đặc biệt khẩn'
+    default: return code || '—'
+  }
+}
+
+function ReviewBlockHead({ title, onEdit }) {
+  return (
+    <div className="rr-review-block-head">
+      <h3>{title}</h3>
+      <button
+        type="button"
+        className="rr-review-edit-btn"
+        onClick={onEdit}
+        title={`Chỉnh sửa ${title}`}
+        aria-label={`Chỉnh sửa ${title}`}
+      >
+        <i className="fa-solid fa-pen" aria-hidden />
+      </button>
+    </div>
+  )
+}
+
+ReviewBlockHead.propTypes = {
+  title: PropTypes.string.isRequired,
+  onEdit: PropTypes.func.isRequired,
+}
+
+function Step5Review({ draft, submitState, onBack, onSubmit, onReset, onViewHistory, onEditStep }) {
   const imageLabels = (draft.evidence.imageNames || []).map(displayFileLabel)
   const docLabels = (draft.evidence.docNames || []).map(displayFileLabel)
   const isRepresentative =
@@ -34,7 +67,7 @@ function Step5Review({ draft, submitState, onBack, onSubmit, onReset, onViewHist
       </div>
 
       <div className="rr-review-block">
-        <h3>Liên hệ</h3>
+        <ReviewBlockHead title="Liên hệ" onEdit={() => onEditStep(1)} />
         <div className="rr-review-line"><span>Loại người gửi</span><strong>{draft.senderType === 'organization' ? 'Tổ chức' : 'Cá nhân'}</strong></div>
         <div className="rr-review-line"><span>Người đại diện</span><strong>{draft.contactName || '—'}</strong></div>
         <div className="rr-review-line"><span>Số điện thoại</span><strong>{draft.contactPhone || '—'}</strong></div>
@@ -42,7 +75,7 @@ function Step5Review({ draft, submitState, onBack, onSubmit, onReset, onViewHist
 
       {isRepresentative ? (
         <div className="rr-review-block">
-          <h3>Người được hỗ trợ</h3>
+          <ReviewBlockHead title="Người được hỗ trợ" onEdit={() => onEditStep(1)} />
           <div className="rr-review-line"><span>Đối tượng</span><strong>{beneficiaryKindLabel(beneficiary.kind) || '—'}</strong></div>
           <div className="rr-review-line"><span>Tên</span><strong>{beneficiary.name || '—'}</strong></div>
           <div className="rr-review-line"><span>Số điện thoại</span><strong>{beneficiary.phone || '—'}</strong></div>
@@ -52,18 +85,18 @@ function Step5Review({ draft, submitState, onBack, onSubmit, onReset, onViewHist
       ) : null}
 
       <div className="rr-review-block">
-        <h3>Tình huống</h3>
+        <ReviewBlockHead title="Tình huống" onEdit={() => onEditStep(2)} />
         <div className="rr-review-line"><span>Tiêu đề</span><strong>{draft.title || '—'}</strong></div>
-        <div className="rr-review-line"><span>Mức độ</span><strong>{draft.severity || '—'}</strong></div>
+        <div className="rr-review-line"><span>Mức độ</span><strong>{severityLabel(draft.severity)}</strong></div>
         <div className="rr-review-line"><span>Địa chỉ</span><strong>{draft.addressText || '—'}</strong></div>
         <div className="rr-review-line"><span>Tọa độ</span><strong>{draft.lat && draft.lng ? `${draft.lat}, ${draft.lng}` : '—'}</strong></div>
       </div>
 
       <div className="rr-review-block">
-        <h3>Nhu cầu</h3>
+        <ReviewBlockHead title="Nhu cầu" onEdit={() => onEditStep(3)} />
         {draft.needs.length ? draft.needs.map((item, idx) => (
           <div key={`${item.name}-${idx}`} className="rr-review-line">
-            <span>{item.kind} · {item.name}</span>
+            <span>{item.name}</span>
             <strong>{item.qty} {item.unit}</strong>
           </div>
         )) : (
@@ -72,7 +105,7 @@ function Step5Review({ draft, submitState, onBack, onSubmit, onReset, onViewHist
       </div>
 
       <div className="rr-review-block">
-        <h3>Minh chứng</h3>
+        <ReviewBlockHead title="Minh chứng" onEdit={() => onEditStep(4)} />
         <div className="rr-review-line"><span>Ảnh</span><strong>{imageLabels.join(', ') || 'Không có'}</strong></div>
         <div className="rr-review-line"><span>Tài liệu</span><strong>{docLabels.join(', ') || 'Không có'}</strong></div>
         <div className="rr-review-line"><span>Ghi chú</span><strong>{draft.evidence.note || '—'}</strong></div>
@@ -120,6 +153,7 @@ Step5Review.propTypes = {
   onSubmit: PropTypes.func.isRequired,
   onReset: PropTypes.func.isRequired,
   onViewHistory: PropTypes.func.isRequired,
+  onEditStep: PropTypes.func.isRequired,
 }
 
 export default Step5Review

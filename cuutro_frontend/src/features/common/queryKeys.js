@@ -33,6 +33,9 @@ export const queryKeys = {
   campaignDetail: (campaignId, refreshKey) => ['campaign-detail', campaignId, refreshKey],
   campaignLedger: (campaignId, q, kind, refreshKey) => ['campaign-ledger', campaignId, q, kind, refreshKey],
   campaignList: (filters) => ['campaign-list', filters],
+  campaignFeatured: () => ['campaign-featured'],
+  campaignTopOpen: (limit = 3) => ['campaign-top-open', limit],
+  adminCampaignPins: () => ['admin', 'campaigns', 'pins'],
   campaignMap: (filters) => ['campaign-map', filters],
   cashPaymentStatus: (donationId) => ['cash-payment-status', donationId],
 }

@@ -302,7 +302,7 @@ export default function RequestDetailContent({ detail, onSupplement, onOpenCampa
               : `${need.qty || need.amount || 0} ${need.unit || ''}`
             return (
               <div className="rd-review-line" key={`${need.id || need.name}-${qty}`}>
-                <span>{need.kind || 'N/A'} · {need.name || 'Hạng mục'}</span>
+                <span>{need.name || 'Hạng mục'}</span>
                 <strong>{qty}</strong>
               </div>
             )

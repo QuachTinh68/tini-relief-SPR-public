@@ -17,6 +17,12 @@ import {
   searchGeoapifyAutocomplete,
 } from '../../../features/relief-request/utils/geoapifyAddress'
 import AdminRequestModuleTopbar from '../../../features/admin/requests/components/module/AdminRequestModuleTopbar'
+import {
+  exceedsNeedAmountLimit,
+  exceedsNeedQtyLimit,
+  parseNeedNumericValue,
+  sanitizeNeedNumericInput,
+} from '../../../features/admin/requests/utils/needNumericLimits'
 import { queryKeys } from '../../../features/common/queryKeys'
 import { RELIEF_REQUEST_STATUS } from '../../../features/common/constants/reliefRequestStatus'
 import '../../../features/admin/donations/styles/adminDonations.css'
@@ -90,8 +96,8 @@ function toNeedDraft(need) {
 
 function toPayloadNeed(need) {
   const kind = String(need.kind || '').toUpperCase()
-  const qty = Number(need.qty || 0)
-  const amount = Number(need.amount || 0)
+  const qty = parseNeedNumericValue(need.qty)
+  const amount = parseNeedNumericValue(need.amount)
   return {
     kind,
     name: String(need.name || '').trim(),
@@ -775,7 +781,7 @@ export default function AdminReliefRequestFormPage() {
                 <FieldInput
                   label={need.kind === 'CASH' ? 'Số tiền' : 'Số lượng'}
                   value={need.kind === 'CASH' ? need.amount : need.qty}
-                  onChange={(v) => setNeed(index, need.kind === 'CASH' ? 'amount' : 'qty', v)}
+                  onChange={(v) => setNeed(index, need.kind === 'CASH' ? 'amount' : 'qty', sanitizeNeedNumericInput(v))}
                   error={errors[`needs.${index}.value`]}
                 />
               </div>
@@ -1017,10 +1023,14 @@ function validate(form, isEdit) {
     const kind = String(need.kind || '').toUpperCase()
     if (kind === 'CASH') {
       if (!String(need.amount || '').trim()) next[`needs.${idx}.value`] = 'Vui lòng nhập số tiền'
-      else if (Number(need.amount) <= 0) next[`needs.${idx}.value`] = 'Giá trị phải lớn hơn 0'
+      else if (exceedsNeedAmountLimit(need.amount)) {
+        next[`needs.${idx}.value`] = 'Số tiền vượt quá giới hạn (tối đa 9.999.999.999.999.999,99 VNĐ)'
+      } else if ((parseNeedNumericValue(need.amount) ?? 0) <= 0) next[`needs.${idx}.value`] = 'Giá trị phải lớn hơn 0'
     } else {
       if (!String(need.qty || '').trim()) next[`needs.${idx}.value`] = 'Vui lòng nhập số lượng'
-      else if (Number(need.qty) <= 0) next[`needs.${idx}.value`] = 'Giá trị phải lớn hơn 0'
+      else if (exceedsNeedQtyLimit(need.qty)) {
+        next[`needs.${idx}.value`] = 'Số lượng vượt quá giới hạn (tối đa 999.999.999.999.999,999)'
+      } else if ((parseNeedNumericValue(need.qty) ?? 0) <= 0) next[`needs.${idx}.value`] = 'Giá trị phải lớn hơn 0'
       if (!String(need.unit || '').trim()) next[`needs.${idx}.unit`] = 'Vui lòng nhập đơn vị'
     }
   })

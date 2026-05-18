@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.example.cuutro_backend.dtos.tiepnhan.VolunteerReceiptDtos;
 import com.example.cuutro_backend.dtos.yeucau.CreateReliefRequestRequest;
 import com.example.cuutro_backend.dtos.yeucau.ReliefEvidenceUploadResponse;
 import com.example.cuutro_backend.dtos.yeucau.ReliefRequestListItemResponse;
@@ -29,6 +30,15 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class YeuCauController {
     private final YeuCauService yeuCauService;
+
+    @GetMapping("/vat-pham")
+    public VolunteerReceiptDtos.VatPhamOption[] searchVatPham(
+            @RequestParam(name = "q", defaultValue = "") String q,
+            @RequestParam(name = "kind", defaultValue = "") String kind,
+            @RequestParam(name = "size", defaultValue = "20") int size
+    ) {
+        return yeuCauService.searchVatPham(q, kind, size).toArray(new VolunteerReceiptDtos.VatPhamOption[0]);
+    }
 
     @PostMapping
     public ReliefRequestResponse create(

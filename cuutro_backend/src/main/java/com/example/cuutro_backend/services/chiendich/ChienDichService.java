@@ -17,6 +17,9 @@ import com.example.cuutro_backend.dtos.chiendich.CampaignKpiSummaryResponse;
 import com.example.cuutro_backend.dtos.chiendich.CampaignDonorLedgerRowResponse;
 import com.example.cuutro_backend.dtos.chiendich.CampaignListFilterRequest;
 import com.example.cuutro_backend.dtos.chiendich.CampaignListItemResponse;
+import com.example.cuutro_backend.dtos.chiendich.CampaignPinDtos.CampaignPinStateResponse;
+import com.example.cuutro_backend.dtos.chiendich.CampaignPinDtos.CampaignPinnedIdsResponse;
+import com.example.cuutro_backend.repositories.CampaignPinJdbcRepository;
 import com.example.cuutro_backend.dtos.chiendich.CampaignMapFilterRequest;
 import com.example.cuutro_backend.dtos.chiendich.CampaignMapItemResponse;
 import com.example.cuutro_backend.dtos.chiendich.CampaignMapSummaryResponse;
@@ -48,6 +51,7 @@ public class ChienDichService {
     private final CampaignDetailMapper campaignDetailMapper;
     private final CashPaymentMatchingService cashPaymentMatchingService;
     private final AdminChienDichJdbcRepository adminChienDichJdbcRepository;
+    private final CampaignPinJdbcRepository campaignPinJdbcRepository;
     private final AdminYeuCauJdbcRepository adminYeuCauJdbcRepository;
     private final JwtService jwtService;
 
@@ -118,6 +122,33 @@ public class ChienDichService {
         return PageResponse.from(mappedPage);
     }
 
+    public java.util.List<CampaignListItemResponse> findFeaturedPinnedCampaigns() {
+        return chienDichRepository.findPinnedPublicCampaignListItems(PageRequest.of(0, 12)).stream()
+                .map(campaignListItemMapper::toResponse)
+                .toList();
+    }
+
+    public java.util.List<CampaignListItemResponse> findTopOpenCampaignsByDonorCount(int limit) {
+        int size = Math.min(Math.max(limit, 1), 12);
+        return chienDichRepository.findTopOpenCampaignsByDonorCount(PageRequest.of(0, size)).stream()
+                .map(campaignListItemMapper::toResponse)
+                .toList();
+    }
+
+    public CampaignPinnedIdsResponse listPinnedCampaignIds(String authorizationHeader) {
+        requireAdminRole(authorizationHeader);
+        return new CampaignPinnedIdsResponse(campaignPinJdbcRepository.findPinnedCampaignIds());
+    }
+
+    @Transactional
+    public CampaignPinStateResponse setCampaignPinned(UUID campaignId, boolean pinned, String authorizationHeader) {
+        requireAdminRole(authorizationHeader);
+        if (!campaignPinJdbcRepository.setPinned(campaignId, pinned)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy chiến dịch");
+        }
+        return new CampaignPinStateResponse(campaignId, pinned);
+    }
+
     public CampaignDetailResponse findCampaignDetail(UUID campaignId, String authorizationHeader) {
         boolean isAdmin = isAdminRequest(authorizationHeader);
         CampaignDetailProjection campaign = chienDichRepository.findCampaignDetailById(campaignId);
@@ -144,6 +175,12 @@ public class ChienDichService {
             return p.role() != null && Roles.ADMIN.equalsIgnoreCase(p.role());
         } catch (Exception e) {
             return false;
+        }
+    }
+
+    private void requireAdminRole(String authorizationHeader) {
+        if (!isAdminRequest(authorizationHeader)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Cần đăng nhập quản trị");
         }
     }
 

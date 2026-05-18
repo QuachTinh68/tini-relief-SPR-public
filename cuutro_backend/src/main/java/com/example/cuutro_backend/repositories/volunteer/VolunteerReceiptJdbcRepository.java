@@ -1,6 +1,7 @@
 package com.example.cuutro_backend.repositories.volunteer;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
@@ -31,8 +32,12 @@ public class VolunteerReceiptJdbcRepository {
         )).toList();
     }
 
-    public List<VolunteerReceiptDtos.VatPhamOption> searchVatPham(String q, int size) {
+    public List<VolunteerReceiptDtos.VatPhamOption> searchVatPham(String q, String kind, int size) {
         String qq = q == null ? "" : q.trim();
+        String kindFilter = kind == null ? "" : kind.trim().toUpperCase(Locale.ROOT);
+        if ("CASH".equals(kindFilter)) {
+            return List.of();
+        }
         int safeSize = Math.max(1, Math.min(50, size));
         return jdbcTemplate.query("""
                 select vp.id as vat_pham_id,
@@ -43,6 +48,12 @@ public class VolunteerReceiptJdbcRepository {
                 from vat_pham vp
                 where vp.is_active = true
                   and (? = '' or vp.name ilike ('%%' || ? || '%%') or coalesce(vp.code, '') ilike ('%%' || ? || '%%'))
+                  and (
+                    ? = ''
+                    or (? = 'ITEM' and vp.kind_default = 'ITEM'::need_kind)
+                    or (? = 'SERVICE' and vp.kind_default in ('SERVICE'::need_kind, 'ASSET'::need_kind, 'HUMAN'::need_kind))
+                    or (? not in ('ITEM', 'SERVICE') and cast(vp.kind_default as text) = ?)
+                  )
                 order by vp.name asc
                 limit ?
                 """, (rs, __) -> new VolunteerReceiptDtos.VatPhamOption(
@@ -51,7 +62,7 @@ public class VolunteerReceiptJdbcRepository {
                 rs.getString("name"),
                 rs.getString("kind_default"),
                 rs.getString("unit_default")
-        ), qq, qq, qq, safeSize);
+        ), qq, qq, qq, kindFilter, kindFilter, kindFilter, kindFilter, kindFilter, safeSize);
     }
 
     public List<VolunteerReceiptDtos.CampaignNeedOption> listCampaignNeeds(UUID campaignId) {

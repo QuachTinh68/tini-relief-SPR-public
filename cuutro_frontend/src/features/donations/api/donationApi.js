@@ -36,3 +36,7 @@ export function confirmMyDonationItemSent(donationId, donationItemId) {
   return authFetchJson(`/api/donations/${donationId}/items/${donationItemId}/confirm-sent`, { method: 'PATCH' })
 }
 
+export function cancelMyDonationRegistration(donationId, donationItemId) {
+  return authFetchJson(`/api/donations/${donationId}/items/${donationItemId}/cancel-registration`, { method: 'PATCH' })
+}
+

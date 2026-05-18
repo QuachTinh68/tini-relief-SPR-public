@@ -257,19 +257,89 @@
   border-color: rgba(22, 163, 74, 0.14);
 }
 
-.vdb-mission-map .cm-marker__pin {
+.vdb-mission-map .cm-marker__pin:not(.is-mission-request) {
   border-color: #22c55e;
   box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
 }
 
-.vdb-mission-map .cm-marker__pin.is-active {
+.vdb-mission-map .cm-marker__pin:not(.is-mission-request).is-active {
   border-color: #059669;
   box-shadow: 0 4px 14px rgba(5, 150, 105, 0.4);
 }
 
-.vdb-mission-map .cm-cluster__bubble {
+.vdb-mission-map .cm-marker__pin.is-mission-request {
+  border-color: #ea580c;
+  background: #fff7ed;
+  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.32);
+}
+
+.vdb-mission-map .cm-marker__pin.is-mission-request.is-active {
+  border-color: #c2410c;
+  box-shadow: 0 6px 16px rgba(194, 65, 12, 0.42);
+}
+
+.vdb-mission-map .cm-cluster__bubble:not(.is-request):not(.is-scope-mixed) {
   background: linear-gradient(180deg, #4ade80, #16a34a);
   box-shadow: 0 6px 16px rgba(22, 163, 74, 0.35);
+}
+
+.vdb-mission-map .cm-cluster__bubble.is-request {
+  background: linear-gradient(180deg, #fdba74, #ea580c);
+  box-shadow: 0 6px 16px rgba(234, 88, 12, 0.35);
+}
+
+.vdb-mission-map .cm-cluster__bubble.is-scope-mixed {
+  background: linear-gradient(135deg, #22c55e 0%, #22c55e 46%, #ea580c 54%, #ea580c 100%);
+  box-shadow: 0 6px 16px rgba(22, 163, 74, 0.22);
+}
+
+.vdb-mission-map .cm-tag--request {
+  color: #9a3412;
+  background: rgba(251, 146, 60, 0.2);
+  border-color: rgba(234, 88, 12, 0.35);
+}
+
+.vdb-mission-map .cm-nearby-item.is-mission-request {
+  border-color: rgba(234, 88, 12, 0.28);
+  background: linear-gradient(180deg, #fffbeb 0%, #fff 100%);
+}
+
+.vdb-mission-map .vdb-mission-filter-chip--requests.is-active {
+  background: linear-gradient(180deg, #fb923c, #ea580c);
+  border-color: #c2410c;
+}
+
+.vdb-mission-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 18px;
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.vdb-mission-map-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vdb-mission-map-legend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.vdb-mission-map-legend i.is-campaign {
+  background: #16a34a;
+  box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.25);
+}
+
+.vdb-mission-map-legend i.is-request {
+  background: #ea580c;
+  box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.25);
 }
 
 .vdb-mission-map .cm-banner-loading {

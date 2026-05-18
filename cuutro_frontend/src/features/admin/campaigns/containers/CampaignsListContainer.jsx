@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useEffect, useMemo, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { fetchAdminCampaignKpi, fetchCampaignsPage } from '../api/adminCampaignsApi'
+import { fetchAdminCampaignPins, setAdminCampaignPin } from '../api/campaignPinsApi'
 import CampaignsManagerGrid from '../components/CampaignsManagerGrid'
 import CampaignsManagerKpiStrip from '../components/CampaignsManagerKpiStrip'
 import CampaignsManagerListTable from '../components/CampaignsManagerListTable'
@@ -10,6 +11,10 @@ import CampaignsManagerToolbar from '../components/CampaignsManagerToolbar'
 import CampaignsViewToggle from '../components/CampaignsViewToggle'
 import { queryKeys } from '../../../common/queryKeys'
 import { resolveApiMediaUrl } from '../../../common/utils/resolveApiMediaUrl'
+import {
+  savePinnedCampaignIds,
+  sortCampaignRowsWithPins,
+} from '../utils/campaignPinsStorage'
 
 import '../styles/adminCampaignsManager.css'
 
@@ -81,15 +86,35 @@ function buildPageItems(page, totalPages) {
   return items
 }
 
+const CAMPAIGN_STATUS_FILTERS = new Set(['ALL', 'DRAFT', 'READY', 'FUNDRAISING_OPEN', 'FUNDRAISING_CLOSED', 'OPERATING', 'CLOSED', 'ARCHIVED'])
+
 export default function CampaignsListContainer() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const [search, setSearch] = useState('')
-  const [status, setStatus] = useState('ALL')
+  const [status, setStatus] = useState(() => {
+    const fromUrl = String(searchParams.get('status') || 'ALL').toUpperCase()
+    return CAMPAIGN_STATUS_FILTERS.has(fromUrl) ? fromUrl : 'ALL'
+  })
   const [page, setPage] = useState(0)
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE)
   const [viewMode, setViewMode] = useState(() =>
     typeof localStorage !== 'undefined' && localStorage.getItem(VIEW_KEY) === 'grid' ? 'grid' : 'list',
   )
+  const queryClient = useQueryClient()
+  const [pinnedIds, setPinnedIds] = useState([])
+
+  const pinsQuery = useQuery({
+    queryKey: queryKeys.adminCampaignPins(),
+    queryFn: fetchAdminCampaignPins,
+  })
+
+  useEffect(() => {
+    if (Array.isArray(pinsQuery.data)) {
+      setPinnedIds(pinsQuery.data)
+      savePinnedCampaignIds(pinsQuery.data)
+    }
+  }, [pinsQuery.data])
 
   const kpiQuery = useQuery({
     queryKey: queryKeys.admin.campaignsKpi(),
@@ -120,8 +145,26 @@ export default function CampaignsListContainer() {
   const rows = useMemo(() => {
     const content = listQuery.data?.content
     if (!Array.isArray(content)) return []
-    return content.map(mapCampaignRow)
-  }, [listQuery.data])
+    return sortCampaignRowsWithPins(content.map(mapCampaignRow), pinnedIds)
+  }, [listQuery.data, pinnedIds])
+
+  async function handleTogglePin(campaignId) {
+    const id = String(campaignId || '').trim()
+    if (!id) return
+    const nextPinned = !pinnedIds.includes(id)
+    try {
+      await setAdminCampaignPin(id, nextPinned)
+      const nextIds = nextPinned
+        ? [...pinnedIds.filter((x) => x !== id), id]
+        : pinnedIds.filter((x) => x !== id)
+      setPinnedIds(nextIds)
+      savePinnedCampaignIds(nextIds)
+      queryClient.invalidateQueries({ queryKey: queryKeys.adminCampaignPins() })
+      queryClient.invalidateQueries({ queryKey: queryKeys.campaignFeatured() })
+    } catch {
+      // giữ trạng thái cũ nếu API lỗi
+    }
+  }
 
   function persistView(next) {
     setViewMode(next)
@@ -195,6 +238,9 @@ export default function CampaignsListContainer() {
           <CampaignsManagerListTable
             rows={rows}
             onRowNavigate={goDetail}
+            showActionsColumn
+            pinnedIds={pinnedIds}
+            onTogglePin={handleTogglePin}
             appliedSearchQuery={search.trim()}
             onClearFilters={clearFiltersAndSearch}
           />
@@ -203,6 +249,8 @@ export default function CampaignsListContainer() {
           <CampaignsManagerGrid
             rows={rows}
             onCardNavigate={goDetail}
+            pinnedIds={pinnedIds}
+            onTogglePin={handleTogglePin}
             appliedSearchQuery={search.trim()}
             onClearFilters={clearFiltersAndSearch}
           />

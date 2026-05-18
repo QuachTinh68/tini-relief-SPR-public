@@ -4,6 +4,7 @@
 
 .t3-sec-title {
   text-align: center;
+  margin-top: 0;
   margin-bottom: 60px;
 }
 
@@ -12,6 +13,7 @@
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 2px;
+  margin: 0 0 8px;
 }
 
 .t3-sec-title h2 {
@@ -25,13 +27,51 @@
   margin: 0 auto;
 }
 
-.t3-campaign-box {
+.t3-featured-campaigns {
   display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.t3-campaign-box--loading,
+.t3-campaign-box--empty {
+  justify-content: center;
+  min-height: 220px;
+  cursor: default;
+}
+
+.t3-campaign-box--empty {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 48px 32px;
+}
+
+.t3-campaign-box--empty .t3-campaign-status {
+  margin-bottom: 24px;
+}
+
+.t3-campaign-status {
+  margin: 0;
+  color: var(--text-gray);
+  font-size: 16px;
+}
+
+.t3-camp-img-placeholder {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+}
+
+.t3-campaign-box {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
   background: var(--light-bg);
   border-radius: 30px;
   padding: 25px;
+  gap: 25px;
   box-shadow: 0 15px 40px var(--shadow);
-  align-items: center;
   cursor: pointer;
   border: 1px solid rgba(6, 6, 32, 0.06);
   transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275),
@@ -44,15 +84,23 @@
 }
 
 .t3-camp-img {
-  width: 50%;
+  position: relative;
+  width: 100%;
+  min-height: 280px;
+  height: 100%;
   border-radius: 20px;
   overflow: hidden;
+  background: #eef1f4;
 }
 
 .t3-camp-img img {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: 400px;
+  height: 100%;
   object-fit: cover;
+  object-position: center center;
+  display: block;
   transition: transform 0.5s;
 }
 
@@ -61,8 +109,11 @@
 }
 
 .t3-camp-details {
-  width: 50%;
-  padding: 50px;
+  width: 100%;
+  padding: 25px 25px 25px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .t3-camp-numbers {
@@ -107,6 +158,20 @@
   font-size: 16px;
   margin-bottom: 40px;
   line-height: 1.7;
+  text-align: justify;
+  text-justify: inter-word;
+}
+
+.t3-camp-donate-btn {
+  width: 100%;
+  margin-top: auto;
+  background: #20b970;
+  border: none;
+  font-weight: 700;
+}
+
+.t3-camp-donate-btn:hover {
+  background: #1a9d60;
 }
 
 .t3-volunteer-map {
@@ -196,11 +261,15 @@
 
 @media (max-width: 900px) {
   .t3-campaign-box {
-    flex-direction: column;
+    grid-template-columns: 1fr;
   }
-  .t3-camp-img,
+  .t3-camp-img {
+    min-height: 240px;
+    height: auto;
+    aspect-ratio: 16 / 10;
+  }
   .t3-camp-details {
-    width: 100%;
+    padding: 0 8px 8px;
   }
   .t3-volunteer-map {
     flex-direction: column;

@@ -17,7 +17,9 @@ import com.example.cuutro_backend.dtos.yeucau.ReliefRequestResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.example.cuutro_backend.dtos.tiepnhan.VolunteerReceiptDtos;
 import com.example.cuutro_backend.repositories.YeuCauRepository;
+import com.example.cuutro_backend.repositories.volunteer.VolunteerReceiptJdbcRepository;
 import com.example.cuutro_backend.services.auth.JwtService;
 import com.example.cuutro_backend.utils.SecurityHeaderUtil;
 
@@ -27,6 +29,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class YeuCauService {
     private final YeuCauRepository yeuCauRepository;
+    private final VolunteerReceiptJdbcRepository volunteerReceiptJdbcRepository;
     private final JwtService jwtService;
     private final ObjectMapper objectMapper;
     private final ReliefEvidenceStorageService reliefEvidenceStorageService;
@@ -46,6 +49,10 @@ public class YeuCauService {
     public List<ReliefRequestListItemResponse> findMine(String authorizationHeader) {
         UUID userId = requireUserId(authorizationHeader);
         return yeuCauRepository.findByRequester(userId);
+    }
+
+    public List<VolunteerReceiptDtos.VatPhamOption> searchVatPham(String q, String kind, int size) {
+        return volunteerReceiptJdbcRepository.searchVatPham(q, kind, size);
     }
 
     public ReliefRequestResponse findById(String authorizationHeader, UUID requestId) {

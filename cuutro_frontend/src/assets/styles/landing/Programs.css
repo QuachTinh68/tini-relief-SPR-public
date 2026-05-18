@@ -1,66 +1,71 @@
 .t3-programs-sec {
   text-align: center;
-  padding: 80px 0;
+  padding: 200px 0 100px;
+  position: relative;
+  z-index: 3;
+  isolation: isolate;
 }
 
-.t3-programs-sec > div > h4 {
+.t3-programs-sec-head {
+  position: relative;
+  z-index: 4;
+  margin-top: 24px;
+  padding-top: 8px;
+}
+
+.t3-programs-sec-head h4 {
   color: var(--primary-orange);
   text-transform: uppercase;
   font-size: 12px;
   letter-spacing: 2px;
+  margin: 0 0 12px;
 }
 
-.t3-programs-sec > div > h2 {
-  font-size: 45px;
-  margin-bottom: 60px;
+.t3-programs-sec-head h2 {
+  font-family: var(--font-body);
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text-dark);
+  margin: 0 0 60px;
 }
 
 .t3-prog-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 40px;
   margin-bottom: 80px;
+  text-align: left;
 }
 
-.t3-prog-card {
-  background: var(--light-bg);
-  border-radius: 20px;
-  overflow: hidden;
-  text-align: center;
-  padding-bottom: 40px;
-  box-shadow: 0 10px 30px var(--shadow);
-  cursor: pointer;
-  border: 1px solid rgba(6, 6, 32, 0.06);
-  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275),
-    box-shadow 0.4s ease;
+.t3-prog-card-wrap {
+  height: 100%;
+  min-height: 0;
 }
 
-.t3-prog-card:hover {
-  transform: translateY(-12px);
-  box-shadow: 0 20px 40px var(--shadow);
+.t3-prog-card-wrap .cl-campaign-card {
+  height: 100%;
 }
 
-.t3-prog-card img {
+.t3-prog-skeleton {
+  min-height: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.t3-prog-skeleton-img {
   width: 100%;
-  height: 250px;
-  object-fit: cover;
-  transition: transform 0.5s;
+  height: 220px;
+  background: linear-gradient(180deg, #e8eeeb 0%, #d5e0db 100%);
 }
 
-.t3-prog-card:hover img {
-  transform: scale(1.05);
-}
-
-.t3-prog-card h3 {
-  margin: 25px 0 15px;
-  font-size: 24px;
-}
-
-.t3-prog-card p {
+.t3-prog-skeleton-text {
+  margin: 0;
   color: var(--text-gray);
-  font-size: 15px;
-  padding: 0 25px;
-  line-height: 1.6;
+}
+
+.t3-prog-empty {
+  grid-column: 1 / -1;
 }
 
 .t3-programs-banner {
@@ -69,11 +74,12 @@
   object-fit: cover;
   border-radius: 30px;
   box-shadow: 0 20px 40px rgba(6, 6, 32, 0.1);
+  margin-bottom: 0;
+  display: block;
 }
 
 @media (max-width: 900px) {
-  .t3-prog-grid {
+  .t3-prog-grid.cl-campaign-grid {
     grid-template-columns: 1fr;
   }
 }
-

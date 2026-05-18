@@ -111,15 +111,14 @@ export default function VolunteerAssignedCampaignsView() {
       {vm.detail ? (
         <AssignedDetailPanel
           detail={vm.detail}
-          campaignDetail={vm.campaignDetail}
-          acceptedValues={vm.acceptedDraft}
           onBack={() => vm.setDetailId(null)}
           onApproveAll={vm.approveAll}
-          onUpdateAccepted={vm.updateAccepted}
-          onSaveApproved={vm.saveApproved}
+          onSaveQty={vm.saveQty}
           onApproveItem={vm.approveItem}
           onConfirmItem={vm.confirmItem}
           onRejectItem={vm.rejectItem}
+          isSavingQty={vm.isSavingQty}
+          isUpdatingLine={vm.isUpdatingLine}
         />
       ) : !vm.createMode ? (
         <>

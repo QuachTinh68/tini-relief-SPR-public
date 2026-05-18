@@ -37,14 +37,6 @@ const isCashDonation = (donation) => donation.items.some((item) => item.kind ===
 const tabOf = (status) => STATUS_META[status]?.tab || 'PENDING'
 const seed = { selectedCampaign: 'ALL', activeTab: 'ALL' }
 const nowDateText = () => new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })
-const mapUiTabToApi = {
-  ALL: 'all',
-  PENDING: 'pending',
-  IN_TRANSIT: 'shipping',
-  RECEIVED_PENDING: 'shipping',
-  DONE: 'done',
-  CANCELLED: 'rejected',
-}
 const mapKindToUi = (kind) => {
   const normalized = String(kind || '').toUpperCase()
   if (normalized === 'ITEM' || normalized === 'ASSET' || normalized === 'SERVICE' || normalized === 'CASH') return normalized
@@ -68,6 +60,13 @@ const normalizeCampaignCode = (code, campaignId) => {
   return raw
 }
 const toNumber = (value) => Number(value || 0)
+
+/** Mã hiển thị — đồng bộ với MyDonationsPage / CampaignDonationCard */
+const formatDonationDisplayCode = (donationId) => {
+  const id = String(donationId || '').trim()
+  if (!id) return '—'
+  return id.slice(0, 8).toUpperCase()
+}
 
 const normalizeState = (raw) => {
   if (!raw || typeof raw !== 'object') return seed
@@ -95,7 +94,6 @@ export function useVolunteerAssignedCampaignsPage() {
   const [keyword, setKeyword] = useState('')
   const [detailId, setDetailId] = useState(null)
   const [createMode, setCreateMode] = useState(false)
-  const [acceptedDraft, setAcceptedDraft] = useState({})
 
   const saveState = (nextCampaign, nextTab) => {
     const next = { selectedCampaign: nextCampaign ?? campaignId, activeTab: nextTab ?? tab }
@@ -113,11 +111,9 @@ export function useVolunteerAssignedCampaignsPage() {
   }
 
   const processQuery = useQuery({
-    queryKey: ['volunteer-donations-process', tab, typeFilter, keyword],
+    queryKey: ['volunteer-donations-process'],
     queryFn: () => fetchVolunteerDonationProcess({
-      tab: mapUiTabToApi[tab] || 'all',
-      kind: typeFilter,
-      q: keyword.trim(),
+      tab: 'all',
       page: 0,
       size: 200,
     }),
@@ -257,7 +253,7 @@ export function useVolunteerAssignedCampaignsPage() {
     const rows = Array.isArray(processQuery.data?.items) ? processQuery.data.items : []
     return rows.map((ticket) => ({
       id: String(ticket.donationId),
-      code: ticket.donationCode,
+      code: formatDonationDisplayCode(ticket.donationId),
       donor: ticket.donorName || 'Người ủng hộ',
       phone: '',
       campaignId: isValidCampaignId(ticket.campaignId) ? String(ticket.campaignId) : '',
@@ -284,7 +280,7 @@ export function useVolunteerAssignedCampaignsPage() {
     const rows = Array.isArray(cashQuery.data?.items) ? cashQuery.data.items : []
     return rows.map((row) => ({
       id: String(row.donationId),
-      code: row.donationCode,
+      code: formatDonationDisplayCode(row.donationId),
       donor: row.donorName || 'Người ủng hộ',
       phone: '',
       campaignId: isValidCampaignId(row.campaignId) ? String(row.campaignId) : '',
@@ -361,7 +357,7 @@ export function useVolunteerAssignedCampaignsPage() {
       if (tab !== 'ALL' && tabOf(donation.status) !== tab) return false
       if (typeFilter !== 'ALL' && !donation.items.some((item) => item.kind === typeFilter)) return false
       if (!q) return true
-      return `${donation.id} ${donation.donor} ${donation.campaignName} ${donation.donorNote || ''}`.toLowerCase().includes(q)
+      return `${donation.id} ${donation.code || ''} ${donation.donor} ${donation.campaignName} ${donation.donorNote || ''}`.toLowerCase().includes(q)
     })
   }, [campaignRows, keyword, tab, typeFilter])
 
@@ -394,13 +390,21 @@ export function useVolunteerAssignedCampaignsPage() {
     if (!detailPayload) return base || null
     const mappedItems = Array.isArray(detailPayload.items) ? detailPayload.items.map((item) => ({
       id: String(item.itemId),
+      itemId: String(item.itemId),
       kind: mapKindToUi(item.kindCode),
+      kindCode: item.kindCode,
       name: item.itemName || 'Hạng mục',
+      itemName: item.itemName || 'Hạng mục',
       unit: item.unit || '',
       pledged: Number(item.pledgedQty || 0),
+      pledgedQty: Number(item.pledgedQty || 0),
       received: Number(item.receivedQty || 0),
+      receivedQty: Number(item.receivedQty || 0),
+      missingQty: Number(item.missingQty ?? Math.max(0, Number(item.pledgedQty || 0) - Number(item.receivedQty || 0))),
+      registeredQty: Number(item.registeredQty ?? item.pledgedQty ?? 0),
+      requiredQty: Number(item.requiredQty || 0),
+      progressPercent: item.progressPercent,
       accepted: Number(item.pledgedQty || 0),
-      note: '',
       adminLineStatus: item.adminLineStatus,
       donorShipConfirmedAt: item.donorShipConfirmedAt,
     })) : []
@@ -412,6 +416,7 @@ export function useVolunteerAssignedCampaignsPage() {
       campaignName: detailPayload.campaignName || base?.campaignName || 'Chiến dịch',
       point: base?.point || 'Điểm tập kết',
       status: mapStatusToUi(detailPayload.statusCode || base?.status),
+      statusCode: String(detailPayload.statusCode || base?.status || '').toUpperCase(),
       createdAt: detailPayload.createdAt || base?.createdAt || '',
       donorNote: detailPayload.message || base?.donorNote || '',
       items: mappedItems,
@@ -458,19 +463,16 @@ export function useVolunteerAssignedCampaignsPage() {
   }, [campaignId, campaignOptions, campaignOverviewQuery.data, computedNeeds])
 
   const tabCounts = useMemo(() => {
-    const nonCash = campaignRows.filter((donation) => !isCashDonation(donation))
-    return Object.fromEntries(TABS.map(([key]) => [key, key === 'ALL' ? nonCash.length : nonCash.filter((row) => tabOf(row.status) === key).length]))
-  }, [campaignRows])
-
-  useEffect(() => {
-    if (!detail) {
-      setAcceptedDraft({})
-      return
-    }
-    const nextDraft = {}
-    for (const item of detail.items || []) nextDraft[item.id] = Number(item.accepted ?? item.pledged ?? 0)
-    setAcceptedDraft(nextDraft)
-  }, [detailId, detail?.items])
+    const nonCash = campaignRows.filter((donation) => {
+      if (isCashDonation(donation)) return false
+      if (typeFilter !== 'ALL' && !donation.items.some((item) => item.kind === typeFilter)) return false
+      return true
+    })
+    return Object.fromEntries(TABS.map(([key]) => [
+      key,
+      key === 'ALL' ? nonCash.length : nonCash.filter((row) => tabOf(row.status) === key).length,
+    ]))
+  }, [campaignRows, typeFilter])
 
   return {
     TABS,
@@ -496,15 +498,14 @@ export function useVolunteerAssignedCampaignsPage() {
     setDetailId,
     createMode,
     setCreateMode,
-    acceptedDraft,
     campaignDetail,
     todayText: nowDateText(),
-    updateReceived: () => {},
-    updateAccepted: (itemId, value) => setAcceptedDraft((prev) => ({ ...prev, [itemId]: Number(value || 0) })),
-    saveApproved: (itemId) => {
+    saveQty: (itemId, pledgedQty) => {
       if (!detailId) return
-      qtyMutation.mutate({ donationId: detailId, itemId, pledgedQty: Number(acceptedDraft[itemId] || 0) })
+      qtyMutation.mutate({ donationId: detailId, itemId, pledgedQty: Number(pledgedQty || 0) })
     },
+    isSavingQty: qtyMutation.isPending,
+    isUpdatingLine: lineStatusMutation.isPending || approveAllItemsMutation.isPending,
     approveItem: (itemId) => {
       if (!detail) return
       lineStatusMutation.mutate({ donationId: detail.id, itemId, statusCode: 'APPROVED' })

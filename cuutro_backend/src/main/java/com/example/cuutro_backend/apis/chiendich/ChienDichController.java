@@ -21,6 +21,9 @@ import com.example.cuutro_backend.dtos.chiendich.CampaignDetailResponse;
 import com.example.cuutro_backend.dtos.chiendich.CampaignDonorLedgerRowResponse;
 import com.example.cuutro_backend.dtos.chiendich.CampaignListFilterRequest;
 import com.example.cuutro_backend.dtos.chiendich.CampaignListItemResponse;
+import com.example.cuutro_backend.dtos.chiendich.CampaignPinDtos.CampaignPinRequest;
+import com.example.cuutro_backend.dtos.chiendich.CampaignPinDtos.CampaignPinStateResponse;
+import com.example.cuutro_backend.dtos.chiendich.CampaignPinDtos.CampaignPinnedIdsResponse;
 import com.example.cuutro_backend.dtos.chiendich.CampaignMapFilterRequest;
 import com.example.cuutro_backend.dtos.chiendich.CampaignMapItemResponse;
 import com.example.cuutro_backend.dtos.chiendich.CampaignMapSummaryResponse;
@@ -45,6 +48,18 @@ public class ChienDichController {
             @RequestHeader(value = "Authorization", required = false) String authorization
     ) {
         return chienDichService.findCampaigns(filter, authorization);
+    }
+
+    @GetMapping("/featured")
+    public List<CampaignListItemResponse> getFeaturedPinnedCampaigns() {
+        return chienDichService.findFeaturedPinnedCampaigns();
+    }
+
+    @GetMapping("/top-open")
+    public List<CampaignListItemResponse> getTopOpenCampaignsByDonorCount(
+            @RequestParam(name = "limit", defaultValue = "3") int limit
+    ) {
+        return chienDichService.findTopOpenCampaignsByDonorCount(limit);
     }
 
     @GetMapping("/{campaignId}")

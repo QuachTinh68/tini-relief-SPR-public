@@ -34,9 +34,6 @@ function OpportunitySection() {
           ghi nhận theo mục tiêu (nước sạch, y tế, giáo dục, sinh kế) và công khai tiến độ
           sử dụng nguồn lực để cộng đồng cùng giám sát.
         </p>
-        <button className="t3-btn t3-btn-orange" type="button">
-          TÌM HIỂU THÊM
-        </button>
       </div>
     </section>
   )

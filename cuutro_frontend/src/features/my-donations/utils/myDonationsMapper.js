@@ -16,18 +16,19 @@ export function formatMoney(value) {
   return `${CURRENCY.format(Number.isFinite(n) ? n : 0)}đ`
 }
 
+/** Nhãn trạng thái USER — dùng chung cho bảng, filter, thẻ chiến dịch */
 export function statusToBadge(statusKey) {
   switch (statusKey) {
     case 'delivered':
       return { label: 'Đã nhận', className: 'delivered' }
     case 'shipping':
-      return { label: 'Đang vận chuyển', className: 'shipping' }
+      return { label: 'Đang gửi', className: 'shipping' }
     case 'approved':
       return { label: 'Đã duyệt', className: 'approved' }
     case 'registered':
-      return { label: 'Đã đăng ký', className: 'registered' }
+      return { label: 'Chờ duyệt', className: 'registered' }
     case 'cancelled':
-      return { label: 'Đã hủy / lỗi', className: 'danger' }
+      return { label: 'Đã hủy', className: 'danger' }
     default:
       return { label: 'Đang xử lý', className: 'shipping' }
   }
@@ -39,6 +40,34 @@ export function buildStepperStage(statusKey) {
   if (statusKey === 'approved') return 1
   if (statusKey === 'registered') return 0
   return 0
+}
+
+/** Mã ủng hộ hiển thị — đồng bộ MyDonations / admin / volunteer */
+export function formatDonationDisplayCode(donationId) {
+  const id = String(donationId || '').trim()
+  if (!id) return '—'
+  return id.slice(0, 8).toUpperCase()
+}
+
+export function resolveDonationItemId(item) {
+  if (!item) return null
+  return item.donationItemId ?? item.donation_item_id ?? item.id ?? null
+}
+
+/** Người ủng hộ có thể hủy đăng ký khi dòng còn PENDING và phiếu chưa chốt. */
+export function canCancelDonationRegistration(entry) {
+  if (!entry || entry.type === 'money') return false
+  const item = entry.rawItem
+  const itemId = resolveDonationItemId(item)
+  if (!itemId) return false
+
+  const admin = String(item?.adminLineStatus ?? item?.admin_line_status ?? 'PENDING').toUpperCase()
+  const qty = Number(item?.pledgedQty ?? item?.pledged_qty ?? 0)
+  const donationStatus = String(entry.donationStatus || '').toUpperCase()
+
+  if (admin !== 'PENDING' || qty <= 0) return false
+  if (['REJECTED', 'CANCELLED', 'CONFIRMED'].includes(donationStatus)) return false
+  return entry.status === 'registered'
 }
 
 /** Tiến độ hiển thị cho người ủng hộ — kết hợp trạng thái phiếu và admin_line_status / xác nhận gửi từng dòng */
@@ -98,7 +127,7 @@ function normalizeEntryFromDonation(donation) {
     const est = Number(item?.estimatedValue || 0)
 
     entries.push({
-      entryId: item?.donationItemId || `${donation.donationId}-${kind}-${Math.random()}`,
+      entryId: resolveDonationItemId(item) || `${donation.donationId}-${kind}-${Math.random()}`,
       donationId: donation.donationId,
       campaignId: donation.campaignId,
       campaignName: donation.campaignName,
@@ -153,6 +182,21 @@ function applySort(list, sortBy) {
     return next.sort((a, b) => Number(b.amountValue || 0) - Number(a.amountValue || 0))
   }
   return next.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
+}
+
+const USER_STATUS_FILTER_ORDER = ['delivered', 'shipping', 'approved', 'registered', 'cancelled']
+
+/** Trạng thái có trong dữ liệu — áp dụng mọi filter trừ `status` để combobox luôn hiện đủ lựa chọn */
+export function buildMyDonationStatusFilterOptions(rawRows, filters) {
+  const { entries } = buildMyDonationsViewModel(rawRows, { ...filters, status: 'all' })
+  const statuses = new Set(
+    (entries || [])
+      .map((e) => String(e?.status || '').trim().toLowerCase())
+      .filter(Boolean),
+  )
+  return [...statuses].sort(
+    (a, b) => USER_STATUS_FILTER_ORDER.indexOf(a) - USER_STATUS_FILTER_ORDER.indexOf(b),
+  )
 }
 
 export function buildMyDonationsViewModel(rawRows, filters) {

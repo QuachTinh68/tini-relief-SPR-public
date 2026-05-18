@@ -1,7 +1,16 @@
+import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
 
 import '../../assets/styles/landing/Campaigns.css'
 import mapImage from '../../assets/images/banners/maptn.png'
+import { fetchFeaturedPinnedCampaigns } from '../../features/campaign-list/api/featuredCampaignsApi'
+import {
+  formatCurrency,
+  getProgress,
+  mapCampaigns,
+} from '../../features/campaign-list/utils/campaignListUtils'
+import { queryKeys } from '../../features/common/queryKeys'
 
 const stats = [
   {
@@ -30,8 +39,84 @@ const stats = [
   },
 ]
 
+function FeaturedCampaignBox({ campaign, delay = 200, onOpen }) {
+  const progress = getProgress(campaign.received, campaign.requested)
+
+  return (
+    <div
+      className="t3-campaign-box"
+      data-aos="fade-up"
+      data-aos-delay={String(delay)}
+      role="button"
+      tabIndex={0}
+      onClick={onOpen}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          onOpen()
+        }
+      }}
+    >
+      <div className="t3-camp-img">
+        {campaign.image ? (
+          <img src={campaign.image} alt={campaign.title} />
+        ) : (
+          <div className="t3-camp-img-placeholder" aria-hidden="true" />
+        )}
+      </div>
+
+      <div className="t3-camp-details">
+        <div className="t3-camp-numbers">
+          <div>
+            <p>Đã gây quỹ</p>
+            <strong>{formatCurrency(campaign.received)}</strong>
+          </div>
+          <div className="t3-progress-circle t3-heading-serif">{progress}%</div>
+          <div className="t3-camp-target">
+            <p>Mục tiêu</p>
+            <strong>{formatCurrency(campaign.requested)}</strong>
+          </div>
+        </div>
+
+        <h3 className="t3-heading-serif">{campaign.title}</h3>
+        <p>{campaign.story}</p>
+        <button
+          className="t3-btn t3-btn-green t3-camp-donate-btn"
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation()
+            onOpen()
+          }}
+        >
+          ỦNG HỘ CHIẾN DỊCH
+        </button>
+      </div>
+    </div>
+  )
+}
+
 function CampaignsSection() {
   const navigate = useNavigate()
+
+  const featuredQuery = useQuery({
+    queryKey: queryKeys.campaignFeatured(),
+    queryFn: fetchFeaturedPinnedCampaigns,
+    staleTime: 60_000,
+  })
+
+  const featuredCampaigns = useMemo(() => {
+    const rows = featuredQuery.data
+    if (!Array.isArray(rows) || rows.length === 0) return []
+    return mapCampaigns(rows)
+  }, [featuredQuery.data])
+
+  function openCampaign(campaignId) {
+    if (!campaignId) {
+      navigate('/campaigns')
+      return
+    }
+    navigate(`/campaigns/${campaignId}`)
+  }
 
   return (
     <section id="campaigns" className="t3-container t3-campaign-sec">
@@ -44,44 +129,32 @@ function CampaignsSection() {
         </p>
       </div>
 
-      <div className="t3-campaign-box" data-aos="fade-up" data-aos-delay="200">
-        <div className="t3-camp-img">
-          <img
-            src="https://i.pinimg.com/736x/58/62/fb/5862fbe96d3bae0758ae8dbecd8e8ab5.jpg"
-            alt="Chiến dịch nước sạch"
-          />
-        </div>
-
-        <div className="t3-camp-details">
-          <div className="t3-camp-numbers">
-            <div>
-              <p>Đã gây quỹ</p>
-              <strong>₫120,000,000</strong>
-            </div>
-            <div className="t3-progress-circle t3-heading-serif">40%</div>
-            <div className="t3-camp-target">
-              <p>Mục tiêu</p>
-              <strong>₫300,000,000</strong>
-            </div>
+      <div className="t3-featured-campaigns">
+        {featuredQuery.isPending ? (
+          <div className="t3-campaign-box t3-campaign-box--loading" data-aos="fade-up" data-aos-delay="200">
+            <p className="t3-campaign-status">Đang tải chiến dịch nổi bật…</p>
           </div>
+        ) : null}
 
-          <h3 className="t3-heading-serif">
-            Nước sạch cho 10 trường
-            <br />
-            vùng cao
-          </h3>
-          <p>
-            Lắp đặt hệ thống lọc nước và bồn rửa tay tại trường học, kèm truyền thông vệ sinh.
-            Mục tiêu giảm bệnh đường ruột và tăng số ngày đến lớp của học sinh.
-          </p>
-          <button
-            className="t3-btn t3-btn-black"
-            type="button"
-            onClick={() => navigate('/campaigns')}
-          >
-            ỦNG HỘ CHIẾN DỊCH
-          </button>
-        </div>
+        {!featuredQuery.isPending && featuredCampaigns.length === 0 ? (
+          <div className="t3-campaign-box t3-campaign-box--empty" data-aos="fade-up" data-aos-delay="200">
+            <p className="t3-campaign-status">
+              Chưa có chiến dịch được ghim. Quản trị viên có thể ghim chiến dịch trong mục quản lý.
+            </p>
+            <button className="t3-btn t3-btn-black" type="button" onClick={() => navigate('/campaigns')}>
+              XEM TẤT CẢ CHIẾN DỊCH
+            </button>
+          </div>
+        ) : null}
+
+        {featuredCampaigns.map((campaign, index) => (
+          <FeaturedCampaignBox
+            key={campaign.id}
+            campaign={campaign}
+            delay={200 + index * 80}
+            onOpen={() => openCampaign(campaign.id)}
+          />
+        ))}
       </div>
 
       <div className="t3-volunteer-map" id="campaign-map">
@@ -108,10 +181,7 @@ function CampaignsSection() {
         </div>
 
         <div className="t3-vol-map-img" data-aos="zoom-in" data-aos-delay="300">
-          <img
-            src={mapImage}
-            alt="Bản đồ hoạt động tại Việt Nam"
-          />
+          <img src={mapImage} alt="Bản đồ hoạt động tại Việt Nam" />
         </div>
       </div>
     </section>
@@ -119,4 +189,3 @@ function CampaignsSection() {
 }
 
 export default CampaignsSection
-

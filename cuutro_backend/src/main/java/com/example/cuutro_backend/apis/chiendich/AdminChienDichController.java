@@ -22,6 +22,9 @@ import com.example.cuutro_backend.dtos.admin.campaigns.AdminCampaignCloseoutRepo
 import com.example.cuutro_backend.dtos.admin.campaigns.AdminCampaignEvidenceDtos;
 import com.example.cuutro_backend.dtos.chiendich.CampaignCreatedFromRequestResponse;
 import com.example.cuutro_backend.dtos.chiendich.CampaignKpiSummaryResponse;
+import com.example.cuutro_backend.dtos.chiendich.CampaignPinDtos.CampaignPinRequest;
+import com.example.cuutro_backend.dtos.chiendich.CampaignPinDtos.CampaignPinStateResponse;
+import com.example.cuutro_backend.dtos.chiendich.CampaignPinDtos.CampaignPinnedIdsResponse;
 import com.example.cuutro_backend.services.chiendich.AdminCampaignCloseoutService;
 import com.example.cuutro_backend.services.chiendich.AdminCampaignCloseoutReportService;
 import com.example.cuutro_backend.services.chiendich.AdminCampaignEvidenceService;
@@ -44,6 +47,23 @@ public class AdminChienDichController {
     @GetMapping("/kpi")
     public CampaignKpiSummaryResponse getKpiSummary() {
         return chienDichService.getAdminKpiSummary();
+    }
+
+    @GetMapping("/pins")
+    public CampaignPinnedIdsResponse listPinnedCampaignIds(
+            @RequestHeader(value = "Authorization", required = false) String authorization
+    ) {
+        return chienDichService.listPinnedCampaignIds(authorization);
+    }
+
+    @PatchMapping("/{campaignId}/pin")
+    public CampaignPinStateResponse setCampaignPinned(
+            @PathVariable UUID campaignId,
+            @RequestBody CampaignPinRequest body,
+            @RequestHeader(value = "Authorization", required = false) String authorization
+    ) {
+        boolean pinned = body != null && body.pinned();
+        return chienDichService.setCampaignPinned(campaignId, pinned, authorization);
     }
 
     @PostMapping("/from-request/{requestId}")

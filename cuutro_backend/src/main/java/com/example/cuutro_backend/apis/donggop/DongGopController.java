@@ -86,4 +86,14 @@ public class DongGopController {
         dongGopService.confirmItemSentByUser(authorization, donationId, itemId);
         return Map.of("ok", true);
     }
+
+    @PatchMapping("/{donationId}/items/{itemId}/cancel-registration")
+    public Map<String, Boolean> cancelItemRegistration(
+            @RequestHeader(value = "Authorization", required = false) String authorization,
+            @PathVariable UUID donationId,
+            @PathVariable UUID itemId
+    ) {
+        dongGopService.cancelItemRegistrationByUser(authorization, donationId, itemId);
+        return Map.of("ok", true);
+    }
 }

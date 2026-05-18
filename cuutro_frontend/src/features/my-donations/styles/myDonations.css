@@ -360,6 +360,31 @@
   gap: 6px;
 }
 
+.md-btn.danger {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #fff;
+}
+
+.md-btn.danger:hover:not(:disabled) {
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+
+.md-btn.icon-only,
+.mdp-btn.icon-only {
+  padding: 8px 10px;
+  min-width: 36px;
+  justify-content: center;
+}
+
+.md-entry-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .md-btn.primary {
   border-color: #1e8e3e;
   background: #1e8e3e;

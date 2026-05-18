@@ -48,6 +48,10 @@ export default function VolunteerMissionMapView() {
         <p className="vdb-muted">
           Chiến dịch đang gây quỹ gắn điểm tập kết của bạn và các yêu cầu cứu trợ được giao xác minh (có vị trí).
         </p>
+        <div className="vdb-mission-map-legend" aria-hidden="true">
+          <span><i className="is-campaign" /> Chiến dịch</span>
+          <span><i className="is-request" /> Yêu cầu cứu trợ</span>
+        </div>
       </header>
 
       <div className="vdb-mission-map-shell cm-map-shell">

@@ -1,12 +1,11 @@
 import PropTypes from 'prop-types'
 import { useEffect, useMemo, useState } from 'react'
 
-function displayCashCode(row) {
+function displayDonationCode(row) {
   const code = String(row?.code || '').trim()
   if (code) return code
-  const raw = String(row?.id || '').trim()
-  if (raw.length <= 12) return raw.toUpperCase()
-  return `${raw.slice(0, 8).toUpperCase()}...`
+  const id = String(row?.id || '').trim()
+  return id ? id.slice(0, 8).toUpperCase() : '—'
 }
 
 export default function AssignedCashPanel({ cashRows, money, fmt }) {
@@ -41,6 +40,7 @@ export default function AssignedCashPanel({ cashRows, money, fmt }) {
       </div>
       <div className="cash-table">
         <div className="cash-head">
+          <div>Mã ủng hộ</div>
           <div>Giao dịch</div>
           <div>Chiến dịch / Mã CK</div>
           <div>Số tiền</div>
@@ -48,7 +48,8 @@ export default function AssignedCashPanel({ cashRows, money, fmt }) {
         </div>
         {pagedRows.map((row) => (
           <div key={row.id} className="cash-row">
-            <div className="cash-main"><strong>{row.donor} · {displayCashCode(row)}</strong><div className="muted">{row.cash.bank}</div></div>
+            <div className="cell-code"><strong>{displayDonationCode(row)}</strong></div>
+            <div className="cash-main"><strong>{row.donor}</strong><div className="muted">{row.cash.bank}</div></div>
             <div className="cash-main"><strong>{row.campaignName}</strong><div className="muted">{row.cash.bankRef}</div></div>
             <div className="cash-amount">{money(row.cash.amount)}</div>
             <div className="cash-time">{fmt(row.cash.paidAt)}</div>

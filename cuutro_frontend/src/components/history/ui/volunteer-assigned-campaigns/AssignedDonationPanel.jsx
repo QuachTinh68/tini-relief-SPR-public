@@ -31,11 +31,11 @@ export default function AssignedDonationPanel({
     if (row.status === 'RECEIVED_PENDING_CONFIRM') return <button type="button" className="mini-btn blue" onClick={() => onQuickAction(row.id, 'FINALIZE')}>Xác nhận</button>
     return <button type="button" className="mini-btn" disabled>Đã đóng</button>
   }
-  const displayTicketCode = (row) => {
-    if (row.code) return row.code
-    const raw = String(row.id || '').trim()
-    if (raw.length <= 12) return raw
-    return `${raw.slice(0, 8)}...`
+  const displayDonationCode = (row) => {
+    const code = String(row?.code || '').trim()
+    if (code) return code
+    const id = String(row?.id || '').trim()
+    return id ? id.slice(0, 8).toUpperCase() : '—'
   }
 
   return (
@@ -57,7 +57,7 @@ export default function AssignedDonationPanel({
           </select>
           <div className="search-box">
             <span className="search-icon"><i className="fa-solid fa-magnifying-glass" /></span>
-            <input value={keyword} onChange={(event) => onKeywordChange(event.target.value)} placeholder="Tìm chiến dịch / mã phiếu / donor / vật phẩm..." />
+            <input value={keyword} onChange={(event) => onKeywordChange(event.target.value)} placeholder="Tìm mã ủng hộ / chiến dịch / donor / vật phẩm..." />
           </div>
         </div>
       </div>
@@ -67,23 +67,27 @@ export default function AssignedDonationPanel({
       </div>
       <div className="process-table">
         <div className="process-head">
+          <div>Mã ủng hộ</div>
           <div>Đóng góp</div>
           <div>Hạng mục</div>
           <div>Trạng thái</div>
-          <div>Thông tin vận hành</div>
+          <div>Thời gian</div>
           <div style={{ textAlign: 'right' }}>Thao tác</div>
         </div>
         {pagedRows.map((row) => (
           <div key={row.id} className="process-row">
+            <div className="cell-code">
+              <strong>{displayDonationCode(row)}</strong>
+            </div>
             <div className="cell-main">
-              <strong>{row.donor || 'Ẩn danh'} · {displayTicketCode(row)}</strong>
+              <strong>{row.donor || 'Ẩn danh'}</strong>
               <div className="cell-sub">{row.campaignName}<br />{row.donorNote || ''}</div>
             </div>
             <div className="cell-list">
               {row.items.slice(0, 3).map((item) => <div key={item.id}>{item.name} <span>{item.kind === 'CASH' ? row.cash?.amount || 0 : item.pledged} {item.kind === 'CASH' ? 'đ' : item.unit}</span></div>)}
             </div>
             <div><span className={`status ${statusMeta[row.status]?.cls || 'status-blue'}`}>{statusMeta[row.status]?.label || row.status}</span></div>
-            <div className="cell-time">Tạo: {fmt(row.createdAt)}<br />Điểm: {row.point}<br />Role: {row.assignedRole}</div>
+            <div className="cell-time">{fmt(row.createdAt)}</div>
             <div className="cell-actions">
               <button type="button" className="mini-btn" onClick={() => onOpenDetail(row.id)}><i className="fa-solid fa-eye" /> Xem</button>
               {rowAction(row)}

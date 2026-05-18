@@ -1,8 +1,10 @@
 package com.example.cuutro_backend.exceptions;
 
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 
+import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -46,5 +48,24 @@ public class GlobalExceptionHandler {
         payload.put("message", "Tệp quá lớn. Mỗi tệp tối đa 30MB.");
         payload.put("status", HttpStatus.PAYLOAD_TOO_LARGE.value());
         return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(payload);
+    }
+
+    @ExceptionHandler(DataAccessException.class)
+    public ResponseEntity<Map<String, Object>> handleDataAccess(DataAccessException ex) {
+        String detail = ex.getMostSpecificCause() != null ? ex.getMostSpecificCause().getMessage() : ex.getMessage();
+        if (detail != null && detail.toLowerCase(Locale.ROOT).contains("numeric field overflow")) {
+            Map<String, Object> payload = new LinkedHashMap<>();
+            payload.put(
+                    "message",
+                    "Số lượng hoặc số tiền nhu cầu vượt quá giới hạn cho phép. Vui lòng kiểm tra lại."
+            );
+            payload.put("status", HttpStatus.BAD_REQUEST.value());
+            return ResponseEntity.badRequest().body(payload);
+        }
+
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("message", "Hệ thống đang bận. Vui lòng thử lại sau.");
+        payload.put("status", HttpStatus.INTERNAL_SERVER_ERROR.value());
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(payload);
     }
 }

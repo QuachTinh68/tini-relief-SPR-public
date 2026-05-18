@@ -1,14 +1,17 @@
 .t3-opportunity {
   display: flex;
   align-items: center;
-  padding: 120px 0;
+  padding: 120px 0 80px;
   gap: 60px;
+  position: relative;
+  z-index: 1;
 }
 
 .t3-opp-images {
   width: 50%;
   position: relative;
   min-height: 450px;
+  padding-bottom: 40px;
 }
 
 .t3-img-1 {
@@ -25,7 +28,7 @@
   width: 60%;
   border-radius: 20px;
   position: absolute;
-  bottom: -30px;
+  bottom: 0;
   right: 0;
   z-index: 2;
   border: 12px solid var(--light-bg);

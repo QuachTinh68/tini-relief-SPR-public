@@ -51,6 +51,7 @@ security:
     refresh-token-expiration-seconds: 31536000
 
 app:
+  public-base-url: ${APP_PUBLIC_BASE_URL:http://localhost:5173}
   mail:
     from: ${APP_MAIL_FROM:${MAIL_USERNAME:}}
   media:

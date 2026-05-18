@@ -1,5 +1,6 @@
 package com.example.cuutro_backend.services.yeucau;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -20,6 +21,9 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class AdminYeuCauService {
+    private static final BigDecimal MAX_NEED_QTY = new BigDecimal("999999999999999.999");
+    private static final BigDecimal MAX_NEED_AMOUNT = new BigDecimal("9999999999999999.99");
+
     private static final Set<String> ALLOWED_STATUS = Set.of(
             "DRAFT",
             "SUBMITTED",
@@ -316,10 +320,16 @@ public class AdminYeuCauService {
             String kind = need.kind().trim().toUpperCase(Locale.ROOT);
             if ("CASH".equals(kind)) {
                 if (need.amount() == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập số tiền");
-                if (need.amount().doubleValue() <= 0) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Giá trị phải lớn hơn 0");
+                if (need.amount().compareTo(BigDecimal.ZERO) <= 0) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Giá trị phải lớn hơn 0");
+                }
+                assertNeedAmountInRange(need.amount());
             } else {
                 if (need.qty() == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập số lượng");
-                if (need.qty().doubleValue() <= 0) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Giá trị phải lớn hơn 0");
+                if (need.qty().compareTo(BigDecimal.ZERO) <= 0) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Giá trị phải lớn hơn 0");
+                }
+                assertNeedQtyInRange(need.qty());
                 requireNotBlank(need.unit(), "Vui lòng nhập đơn vị");
             }
         }
@@ -355,6 +365,36 @@ public class AdminYeuCauService {
     private void requireNotBlank(String value, String message) {
         if (value == null || value.trim().isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
+        }
+    }
+
+    private void assertNeedQtyInRange(BigDecimal qty) {
+        if (qty.scale() > 3) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Số lượng chỉ được có tối đa 3 chữ số thập phân"
+            );
+        }
+        if (qty.abs().compareTo(MAX_NEED_QTY) > 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Số lượng vượt quá giới hạn cho phép (tối đa 999.999.999.999.999,999)"
+            );
+        }
+    }
+
+    private void assertNeedAmountInRange(BigDecimal amount) {
+        if (amount.scale() > 2) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Số tiền chỉ được có tối đa 2 chữ số thập phân"
+            );
+        }
+        if (amount.abs().compareTo(MAX_NEED_AMOUNT) > 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Số tiền vượt quá giới hạn cho phép (tối đa 9.999.999.999.999.999,99 VNĐ)"
+            );
         }
     }
 

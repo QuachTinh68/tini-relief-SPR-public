@@ -2,6 +2,7 @@ package com.example.cuutro_backend.dtos.yeucau;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.UUID;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
@@ -50,6 +51,7 @@ public record CreateReliefRequestRequest(
     public record NeedPayload(
             @NotBlank String kind,
             @NotBlank String name,
+            UUID vatPhamId,
             String unit,
             @DecimalMin("0.0") BigDecimal qty,
             @DecimalMin("0.0") BigDecimal amount,

@@ -1,27 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
 import AdminCampaignOpenSuccessModal from '../../../features/admin/campaigns/components/campaign-open/AdminCampaignOpenSuccessModal'
+import { fetchAdminCampaignDetail, isOpenChecklistOk } from '../../../features/admin/campaigns/api/adminCampaignApi'
 import useAdminCampaignManage from '../../../features/admin/campaigns/hooks/useAdminCampaignManage'
+import { queryKeys } from '../../../features/common/queryKeys'
 import AdminCampaignClosedDetailPage from './AdminCampaignClosedDetailPage'
 import { fetchAdminStagingPointDetail } from '../../../features/history/staging-points/api/stagingPointsApi'
 import {
+  formatCampaignDisplayCode,
   formatMoneyVnd,
   resolveMediaUrl,
 } from '../../../features/admin/campaigns/utils/adminCampaignFormat'
 import { STATUS_LABELS } from '../../../features/campaign-list/data/campaignListData'
 
 import '../../../features/admin/campaigns/styles/adminCampaignShell.css'
-
-function statusBadgeClass(code) {
-  const mod = String(code || '')
-    .toUpperCase()
-    .replace(/_/g, '-')
-    .toLowerCase()
-  if (mod === 'ready') return 'badge ready'
-  if (mod === 'fundraising-open') return 'badge open'
-  return 'badge closed'
-}
 
 function statusSelectClass(code) {
   const mod = String(code || '')
@@ -33,9 +27,96 @@ function statusSelectClass(code) {
   return 'meta-select meta-select--closed'
 }
 
+function buildOpenBlockers(activeChecklist) {
+  const errs = []
+  const nextOpenErrors = {}
+
+  if (!activeChecklist?.hasName) {
+    nextOpenErrors.name = 'Bắt buộc'
+    errs.push({ id: 'open_name', message: 'Chưa có tên chiến dịch (hoặc chưa lưu).', target: 'name' })
+  }
+  if (!activeChecklist?.hasValidSchedule) {
+    nextOpenErrors.fundraisingStartLocal = 'Chưa hợp lệ'
+    nextOpenErrors.fundraisingEndLocal = 'Chưa hợp lệ'
+    errs.push({ id: 'open_schedule', message: 'Chưa có thời gian gây quỹ hợp lệ (bắt đầu < kết thúc).', target: 'schedule' })
+  }
+  if (!activeChecklist?.hasNeeds) {
+    nextOpenErrors.needs = 'Cần ít nhất 1 nhu cầu'
+    errs.push({ id: 'open_needs', message: 'Chưa có ít nhất 1 nhu cầu.', target: 'needs' })
+  }
+  if (!activeChecklist?.hasTeam) {
+    nextOpenErrors.team = 'Cần có đầu mối phụ trách'
+    errs.push({
+      id: 'open_team',
+      message: 'Điểm tập kết đã liên kết nhưng chưa có volunteer phụ trách. Gán tại Quản lý điểm tập kết.',
+      target: 'team',
+    })
+  }
+  if (!activeChecklist?.hasOperationPoints) {
+    nextOpenErrors.staging = 'Cần ít nhất 1 điểm tập kết'
+    errs.push({ id: 'open_staging', message: 'Chưa liên kết điểm tập kết.', target: 'staging' })
+  }
+  if (!activeChecklist?.isReadyStatus) {
+    nextOpenErrors.status = 'Phải ở trạng thái Chờ mở (READY)'
+    errs.push({ id: 'open_status', message: 'Chiến dịch không ở trạng thái Chờ mở (READY).', target: 'status' })
+  }
+
+  return { errs, nextOpenErrors, allOk: isOpenChecklistOk(activeChecklist) }
+}
+
+const OPEN_FIELD_SCROLL_ORDER = [
+  'name',
+  'fundraisingStartLocal',
+  'fundraisingEndLocal',
+  'status',
+  'team',
+  'needs',
+  'staging',
+]
+
+const SAVE_FIELD_SCROLL_ORDER = [
+  'name',
+  'fundraisingStartLocal',
+  'fundraisingEndLocal',
+  'description',
+]
+
+function scrollKeyToTarget(key) {
+  if (key === 'fundraisingStartLocal' || key === 'fundraisingEndLocal') return 'schedule'
+  return key
+}
+
+function firstErrorFieldKey(errors, order) {
+  return order.find((key) => Boolean(errors?.[key]))
+}
+
+function mergeOpenScheduleHints(checklist, form, baseErrors) {
+  const next = { ...baseErrors }
+  if (checklist?.hasValidSchedule) return next
+
+  const start = String(form?.fundraisingStartLocal || '').trim()
+  const end = String(form?.fundraisingEndLocal || '').trim()
+  const s = start ? new Date(start) : null
+  const e = end ? new Date(end) : null
+  const formValid =
+    Boolean(start && end) &&
+    s &&
+    e &&
+    !Number.isNaN(s.getTime()) &&
+    !Number.isNaN(e.getTime()) &&
+    e > s
+
+  if (formValid) {
+    next.fundraisingStartLocal = undefined
+    next.fundraisingEndLocal = 'Bạn đã chỉnh thời gian nhưng chưa lưu. Vui lòng bấm “Lưu thay đổi”.'
+  }
+  return next
+}
+
 export default function AdminCampaignDetailPage() {
   const { campaignId } = useParams()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const [successOpen, setSuccessOpen] = useState(false)
   const [sendMailAfterOpen, setSendMailAfterOpen] = useState(true)
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
@@ -91,7 +172,6 @@ export default function AdminCampaignDetailPage() {
   const campaign = detail?.campaign
   const yeu = detail?.yeuCau
   const needs = campaignNeeds || []
-  const team = detail?.team || []
   const stagingPointOptions = detail?.stagingPointOptions || []
   const stagingPoints = detail?.stagingPoints || []
 
@@ -119,14 +199,14 @@ export default function AdminCampaignDetailPage() {
 
   const targetMoney = useMemo(() => formatMoneyVnd(computedTargetAmount), [computedTargetAmount])
 
-  const priorityGroup = campaign?.categoryLabel || 'Người dân bị ảnh hưởng thiên tai'
-  const supportScope = `${campaign?.areaLabel || '—'} và vùng lân cận`
-
-  const campaignCodeDisplay = useMemo(() => {
-    const slug = (campaign?.publicSlug || '').trim()
-    if (slug) return slug
-    return yeu?.shortId || String(campaignId || '').slice(0, 8)
-  }, [campaign?.publicSlug, yeu?.shortId, campaignId])
+  const campaignCodeDisplay = useMemo(
+    () => formatCampaignDisplayCode({
+      publicSlug: campaign?.publicSlug,
+      campaignId,
+      yeuShortId: yeu?.shortId,
+    }),
+    [campaign?.publicSlug, yeu?.shortId, campaignId]
+  )
 
   const isOpen = String(status || '').toUpperCase() === 'FUNDRAISING_OPEN'
   const isClosedView = ['CLOSED', 'ARCHIVED'].includes(String(status || '').toUpperCase())
@@ -134,6 +214,7 @@ export default function AdminCampaignDetailPage() {
   const nameInputRef = useRef(null)
   const scheduleStartRef = useRef(null)
   const scheduleEndRef = useRef(null)
+  const statusSelectRef = useRef(null)
   const needsPanelRef = useRef(null)
   const stagingSectionRef = useRef(null)
   const teamSectionRef = useRef(null)
@@ -153,33 +234,30 @@ export default function AdminCampaignDetailPage() {
 
   useEffect(() => {
     if (!attemptedOpen) return
-    const next = {}
-    if (!checklist?.hasName) next.name = 'Bắt buộc'
-    if (!checklist?.hasValidSchedule) {
-      const start = String(form?.fundraisingStartLocal || '').trim()
-      const end = String(form?.fundraisingEndLocal || '').trim()
-      const s = start ? new Date(start) : null
-      const e = end ? new Date(end) : null
-      const formValid =
-        Boolean(start && end) &&
-        s &&
-        e &&
-        !Number.isNaN(s.getTime()) &&
-        !Number.isNaN(e.getTime()) &&
-        e > s
-
-      if (formValid) {
-        next.fundraisingEndLocal = 'Bạn đã chỉnh thời gian nhưng chưa lưu. Vui lòng bấm “Lưu thay đổi”.'
-      } else {
-        next.fundraisingStartLocal = 'Chưa hợp lệ'
-        next.fundraisingEndLocal = 'Chưa hợp lệ'
-      }
-    }
-    if (!checklist?.hasNeeds) next.needs = 'Cần ít nhất 1 nhu cầu'
-    if (!checklist?.hasTeam) next.team = 'Cần có đầu mối phụ trách'
-    if (!checklist?.hasOperationPoints) next.staging = 'Cần ít nhất 1 điểm tập kết'
-    setOpenFieldErrors(next)
+    const { nextOpenErrors } = buildOpenBlockers(checklist)
+    setOpenFieldErrors(mergeOpenScheduleHints(checklist, form, nextOpenErrors))
   }, [attemptedOpen, checklist, form?.fundraisingStartLocal, form?.fundraisingEndLocal])
+
+  const overviewPanelHasError = useMemo(() => {
+    if (attemptedOpen) {
+      return Boolean(
+        openFieldErrors.name ||
+        openFieldErrors.fundraisingStartLocal ||
+        openFieldErrors.fundraisingEndLocal ||
+        openFieldErrors.team ||
+        openFieldErrors.status
+      )
+    }
+    if (attemptedSave) {
+      return Boolean(
+        fieldErrors.name ||
+        fieldErrors.fundraisingStartLocal ||
+        fieldErrors.fundraisingEndLocal ||
+        fieldErrors.description
+      )
+    }
+    return false
+  }, [attemptedOpen, attemptedSave, openFieldErrors, fieldErrors])
 
   const activeStagingPointId = useMemo(() => {
     const picked = String(stagingSelectId || '').trim()
@@ -250,10 +328,37 @@ export default function AdminCampaignDetailPage() {
     requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'smooth' }))
   }
 
+  function fieldHasErr(fieldKey) {
+    return Boolean(
+      (attemptedSave && fieldErrors[fieldKey]) ||
+      (attemptedOpen && openFieldErrors[fieldKey])
+    )
+  }
+
+  function fieldInputClass(fieldKey) {
+    return fieldHasErr(fieldKey) ? 'is-error' : ''
+  }
+
+  function fieldBlockClass(fieldKey) {
+    return fieldHasErr(fieldKey) ? 'field is-error-block' : 'field'
+  }
+
+  function metaItemClass(...keys) {
+    const hasErr = keys.some((key) => attemptedOpen && openFieldErrors[key])
+    return `meta-item${hasErr ? ' is-error' : ''}`
+  }
+
+  function scrollToFirstFieldError(errors, order) {
+    const key = firstErrorFieldKey(errors, order)
+    if (!key) return
+    scrollToTarget(scrollKeyToTarget(key))
+  }
+
   function scrollToTarget(target) {
     const map = {
       name: nameInputRef,
       schedule: scheduleStartRef,
+      status: statusSelectRef,
       needs: needsPanelRef,
       team: teamSectionRef,
       staging: stagingSectionRef,
@@ -372,48 +477,40 @@ export default function AdminCampaignDetailPage() {
   function validateBeforeSave() {
     const errs = []
     const nextFieldErrors = {}
+    const pushSaveErr = (message, fieldKey, fieldMessage) => {
+      errs.push(message)
+      if (fieldKey) nextFieldErrors[fieldKey] = fieldMessage || 'Bắt buộc'
+    }
     const name = String(form?.name || '').trim()
     if (!name) {
-      errs.push('Vui lòng nhập tên chiến dịch.')
-      nextFieldErrors.name = 'Bắt buộc'
+      pushSaveErr('Vui lòng nhập tên chiến dịch.', 'name', 'Bắt buộc')
     }
 
     const start = String(form?.fundraisingStartLocal || '').trim()
     const end = String(form?.fundraisingEndLocal || '').trim()
     if (!start || !end) {
-      errs.push('Vui lòng chọn đầy đủ thời gian bắt đầu và kết thúc.')
+      pushSaveErr('Vui lòng chọn đầy đủ thời gian bắt đầu và kết thúc.', null)
       if (!start) nextFieldErrors.fundraisingStartLocal = 'Bắt buộc'
       if (!end) nextFieldErrors.fundraisingEndLocal = 'Bắt buộc'
     } else {
       const s = new Date(start)
       const e = new Date(end)
       if (Number.isNaN(s.getTime()) || Number.isNaN(e.getTime())) {
-        errs.push('Thời gian không hợp lệ.')
+        pushSaveErr('Thời gian không hợp lệ.', null)
         nextFieldErrors.fundraisingStartLocal = 'Không hợp lệ'
         nextFieldErrors.fundraisingEndLocal = 'Không hợp lệ'
       } else if (e <= s) {
-        errs.push('Thời gian kết thúc phải sau thời gian bắt đầu.')
+        pushSaveErr('Thời gian kết thúc phải sau thời gian bắt đầu.', null)
         nextFieldErrors.fundraisingEndLocal = 'Phải sau thời gian bắt đầu'
       }
     }
 
-    const slug = String(form?.publicSlug || '').trim()
-    if (slug && !/^[a-z0-9-]+$/i.test(slug)) {
-      errs.push('Slug chỉ nên gồm chữ/số và dấu gạch ngang (-).')
-      nextFieldErrors.publicSlug = 'Sai định dạng'
-    }
-    if (slug && slug.length > 120) {
-      errs.push('Slug quá dài (tối đa 120 ký tự).')
-      nextFieldErrors.publicSlug = 'Quá dài'
-    }
-
     const desc = String(form?.description || '')
     if (desc.length > 2000) {
-      errs.push('Mô tả quá dài (tối đa 2000 ký tự).')
-      nextFieldErrors.description = 'Quá dài'
+      pushSaveErr('Mô tả quá dài (tối đa 2000 ký tự).', 'description', 'Quá dài')
     }
     setFieldErrors(nextFieldErrors)
-    return errs
+    return { errs, nextFieldErrors }
   }
 
   async function handleSave() {
@@ -422,8 +519,9 @@ export default function AdminCampaignDetailPage() {
     setAttemptedSave(true)
     setAttemptedOpen(false)
     setOpenFieldErrors({})
-    const errs = validateBeforeSave()
+    const { errs, nextFieldErrors } = validateBeforeSave()
     if (errs.length) {
+      scrollToFirstFieldError(nextFieldErrors, SAVE_FIELD_SCROLL_ORDER)
       pushClientErrors('Không thể lưu do thiếu/không hợp lệ dữ liệu.', errs)
       return
     }
@@ -437,58 +535,41 @@ export default function AdminCampaignDetailPage() {
   async function handleOpenClick() {
     setClientErrors([])
     setClientErrorBanner('')
-    // If admin already filled required fields on the form but hasn't saved yet,
-    // backend checklist still uses persisted values -> auto-save first.
-    let didAutoSave = false
-    if (!checklist?.allOk && (!checklist?.hasValidSchedule || !checklist?.hasName)) {
-      const errs = validateBeforeSave()
-      if (errs.length === 0) {
+    setAttemptedOpen(true)
+    setAttemptedSave(false)
+
+    // Nếu admin đã điền form nhưng chưa Lưu — checklist backend vẫn dùng dữ liệu đã lưu.
+    if (!isOpenChecklistOk(checklist) && (!checklist?.hasValidSchedule || !checklist?.hasName)) {
+      const { errs: saveErrs } = validateBeforeSave()
+      if (saveErrs.length === 0) {
         try {
           await save()
-          didAutoSave = true
         } catch {
-          /* saveError */
+          return
         }
       }
     }
 
-    // After auto-save, avoid using stale checklist for early return.
-    if (!checklist?.allOk && !didAutoSave) {
-      setAttemptedOpen(true)
-      setAttemptedSave(false)
+    let activeChecklist = checklist
+    try {
+      const fresh = await queryClient.fetchQuery({
+        queryKey: queryKeys.admin.campaignManageDetail(campaignId),
+        queryFn: () => fetchAdminCampaignDetail(campaignId),
+      })
+      activeChecklist = fresh?.checklist || activeChecklist
+    } catch {
+      /* giữ checklist hiện tại */
+    }
 
-      const errs = []
-      const nextOpenErrors = {}
-
-      if (!checklist?.hasName) {
-        nextOpenErrors.name = 'Bắt buộc'
-        errs.push({ id: 'open_name', message: 'Chưa có tên chiến dịch.', target: 'name' })
-      }
-      if (!checklist?.hasValidSchedule) {
-        nextOpenErrors.fundraisingStartLocal = 'Chưa hợp lệ'
-        nextOpenErrors.fundraisingEndLocal = 'Chưa hợp lệ'
-        errs.push({ id: 'open_schedule', message: 'Chưa có thời gian hợp lệ.', target: 'schedule' })
-      }
-      if (!checklist?.hasNeeds) {
-        nextOpenErrors.needs = 'Cần ít nhất 1 nhu cầu'
-        errs.push({ id: 'open_needs', message: 'Chưa có ít nhất 1 nhu cầu.', target: 'needs' })
-      }
-      if (!checklist?.hasTeam) {
-        nextOpenErrors.team = 'Cần có đầu mối phụ trách'
-        errs.push({ id: 'open_team', message: 'Chưa có đầu mối phụ trách.', target: 'team' })
-      }
-      if (!checklist?.hasOperationPoints) {
-        nextOpenErrors.staging = 'Cần ít nhất 1 điểm tập kết'
-        errs.push({ id: 'open_staging', message: 'Chưa có điểm tập kết.', target: 'staging' })
-      }
-      if (!checklist?.isReadyStatus) {
-        errs.push({ id: 'open_status', message: 'Chiến dịch không ở trạng thái Chờ mở (READY).', target: null })
-      }
-
-      setOpenFieldErrors(nextOpenErrors)
+    const { errs, nextOpenErrors, allOk } = buildOpenBlockers(activeChecklist)
+    const mergedOpenErrors = mergeOpenScheduleHints(activeChecklist, form, nextOpenErrors)
+    if (!allOk) {
+      setOpenFieldErrors(mergedOpenErrors)
+      scrollToFirstFieldError(mergedOpenErrors, OPEN_FIELD_SCROLL_ORDER)
       pushClientErrors('Chưa thể mở chiến dịch. Vui lòng hoàn thiện các điều kiện sau:', errs)
       return
     }
+
     try {
       await openCampaign()
       setSuccessOpen(true)
@@ -568,6 +649,30 @@ export default function AdminCampaignDetailPage() {
         </header>
 
         {error ? <div className="banner-error">{error}</div> : null}
+        {clientErrorBanner ? (
+          <div className="banner-error" role="alert">
+            <strong>{clientErrorBanner}</strong>
+            {clientErrors.length ? (
+              <ul style={{ margin: '8px 0 0', paddingLeft: 18 }}>
+                {clientErrors.map((item) => (
+                  <li key={item.id}>
+                    {item.target ? (
+                      <button
+                        type="button"
+                        style={{ color: 'inherit', textDecoration: 'underline', background: 'none', border: 0, padding: 0, cursor: 'pointer', textAlign: 'left' }}
+                        onClick={() => scrollToTarget(item.target)}
+                      >
+                        {item.message}
+                      </button>
+                    ) : (
+                      item.message
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        ) : null}
         {saveError ? <div className="banner-error">{saveError}</div> : null}
         {openError ? <div className="banner-error">{openError}</div> : null}
         {deleteCampaignError ? <div className="banner-error">{deleteCampaignError}</div> : null}
@@ -584,17 +689,17 @@ export default function AdminCampaignDetailPage() {
         {!loading && !error ? (
           <section className="layout">
             <div className="stack">
-              <div className="panel">
+              <div className={overviewPanelHasError ? 'panel is-error' : 'panel'}>
                 <h2>Tổng quan chiến dịch</h2>
-                <div className="meta-grid">
+                <div className="meta-grid meta-grid--overview">
                   <div className="meta-item">
                     <span>Mã chiến dịch</span>
                     <strong>{campaignCodeDisplay}</strong>
                   </div>
-                  <div className="meta-item meta-item--status">
+                  <div className={`meta-item meta-item--status${attemptedOpen && openFieldErrors.status ? ' is-error' : ''}`} ref={statusSelectRef}>
                     <span>Trạng thái</span>
                     <select
-                      className={statusSelectClass(status)}
+                      className={`${statusSelectClass(status)}${attemptedOpen && openFieldErrors.status ? ' is-error' : ''}`}
                       value={String(status || '')}
                       disabled={saving || loading}
                       onChange={async (e) => {
@@ -622,10 +727,9 @@ export default function AdminCampaignDetailPage() {
                           </option>
                         ))}
                     </select>
-                  </div>
-                  <div className="meta-item">
-                    <span>Địa bàn</span>
-                    <strong>{campaign?.areaLabel || '—'}</strong>
+                    {attemptedOpen && openFieldErrors.status ? (
+                      <div className="field-error" style={{ marginTop: 6 }}>{openFieldErrors.status}</div>
+                    ) : null}
                   </div>
                   <div className="meta-item">
                     <span>Yêu cầu gốc</span>
@@ -635,7 +739,7 @@ export default function AdminCampaignDetailPage() {
                     <span>Mục tiêu tổng</span>
                     <strong>{targetMoney}</strong>
                   </div>
-                  <div className="meta-item" ref={teamSectionRef}>
+                  <div className={metaItemClass('team')} ref={teamSectionRef}>
                     <span>Người phụ trách</span>
                     <strong>
                       {loadingResponsible
@@ -655,18 +759,22 @@ export default function AdminCampaignDetailPage() {
                       </div>
                     ) : null}
                   </div>
-                  <div className="meta-item wide">
+                  <div className="meta-item">
+                    <span>Địa bàn</span>
+                    <strong>{campaign?.areaLabel || '—'}</strong>
+                  </div>
+                  <div className={`meta-item wide${attemptedOpen && openFieldErrors.staging ? ' is-error' : ''}`}>
                     <span>Liên hệ nội bộ</span>
                     <strong>{yeu?.contactLine || 'Chưa có đầu mối liên hệ'}</strong>
                   </div>
                 </div>
 
                 <div className="field-grid">
-                  <div className="field">
+                  <div className={fieldBlockClass('name')}>
                     <label>Tên chiến dịch</label>
                     <input
                       ref={nameInputRef}
-                      className={(attemptedSave && fieldErrors.name) || (attemptedOpen && openFieldErrors.name) ? 'is-error' : ''}
+                      className={fieldInputClass('name')}
                       value={form.name}
                       onChange={(e) => {
                         const v = e.target.value
@@ -675,33 +783,13 @@ export default function AdminCampaignDetailPage() {
                         if (attemptedOpen && String(v || '').trim()) setOpenFieldErrors((p) => ({ ...p, name: undefined }))
                       }}
                     />
-                    {attemptedSave && fieldErrors.name ? <div className="field-error">{fieldErrors.name}</div> : null}
-                    {attemptedOpen && !fieldErrors.name && openFieldErrors.name ? (
-                      <div className="field-error">{openFieldErrors.name}</div>
-                    ) : null}
-                  </div>
-                  <div className="field">
-                    <label>Slug</label>
-                    <input
-                      className={attemptedSave && fieldErrors.publicSlug ? 'is-error' : ''}
-                      value={form.publicSlug}
-                      onChange={(e) => {
-                        const v = e.target.value
-                        setForm((f) => ({ ...f, publicSlug: v }))
-                        if (attemptedSave) {
-                          if (!v) clearFieldErr('publicSlug')
-                          else if (/^[a-z0-9-]+$/i.test(String(v)) && String(v).length <= 120) clearFieldErr('publicSlug')
-                          else setFieldErr('publicSlug', fieldErrors.publicSlug || 'Sai định dạng')
-                        }
-                      }}
-                    />
-                    {attemptedSave && fieldErrors.publicSlug ? <div className="field-error">{fieldErrors.publicSlug}</div> : null}
+                    {fieldHasErr('name') ? <div className="field-error">{fieldErrors.name || openFieldErrors.name}</div> : null}
                   </div>
                   <div className="field">
                     <label>Địa chỉ</label>
                     <input value={campaign?.areaLabel || ''} readOnly />
                   </div>
-                  <div className="field">
+                  <div className="field" style={{ gridColumn: '1 / -1' }}>
                     <label>Danh mục</label>
                     <select
                       value={campaign?.primaryCategoryId ? String(campaign.primaryCategoryId) : ''}
@@ -726,17 +814,12 @@ export default function AdminCampaignDetailPage() {
                       {campaign?.categoryLabel ? `Hiện tại: ${campaign.categoryLabel}` : 'Chưa phân loại'}
                     </div>
                   </div>
-                  <div className="field">
+                  <div className={fieldBlockClass('fundraisingStartLocal')}>
                     <label>Bắt đầu</label>
                     <input
                       ref={scheduleStartRef}
                       type="datetime-local"
-                      className={
-                        (attemptedSave && fieldErrors.fundraisingStartLocal) ||
-                        (attemptedOpen && openFieldErrors.fundraisingStartLocal)
-                          ? 'is-error'
-                          : ''
-                      }
+                      className={fieldInputClass('fundraisingStartLocal')}
                       value={form.fundraisingStartLocal}
                       onChange={(e) => {
                         const v = e.target.value
@@ -745,24 +828,16 @@ export default function AdminCampaignDetailPage() {
                         if (attemptedOpen && v) setOpenFieldErrors((p) => ({ ...p, fundraisingStartLocal: undefined }))
                       }}
                     />
-                    {attemptedSave && fieldErrors.fundraisingStartLocal ? (
-                      <div className="field-error">{fieldErrors.fundraisingStartLocal}</div>
-                    ) : null}
-                    {attemptedOpen && !fieldErrors.fundraisingStartLocal && openFieldErrors.fundraisingStartLocal ? (
-                      <div className="field-error">{openFieldErrors.fundraisingStartLocal}</div>
+                    {fieldHasErr('fundraisingStartLocal') ? (
+                      <div className="field-error">{fieldErrors.fundraisingStartLocal || openFieldErrors.fundraisingStartLocal}</div>
                     ) : null}
                   </div>
-                  <div className="field">
+                  <div className={fieldBlockClass('fundraisingEndLocal')}>
                     <label>Kết thúc</label>
                     <input
                       ref={scheduleEndRef}
                       type="datetime-local"
-                      className={
-                        (attemptedSave && fieldErrors.fundraisingEndLocal) ||
-                        (attemptedOpen && openFieldErrors.fundraisingEndLocal)
-                          ? 'is-error'
-                          : ''
-                      }
+                      className={fieldInputClass('fundraisingEndLocal')}
                       value={form.fundraisingEndLocal}
                       onChange={(e) => {
                         const v = e.target.value
@@ -771,18 +846,15 @@ export default function AdminCampaignDetailPage() {
                         if (attemptedOpen && v) setOpenFieldErrors((p) => ({ ...p, fundraisingEndLocal: undefined }))
                       }}
                     />
-                    {attemptedSave && fieldErrors.fundraisingEndLocal ? (
-                      <div className="field-error">{fieldErrors.fundraisingEndLocal}</div>
-                    ) : null}
-                    {attemptedOpen && !fieldErrors.fundraisingEndLocal && openFieldErrors.fundraisingEndLocal ? (
-                      <div className="field-error">{openFieldErrors.fundraisingEndLocal}</div>
+                    {fieldHasErr('fundraisingEndLocal') ? (
+                      <div className="field-error">{fieldErrors.fundraisingEndLocal || openFieldErrors.fundraisingEndLocal}</div>
                     ) : null}
                   </div>
-                  <div className="field" style={{ gridColumn: '1 / -1' }}>
+                  <div className={fieldBlockClass('description')} style={{ gridColumn: '1 / -1' }}>
                     <label>Mô tả ngắn</label>
                     <textarea
                       rows={3}
-                      className={attemptedSave && fieldErrors.description ? 'is-error' : ''}
+                      className={fieldInputClass('description')}
                       value={form.description}
                       onChange={(e) => {
                         const v = e.target.value
@@ -790,7 +862,7 @@ export default function AdminCampaignDetailPage() {
                         if (attemptedSave && String(v || '').length <= 2000) clearFieldErr('description')
                       }}
                     />
-                    {attemptedSave && fieldErrors.description ? (
+                    {fieldHasErr('description') ? (
                       <div className="field-error">{fieldErrors.description}</div>
                     ) : null}
                   </div>
@@ -988,14 +1060,6 @@ export default function AdminCampaignDetailPage() {
                   )}
                 </div>
                 <div className="meta-grid" style={{ marginTop: 12 }}>
-                  <div className="meta-item">
-                    <span>Nhóm ưu tiên hỗ trợ</span>
-                    <strong>{priorityGroup}</strong>
-                  </div>
-                  <div className="meta-item">
-                    <span>Phạm vi hỗ trợ</span>
-                    <strong>{supportScope}</strong>
-                  </div>
                   <div className="meta-item wide">
                     <span>Điểm tập kết</span>
                     <strong>

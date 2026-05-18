@@ -27,7 +27,7 @@ export default function AssignedCampaignOverview({ campaignDetail, selectedAll, 
   return (
     <section className="campaign-overview" style={selectedAll ? { gridTemplateColumns: '1fr' } : undefined}>
       <article className="campaign-hero">
-        <h3>{selectedAll ? 'Tổng quan tất cả chiến dịch được giao' : `${campaignDetail.code} · ${campaignDetail.name}`}</h3>
+        <h3>{selectedAll ? 'Tổng quan tất cả chiến dịch được giao' : campaignDetail.name}</h3>
         <p>{selectedAll ? `Volunteer đang xem ${factRows.campaigns} chiến dịch được giao.` : campaignDetail.description}</p>
         {!selectedAll ? (
           <div className="campaign-cta">
