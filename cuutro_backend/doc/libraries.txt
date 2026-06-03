@@ -1,0 +1,607 @@
+DANH SÁCH THƯ VIỆN MÃ NGUỒN MỞ SỬ DỤNG TRONG DỰ ÁN TINI RELIEF
+================================================================
+Tài liệu này liệt kê toàn bộ thư viện / framework / extension đang
+được khai báo trong project, kèm theo CHỨC NĂNG CỤ THỂ mà mỗi
+thư viện đảm nhiệm. Các thư viện đã được khai báo nhưng chưa kích
+hoạt được ghi chú rõ "DEPENDENCY NGỦ" để phân biệt với thư viện
+đang chạy thực tế.
+
+Nguồn dữ liệu:
+- Backend  : cuutro_backend/pom.xml, application*.yaml, src/main/java
+- Frontend : cuutro_frontend/package.json, src/**.jsx, src/**.js
+- Database : doc/v24.sql (PostgreSQL extensions)
+
+Mỗi mục trong tài liệu này được gắn một NHÃN PHÂN LOẠI trong dấu
+ngoặc vuông [..] đặt ngay sau tên mục, để phân biệt rõ thư viện
+với framework, với extension, với công cụ và với dịch vụ ngoài.
+Xem định nghĩa và bảng phân loại tổng hợp ở mục cuối (mục K).
+
+================================================================
+PHÂN BIỆT 3 KHÁI NIỆM (TÓM LƯỢC)
+================================================================
+
+(a) FRAMEWORK (khung phần mềm)
+    - Là một bộ khung lớn quy định KIẾN TRÚC ứng dụng và CHU TRÌNH
+      điều khiển (Inversion of Control — "framework gọi code của
+      bạn", còn library thì "code của bạn gọi library").
+    - Bạn viết ứng dụng BÊN TRONG framework, theo quy ước của nó.
+    - Ví dụ trong dự án: Spring Boot, Hibernate (JPA), JUnit 5,
+      Spring Security, Tailwind CSS (CSS framework utility-first).
+
+(b) LIBRARY (thư viện)
+    - Là tập hợp hàm/lớp tiện ích, do CODE CỦA BẠN chủ động gọi
+      khi cần. Không áp đặt kiến trúc.
+    - Ví dụ trong dự án: axios, JJWT, Lombok, jspdf, html2canvas,
+      Leaflet, prop-types, FontAwesome, AOS, React (về mặt kỹ
+      thuật, React tự coi mình là "library"), React Router,
+      React Query, Redux Toolkit.
+
+(c) EXTENSION (phần mở rộng)
+    - Là gói cài thêm vào MỘT NỀN TẢNG có sẵn để mở rộng năng lực
+      của nền tảng đó; không tự chạy độc lập.
+    - Trong dự án có 2 nhóm:
+      • Extension PostgreSQL: pgvector, PostGIS, pgcrypto,
+        citext, plpgsql — cài bằng `CREATE EXTENSION ...`.
+      • Plugin/extension của framework: @vitejs/plugin-react
+        (plugin của Vite), eslint-plugin-react-hooks (plugin
+        của ESLint), flyway-database-postgresql (plugin
+        PostgreSQL của Flyway).
+
+Ngoài ra, để chính xác hơn, tài liệu này còn dùng các nhãn phụ:
+    [STARTER]    : Gói "starter" của Spring Boot — không phải
+                   framework mới, mà là bundle gộp nhiều lib/
+                   framework để dùng trong Spring Boot.
+    [DRIVER]     : Driver kết nối — vd. PostgreSQL JDBC Driver.
+    [TOOL]       : Công cụ build/dev/lint — vd. Vite, ESLint,
+                   Maven, Flyway CLI, Spring Boot DevTools.
+    [API]        : Web Browser API hoặc HTTP API ngoài — vd.
+                   EventSource, Gemini REST API, Apps Script.
+    [SERVICE]    : Dịch vụ chạy ngoài hệ thống — vd. Gmail SMTP,
+                   OSM tile server.
+    [SCRIPT]     : Script nội bộ (không phải dependency).
+
+================================================================
+A. BACKEND — Spring Boot 3.5.11 + Java 17
+================================================================
+
+1) spring-boot-starter-web  [STARTER · FRAMEWORK: Spring MVC + LIBRARY: Jackson]
+   Vai trò: REST API (controller + Jackson + Tomcat embedded).
+   Dùng ở:
+   - Toàn bộ controller trong gói `apis/`:
+     • AiChatController        → /api/ai/chat, /api/ai/health
+     • AdminAiIngestController → /api/admin/ai/ingest/**
+     • ChienDichController     → /api/campaigns/**
+     • AdminChienDichController, AdminDonationController, ...
+   - Trả JSON cho frontend React qua axios.
+
+2) spring-boot-starter-data-jpa  [STARTER · FRAMEWORK: Hibernate ORM + Spring Data]
+   Vai trò: ORM Hibernate, repository pattern, EntityManager.
+   Dùng ở:
+   - Các entity Java (User, Campaign, ReliefRequest, Donation,
+     CampaignReport, Volunteer, StagingPoint, AiDocument...).
+   - Các repository interface (ChienDichRepository, ...).
+   - Song song với JdbcTemplate cho truy vấn phức tạp
+     (AdminDonationJdbcRepository, AdminCampaignJdbcRepository,
+     AiDocumentChunkJdbcRepository...).
+
+3) spring-boot-starter-security  [STARTER · FRAMEWORK: Spring Security]
+   Vai trò: Filter chain, xác thực và phân quyền role-based.
+   Dùng ở:
+   - SecurityConfig: cấu hình endpoint công khai / yêu cầu auth.
+   - JwtAuthenticationFilter: kiểm tra token mỗi request.
+   - @PreAuthorize("hasRole('ADMIN')") trên các API admin
+     (AdminAiIngestController, AdminCampaignController, ...).
+   - Phân quyền AI RAG theo role_scope: PUBLIC/USER/VOLUNTEER/ADMIN.
+
+4) spring-boot-starter-validation  [STARTER · LIBRARY: Hibernate Validator (JSR 380)]
+   Vai trò: Bean Validation cho DTO request.
+   Dùng ở:
+   - DTO: AiChatRequest, IngestFolderRequest, các DTO của
+     campaign/donation/relief request dùng @NotNull, @Email,
+     @Size, @Pattern, @Min...
+
+5) spring-boot-starter-mail  [STARTER · LIBRARY: Jakarta Mail (JavaMail)]
+   Vai trò: Gửi email SMTP (JavaMail).
+   Dùng ở:
+   - MailService (services/auth/MailService.java): gửi email
+     reset password (OTP), xác minh tài khoản.
+   - Mail mở chiến dịch hàng loạt (AdminCampaignMail* feature).
+   - Cấu hình: spring.mail.* trong application-local.yaml
+     (SMTP Gmail: smtp.gmail.com:587 + STARTTLS).
+   - Biến môi trường: MAIL_HOST, MAIL_PORT, APP_MAIL_FROM.
+
+6) spring-boot-starter-actuator  [STARTER · LIBRARY: Spring Boot Actuator]
+   Vai trò: Endpoint giám sát.
+   Dùng ở:
+   - /actuator/health, /actuator/info để vận hành / monitor.
+
+7) spring-boot-starter-websocket  [STARTER · FRAMEWORK: Spring WebSocket]  ⚠ DEPENDENCY NGỦ
+   Vai trò THIẾT KẾ: WebSocket cho thông báo realtime.
+   THỰC TẾ TRONG CODE: chưa dùng. Toàn bộ kênh realtime hiện tại
+   là Server-Sent Events (SSE) qua SseEmitter, KHÔNG dùng
+   WebSocket. Xem chứng cứ:
+   - Backend: ChienDichController dùng
+       @GetMapping("/{campaignId}/donations/stream",
+         produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+       SseEmitter emitter = new SseEmitter(0L);
+   - Frontend: new EventSource(url) trong
+     features/campaign-detail/api/campaignDonationLedgerApi.js
+   Đề xuất: hoặc xóa khỏi pom.xml, hoặc giữ để mở rộng tương lai
+   (WebSocket cho dashboard admin — đã ghi trong future.txt P1.3).
+
+8) spring-boot-devtools  [TOOL]
+   Vai trò: Hot reload khi phát triển.
+   Dùng ở: chỉ ở môi trường dev, scope=runtime + optional=true.
+
+9) PostgreSQL JDBC Driver (org.postgresql:postgresql)  [DRIVER · LIBRARY]
+   Vai trò: Kết nối Java ↔ PostgreSQL.
+   Dùng ở: spring.datasource.driver-class-name=org.postgresql.Driver
+   trong application-local.yaml (jdbc:postgresql://...:5432/cuutro).
+
+10) flyway-core + flyway-database-postgresql  [TOOL · LIBRARY + EXTENSION của Flyway]
+    Vai trò: Quản lý migration schema.
+    Lưu ý phân loại: flyway-core là TOOL/LIBRARY;
+    flyway-database-postgresql là EXTENSION (plugin) cho Flyway
+    để hỗ trợ kiểu/đặc thù PostgreSQL.
+    Dùng ở:
+    - src/main/resources/db/migration/V1__... → V4__...
+    - Cấu hình spring.flyway.* (baseline-on-migrate=true).
+    - Bảng quản lý: flyway_schema_history.
+
+11) JJWT (jjwt-api + jjwt-impl + jjwt-jackson, v0.12.6)  [LIBRARY]
+    Vai trò: Sinh / xác thực JSON Web Token.
+    Dùng ở:
+    - JwtService (services/auth/JwtService.java): sinh access
+      token (15 phút) và refresh token (1 năm).
+    - JwtAuthenticationFilter: parse Bearer token mỗi request.
+    - AiChatController: tryValidateAccessToken() để lấy
+      userId + role cho RAG role-scoped retrieval.
+    - Cấu hình: security.jwt.secret (env JWT_SECRET).
+
+12) Lombok  [LIBRARY · ANNOTATION PROCESSOR]
+    Vai trò: Giảm boilerplate (@Getter, @Setter, @Builder,
+    @RequiredArgsConstructor, @Data).
+    Dùng ở: hầu hết entity và DTO Java.
+
+13) spring-boot-starter-test + spring-security-test  [STARTER · FRAMEWORK: JUnit 5 + LIBRARY: Mockito, AssertJ]
+    Vai trò: JUnit 5, Mockito, MockMvc.
+    Dùng ở:
+    - AiRagIngestTest, AiAccessScopeServiceTest,
+      AiQuestionHeuristicsTest, AiRagDataCheckTest,
+      CuutroBackendApplicationTests.
+
+14) H2 Database  [LIBRARY · EMBEDDED DB]  ⚠ DEPENDENCY NGỦ
+    Vai trò THIẾT KẾ: DB in-memory cho unit test nhanh.
+    THỰC TẾ TRONG CODE: chưa có file application-test.yaml,
+    các test hiện chạy với @ActiveProfiles("local") tức là
+    PostgreSQL local. Không có file Java nào dùng kiểu H2.
+    Đề xuất: xóa khỏi pom.xml, hoặc tạo profile test riêng
+    dùng H2 (lưu ý H2 không hỗ trợ pgvector/postgis nên chỉ
+    test được các module không phụ thuộc extension PostgreSQL).
+
+15) spring-boot-starter-tomcat (provided)  [STARTER · LIBRARY: Tomcat embedded]
+    Vai trò: Servlet container.
+    Dùng ở: Embedded khi chạy `mvn spring-boot:run`; ở chế độ
+    deploy `war` sẽ dùng Tomcat ngoài.
+
+================================================================
+B. BACKEND — Tích hợp AI (Custom + Gemini)
+================================================================
+
+16) Google Gemini API (REST, không phải SDK)  [API · SERVICE NGOÀI]
+    Vai trò: Sinh embedding + sinh câu trả lời cho RAG.
+    Dùng ở:
+    - GeminiClient.java: gọi
+      https://generativelanguage.googleapis.com/v1beta
+      • Model embedding: gemini-embedding-001 (768 chiều)
+      • Model chat    : gemini-3-flash-preview
+    - AiRagService.chat(): nhận câu hỏi → embed → retrieve
+      → prompt → completion.
+    - AiIngestService: embed từng chunk khi ingest.
+    - Cấu hình: gemini.api-key (env GEMINI_API_KEY).
+    - Retry: app.ai.embed-retry-attempts, embed-retry-delay-ms.
+
+17) Custom RAG Pipeline  [MÃ NGUỒN NỘI BỘ — không phải lib/framework/extension]
+    Gồm các thành phần trong gói `services/ai/`:
+    - AiMarkdownFrontMatter: parse YAML front matter.
+    - AiMarkdownChunker     : cắt Markdown thành chunk
+      (max app.ai.chunk-max-chars).
+    - AiChunkMergeUtil       : merge các chunk ngắn.
+    - VectorSimilarity        : cosine similarity.
+    - AiRetrievalThreshold   : ngưỡng động.
+    - AiRetrievalReranker    : rerank top-K.
+    - AiQuestionHeuristics    : phân loại câu hỏi.
+    - AiPromptBuilder         : ghép prompt + context.
+    - AiAccessScopeService    : ánh xạ role → tập role_scope.
+
+================================================================
+C. CƠ SỞ DỮ LIỆU — PostgreSQL 18 Extensions
+================================================================
+
+18) pgvector  [EXTENSION của PostgreSQL]
+    Vai trò: Lưu vector embedding 768 chiều, tìm kiếm cosine.
+    Dùng ở:
+    - Cột `embedding vector(768)` trong bảng
+      ai_document_chunk (V3__ai_rag_schema.sql).
+    - Index HNSW để tăng tốc top-K similarity.
+    - Truy vấn pgvector dùng toán tử `<=>` trong
+      AiDocumentChunkJdbcRepository.
+
+19) PostGIS  [EXTENSION của PostgreSQL]
+    Vai trò: Lưu / truy vấn dữ liệu địa không gian.
+    Dùng ở:
+    - Tọa độ yêu cầu cứu trợ, vị trí chiến dịch, điểm
+      tập kết (kiểu `geography(Point,4326)`).
+    - Tính khoảng cách, query phạm vi bán kính cho
+      bản đồ /campaign-map và bản đồ nhiệm vụ TNV.
+
+20) pgcrypto  [EXTENSION của PostgreSQL]
+    Vai trò: Sinh UUID `gen_random_uuid()`, mã hóa (digest,
+    HMAC) cho mã hash nội dung tài liệu RAG (content_hash).
+    Dùng ở: nhiều bảng (campaign, relief_request, donation,
+    ai_document) làm khóa chính.
+
+21) citext (Case-Insensitive Text)  [EXTENSION của PostgreSQL]
+    Vai trò: So sánh chuỗi không phân biệt hoa thường.
+    Dùng ở:
+    - Cột `email` trong các bảng tài khoản
+      (user_account, ...). Khi đăng nhập với
+      "User@Gmail.com" hay "user@gmail.com" đều khớp.
+    - Backend cast tham số `?::citext` trong
+      AdminCampaignJdbcRepository khi insert/search email.
+
+22) Các extension PostgreSQL khác  [EXTENSION của PostgreSQL]
+    - plpgsql       : ngôn ngữ thủ tục mặc định.
+    - Các extension hệ thống do PostgreSQL 18 cung cấp.
+
+================================================================
+D. FRONTEND — React 19 + Vite 7
+================================================================
+
+23) react (19.2.0) + react-dom (19.2.0)  [LIBRARY]
+    Vai trò: Thư viện UI khai báo. (React tự định danh là
+    "library", không phải framework.)
+    Dùng ở: toàn bộ component .jsx trong src/.
+
+24) react-router-dom (7.13.1)  [LIBRARY]
+    Vai trò: Định tuyến client-side (SPA).
+    Dùng ở:
+    - src/App.jsx, src/routes/AppRoutes.jsx.
+    - Tất cả page (LandingPage, ReliefRequestPage,
+      CampaignDetailPage, VolunteerDashboardPage,
+      AdminCampaignDetailPage, ...).
+    - Hook useNavigate, useParams, useSearchParams,
+      useLocation.
+
+25) vite (7.3.1) + @vitejs/plugin-react (5.1.1)  [TOOL (build) + EXTENSION (plugin của Vite)]
+    Vai trò: Dev server + build production.
+    Dùng ở:
+    - npm run dev (cổng 5173, HMR).
+    - npm run build (sinh dist/).
+    - Cấu hình: vite.config.js.
+
+26) @reduxjs/toolkit (2.11.2) + react-redux (9.2.0)  [LIBRARY]
+    Vai trò: State toàn cục (auth session, admin filters).
+    Dùng ở:
+    - Store auth: lưu access/refresh token, role.
+    - resolveAiChatRole(session): lấy role cho AI chat widget.
+
+27) @tanstack/react-query (5.95.2)  [LIBRARY]
+    Vai trò: Quản lý server state + caching + retry.
+    Dùng ở:
+    - Toàn bộ feature gọi API có cache (useQuery, useMutation,
+      useQueryClient). Ví dụ:
+      • useMyDonationCancelRegistrationFlow.
+      • useCampaignList, useAdminCampaignReportDetail.
+      • Admin campaigns / donations / requests / reports.
+
+28) axios (1.13.6)  [LIBRARY]
+    Vai trò: HTTP client.
+    Dùng ở:
+    - Mọi service gọi REST API backend (src/services/*).
+    - Tự đính kèm JWT access token vào header
+      Authorization: Bearer <token>.
+    - Interceptor refresh token khi 401.
+
+29) leaflet (1.9.4)  [LIBRARY]
+    Vai trò: Bản đồ tương tác (OpenStreetMap tile).
+    Dùng ở:
+    - features/campaign-map/components/CampaignMapCanvas.jsx
+      (`import L from 'leaflet'`).
+    - features/volunteer-dashboard/components/
+      VolunteerMissionMapView.jsx — bản đồ nhiệm vụ TNV.
+    - Hiển thị marker yêu cầu cứu trợ, chiến dịch, điểm
+      tập kết theo tọa độ PostGIS.
+
+30) jspdf (4.2.1) + html2canvas (1.4.1)  [LIBRARY]
+    Vai trò: Xuất nội dung HTML → PDF công khai.
+    Dùng ở (dynamic import để giảm bundle):
+    - features/history/campaign-closed/ReportTabContainer.jsx
+      ```
+      const [{ jsPDF }, html2canvas] = await Promise.all([
+        import('jspdf'), import('html2canvas')
+      ])
+      ```
+    - Mục đích: chụp DOM thẻ báo cáo chiến dịch đóng → ảnh
+      canvas → nhúng vào PDF tải về cho người dùng.
+
+31) aos (2.3.4) — Animate On Scroll  [LIBRARY]
+    Vai trò: Hiệu ứng cuộn cho trang landing.
+    Dùng ở:
+    - src/pages/LandingPage.jsx: `import AOS from 'aos'` +
+      `AOS.init()` + `import 'aos/dist/aos.css'`.
+    - Các section landing dùng thuộc tính
+      `data-aos="fade-up"`, `data-aos-delay="200"` trong
+      CampaignsSection, ProgramsSection, OpportunitySection,
+      HowWeHelpSection, ...
+
+32) tailwindcss (3.4.17) + postcss (8.5.8) + autoprefixer (10.4.27)
+    [FRAMEWORK CSS (Tailwind) + TOOL build (PostCSS) + PLUGIN/EXTENSION (Autoprefixer)]
+    Vai trò: Framework CSS utility-first.
+    Dùng ở: cấu hình tailwind.config.js, postcss.config.js.
+    Một số trang nội bộ vẫn dùng CSS module riêng song song
+    (AiChatWidget.css, CampaignDetail.css, ...).
+
+33) @fortawesome/fontawesome-free (7.2.0)  [LIBRARY · ASSET (bộ icon)]
+    Vai trò: Bộ icon cho sidebar admin, header, button.
+    Dùng ở:
+    - src/main.jsx:
+      `import '@fortawesome/fontawesome-free/css/all.min.css'`
+    - Class `fa-solid fa-user`, `fa-solid fa-bars`,
+      `fa-solid fa-hand-holding-heart`, ... khắp UI admin.
+    - Các SVG map_icon trong src/assets/icons/map_icon/
+      cũng từ FontAwesome Free.
+
+34) prop-types (15.8.1)  [LIBRARY]
+    Vai trò: Validate props của component React.
+    Dùng ở: hầu hết component shared/dumb component:
+    - AiChatWidget.jsx, FloatingNavbar.jsx, FormField.jsx,
+    - Các bảng KPI dashboard tình nguyện viên
+      (VolunteerKpiGrid, VolunteerTaskStatusDonut, ...).
+
+35) EventSource  [API: Web Browser API tích hợp sẵn — không phải lib npm]
+    Vai trò: Nhận Server-Sent Events từ backend.
+    Dùng ở:
+    - features/campaign-detail/api/campaignDonationLedgerApi.js
+      `new EventSource('/api/campaigns/{id}/donations/stream')`
+    - Hiển thị realtime sao kê đóng góp lên trang chi tiết
+      chiến dịch (tab "Hoạt động").
+
+================================================================
+E. FRONTEND — DevDependencies (chỉ dùng khi build/lint)
+================================================================
+
+36) eslint (9.39.1) + @eslint/js (9.39.1)  [TOOL]
+    Vai trò: Linter JavaScript.
+    Dùng ở: `npm run lint`.
+
+37) eslint-plugin-react-hooks (7.0.1)  [EXTENSION (plugin của ESLint)]
+    Vai trò: Kiểm tra rules-of-hooks và exhaustive-deps.
+
+38) eslint-plugin-react-refresh (0.4.24)  [EXTENSION (plugin của ESLint)]
+    Vai trò: Kiểm tra component eligible cho HMR.
+
+39) globals (16.5.0)  [LIBRARY (data)]
+    Vai trò: Cung cấp danh sách biến global chuẩn cho ESLint.
+
+40) @types/react (19.2.7) + @types/react-dom (19.2.3)  [LIBRARY (type definitions)]
+    Vai trò: TypeScript typings (dùng cho IDE intellisense,
+    project vẫn viết bằng JS).
+
+================================================================
+F. SCRIPT NỘI BỘ
+================================================================
+
+41) Node.js script: scripts/sync-faq-ai-v1.cjs  [SCRIPT NỘI BỘ]
+    Vai trò: Chuẩn hóa YAML front matter cho doc/faq/, tạo
+    các file Markdown mới theo doc/ai_v1.txt.
+    Sử dụng module Node lõi: `fs`, `path` (không cần npm
+    install thêm).
+    Cách chạy: `node scripts/sync-faq-ai-v1.cjs`
+
+================================================================
+G. TÍCH HỢP DỊCH VỤ BÊN NGOÀI (KHÔNG PHẢI LIB)
+================================================================
+
+42) Google Apps Script Web App (bank ledger)  [SERVICE NGOÀI]
+    Vai trò: Đồng bộ sao kê ngân hàng từ Google Sheets về
+    backend Spring Boot.
+    Dùng ở:
+    - Bảng `lich_su_bien_dong_tk` được cập nhật từ kết quả
+      gọi GET tới `apps-script-url`.
+    - Cấu hình: app.bank-ledger.apps-script-url
+      (env APP_BANK_LEDGER_APPS_SCRIPT_URL).
+
+43) Gmail SMTP  [SERVICE NGOÀI]
+    Vai trò: Kênh gửi email (xem mục 5 ở trên).
+    Dùng ở: spring.mail.host=smtp.gmail.com.
+
+44) OpenStreetMap Tile Server (qua Leaflet)  [SERVICE NGOÀI]
+    Vai trò: Cung cấp tile bản đồ miễn phí.
+    Dùng ở: cấu hình tileLayer trong CampaignMapCanvas.jsx.
+
+================================================================
+H. PHIÊN BẢN JAVA / NODE
+================================================================
+
+- JDK    : 17 (khai báo java.version=17 trong pom.xml).
+- Maven  : 3.9+ (khuyến nghị, do dùng Spring Boot 3.5.x).
+- Node   : 20 LTS (khuyến nghị, vì Vite 7 yêu cầu Node >= 20.19).
+- npm    : 10+.
+
+================================================================
+I. PHỤ LỤC — Ma trận thư viện × Chức năng nghiệp vụ
+================================================================
+
+Chức năng nghiệp vụ           |  Thư viện chính được dùng
+------------------------------|-----------------------------------
+Đăng ký / đăng nhập           |  Spring Security, JJWT, citext (email),
+                              |  pgcrypto (UUID), Spring Mail (OTP).
+Yêu cầu cứu trợ               |  Spring Data JPA, Validation, PostGIS
+                              |  (tọa độ), React Router, React Query.
+Chiến dịch                     |  JPA, JdbcTemplate, PostGIS, Leaflet
+                              |  (map), AOS (landing).
+Đóng góp tiền (chuyển khoản) |  Apps Script + JdbcTemplate, SSE
+                              |  (donations/stream) cho realtime.
+Đóng góp hiện vật              |  JPA, Spring Validation, axios.
+Tình nguyện viên (TNV)         |  JPA, JWT (role=VOLUNTEER), Leaflet
+                              |  (mission map).
+Báo cáo chiến dịch             |  JPA, jspdf + html2canvas (xuất PDF
+                              |  trên client), React Query.
+Trợ lý AI (RAG)                |  Gemini API, pgvector, custom
+                              |  pipeline, JWT (role-scoped),
+                              |  React (AiChatWidget), prop-types.
+Quản trị (admin)               |  React Query, FontAwesome, Redux
+                              |  Toolkit, Spring Security
+                              |  @PreAuthorize.
+Email mở chiến dịch / OTP      |  Spring Mail + Gmail SMTP.
+Bản đồ                          |  Leaflet + OpenStreetMap + PostGIS.
+
+================================================================
+J. CÁC ĐIỂM CẦN LƯU Ý
+================================================================
+
+1) Có 2 dependency NGỦ trong pom.xml:
+   - h2 (DB in-memory) — chưa có profile test nào dùng.
+   - spring-boot-starter-websocket — hệ thống đang dùng SSE,
+     không phải WebSocket. Cân nhắc gỡ bỏ hoặc kích hoạt
+     trong P1.3 (xem doc/future.txt).
+
+2) Project KHÔNG dùng các thư viện sau (kiểm tra bằng grep):
+   - Không dùng Spring Cloud / OpenFeign.
+   - Không dùng Lombok @Builder cho entity chính (chủ yếu
+     dùng @Data + @RequiredArgsConstructor).
+   - Không dùng SDK chính thức của Google (gọi REST trực tiếp).
+   - Không dùng MapStruct (mapping thủ công trong service).
+   - Không dùng react-leaflet (gọi API thuần Leaflet với `import L`).
+   - Không dùng @reduxjs/toolkit/query (dùng song song với
+     react-query — toolkit chỉ giữ session/state nhỏ).
+
+3) Các phụ thuộc đăng nhập / token KHÔNG bao giờ commit khóa thật:
+   - GEMINI_API_KEY, JWT_SECRET, MAIL password được nạp qua
+     biến môi trường ở production.
+
+================================================================
+K. BẢNG TỔNG HỢP PHÂN LOẠI (FRAMEWORK / LIBRARY / EXTENSION)
+================================================================
+
+Lưu ý: một mục có thể "đeo nhiều nhãn" vì bản chất nó là một
+bundle (vd. starter của Spring Boot gộp cả framework và lib);
+cột "Loại chủ đạo" dưới đây ghi vai trò chính.
+
+──────────────── K.1 FRAMEWORK ────────────────
+(định khung kiến trúc, áp đặt cách viết ứng dụng)
+
+  STT  Mục                                  Vai trò chính
+  ───  ───────────────────────────────────  ─────────────────────
+  1    Spring Boot (qua các starter)         Backend framework
+  2    Spring MVC (đi kèm starter-web)       REST/MVC
+  3    Hibernate / Spring Data JPA           ORM framework
+  4    Spring Security                       Security framework
+  5    Spring WebSocket (đã import,          Realtime framework
+       chưa dùng — DEPENDENCY NGỦ)
+  6    JUnit 5 (đi kèm starter-test)         Test framework
+  7    Tailwind CSS 3                        CSS utility framework
+  8    React 19  (*)                         UI library/"framework"
+       (*) React tự gọi là "library", nhưng nhiều tài liệu xếp
+       React như là "framework UI" vì cung cấp khung component
+       + lifecycle. Trong tài liệu này phân vào nhóm LIBRARY.
+
+──────────────── K.2 LIBRARY ────────────────
+(tập hợp hàm/lớp tiện ích, code của ta chủ động gọi)
+
+  STT  Mục                                  Tầng
+  ───  ───────────────────────────────────  ─────────
+  9    Jackson (đi kèm starter-web)          Backend
+  10   Hibernate Validator                   Backend
+  11   Jakarta Mail (JavaMail)               Backend
+  12   Spring Boot Actuator                  Backend
+  13   PostgreSQL JDBC Driver                Backend
+  14   flyway-core                           Backend
+  15   JJWT (api/impl/jackson)               Backend
+  16   Lombok                                Backend
+  17   Mockito / AssertJ                     Backend (test)
+  18   H2 (DEPENDENCY NGỦ)                   Backend
+  19   Tomcat embedded                       Backend
+  20   React 19 + React DOM                  Frontend
+  21   React Router DOM 7                    Frontend
+  22   Redux Toolkit + React Redux           Frontend
+  23   @tanstack/react-query                 Frontend
+  24   axios                                 Frontend
+  25   Leaflet                               Frontend
+  26   jspdf + html2canvas                   Frontend
+  27   AOS (Animate On Scroll)               Frontend
+  28   FontAwesome Free (icon set)           Frontend (asset)
+  29   prop-types                            Frontend
+  30   globals (data cho ESLint)             Frontend (dev)
+  31   @types/react + @types/react-dom       Frontend (dev typings)
+
+──────────────── K.3 EXTENSION ────────────────
+(plugin/cài thêm vào một nền tảng có sẵn)
+
+  STT  Mục                                  Nền tảng được mở rộng
+  ───  ───────────────────────────────────  ─────────────────────
+  32   pgvector                              PostgreSQL
+  33   PostGIS                               PostgreSQL
+  34   pgcrypto                              PostgreSQL
+  35   citext                                PostgreSQL
+  36   plpgsql + các extension hệ thống     PostgreSQL
+  37   flyway-database-postgresql            Flyway
+  38   @vitejs/plugin-react                  Vite
+  39   eslint-plugin-react-hooks             ESLint
+  40   eslint-plugin-react-refresh           ESLint
+  41   Autoprefixer (postcss plugin)         PostCSS
+
+──────────────── K.4 TOOL ────────────────
+(công cụ build/dev/lint/migration, không chạy cùng app)
+
+  STT  Mục                                  Mục đích
+  ───  ───────────────────────────────────  ─────────────────────
+  42   Maven                                  Build backend
+  43   Spring Boot DevTools                   Hot reload backend
+  44   Flyway CLI/auto-run                    Migration DB
+  45   Vite                                    Build/dev frontend
+  46   PostCSS                                 Pipeline CSS
+  47   ESLint                                  Lint frontend
+  48   Node.js + npm                           Runtime/quản lý dep
+
+──────────────── K.5 API & SERVICE NGOÀI ────────────────
+(không phải lib trong code, mà là API/dịch vụ chạy bên ngoài)
+
+  STT  Mục                                  Loại
+  ───  ───────────────────────────────────  ─────────
+  49   Google Gemini REST API                 API ngoài
+  50   Google Apps Script Web App             Service ngoài
+  51   Gmail SMTP                             Service ngoài
+  52   OpenStreetMap Tile Server              Service ngoài
+  53   EventSource (Web Browser API)          Built-in browser
+
+──────────────── K.6 MÃ NGUỒN NỘI BỘ ────────────────
+  STT  Mục                                  Mô tả
+  ───  ───────────────────────────────────  ─────────
+  54   Custom RAG Pipeline (services/ai/*)   Java code nội bộ
+  55   scripts/sync-faq-ai-v1.cjs             Script Node nội bộ
+
+──────────────── K.7 NGUYÊN TẮC ĐỌC BẢNG ────────────────
+
+- Một dependency Maven hoặc package npm chỉ là cái "vỏ vận chuyển";
+  bản chất bên trong có thể là framework hoặc library. Vd.
+  `spring-boot-starter-web` (Maven dep) gói cả Spring MVC
+  [FRAMEWORK] và Jackson [LIBRARY] — nên ở mục A entry số 1 đeo
+  cả hai nhãn.
+- "Extension" trong dự án có 2 nghĩa khác nhau:
+    (i) Extension của CSDL (pgvector, PostGIS...) — cài bằng
+        `CREATE EXTENSION ...`.
+    (ii) Plugin của một framework/tool (plugin-react của Vite,
+        plugin của ESLint, plugin của PostCSS) — về kỹ thuật
+        cũng là extension. Bảng K.3 gộp chung 2 nghĩa này.
+- React được phân loại là LIBRARY theo tuyên bố chính thức của
+  React Team. Có người gọi React là "framework UI" — đây là
+  cách dùng từ phổ thông, không sai về mặt cảm tính nhưng không
+  chuẩn theo nguồn gốc.
+- Tailwind CSS được xếp là FRAMEWORK CSS (utility-first
+  framework) theo tuyên bố chính thức của Tailwind Labs.
+
+================================================================
+KẾT THÚC TÀI LIỆU
+================================================================

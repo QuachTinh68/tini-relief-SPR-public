@@ -1,6 +1,8 @@
 .cd-page {
   min-height: 100vh;
   padding-top: 84px;
+  overflow-x: clip;
+  max-width: 100%;
   background:
     radial-gradient(circle at top right, rgba(15, 118, 110, 0.08), transparent 24%),
     linear-gradient(180deg, #f7f8f8 0%, #eff3f1 100%);
@@ -10,6 +12,8 @@
 .cd-main {
   padding-bottom: 72px;
   background: #fff;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .cd-container {
@@ -19,9 +23,11 @@
 
 .cd-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) 390px;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 390px);
   gap: 24px;
   align-items: start;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .cd-content,
@@ -29,6 +35,8 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .cd-aside {
@@ -112,12 +120,19 @@
   line-height: 1.12;
 }
 
-.cd-hero-copy p {
+.cd-hero-copy p,
+.cd-hero-lead {
   margin: 0;
   max-width: none;
   color: #51635d;
   font-size: 0.96rem;
   line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.cd-hero-lead-toggle {
+  display: none;
+  margin-top: 8px;
 }
 
 .cd-kicker {

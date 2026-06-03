@@ -28,6 +28,7 @@ function statusLabel(status) {
   const map = {
     SUBMITTED: 'Chưa bắt đầu',
     FIELD_VERIFYING: 'Đang xác minh',
+    FIELD_VERIFIED_SUBMITTED: 'Đã gửi báo cáo',
     NEED_MORE_INFO: 'Cần bổ sung',
     VERIFIED: 'Đủ điều kiện',
     REJECTED: 'Không đạt',
@@ -35,11 +36,11 @@ function statusLabel(status) {
   return map[String(status || '').toUpperCase()] || status || '—'
 }
 
-/** Yêu cầu vẫn FIELD_VERIFYING nhưng volunteer đã POST báo cáo → badge khác cho đồng bộ admin. */
+/** Yêu cầu đã gửi báo cáo → badge khác cho đồng bộ admin. */
 function verificationRowBadge(row) {
   const statusUpper = String(row.status || '').toUpperCase()
   const submitted = Boolean(String(row.volunteerReportSubmittedAt || '').trim())
-  if (statusUpper === 'FIELD_VERIFYING' && submitted) {
+  if (statusUpper === 'FIELD_VERIFIED_SUBMITTED' || (statusUpper === 'FIELD_VERIFYING' && submitted)) {
     return { label: 'Đã gửi báo cáo', classSuffix: 'report_sent' }
   }
   return { label: statusLabel(row.status), classSuffix: String(row.status || '').toLowerCase() || 'unknown' }

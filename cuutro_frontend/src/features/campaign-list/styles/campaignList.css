@@ -1,9 +1,4 @@
-.cl-page-shell {
-  min-height: 100vh;
-  padding-top: 84px;
-  background: #fff;
-  color: var(--text-dark);
-}
+@import '../../../assets/styles/layout/publicPageShell.css';
 
 .cl-container {
   width: min(1200px, calc(100% - 32px));
@@ -26,11 +21,79 @@
   padding: 16px;
 }
 
-.cl-search-grid {
+.cl-search-form {
   display: grid;
-  grid-template-columns: 1.8fr 1fr 1fr auto;
-  gap: 12px;
+  gap: 10px;
+}
+
+.cl-field-label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #5e746b;
+}
+
+.cl-field-label--mobile {
+  display: none;
+}
+
+.cl-search-inline {
+  display: flex;
   align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cl-search-inline input {
+  flex: 1;
+  min-width: 0;
+}
+
+.cl-search-submit {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 12px;
+  background: #20b970;
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: filter 0.18s ease, transform 0.18s ease;
+}
+
+.cl-search-submit:hover:not(:disabled) {
+  filter: brightness(0.98);
+  transform: translateY(-1px);
+}
+
+.cl-search-submit:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.cl-field--search,
+.cl-field--filter {
+  display: block;
+  min-width: 0;
+}
+
+.cl-field--search.cl-field {
+  padding: 10px 10px 10px 12px;
+}
+
+.cl-field--filter.cl-field {
+  padding: 10px 12px;
+}
+
+.cl-primary-btn--desktop {
+  display: none;
 }
 
 .cl-field {
@@ -253,6 +316,15 @@
 .cl-page-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.cl-page-gap {
+  min-width: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #6b7f77;
+  font-weight: 700;
 }
 
 .cl-campaign-card {
@@ -488,6 +560,22 @@ a.cl-campaign-card-link:focus-visible {
   line-height: 1.1;
 }
 
+.cl-support-top--percent-only {
+  justify-content: space-between;
+}
+
+.cl-support-top-label {
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0.92;
+}
+
+.cl-support-top-percent {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
 .cl-support-bar {
   width: 100%;
   height: 6px;
@@ -545,11 +633,51 @@ a.cl-campaign-card-link:focus-visible {
   font-size: 13px;
 }
 
-@media (max-width: 1080px) {
-  .cl-search-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 920px) {
+  .cl-search-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .cl-field--search {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 921px) {
+  .cl-search-form {
+    grid-template-columns: 1.8fr 1fr 1fr auto;
+    gap: 12px;
+    align-items: end;
+  }
+
+  .cl-field-label,
+  .cl-field-label--mobile {
+    display: none;
+  }
+
+  .cl-field--search.cl-field,
+  .cl-field--filter.cl-field {
+    padding: 14px;
+  }
+
+  .cl-search-inline {
+    display: block;
+  }
+
+  .cl-search-submit {
+    display: none;
+  }
+
+  .cl-primary-btn--desktop {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 1080px) {
   .cl-campaign-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -560,7 +688,11 @@ a.cl-campaign-card-link:focus-visible {
     width: min(100% - 20px, 1200px);
   }
 
-  .cl-search-panel,
+  .cl-search-panel {
+    padding: 12px;
+    border-radius: 18px;
+  }
+
   .cl-campaign-body {
     padding: 16px;
   }
@@ -585,5 +717,132 @@ a.cl-campaign-card-link:focus-visible {
 
   .cl-pagination-actions {
     justify-content: center;
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .cl-page-btn {
+    min-width: 38px;
+    padding: 9px 12px;
+    border-radius: 10px;
+  }
+
+  .cl-campaign-body {
+    height: auto;
+    min-height: 0;
+    gap: 12px;
+  }
+
+  .cl-campaign-title {
+    font-size: 20px;
+    min-height: auto;
+  }
+
+  .cl-campaign-story {
+    min-height: auto;
+  }
+
+  .cl-goal-row strong {
+    font-size: 23px;
+  }
+
+  .cl-support-top strong {
+    font-size: 18px;
+  }
+
+  .cl-support-top span {
+    font-size: 14px;
+  }
+
+  .cl-stats-row {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 720px) {
+  .cl-hero {
+    padding: 12px 0 10px;
+  }
+}
+
+@media (max-width: 520px) {
+  .cl-search-panel {
+    border-radius: 16px;
+    padding: 10px;
+  }
+
+  .cl-search-form {
+    gap: 8px;
+  }
+
+  .cl-field-label--mobile {
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .cl-field--search.cl-field {
+    padding: 8px 8px 8px 10px;
+  }
+
+  .cl-field--filter.cl-field {
+    padding: 8px 10px;
+  }
+
+  .cl-field input,
+  .cl-field select {
+    font-size: 14px;
+  }
+
+  .cl-field select {
+    padding-right: 26px;
+    background-position:
+      calc(100% - 14px) calc(50% - 2px),
+      calc(100% - 8px) calc(50% - 2px);
+  }
+
+  .cl-search-submit {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+  }
+
+  .cl-section {
+    padding: 16px 0;
+  }
+
+  .cl-section-header h2 {
+    font-size: 21px;
+  }
+
+  .cl-meta-line {
+    font-size: 12px;
+  }
+
+  .cl-meta-line > span:first-child {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .cl-campaign-image {
+    height: 176px;
+  }
+
+  .cl-campaign-body {
+    padding: 14px;
+  }
+
+  .cl-support-glass {
+    padding: 9px 10px;
+    gap: 10px;
+  }
+
+  .cl-donate-fab {
+    width: 44px;
+    height: 44px;
   }
 }

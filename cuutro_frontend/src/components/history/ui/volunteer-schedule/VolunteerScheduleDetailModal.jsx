@@ -19,6 +19,15 @@ export default function VolunteerScheduleDetailModal({ event, onClose }) {
     onClose()
   }
 
+  const contactDisplay = (() => {
+    const raw = String(event.contact || '').trim()
+    if (raw) return raw
+    if (isCampaign) {
+      return 'Chưa có số liên hệ trên hệ thống. Vui lòng xem chi tiết chiến dịch hoặc liên hệ Admin.'
+    }
+    return '—'
+  })()
+
   return (
     <div className="vsc-modalbg show" onClick={onClose} role="presentation">
       <div className="vsc-modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
@@ -43,7 +52,7 @@ export default function VolunteerScheduleDetailModal({ event, onClose }) {
           </div>
           <div className="vsc-info">
             <span>Liên hệ</span>
-            <strong>{event.contact || '—'}</strong>
+            <strong>{contactDisplay}</strong>
           </div>
           <div className="vsc-info" style={{ gridColumn: '1 / -1' }}>
             <span>Ghi chú Admin / nội dung</span>

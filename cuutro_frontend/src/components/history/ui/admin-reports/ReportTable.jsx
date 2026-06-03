@@ -29,7 +29,7 @@ export default function ReportTable({ items, onOpenDetail, onDelete }) {
               <strong>{r.title}</strong>
             </div>
             <div>
-              <strong>{r.campaignId}</strong>
+              <strong>{r.campaignName || '—'}</strong>
               <div className="acr-sub">
                 {r.pdf?.fileSize ? (
                   <span className="acr-badge bgr">{formatBytesMb(r.pdf.fileSize)}</span>

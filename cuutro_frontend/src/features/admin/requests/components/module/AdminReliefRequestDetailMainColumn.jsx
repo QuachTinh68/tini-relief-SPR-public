@@ -21,6 +21,26 @@ function formatNeed(need) {
   return `${need.qty || need.amount || 0} ${need.unit || ''}`.trim()
 }
 
+function needKindLabel(kind) {
+  const k = String(kind || '').toUpperCase()
+  if (k === 'CASH') return 'Tiền mặt'
+  if (k === 'ITEM') return 'Hiện vật'
+  if (k === 'ASSET') return 'Tài sản'
+  if (k === 'SERVICE') return 'Dịch vụ'
+  if (k === 'HUMAN') return 'Nhân lực'
+  return k || '—'
+}
+
+function needKindBadgeClass(kind) {
+  const k = String(kind || '').toUpperCase()
+  if (k === 'CASH') return 'arm-need-kind arm-need-kind--cash'
+  if (k === 'ITEM') return 'arm-need-kind arm-need-kind--item'
+  if (k === 'ASSET') return 'arm-need-kind arm-need-kind--asset'
+  if (k === 'SERVICE') return 'arm-need-kind arm-need-kind--service'
+  if (k === 'HUMAN') return 'arm-need-kind arm-need-kind--human'
+  return 'arm-need-kind'
+}
+
 function getExtension(fileName = '', fileUrl = '') {
   const source = String(fileName || fileUrl || '')
   const clean = source.split('?')[0].split('#')[0]
@@ -358,15 +378,32 @@ export default function AdminReliefRequestDetailMainColumn({ detail }) {
       <div className="arm-review-block">
         <h3>Nhu cầu sơ bộ</h3>
         {(detail?.needs || []).length ? (
-          (detail.needs || []).map((n) => (
-            <div key={n.id || `${n.kind}-${n.name}`} className="arm-need-item">
-              <strong>
-                {n.kind} · {n.name}
-              </strong>
-              <div className="arm-muted">{formatNeed(n)}</div>
-              <div className="arm-small-note">{n.note || 'Không có ghi chú'}</div>
-            </div>
-          ))
+          <div className="arm-needs-table-wrap">
+            <table className="arm-needs-table">
+              <thead>
+                <tr>
+                  <th style={{ width: 56 }}>#</th>
+                  <th style={{ width: 130 }}>Loại</th>
+                  <th>Hạng mục</th>
+                  <th style={{ width: 220, textAlign: 'right' }}>Số lượng / Giá trị</th>
+                  <th>Ghi chú</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(detail.needs || []).map((n, idx) => (
+                  <tr key={n.id || `${n.kind}-${n.name}-${idx}`}>
+                    <td className="arm-needs-table__num">{idx + 1}</td>
+                    <td>
+                      <span className={needKindBadgeClass(n.kind)}>{needKindLabel(n.kind)}</span>
+                    </td>
+                    <td className="arm-needs-table__name">{n.name || '—'}</td>
+                    <td className="arm-needs-table__qty">{formatNeed(n) || '—'}</td>
+                    <td className="arm-needs-table__note">{n.note || <span className="arm-muted">—</span>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         ) : (
           <div className="arm-small-note">Chưa có nhu cầu.</div>
         )}

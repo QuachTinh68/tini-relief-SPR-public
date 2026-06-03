@@ -43,7 +43,13 @@ function defaultConfig(variant = 'admin') {
   }
 }
 
-export default function ReportTabContainer({ campaignId, variant = 'admin', closeoutKpis = null }) {
+export default function ReportTabContainer({
+  campaignId,
+  variant = 'admin',
+  closeoutKpis = null,
+  financeByDay = [],
+  needsByKind = [],
+}) {
   const navigate = useNavigate()
   const isVolunteer = variant === 'volunteer'
   const reportKey = isVolunteer
@@ -229,6 +235,8 @@ export default function ReportTabContainer({ campaignId, variant = 'admin', clos
                 header={data.header}
                 stats={data.stats}
                 closeoutKpis={closeoutKpis}
+                financeByDay={financeByDay}
+                needsByKind={needsByKind}
                 cashLedger={data.cashLedger}
                 itemLedger={data.itemLedger}
               />

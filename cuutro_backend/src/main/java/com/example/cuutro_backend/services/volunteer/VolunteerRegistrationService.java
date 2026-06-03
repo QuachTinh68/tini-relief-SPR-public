@@ -109,7 +109,7 @@ public class VolunteerRegistrationService {
         String jwtSubjectEmail = finalEmail != null ? finalEmail : (finalPhone != null ? finalPhone : "");
         String access = jwtService.generateAccessToken(userId, jwtSubjectEmail, role);
         String refresh = jwtService.generateRefreshToken(userId, jwtSubjectEmail, role);
-        AuthUserResponse user = new AuthUserResponse(userId, finalName, finalEmail, finalPhone, role);
+        AuthUserResponse user = new AuthUserResponse(userId, finalName, finalEmail, finalPhone, role, null);
         return new AuthResponse(
                 access,
                 jwtService.getAccessExpirationSeconds(),

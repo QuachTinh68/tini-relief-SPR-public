@@ -172,15 +172,15 @@ export default function AdminReliefRequestDetailSideColumn({
       <div className="arm-review-block">
         <h3>Kiểm tra trùng lặp</h3>
         <div className="arm-review-line">
-          <span>Normalized address</span>
+          <span>Địa chỉ chuẩn hóa</span>
           <strong>{detail?.normalizedAddress || '—'}</strong>
         </div>
         <div className="arm-review-line">
-          <span>Location hash</span>
+          <span>Mã định vị</span>
           <strong>{detail?.locationHash || '—'}</strong>
         </div>
         <div className="arm-review-line">
-          <span>Rủi ro</span>
+          <span>Mức rủi ro</span>
           <strong>{dupRiskLabel(detail?.duplicateRisk)}</strong>
         </div>
         <div style={{ marginTop: 12 }}>

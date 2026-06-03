@@ -867,10 +867,16 @@ export default function AdminCampaignDetailPage() {
                     ) : null}
                   </div>
                 </div>
+              </div>
 
-                <div className="cover-upload-box">
-                  <div className="field">
-                    <label>Ảnh chiến dịch (hiển thị ở danh sách chiến dịch)</label>
+              <div className="cover-needs-row">
+                <div className="panel cover-panel">
+                  <h2>Ảnh chiến dịch</h2>
+                  <div className="small" style={{ marginTop: -6, marginBottom: 8 }}>
+                    Hiển thị ở danh sách chiến dịch.
+                  </div>
+                  <div className="cover-upload-box cover-upload-box--compact">
+                    <div className="field">
                     <div
                       className={[
                         'cover-dropzone',
@@ -1059,7 +1065,15 @@ export default function AdminCampaignDetailPage() {
                     <div className="small">Chưa có hạng mục nhu cầu. Hãy bấm “Thêm nhu cầu”.</div>
                   )}
                 </div>
-                <div className="meta-grid" style={{ marginTop: 12 }}>
+              </div>
+              </div>
+
+              <div className={attemptedOpen && openFieldErrors.staging ? 'panel is-error' : 'panel'}>
+                <h2>Điểm tập kết</h2>
+                <div className="small" style={{ marginTop: -6, marginBottom: 8 }}>
+                  Liên kết các điểm tập kết phục vụ chiến dịch này.
+                </div>
+                <div className="meta-grid">
                   <div className="meta-item wide">
                     <span>Điểm tập kết</span>
                     <strong>

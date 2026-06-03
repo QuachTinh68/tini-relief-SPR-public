@@ -65,6 +65,7 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
               join attachment a on a.id = ea.attachment_id
               where ea.entity_type = 'chien_dich'
                 and ea.entity_id = c.id
+                and coalesce(a.mime_type, '') ilike 'image/%'
               order by ea.created_at desc
               limit 1
             ) cover_cd on true
@@ -74,6 +75,7 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
               join attachment a on a.id = ea.attachment_id
               where ea.entity_type = 'yeu_cau'
                 and ea.entity_id = c.yeu_cau_id
+                and coalesce(a.mime_type, '') ilike 'image/%'
               order by ea.created_at desc
               limit 1
             ) cover_yc on true
@@ -100,7 +102,17 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
               n.required_amount as requiredAmount,
               n.estimated_unit_value as estimatedUnitValue,
               coalesce((
-                select sum(di.pledged_qty)
+                select sum(
+                  case
+                    when cast(d.status as text) in ('REJECTED', 'CANCELLED', 'CONFIRMED', 'COMPLETED') then 0
+                    when coalesce((
+                      select sum(coalesce(ti.received_qty, 0))
+                      from tiep_nhan_item ti
+                      where ti.dong_gop_item_id = di.id
+                    ), 0) > 0 then 0
+                    else coalesce(di.pledged_qty, 0)
+                  end
+                )
                 from dong_gop_item di
                 join dong_gop d on d.id = di.dong_gop_id
                 where di.nhu_cau_id = n.id
@@ -383,6 +395,7 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
               join attachment a on a.id = ea.attachment_id
               where ea.entity_type = 'chien_dich'
                 and ea.entity_id = c.id
+                and coalesce(a.mime_type, '') ilike 'image/%'
               order by ea.created_at desc
               limit 1
             ) cover_cd on true
@@ -392,6 +405,7 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
               join attachment a on a.id = ea.attachment_id
               where ea.entity_type = 'yeu_cau'
                 and ea.entity_id = c.yeu_cau_id
+                and coalesce(a.mime_type, '') ilike 'image/%'
               order by ea.created_at desc
               limit 1
             ) cover_yc on true
@@ -547,6 +561,7 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
               join attachment a on a.id = ea.attachment_id
               where ea.entity_type = 'chien_dich'
                 and ea.entity_id = c.id
+                and coalesce(a.mime_type, '') ilike 'image/%'
               order by ea.created_at desc
               limit 1
             ) cover_cd on true
@@ -556,6 +571,7 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
               join attachment a on a.id = ea.attachment_id
               where ea.entity_type = 'yeu_cau'
                 and ea.entity_id = c.yeu_cau_id
+                and coalesce(a.mime_type, '') ilike 'image/%'
               order by ea.created_at desc
               limit 1
             ) cover_yc on true
@@ -722,6 +738,7 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
               join attachment a on a.id = ea.attachment_id
               where ea.entity_type = 'chien_dich'
                 and ea.entity_id = c.id
+                and coalesce(a.mime_type, '') ilike 'image/%'
               order by ea.created_at desc
               limit 1
             ) cover_cd on true
@@ -731,6 +748,7 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
               join attachment a on a.id = ea.attachment_id
               where ea.entity_type = 'yeu_cau'
                 and ea.entity_id = c.yeu_cau_id
+                and coalesce(a.mime_type, '') ilike 'image/%'
               order by ea.created_at desc
               limit 1
             ) cover_yc on true
@@ -867,6 +885,7 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
               join attachment a on a.id = ea.attachment_id
               where ea.entity_type = 'chien_dich'
                 and ea.entity_id = c.id
+                and coalesce(a.mime_type, '') ilike 'image/%'
               order by ea.created_at desc
               limit 1
             ) cover_cd on true
@@ -876,6 +895,7 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
               join attachment a on a.id = ea.attachment_id
               where ea.entity_type = 'yeu_cau'
                 and ea.entity_id = c.yeu_cau_id
+                and coalesce(a.mime_type, '') ilike 'image/%'
               order by ea.created_at desc
               limit 1
             ) cover_yc on true
@@ -941,6 +961,7 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
               join attachment a on a.id = ea.attachment_id
               where ea.entity_type = 'chien_dich'
                 and ea.entity_id = c.id
+                and coalesce(a.mime_type, '') ilike 'image/%'
               order by ea.created_at desc
               limit 1
             ) cover_cd on true
@@ -950,6 +971,7 @@ public interface ChienDichRepository extends JpaRepository<ChienDich, UUID> {
               join attachment a on a.id = ea.attachment_id
               where ea.entity_type = 'yeu_cau'
                 and ea.entity_id = c.yeu_cau_id
+                and coalesce(a.mime_type, '') ilike 'image/%'
               order by ea.created_at desc
               limit 1
             ) cover_yc on true

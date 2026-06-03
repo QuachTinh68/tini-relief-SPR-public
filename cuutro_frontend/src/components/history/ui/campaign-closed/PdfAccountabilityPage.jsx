@@ -3,10 +3,43 @@ function moneyVnd(n) {
   return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(x)
 }
 
+function buildPrimaryOutcome(ops, stats) {
+  const fragments = []
+  const verifiedCash = Number(stats?.verifiedCash || 0)
+  const donorCount = Number(stats?.donorCount || 0)
+  const contributionCount = Number(stats?.contributionCount || 0)
+  const activitiesCompleted = Number(ops?.activitiesCompleted || 0)
+  const fieldReportsApproved = Number(ops?.fieldReportsApproved || 0)
+
+  if (verifiedCash > 0) {
+    fragments.push(`đã xác nhận ${moneyVnd(verifiedCash)}`)
+  }
+  if (donorCount > 0 || contributionCount > 0) {
+    const donorBits = []
+    if (donorCount > 0) donorBits.push(`${donorCount} người ủng hộ`)
+    if (contributionCount > 0) donorBits.push(`${contributionCount} lượt đóng góp`)
+    fragments.push(`ghi nhận ${donorBits.join(', ')}`)
+  }
+  if (activitiesCompleted > 0) {
+    fragments.push(`hoàn thành ${activitiesCompleted} hoạt động hỗ trợ`)
+  }
+  if (fieldReportsApproved > 0) {
+    fragments.push(`duyệt ${fieldReportsApproved} báo cáo hiện trường`)
+  }
+
+  if (!fragments.length) return 'Chưa có đủ dữ liệu tổng hợp từ hệ thống.'
+  return fragments[0].charAt(0).toUpperCase() + fragments[0].slice(1) + (fragments.length > 1 ? `, ${fragments.slice(1).join(', ')}.` : '.')
+}
+
 export default function PdfAccountabilityPage({ header, ops, stats, config }) {
+  const targetAmount = Number(header?.targetAmount || 0)
+  const objectiveText = targetAmount > 0 ? moneyVnd(targetAmount) : '—'
+  const purposeText = String(header?.description || '').trim()
+  const primaryOutcome = buildPrimaryOutcome(ops, stats)
+
   return (
     <article className="pdf-page accountability-page print-accountability">
-      <div className="form-title">Campaign Accountability Form</div>
+      <div className="form-title">Biểu mẫu giải trình chiến dịch</div>
 
       <section className="form-section">
         <h3>1. Tóm tắt đề xuất / cấu hình chiến dịch</h3>
@@ -14,8 +47,8 @@ export default function PdfAccountabilityPage({ header, ops, stats, config }) {
           <div className="form-row"><div className="form-key">Tên chiến dịch</div><div>{header?.name || '—'}</div></div>
           <div className="form-row"><div className="form-key">Mã chiến dịch</div><div>{header?.code || '—'}</div></div>
           <div className="form-row"><div className="form-key">Địa bàn</div><div>{[header?.areaLabel, header?.districtLabel].filter(Boolean).join(' • ') || '—'}</div></div>
-          <div className="form-row"><div className="form-key">Mục tiêu</div><div>—</div></div>
-          <div className="form-row"><div className="form-key">Mục đích</div><div>Hỗ trợ người dân bị ảnh hưởng thiên tai bằng tiền, hiện vật, dịch vụ và tài sản mượn, theo dõi tiến độ và minh bạch cuối chiến dịch.</div></div>
+          <div className="form-row"><div className="form-key">Mục tiêu</div><div>{objectiveText}</div></div>
+          <div className="form-row"><div className="form-key">Mục đích</div><div>{purposeText || 'Hỗ trợ người dân bị ảnh hưởng thiên tai bằng tiền, hiện vật, dịch vụ và tài sản mượn, theo dõi tiến độ và minh bạch cuối chiến dịch.'}</div></div>
         </div>
       </section>
 
@@ -25,7 +58,7 @@ export default function PdfAccountabilityPage({ header, ops, stats, config }) {
           <div className="form-row"><div className="form-key">Hoạt động đã hoàn thành</div><div>{ops?.activitiesCompleted || 0} hoạt động cấp phát / hỗ trợ trực tiếp</div></div>
           <div className="form-row"><div className="form-key">Báo cáo hiện trường đã duyệt</div><div>{ops?.fieldReportsApproved || 0} báo cáo</div></div>
           <div className="form-row"><div className="form-key">Điểm tập kết / cứu trợ</div><div>{ops?.stagingPoints || 0} / {ops?.reliefPoints || 0}</div></div>
-          <div className="form-row"><div className="form-key">Kết quả chính</div><div>—</div></div>
+          <div className="form-row"><div className="form-key">Kết quả chính</div><div>{primaryOutcome}</div></div>
         </div>
       </section>
 

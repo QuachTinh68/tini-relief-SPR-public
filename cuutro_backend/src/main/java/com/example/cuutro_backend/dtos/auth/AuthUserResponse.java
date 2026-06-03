@@ -7,6 +7,7 @@ public record AuthUserResponse(
         String fullName,
         String email,
         String phone,
-        String role
+        String role,
+        String avatarUrl
 ) {
 }

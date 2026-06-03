@@ -7,19 +7,20 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: none   # DB đã có schema => để none (khuyến nghị)
+      ddl-auto: none   
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
     open-in-view: false
 
-  # Nếu bạn dùng Flyway (khuyến nghị) thì bật
+ 
   flyway:
-    enabled: true     # bật true khi bạn có migration
+    enabled: true    
     locations: classpath:db/migration
     baseline-on-migrate: true
     baseline-version: 0
+    mixed: true      
 
   mail:
     host: ${MAIL_HOST:smtp.gmail.com}
@@ -50,7 +51,19 @@ security:
     access-token-expiration-seconds: 900
     refresh-token-expiration-seconds: 31536000
 
+gemini:
+  api-key: ${GEMINI_API_KEY:}
+  chat-model: ${GEMINI_CHAT_MODEL:gemini-3-flash-preview}
+  embedding-model: ${GEMINI_EMBEDDING_MODEL:gemini-embedding-001}
+  embedding-dimension: ${GEMINI_EMBEDDING_DIMENSION:768}
+  api-base-url: ${GEMINI_API_BASE_URL:https://generativelanguage.googleapis.com/v1beta}
+
 app:
+  ai:
+    faq-directory: ${APP_AI_FAQ_DIR:doc/faq}
+    chunk-max-chars: ${APP_AI_CHUNK_MAX_CHARS:1200}
+    embed-retry-attempts: ${APP_AI_EMBED_RETRY:3}
+    embed-retry-delay-ms: ${APP_AI_EMBED_RETRY_DELAY_MS:2000}
   public-base-url: ${APP_PUBLIC_BASE_URL:http://localhost:5173}
   mail:
     from: ${APP_MAIL_FROM:${MAIL_USERNAME:}}
@@ -60,5 +73,5 @@ app:
     upload-root: ${APP_MEDIA_UPLOAD_ROOT:uploads}
   bank-ledger:
     # URL web app deploy của Google Apps Script (GET JSON). Có thể ghi đè bằng biến môi trường APP_BANK_LEDGER_APPS_SCRIPT_URL.
-    apps-script-url: ${APP_BANK_LEDGER_APPS_SCRIPT_URL:https://script.google.com/macros/s/AKfycbwOJV36J34bL-X4he7MFPx9U1nMobVGuQCUWqgOmNteBRw1uvLrB66qAdw4qV9j4wH4/exec}
-    receive-account-number: ${APP_BANK_RECEIVE_ACCOUNT:5909123688888}
+    apps-script-url: "${APP_BANK_LEDGER_APPS_SCRIPT_URL:https://script.google.com/macros/s/AKfycbxlICk-yrAuJPYXEkOy53gEhONhkzcJ-nsfYI0Shw0q5LDRJCblZzWVMqme4CWgTcjD/exec}"
+    receive-account-number: ${APP_BANK_RECEIVE_ACCOUNT:107877010968}

@@ -4,34 +4,29 @@ export default function ReportStatsGrid({ stats }) {
   return (
     <section className="acr-grid5">
       <StatsCard
-        tone="slate"
+        className="accent-blue"
         iconClass="fa-file-pdf"
         label="Tổng báo cáo"
         value={stats?.totalCount ?? 0}
-        hint="PDF hậu chiến dịch"
       />
       <StatsCard
-        tone="purple"
+        className="accent-amber"
         iconClass="fa-hourglass-half"
         label="Chờ xử lý"
         value={stats?.pendingCount ?? 0}
-        hint="chờ duyệt/bổ sung"
       />
       <StatsCard
-        tone="amber"
+        className="accent-green"
         iconClass="fa-circle-check"
         label="Đã duyệt"
         value={stats?.approvedCount ?? 0}
-        hint="có thể public"
       />
       <StatsCard
-        tone="success"
+        className="accent-purple"
         iconClass="fa-globe"
         label="Đã public"
         value={stats?.publishedCount ?? 0}
-        hint="User/Guest xem được"
       />
     </section>
   )
 }
-

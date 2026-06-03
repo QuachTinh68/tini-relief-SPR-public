@@ -1,0 +1,155 @@
+================================================================================
+  TiNi Relief — Luồng thao tác trên giao diện (phiên bản đơn giản)
+  File: doc/Workflow_YeuCau_Chiendich_DongGop_Waterfall.txt
+================================================================================
+
+Hai luồng chính:
+  (1) Tạo yêu cầu cứu trợ  →  mở chiến dịch (để nhận đóng góp)
+  (2) Đóng góp cho chiến dịch đang mở
+
+
+================================================================================
+  LUỒNG 1 — TẠO YÊU CẦU CỨU TRỢ → CHIẾN DỊCH MỞ GÂY QUỸ
+================================================================================
+
+  [Người cần hỗ trợ / USER]
+        |
+        |  1. Đăng nhập
+        |  2. Menu: Tạo yêu cầu cứu trợ  (/relief-request/create)
+        |  3. Điền form (người gửi, tình huống, nhu cầu, địa điểm, ảnh) → Gửi
+        |  4. Xem tiến độ: Lịch sử yêu cầu  (/relief-request/history)
+        v
+  [Admin]
+        |
+        |  5. Admin → Quản lý yêu cầu  (/admin/requests)
+        |  6. Mở chi tiết yêu cầu  (/admin/requests/{id})
+        |  7. Gán tình nguyện viên xác minh (nếu cần)
+        v
+  [Tình nguyện viên]
+        |
+        |  8. Dashboard TNV → mở nhiệm vụ xác minh
+        |     (/volunteer/verification/{requestId})
+        |  9. Cập nhật hiện trường, ảnh → Gửi báo cáo xác minh
+        v
+  [Admin]
+        |
+        | 10. Quay lại chi tiết yêu cầu → Chấp nhận hợp lệ
+        | 11. Bấm Tạo chiến dịch từ yêu cầu
+        | 12. Vào chi tiết chiến dịch  (/admin/campaigns/{id})
+        |     — chỉnh tên, lịch gây quỹ, nhu cầu, ảnh, điểm tập kết
+        | 13. Bấm Mở chiến dịch  (chiến dịch hiện trên trang công khai)
+        |     (tùy chọn) Gửi email thông báo mở chiến dịch
+        v
+  [Kết quả]
+        Chiến dịch xuất hiện tại Danh sách chiến dịch (/campaigns)
+        → Người dùng có thể ủng hộ (xem Luồng 2)
+
+
+  Sơ đồ tóm tắt:
+
+    USER: Tạo yêu cầu ──> theo dõi lịch sử
+              |
+              v
+    ADMIN: Danh sách yêu cầu ──> gán TNV
+              |
+              v
+    TNV: Xác minh ──> gửi báo cáo
+              |
+              v
+    ADMIN: Chấp nhận ──> tạo chiến dịch ──> mở chiến dịch
+              |
+              v
+         /campaigns  (sẵn sàng nhận đóng góp)
+
+
+================================================================================
+  LUỒNG 2 — ĐÓNG GÓP CHO CHIẾN DỊCH (đến khi đã nhận / xác nhận)
+================================================================================
+
+  Điều kiện: Chiến dịch đang Mở gây quỹ (nút Ủng hộ còn hoạt động).
+
+
+  ── A. Người ủng hộ gửi đóng góp ──────────────────────────────────────────
+
+  [USER / khách]
+        |
+        |  1. Danh sách chiến dịch  (/campaigns)
+        |  2. Chi tiết chiến dịch  (/campaigns/{id})
+        |
+        +--- TIỀN MẶT ─────────────────────────────+
+        |     3a. Chọn hạng mục tiền, nhập số tiền |
+        |     4a. Bấm Ủng hộ → chuyển khoản       |
+        +------------------------------------------+
+        |
+        +--- HIỆN VẬT / PHƯƠNG TIỆN (đăng nhập) ──+
+        |     3b. Chọn loại, hạng mục, số lượng   |
+        |     4b. Bấm Ủng hộ → phiếu Chờ duyệt    |
+        +------------------------------------------+
+        |
+        |  5. Theo dõi trạng thái: /my-donations
+        v
+
+
+  ── B. Admin / TNV duyệt & xác nhận đã nhận ───────────────────────────────
+
+  [Admin]  Menu: Quản lý đóng góp  (/admin/donations)
+        |
+        +--- TIỀN MẶT ─────────────────────────────────────────────+
+        |     6a. Tab / lọc phiếu chờ xử lý (Chờ duyệt / chờ CK)   |
+        |     7a. Mở chi tiết phiếu  (/admin/donations/{id})       |
+        |     8a. Đối soát sao kê hoặc bấm Xác nhận thanh toán     |
+        |     9a. Trạng thái phiếu: Đã nhận (CONFIRMED)            |
+        +----------------------------------------------------------+
+        |
+        +--- HIỆN VẬT ─────────────────────────────────────────────+
+        |     6b. Tab Xử lý phiếu → mở phiếu đăng ký của người ủng hộ |
+        |     7b. Chi tiết (/admin/donations/{id})                  |
+        |         → Duyệt từng hạng mục (Đã duyệt)                   |
+        |     8b. Người ủng hộ: Xác nhận đã gửi (trên /my-donations)  |
+        |     9b. TNV/Admin: Xác nhận đã nhận hàng tại điểm tập kết   |
+        |    10b. Trạng thái hạng mục / phiếu: Đã nhận (CONFIRMED)   |
+        +----------------------------------------------------------+
+
+  [Tình nguyện viên]  (thay cho hoặc cùng Admin, trong phạm vi được giao)
+        |
+        |  Dashboard TNV  (/volunteer/dashboard?tab=assigned-campaigns)
+        |  → mở chiến dịch được giao → danh sách phiếu đóng góp
+        |  → Duyệt hạng mục / Xác nhận đã nhận (giống bước 7b–10b)
+        |  (tùy chọn) Tạo phiếu tiếp nhận tại điểm — khi nhận hàng trực tiếp
+        v
+
+  [Kết quả]
+        Phiếu & hạng mục ở trạng thái Đã nhận
+        → Tiến độ % chiến dịch được cập nhật
+
+
+  Sơ đồ tóm tắt (end-to-end):
+
+    USER: /campaigns/{id} ──> Ủng hộ (tiền / hiện vật)
+              |
+              v
+    ADMIN hoặc TNV: /admin/donations  ──> /admin/donations/{id}
+              |
+              +-- Tiền: xác nhận CK / đối soát ──> Đã nhận
+              |
+              +-- Hiện vật: Duyệt ──> USER gửi hàng ──> Xác nhận nhận ──> Đã nhận
+              |
+              v
+         USER: /my-donations  (thấy trạng thái hoàn tất)
+
+
+================================================================================
+  GHI CHÚ NGẮN
+================================================================================
+
+  • Luồng 1 xong khi admin đã Mở chiến dịch; trước đó trang /campaigns không
+    cho đóng góp chiến dịch đó.
+
+  • Luồng 2 chỉ thực hiện được khi chiến dịch đang mở — không ủng hộ khi
+    chiến dịch đã kết thúc.
+
+  • Admin xử lý phiếu: /admin/donations  →  chi tiết /admin/donations/{id}
+  • TNV xử lý trong phạm vi: /volunteer/dashboard  (tab Chiến dịch được giao)
+  • Hiện vật chỉ tính vào chiến dịch khi hạng mục/phiếu ở trạng thái Đã nhận
+
+================================================================================

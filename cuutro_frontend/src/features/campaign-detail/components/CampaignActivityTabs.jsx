@@ -173,6 +173,15 @@ function CampaignActivityTabs({
       rows = rows.filter((row) => String(row?.kind || '').toUpperCase() === kindFilter)
     }
 
+    rows = rows.filter((row) => {
+      const kind = String(row?.kind || '').toUpperCase()
+      const donationStatus = String(row?.donationStatus || '').toUpperCase()
+      if (donationStatus === 'REJECTED' || donationStatus === 'CANCELLED') return false
+      if (kind === 'CASH') return true
+      const qty = Number(row?.pledgedQty ?? row?.firstPledgedQty ?? 0)
+      return Number.isFinite(qty) && qty > 0
+    })
+
     const toTime = (row) => {
       const raw = row?.cashPaidAt || row?.createdAt
       if (!raw) return 0

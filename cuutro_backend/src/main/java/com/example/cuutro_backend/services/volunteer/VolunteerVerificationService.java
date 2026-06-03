@@ -17,6 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.example.cuutro_backend.dtos.admin.requests.AdminReliefRequestDtos;
 import com.example.cuutro_backend.dtos.volunteer.verification.VolunteerVerificationDtos;
 import com.example.cuutro_backend.dtos.yeucau.ReliefEvidenceUploadResponse;
+import com.example.cuutro_backend.repositories.AdminYeuCauJdbcRepository;
 import com.example.cuutro_backend.repositories.volunteer.VolunteerVerificationJdbcRepository;
 import com.example.cuutro_backend.security.CurrentUserProvider;
 import com.example.cuutro_backend.services.yeucau.AdminYeuCauService;
@@ -30,6 +31,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class VolunteerVerificationService {
     private final VolunteerVerificationJdbcRepository repository;
+    private final AdminYeuCauJdbcRepository adminYeuCauJdbcRepository;
     private final CurrentUserProvider currentUserProvider;
     private final AdminYeuCauService adminYeuCauService;
     private final ReliefEvidenceStorageService reliefEvidenceStorageService;
@@ -139,6 +141,14 @@ public class VolunteerVerificationService {
                 volunteerId, requestId, body.verifyNote(), body.recommendation(), body.checklist());
         if (updated <= 0) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy bản ghi xác minh để gửi báo cáo");
+        }
+        // Chuyển trạng thái yêu cầu sang "Đã gửi báo cáo, chờ admin duyệt" để dễ lọc / xử lý ở danh sách admin.
+        String currentStatus = requestStatus == null ? "" : requestStatus.trim().toUpperCase();
+        if ("FIELD_VERIFYING".equals(currentStatus)
+                || "NEED_MORE_INFO".equals(currentStatus)
+                || "TRIAGE_PENDING".equals(currentStatus)
+                || "SUBMITTED".equals(currentStatus)) {
+            adminYeuCauJdbcRepository.updateStatus(requestId, "FIELD_VERIFIED_SUBMITTED", null);
         }
     }
 

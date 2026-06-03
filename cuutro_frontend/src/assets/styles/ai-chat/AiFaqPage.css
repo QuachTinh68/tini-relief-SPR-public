@@ -1,0 +1,61 @@
+.ai-faq-page {
+  width: min(960px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 24px 0 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: calc(100vh - 84px);
+}
+
+.ai-faq-page__intro h1 {
+  margin: 0 0 8px;
+  font-size: clamp(28px, 4vw, 38px);
+  line-height: 1.15;
+  color: var(--text-dark, #060620);
+}
+
+.ai-faq-page__intro p {
+  margin: 0;
+  max-width: 760px;
+  color: rgba(6, 6, 32, 0.68);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.ai-chat-panel--page {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  width: 100%;
+  height: min(720px, calc(100vh - 220px));
+  min-height: 420px;
+  flex: 1;
+  animation: none;
+  border-radius: 1.15rem;
+}
+
+@media (max-width: 980px) {
+  .ai-chat-welcome-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .ai-faq-page {
+    width: min(100% - 20px, 960px);
+    padding-top: 16px;
+    min-height: calc(100vh - 72px);
+  }
+
+  .ai-chat-panel--page {
+    height: min(640px, calc(100vh - 200px));
+    min-height: 360px;
+  }
+}
+
+@media (min-width: 981px) {
+  .ai-chat-welcome-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

@@ -1206,9 +1206,9 @@
 .arm-notice {
   padding: 12px 14px;
   border-radius: 12px;
-  background: #fff8e8;
-  border: 1px solid #f3dfae;
-  color: #8a5a00;
+  background: #f4fbf6;
+  border: 1px solid #cfe7d7;
+  color: #24543a;
 }
 
 .arm-small-note {
@@ -1353,6 +1353,101 @@
 .arm-candidate-item strong {
   display: block;
   margin-bottom: 4px;
+}
+
+.arm-needs-table-wrap {
+  margin-top: 8px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.arm-needs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.arm-needs-table thead th {
+  background: #f1f5f9;
+  color: #1e293b;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.arm-needs-table tbody td {
+  padding: 10px 12px;
+  border-top: 1px solid #eef2f7;
+  color: #0f172a;
+  vertical-align: top;
+}
+
+.arm-needs-table tbody tr:hover td {
+  background: #f8fafc;
+}
+
+.arm-needs-table__num {
+  color: #64748b;
+  font-weight: 700;
+}
+
+.arm-needs-table__name {
+  font-weight: 600;
+}
+
+.arm-needs-table__qty {
+  font-weight: 700;
+  text-align: right;
+  color: #0f172a;
+  white-space: nowrap;
+}
+
+.arm-needs-table__note {
+  color: #475569;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+.arm-need-kind {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.arm-need-kind--cash {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.arm-need-kind--item {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.arm-need-kind--asset {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
+.arm-need-kind--service {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.arm-need-kind--human {
+  background: #fee2e2;
+  color: #b91c1c;
 }
 
 .arm-evidence-head {
@@ -2106,6 +2201,17 @@
 .arm-confirm-cancel-btn:hover {
   background: #f1f5f9 !important;
   border-color: #cbd5e1 !important;
+}
+
+.arm-confirm-error {
+  margin: -4px 0 8px;
+  padding: 8px 10px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  color: #b91c1c;
+  font-size: 13px;
+  text-align: left;
 }
 
 .arm-confirm-delete-btn {

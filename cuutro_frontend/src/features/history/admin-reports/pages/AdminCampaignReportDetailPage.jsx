@@ -120,7 +120,7 @@ export default function AdminCampaignReportDetailPage() {
         <div>
           <h1>{data?.title ?? 'Chi tiết báo cáo'}</h1>
           <p className="acr-muted">
-            {data ? `${data.campaignId} · ${data.campaignName} · ${(REPORT_TYPE_LABEL[data.reportType] ?? data.reportType) || '—'}` : ''}
+            {data ? `${data.campaignName} · ${(REPORT_TYPE_LABEL[data.reportType] ?? data.reportType) || '—'}` : ''}
           </p>
           {isLoading ? <p className="acr-muted">Đang tải dữ liệu…</p> : null}
           {error ? <p className="acr-muted">{error.message}</p> : null}
@@ -138,9 +138,8 @@ export default function AdminCampaignReportDetailPage() {
           <div className="acr-section">
             <div>
               <h2>Preview PDF</h2>
-              <p className="acr-muted">Hiển thị theo `attachment.file_url`.</p>
             </div>
-            <span className="acr-badge bb">{data?.pdf?.mimeType ? `${data.pdf.mimeType} · ${formatBytesMb(data.pdf.fileSize)}` : '—'}</span>
+            <span className="acr-badge bb">{data?.pdf?.fileSize ? formatBytesMb(data.pdf.fileSize) : '—'}</span>
           </div>
 
           <div className="acr-pdfbox">

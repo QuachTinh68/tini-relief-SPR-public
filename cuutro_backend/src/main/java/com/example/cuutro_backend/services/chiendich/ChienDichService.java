@@ -26,12 +26,15 @@ import com.example.cuutro_backend.dtos.chiendich.CampaignMapSummaryResponse;
 import com.example.cuutro_backend.dtos.common.PageResponse;
 import com.example.cuutro_backend.mappers.CampaignDetailMapper;
 import com.example.cuutro_backend.mappers.CampaignListItemMapper;
+import com.example.cuutro_backend.repositories.AdminCampaignJdbcRepository;
 import com.example.cuutro_backend.repositories.AdminChienDichJdbcRepository;
 import com.example.cuutro_backend.repositories.AdminYeuCauJdbcRepository;
 import com.example.cuutro_backend.repositories.ChienDichRepository;
 import com.example.cuutro_backend.services.auth.JwtService;
+import com.example.cuutro_backend.utils.CampaignNeedValuation;
 import com.example.cuutro_backend.utils.SecurityHeaderUtil;
 import com.example.cuutro_backend.services.payment.CashPaymentMatchingService;
+import com.example.cuutro_backend.repositories.projections.CampaignNeedProjection;
 import com.example.cuutro_backend.repositories.projections.CampaignActivityProjection;
 import com.example.cuutro_backend.repositories.projections.CampaignDetailProjection;
 import com.example.cuutro_backend.repositories.projections.CampaignDonorFeedProjection;
@@ -51,6 +54,7 @@ public class ChienDichService {
     private final CampaignDetailMapper campaignDetailMapper;
     private final CashPaymentMatchingService cashPaymentMatchingService;
     private final AdminChienDichJdbcRepository adminChienDichJdbcRepository;
+    private final AdminCampaignJdbcRepository adminCampaignJdbcRepository;
     private final CampaignPinJdbcRepository campaignPinJdbcRepository;
     private final AdminYeuCauJdbcRepository adminYeuCauJdbcRepository;
     private final JwtService jwtService;
@@ -85,6 +89,7 @@ public class ChienDichService {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Không tạo được mã định danh URL (slug)");
         }
         adminChienDichJdbcRepository.insertChienDichReady(campaignId, yeuCauId, name, description, slug);
+        adminCampaignJdbcRepository.replaceCampaignNeedsFromRequest(campaignId, yeuCauId);
         int upd = adminYeuCauJdbcRepository.updateStatus(yeuCauId, "CONVERTED_TO_CAMPAIGN", null);
         if (upd <= 0) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Không cập nhật được trạng thái yêu cầu");
@@ -118,13 +123,16 @@ public class ChienDichService {
                 PageRequest.of(filter.normalizedPage(), filter.normalizedSize())
         );
 
-        Page<CampaignListItemResponse> mappedPage = page.map(campaignListItemMapper::toResponse);
+        Page<CampaignListItemResponse> mappedPage = page
+                .map(campaignListItemMapper::toResponse)
+                .map(this::enrichCampaignListTotals);
         return PageResponse.from(mappedPage);
     }
 
     public java.util.List<CampaignListItemResponse> findFeaturedPinnedCampaigns() {
         return chienDichRepository.findPinnedPublicCampaignListItems(PageRequest.of(0, 12)).stream()
                 .map(campaignListItemMapper::toResponse)
+                .map(this::enrichCampaignListTotals)
                 .toList();
     }
 
@@ -132,7 +140,56 @@ public class ChienDichService {
         int size = Math.min(Math.max(limit, 1), 12);
         return chienDichRepository.findTopOpenCampaignsByDonorCount(PageRequest.of(0, size)).stream()
                 .map(campaignListItemMapper::toResponse)
+                .map(this::enrichCampaignListTotals)
                 .toList();
+    }
+
+    private CampaignListItemResponse enrichCampaignListTotals(CampaignListItemResponse item) {
+        java.util.List<CampaignNeedProjection> needs = chienDichRepository.findCampaignNeedsByCampaignId(item.id());
+        boolean cashOnly = isCashOnlyCampaign(needs);
+        if (needs == null || needs.isEmpty()) {
+            return copyListItem(item, item.requested(), item.received(), cashOnly);
+        }
+        java.math.BigDecimal requested = CampaignNeedValuation.sumTargetVnd(needs);
+        java.math.BigDecimal received = CampaignNeedValuation.sumReceivedVnd(needs);
+        if (requested.compareTo(java.math.BigDecimal.ZERO) > 0) {
+            return copyListItem(item, requested, received, cashOnly);
+        }
+        return copyListItem(item, item.requested(), item.received(), cashOnly);
+    }
+
+    private static boolean isCashOnlyCampaign(java.util.List<CampaignNeedProjection> needs) {
+        if (needs == null || needs.isEmpty()) {
+            return true;
+        }
+        return needs.stream().allMatch(n -> "CASH".equalsIgnoreCase(String.valueOf(n.getKind())));
+    }
+
+    private static CampaignListItemResponse copyListItem(
+            CampaignListItemResponse item,
+            java.math.BigDecimal requested,
+            java.math.BigDecimal received,
+            boolean cashOnly
+    ) {
+        return new CampaignListItemResponse(
+                item.id(),
+                item.title(),
+                item.story(),
+                item.status(),
+                item.supportStatus(),
+                item.isSos(),
+                item.verifiedAt(),
+                item.location(),
+                item.categoryName(),
+                item.imageUrl(),
+                requested,
+                received,
+                item.donors(),
+                item.fundraisingStartAt(),
+                item.fundraisingEndAt(),
+                item.createdAt(),
+                cashOnly
+        );
     }
 
     public CampaignPinnedIdsResponse listPinnedCampaignIds(String authorizationHeader) {
@@ -151,6 +208,8 @@ public class ChienDichService {
 
     public CampaignDetailResponse findCampaignDetail(UUID campaignId, String authorizationHeader) {
         boolean isAdmin = isAdminRequest(authorizationHeader);
+        adminCampaignJdbcRepository.syncCampaignNeedsFromRequestIfEmpty(campaignId);
+        adminCampaignJdbcRepository.backfillNeedUnitValues(campaignId);
         CampaignDetailProjection campaign = chienDichRepository.findCampaignDetailById(campaignId);
         if (campaign == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Campaign not found: " + campaignId);

@@ -26,7 +26,8 @@ public class CampaignListItemMapper {
                 row.getDonorCount() == null ? 0L : row.getDonorCount(),
                 row.getFundraisingStartAt(),
                 row.getFundraisingEndAt(),
-                row.getCreatedAt()
+                row.getCreatedAt(),
+                true
         );
     }
 

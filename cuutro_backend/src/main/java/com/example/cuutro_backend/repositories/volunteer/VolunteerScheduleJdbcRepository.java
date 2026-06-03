@@ -49,7 +49,63 @@ public class VolunteerScheduleJdbcRepository {
                       coalesce(cd.fundraising_end_at, cd.opened_at + interval '90 days', cd.updated_at + interval '30 days') as end_at,
                       cd.status::text as db_status,
                       case when cd.is_sos then 'CRITICAL' else 'HIGH' end as priority,
-                      ''::text as contact,
+                      coalesce(
+                        (
+                          select trim(both ' · ' from concat_ws(' · ',
+                            nullif(trim(u_tl.full_name), ''),
+                            nullif(trim(u_tl.phone::text), '')
+                          ))
+                          from chien_dich_user_role r_tl
+                          join users u_tl on u_tl.id = r_tl.user_id
+                          where r_tl.chien_dich_id = cd.id
+                            and r_tl.role_code in (
+                              'team_lead',
+                              'logistics_coordinator',
+                              'dispatcher',
+                              'communications_officer'
+                            )
+                          order by case r_tl.role_code
+                            when 'team_lead' then 1
+                            when 'logistics_coordinator' then 2
+                            when 'dispatcher' then 3
+                            else 4
+                          end
+                          limit 1
+                        ),
+                        (
+                          select trim(both ' · ' from concat_ws(' · ',
+                            nullif(trim(dtk_pt.contact_name), ''),
+                            nullif(trim(dtk_pt.contact_phone::text), ''),
+                            nullif(trim(dtk_pt.name), '')
+                          ))
+                          from diem_tap_ket dtk_pt
+                          left join chien_dich_diem_tap_ket cdtk_pt on cdtk_pt.diem_tap_ket_id = dtk_pt.id
+                          where cdtk_pt.chien_dich_id = cd.id or dtk_pt.chien_dich_id = cd.id
+                          order by
+                            case when nullif(trim(dtk_pt.contact_phone::text), '') is not null then 0 else 1 end,
+                            dtk_pt.name
+                          limit 1
+                        ),
+                        (
+                          select trim(both ' · ' from concat_ws(' · ',
+                            nullif(trim(dc.contact_name), ''),
+                            nullif(trim(dc.contact_phone::text), '')
+                          ))
+                          from diem_cuu_tro dc
+                          where dc.chien_dich_id = cd.id
+                          limit 1
+                        ),
+                        (
+                          select trim(both ' · ' from concat_ws(' · ',
+                            nullif(trim(u_ad.full_name), ''),
+                            nullif(trim(u_ad.phone::text), '')
+                          ))
+                          from users u_ad
+                          where u_ad.id = coalesce(cd.opened_by_admin, cd.created_by_admin)
+                          limit 1
+                        ),
+                        ''
+                      ) as contact,
                       left(coalesce(cd.description, ''), 800) as note,
                       null::double precision as lat,
                       null::double precision as lng,
@@ -134,7 +190,11 @@ public class VolunteerScheduleJdbcRepository {
                     tn.received_at + interval '4 hours',
                     tn.status,
                     'MEDIUM',
-                    coalesce(nullif(trim(dtk.name), ''), 'Điểm tập kết'),
+                    trim(both ' · ' from concat_ws(' · ',
+                      nullif(trim(dtk.contact_name), ''),
+                      nullif(trim(dtk.contact_phone::text), ''),
+                      nullif(trim(dtk.name), '')
+                    )),
                     left(coalesce(tn.note, ''), 500),
                     case when dtk.lat is null then null else dtk.lat::double precision end,
                     case when dtk.lng is null then null else dtk.lng::double precision end,

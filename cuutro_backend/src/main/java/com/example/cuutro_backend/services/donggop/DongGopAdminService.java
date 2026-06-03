@@ -218,7 +218,9 @@ public class DongGopAdminService {
     @Transactional
     public int updateItemPledgedQty(UUID donationId, UUID itemId, Double pledgedQty) {
         double normalized = pledgedQty == null ? 0d : Math.max(0d, pledgedQty);
-        return adminDonationJdbcRepository.updateItemPledgedQty(donationId, itemId, normalized);
+        int updated = adminDonationJdbcRepository.updateItemPledgedQty(donationId, itemId, normalized);
+        syncDonationAggregateStatusAfterLineChange(donationId, null);
+        return updated;
     }
 
     @Transactional
@@ -228,6 +230,7 @@ public class DongGopAdminService {
         if (updated == 0) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy hạng mục trong phạm vi được giao");
         }
+        syncDonationAggregateStatusAfterLineChange(donationId, userId);
         return updated;
     }
 }

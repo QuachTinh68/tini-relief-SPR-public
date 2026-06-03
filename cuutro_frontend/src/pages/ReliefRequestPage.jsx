@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
 
@@ -17,11 +17,15 @@ import Step3Needs from '../features/relief-request/components/steps/Step3Needs'
 import Step4Evidence from '../features/relief-request/components/steps/Step4Evidence'
 import Step5Review from '../features/relief-request/components/steps/Step5Review'
 import { DEFAULT_DRAFT } from '../features/relief-request/constants/reliefRequestDefaults'
-import { clearReliefDraft, readReliefDraft, writeReliefDraft } from '../features/relief-request/utils/reliefDraftStorage'
+import { clearReliefDraft } from '../features/relief-request/utils/reliefDraftStorage'
 import { hasValidIncidentCoordinates } from '../features/relief-request/utils/mapCoordinates'
 import { fetchRequestHistoryDetail } from '../features/request-history/api/requestHistoryApi'
 import { getAuthSession } from '../features/auth/api/authStorage'
 import { fetchMyProfile } from '../features/user-profile/api/userProfileApi'
+import {
+  mapAccountToReliefContact,
+  mergeAccountContactIntoDraft,
+} from '../features/relief-request/utils/reliefContactPrefill'
 import '../features/relief-request/styles/reliefRequest.css'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080').replace(/\/+$/, '')
@@ -92,7 +96,7 @@ function isValidVietnamPhone(value) {
 export default function ReliefRequestPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
-  const [draft, setDraft] = useState(() => readReliefDraft())
+  const [draft, setDraft] = useState(() => ({ ...DEFAULT_DRAFT }))
   const [otpState, setOtpState] = useState({ showHotline: false, showBox: false, code: '', message: 'Chưa xác minh', error: false })
   const [step1Errors, setStep1Errors] = useState({
     contactName: false,
@@ -124,6 +128,7 @@ export default function ReliefRequestPage() {
   const [editMode, setEditMode] = useState('create')
   const step = ensureStep(searchParams.get('step'))
   const requestId = searchParams.get('requestId')
+  const contactPrefilledRef = useRef(false)
 
   const createMutation = useMutation({ mutationFn: createReliefRequest })
   const updateMutation = useMutation({ mutationFn: ({ id, payload }) => updateReliefRequest(id, payload) })
@@ -155,59 +160,56 @@ export default function ReliefRequestPage() {
   }, [needForm.kind, needForm.qty])
 
   const saveDraft = (next) => {
-    setDraft((prev) => {
-      const value = typeof next === 'function' ? next(prev) : next
-      writeReliefDraft(value)
-      return value
-    })
+    setDraft((prev) => (typeof next === 'function' ? next(prev) : next))
   }
 
   useEffect(() => {
-    // Prefill contact info from current session (create mode only).
     if (requestId) return
-    const session = getAuthSession()
-    const user = session?.user || {}
-    const fullName = String(user.fullName || user.name || '').trim()
-    const phone = String(user.phone || '').trim()
-    const address = String(user.address || user.addressText || user.address_text || '').trim()
-    const verifiedStatus = String(user.verifiedStatus || '').toUpperCase()
-    const shouldMarkVerified = verifiedStatus === 'VERIFIED'
-
-    if (!fullName && !phone && !address) return
-
-    saveDraft((prev) => {
-      const next = { ...prev }
-      if (!String(prev.contactName || '').trim() && fullName) next.contactName = fullName
-      if (!String(prev.contactPhone || '').trim() && phone) next.contactPhone = phone
-      if (!String(prev.contactAddress || '').trim() && address) next.contactAddress = address
-      if (shouldMarkVerified && phone && !prev.otpVerified) next.otpVerified = true
-      return next
-    })
+    clearReliefDraft()
+    contactPrefilledRef.current = false
+    setDraft({ ...DEFAULT_DRAFT })
+    setImagePreviews([])
+    setEditingNeedIndex(-1)
+    setNeedForm({ kind: 'CASH', name: '', vatPhamId: '', qty: '', unit: 'VNĐ', note: '' })
   }, [requestId])
 
   useEffect(() => {
-    // Fallback: load address from DB if session doesn't have it.
-    if (requestId) return
-    if (String(draft.contactAddress || '').trim()) return
+    if (requestId || contactPrefilledRef.current) return
+
+    const session = getAuthSession()
+    if (!session?.user?.id && !session?.user?.email) return
+
     let cancelled = false
 
-    async function loadAddress() {
+    async function prefillFromAccount() {
       try {
-        const p = await fetchMyProfile()
-        const addr = String(p?.address || '').trim()
-        if (!addr || cancelled) return
-        saveDraft((prev) => {
-          if (String(prev.contactAddress || '').trim()) return prev
-          return { ...prev, contactAddress: addr }
-        })
+        const profile = await fetchMyProfile()
+        if (cancelled) return
+
+        const contact = mapAccountToReliefContact(profile, session.user)
+        if (!contact.contactName && !contact.contactPhone && !contact.contactAddress) return
+
+        contactPrefilledRef.current = true
+        saveDraft((prev) => mergeAccountContactIntoDraft(prev, contact, {
+          normalizePhone: normalizePhoneInput,
+          isValidPhone: isValidVietnamPhone,
+        }))
       } catch {
-        // ignore
+        const contact = mapAccountToReliefContact(null, session.user)
+        if (!contact.contactName && !contact.contactPhone && !contact.contactAddress) return
+        if (cancelled) return
+
+        contactPrefilledRef.current = true
+        saveDraft((prev) => mergeAccountContactIntoDraft(prev, contact, {
+          normalizePhone: normalizePhoneInput,
+          isValidPhone: isValidVietnamPhone,
+        }))
       }
     }
 
-    loadAddress()
+    prefillFromAccount()
     return () => { cancelled = true }
-  }, [requestId, draft.contactAddress])
+  }, [requestId])
 
   useEffect(() => {
     let cancelled = false
@@ -850,8 +852,10 @@ export default function ReliefRequestPage() {
         onSubmit={onSubmit}
         onViewHistory={() => navigate('/relief-request/history')}
         onReset={() => {
+          clearReliefDraft()
+          contactPrefilledRef.current = false
           setDraft({ ...DEFAULT_DRAFT })
-          writeReliefDraft({ ...DEFAULT_DRAFT })
+          setImagePreviews([])
           setSubmitState({ loading: false, success: false, code: '', error: '' })
           navigate('/relief-request/create?step=1')
         }}

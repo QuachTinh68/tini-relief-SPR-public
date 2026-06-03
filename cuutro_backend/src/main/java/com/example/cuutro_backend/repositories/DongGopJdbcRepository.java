@@ -61,21 +61,21 @@ public class DongGopJdbcRepository {
                 anonymous,
                 storedDisplayName,
                 message,
-                "CONFIRMED",
+                "PLEDGED",
                 now
         );
 
         UUID dongGopItemId = UUID.randomUUID();
         String insertItem = """
-                insert into dong_gop_item(id, dong_gop_id, nhu_cau_id, kind, pledged_amount, admin_line_status, donor_ship_confirmed_at)
-                values (?, ?, ?, cast(? as need_kind), ?, 'CONFIRMED', now())
+                insert into dong_gop_item(id, dong_gop_id, nhu_cau_id, kind, pledged_amount, admin_line_status)
+                values (?, ?, ?, cast(? as need_kind), ?, 'PENDING')
                 """;
         jdbcTemplate.update(insertItem, dongGopItemId, dongGopId, needId, "CASH", amount);
 
         UUID giaoDichId = UUID.randomUUID();
         String insertPayment = """
-                insert into giao_dich_tien(id, dong_gop_id, amount, method, bank_ref, status, paid_at, verified_at)
-                values (?, ?, ?, cast(? as payment_method), ?, cast(? as payment_status), now(), now())
+                insert into giao_dich_tien(id, dong_gop_id, amount, method, bank_ref, status)
+                values (?, ?, ?, cast(? as payment_method), ?, cast(? as payment_status))
                 """;
         jdbcTemplate.update(
                 insertPayment,
@@ -84,7 +84,7 @@ public class DongGopJdbcRepository {
                 amount,
                 "BANK_TRANSFER",
                 bankRef,
-                "VERIFIED"
+                "PENDING"
         );
 
         return dongGopId;

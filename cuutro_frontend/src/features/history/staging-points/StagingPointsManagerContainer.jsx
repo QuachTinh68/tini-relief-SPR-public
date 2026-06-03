@@ -153,13 +153,21 @@ export default function StagingPointsManagerContainer() {
     rows.forEach((row) => {
       const name = String(row?.fullName || '').trim()
       if (!name) return
-      if (!map.has(name)) map.set(name, String(row?.phone || '').trim())
+      if (!map.has(name)) {
+        map.set(name, {
+          value: name,
+          label: name,
+          phone: String(row?.phone || '').trim(),
+          skillsCodes: Array.isArray(row?.skillsCodes)
+            ? row.skillsCodes.map((s) => String(s).toUpperCase())
+            : [],
+          skillsNote: String(row?.skillsNote || '').trim(),
+          areaCodes: Array.isArray(row?.areaCodes) ? row.areaCodes.map((a) => String(a).trim()).filter(Boolean) : [],
+          areaNote: String(row?.areaNote || '').trim(),
+        })
+      }
     })
-    return [...map.entries()].map(([value, phone]) => ({
-      value,
-      label: value,
-      phone,
-    }))
+    return [...map.values()]
   }, [volunteersQuery.data])
 
   async function openEditModal(id) {

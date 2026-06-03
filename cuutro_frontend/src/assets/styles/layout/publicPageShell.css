@@ -1,0 +1,13 @@
+.cl-page-shell {
+  min-height: 100vh;
+  padding-top: 84px;
+  background: #fff;
+  color: var(--text-dark);
+  position: relative;
+}
+
+@media (max-width: 720px) {
+  .cl-page-shell {
+    padding-top: 72px;
+  }
+}

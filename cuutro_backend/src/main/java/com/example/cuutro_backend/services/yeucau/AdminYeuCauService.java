@@ -9,6 +9,7 @@ import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.cuutro_backend.dtos.admin.requests.AdminReliefRequestDtos;
@@ -30,6 +31,7 @@ public class AdminYeuCauService {
             "NEED_MORE_INFO",
             "TRIAGE_PENDING",
             "FIELD_VERIFYING",
+            "FIELD_VERIFIED_SUBMITTED",
             "VERIFIED",
             "REJECTED",
             "CONVERTED_TO_CAMPAIGN",
@@ -112,6 +114,17 @@ public class AdminYeuCauService {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Không thể tải hồ sơ sau khi cập nhật");
         }
         return detail;
+    }
+
+    @Transactional
+    public void deleteByAdmin(UUID requestId) {
+        if (!adminYeuCauJdbcRepository.existsById(requestId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy yêu cầu để xóa");
+        }
+        int deleted = adminYeuCauJdbcRepository.deleteRequest(requestId);
+        if (deleted <= 0) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Không thể xóa yêu cầu");
+        }
     }
 
     public int updateStatus(UUID requestId, String statusCode, String reason) {

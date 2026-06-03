@@ -1,8 +1,11 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { fetchAdminReliefRequests } from '../../../features/admin/requests/api/adminReliefRequestsApi'
+import {
+  deleteAdminReliefRequest,
+  fetchAdminReliefRequests,
+} from '../../../features/admin/requests/api/adminReliefRequestsApi'
 import Pagination from '../../../features/admin/common/components/Pagination'
 import PanelHeader from '../../../features/admin/common/components/PanelHeader'
 import StatCard from '../../../features/admin/common/components/StatCard'
@@ -11,22 +14,38 @@ import AdminReliefRequestTable from '../../../features/admin/requests/components
 import { queryKeys } from '../../../features/common/queryKeys'
 import '../../../features/admin/donations/styles/adminDonations.css'
 import '../../../features/admin/requests/styles/adminReliefRequests.css'
+import '../../../features/admin/requests/styles/adminRequestModule.css'
 
 const PAGE_SIZE = 8
 
 export default function AdminReliefRequestsPage() {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
 
   const [searchText, setSearchText] = useState('')
   const [status, setStatus] = useState('ALL')
   const [severity, setSeverity] = useState('ALL')
   const [page, setPage] = useState(0)
+  const [deleteTarget, setDeleteTarget] = useState(null)
+  const [deleteError, setDeleteError] = useState('')
 
   const listQuery = useQuery({
     queryKey: queryKeys.admin.requestsList({ status, severity, q: searchText, page, size: PAGE_SIZE }),
     queryFn: () => fetchAdminReliefRequests({ status, severity, q: searchText.trim(), page, size: PAGE_SIZE }),
     placeholderData: (prev) => prev,
     refetchInterval: 10000,
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: (id) => deleteAdminReliefRequest(id),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['admin', 'requests'] })
+      setDeleteTarget(null)
+      setDeleteError('')
+    },
+    onError: (err) => {
+      setDeleteError(String(err?.message || 'Không thể xóa yêu cầu. Vui lòng thử lại.'))
+    },
   })
 
   const total = Number(listQuery.data?.total || 0)
@@ -141,6 +160,10 @@ export default function AdminReliefRequestsPage() {
           <AdminReliefRequestTable
             rows={items}
             onOpenDetail={(id) => navigate(`/admin/requests/${id}`)}
+            onDelete={(item) => {
+              setDeleteError('')
+              setDeleteTarget(item)
+            }}
             appliedSearchQuery={searchText.trim()}
             onClearFilters={clearFiltersAndSearch}
           />
@@ -149,6 +172,54 @@ export default function AdminReliefRequestsPage() {
             <Pagination page={page} totalPages={totalPages} onPrev={() => setPage((v) => Math.max(0, v - 1))} onNext={() => setPage((v) => v + 1)} />
           ) : null}
         </section>
+
+        {deleteTarget ? (
+          <div
+            className="arm-confirm-backdrop"
+            role="presentation"
+            onClick={() => {
+              if (deleteMutation.isPending) return
+              setDeleteTarget(null)
+            }}
+          >
+            <div
+              className="arm-confirm-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="arr-delete-title"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="arm-confirm-icon">
+                <i className="fa-solid fa-triangle-exclamation" aria-hidden />
+              </div>
+              <h3 id="arr-delete-title">Xóa yêu cầu cứu trợ?</h3>
+              <p>
+                Hành động này sẽ xóa hoàn toàn yêu cầu{' '}
+                <strong>{deleteTarget.code || deleteTarget.id}</strong> cùng tất cả nhu cầu sơ bộ,
+                lịch sử xác minh, minh chứng đính kèm và lịch sử thao tác. Hành động không thể hoàn tác.
+              </p>
+              {deleteError ? <p className="arm-confirm-error">{deleteError}</p> : null}
+              <div className="arm-confirm-actions">
+                <button
+                  type="button"
+                  className="btn arm-confirm-cancel-btn"
+                  disabled={deleteMutation.isPending}
+                  onClick={() => setDeleteTarget(null)}
+                >
+                  Hủy
+                </button>
+                <button
+                  type="button"
+                  className="btn arm-confirm-delete-btn"
+                  disabled={deleteMutation.isPending}
+                  onClick={() => deleteMutation.mutate(deleteTarget.id)}
+                >
+                  {deleteMutation.isPending ? 'Đang xóa…' : 'Xóa vĩnh viễn'}
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : null}
       </main>
     </div>
   )

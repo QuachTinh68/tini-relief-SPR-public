@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
+import { SKILL_LABELS, SKILL_OPTIONS } from '../../../../history/admin-users/utils/adminUsersUi'
 
 function toVietnameseAvailability(code) {
   const key = String(code || '').toUpperCase()
@@ -186,7 +187,7 @@ export default function AdminReliefRequestVerificationBlock({
   const [keyword, setKeyword] = useState('')
   const [availabilityFilter, setAvailabilityFilter] = useState('ALL')
   const [verifiedFilter, setVerifiedFilter] = useState('ALL')
-  const [taskLoadFilter, setTaskLoadFilter] = useState('ALL')
+  const [skillFilter, setSkillFilter] = useState('ALL')
   const [assignmentEditUnlocked, setAssignmentEditUnlocked] = useState(false)
   const [unassignConfirmOpen, setUnassignConfirmOpen] = useState(false)
   const [assignConfirmOpen, setAssignConfirmOpen] = useState(false)
@@ -206,11 +207,18 @@ export default function AdminReliefRequestVerificationBlock({
       if (verifiedFilter === 'VERIFIED_ONLY' && String(v.verifiedStatus || '') !== 'VERIFIED') {
         return false
       }
-      if (taskLoadFilter === 'LIGHT' && Number(v.openTaskCount || 0) > 2) {
-        return false
-      }
-      if (taskLoadFilter === 'MEDIUM' && Number(v.openTaskCount || 0) > 4) {
-        return false
+      if (skillFilter !== 'ALL') {
+        const codes = Array.isArray(v.skillsCodes)
+          ? v.skillsCodes.map((c) => String(c).toUpperCase())
+          : []
+        if (codes.length > 0) {
+          if (!codes.includes(skillFilter)) return false
+        } else {
+          const note = String(v.skillsNote || '').toLowerCase()
+          const label = String(SKILL_LABELS[skillFilter] || '').toLowerCase()
+          const code = skillFilter.toLowerCase()
+          if (!note.includes(code) && (!label || !note.includes(label))) return false
+        }
       }
       if (!q) return true
       const haystack = [
@@ -226,7 +234,7 @@ export default function AdminReliefRequestVerificationBlock({
         .toLowerCase()
       return haystack.includes(q)
     })
-  }, [availabilityFilter, keyword, taskLoadFilter, verifiedFilter, volunteerOptions])
+  }, [availabilityFilter, keyword, skillFilter, verifiedFilter, volunteerOptions])
 
   const recommendedVolunteers = useMemo(
     () =>
@@ -427,7 +435,7 @@ export default function AdminReliefRequestVerificationBlock({
                   onChange={(e) => setAvailabilityFilter(e.target.value)}
                   title="Lọc theo trạng thái sẵn sàng"
                 >
-                  <option value="ALL">Mọi trạng thái</option>
+                  <option value="ALL">Trạng thái</option>
                   <option value="AVAILABLE">Sẵn sàng</option>
                   <option value="ON_MISSION">Đang làm nhiệm vụ</option>
                   <option value="BUSY">Đang bận</option>
@@ -439,16 +447,19 @@ export default function AdminReliefRequestVerificationBlock({
                   title="Lọc theo xác minh hồ sơ"
                 >
                   <option value="ALL">Tất cả hồ sơ</option>
-                  <option value="VERIFIED_ONLY">Chỉ VERIFIED</option>
+                  <option value="VERIFIED_ONLY">Đã xác minh</option>
                 </select>
                 <select
-                  value={taskLoadFilter}
-                  onChange={(e) => setTaskLoadFilter(e.target.value)}
-                  title="Lọc theo số nhiệm vụ mở"
+                  value={skillFilter}
+                  onChange={(e) => setSkillFilter(e.target.value)}
+                  title="Lọc theo kỹ năng"
                 >
-                  <option value="ALL">Mọi tải công việc</option>
-                  <option value="LIGHT">Nhẹ (mở &lt;= 2)</option>
-                  <option value="MEDIUM">Vừa (mở &lt;= 4)</option>
+                  <option value="ALL">Kỹ năng</option>
+                  {SKILL_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
                 </select>
               </div>
               {recommendedVolunteers.length > 0 ? (
@@ -849,6 +860,7 @@ AdminReliefRequestVerificationBlock.propTypes = {
       availableStatus: PropTypes.string,
       areaNote: PropTypes.string,
       skillsNote: PropTypes.string,
+      skillsCodes: PropTypes.arrayOf(PropTypes.string),
       distanceKm: PropTypes.number,
       openTaskCount: PropTypes.number,
       overdueTaskCount: PropTypes.number,

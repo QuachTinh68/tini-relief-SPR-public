@@ -29,6 +29,22 @@ export async function fetchAdminMapItems() {
   return rows.map(normalizeMapItem)
 }
 
+function normalizeQuarterPoint(raw) {
+  return {
+    quarter: String(raw?.quarter || '').toUpperCase(),
+    value: Number(raw?.value || 0),
+  }
+}
+
+function fillQuarterGaps(rows) {
+  const normalized = Array.isArray(rows) ? rows.map(normalizeQuarterPoint) : []
+  const byQuarter = new Map(normalized.map((row) => [row.quarter, Number.isFinite(row.value) ? row.value : 0]))
+  return ['Q1', 'Q2', 'Q3', 'Q4'].map((quarter) => ({
+    quarter,
+    value: byQuarter.get(quarter) || 0,
+  }))
+}
+
 function normalizeTimelinePoint(raw) {
   const donationCount = Number(raw?.donationCount || 0)
   const anonymousCount = Number(raw?.anonymousCount || 0)
@@ -49,16 +65,10 @@ function normalizeTimelinePoint(raw) {
 export async function fetchAdminDashboardOverview(granularity = 'month') {
   const safeGranularity = ['day', 'month', 'year'].includes(granularity) ? granularity : 'month'
   const data = await authFetchJson(`/api/admin/dashboard/overview?granularity=${safeGranularity}`, { method: 'GET' })
-  let mapRows = []
-  try {
-    mapRows = await fetchAdminMapItems()
-  } catch {
-    mapRows = []
-  }
   return {
     ...data,
     timeline: Array.isArray(data?.timeline) ? data.timeline.map(normalizeTimelinePoint) : [],
-    mapItems: mapRows,
+    quarterCampaigns: fillQuarterGaps(data?.quarterCampaigns),
   }
 }
 

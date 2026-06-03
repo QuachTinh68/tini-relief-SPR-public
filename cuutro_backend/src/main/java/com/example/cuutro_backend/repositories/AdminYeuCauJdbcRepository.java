@@ -292,11 +292,17 @@ public class AdminYeuCauJdbcRepository {
         }
         AdminReliefRequestDtos.DetailResponse base = rows.get(0);
         List<AdminReliefRequestDtos.NeedItemResponse> needs = jdbcTemplate.query("""
-                select id, cast(kind as text) as kind, coalesce(ten_tu_do, '') as name, coalesce(unit, '') as unit,
-                       qty, amount, coalesce(note, '') as note
-                from yeu_cau_nhu_cau
-                where yeu_cau_id = ?
-                order by kind, ten_tu_do nulls last
+                select n.id,
+                       cast(n.kind as text) as kind,
+                       coalesce(v.name, nullif(n.ten_tu_do, ''), 'Nhu cầu') as name,
+                       coalesce(nullif(n.unit, ''), v.unit_default, '') as unit,
+                       n.qty,
+                       n.amount,
+                       coalesce(n.note, '') as note
+                from yeu_cau_nhu_cau n
+                left join vat_pham v on v.id = n.vat_pham_id
+                where n.yeu_cau_id = ?
+                order by n.kind, name
                 """, (rs, __) -> new AdminReliefRequestDtos.NeedItemResponse(
                 rs.getObject("id", UUID.class),
                 rs.getString("kind"),
@@ -890,6 +896,25 @@ public class AdminYeuCauJdbcRepository {
         }
         root.set("evidence", evidence);
         return root.toString();
+    }
+
+    /**
+     * Xóa hoàn toàn 1 yêu cầu cứu trợ và tất cả dữ liệu liên quan.
+     * Các bảng có FK ON DELETE CASCADE/SET NULL được DB xử lý tự động:
+     *   - yeu_cau_nhu_cau, tien_tram, yeu_cau_danh_muc, yc_beneficiary → CASCADE.
+     *   - chien_dich.yeu_cau_id, yeu_cau.duplicate_of_id → SET NULL.
+     * Các bảng generic (entity_type/entity_id) cần dọn thủ công.
+     */
+    public int deleteRequest(UUID requestId) {
+        jdbcTemplate.update(
+                "delete from entity_attachment where entity_type = 'yeu_cau' and entity_id = ?",
+                requestId
+        );
+        jdbcTemplate.update(
+                "delete from audit_log where entity_type = 'yeu_cau' and entity_id = ?",
+                requestId
+        );
+        return jdbcTemplate.update("delete from yeu_cau where id = ?", requestId);
     }
 
     private void replaceNeeds(UUID requestId, List<AdminReliefRequestDtos.UpsertNeedRequest> needs) {

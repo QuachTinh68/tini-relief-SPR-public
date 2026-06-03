@@ -13,6 +13,8 @@ export function matchesVolunteerVerificationStatusFilter(row, filter) {
   const s = String(row.status || '').toUpperCase()
   const submitted = Boolean(String(row.volunteerReportSubmittedAt || '').trim())
   if (filter === 'FIELD_VERIFYING_OPEN') return s === 'FIELD_VERIFYING' && !submitted
-  if (filter === 'FIELD_VERIFYING_SENT') return s === 'FIELD_VERIFYING' && submitted
+  if (filter === 'FIELD_VERIFYING_SENT') {
+    return s === 'FIELD_VERIFIED_SUBMITTED' || (s === 'FIELD_VERIFYING' && submitted)
+  }
   return s === filter
 }

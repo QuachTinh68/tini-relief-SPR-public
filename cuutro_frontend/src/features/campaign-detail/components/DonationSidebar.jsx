@@ -592,7 +592,7 @@ function DonationSidebar({ donation, needs = [], onCashVerified, onContributionS
                   <div className="cd-pay__left">
                     <div className="cd-pay-row">
                       <span>Ngân hàng</span>
-                      <strong>MBBank</strong>
+                      <strong>{CONFIG.bankName}</strong>
                     </div>
                     <div className="cd-pay-row">
                       <span>Số tài khoản thiện nguyện</span>

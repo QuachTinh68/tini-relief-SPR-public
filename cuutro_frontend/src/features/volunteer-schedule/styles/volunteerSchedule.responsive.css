@@ -142,13 +142,21 @@
     display: none;
   }
 
-  .volunteer-schedule-root .vsc-week {
+  .volunteer-schedule-root .vsc-week,
+  .volunteer-schedule-root .vsc-week--compact {
     display: block;
     border: 0;
   }
 
+  .volunteer-schedule-root .vsc-week--compact .vsc-week-col {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+
   .volunteer-schedule-root .vsc-wtime,
-  .volunteer-schedule-root .vsc-whead {
+  .volunteer-schedule-root .vsc-whead:not(.vsc-whead--btn) {
     display: none;
   }
 
@@ -156,6 +164,10 @@
     border: 1px solid var(--line);
     border-radius: 14px;
     margin-bottom: 8px;
+  }
+
+  .volunteer-schedule-root .vsc-week-day {
+    overflow: visible;
   }
 
   .volunteer-schedule-root .vsc-dayview {

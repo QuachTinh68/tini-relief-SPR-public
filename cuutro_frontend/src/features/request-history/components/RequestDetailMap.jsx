@@ -1,7 +1,14 @@
 import PropTypes from 'prop-types'
 
+import { labelIncidentType } from '../../admin/requests/utils/adminRequestLabels'
+
 function safe(value) {
   return value === undefined || value === null || value === '' ? '—' : value
+}
+
+function safeIncident(value) {
+  if (value === undefined || value === null || value === '') return '—'
+  return labelIncidentType(value)
 }
 
 const VN_BOUNDS = {
@@ -35,7 +42,7 @@ export default function RequestDetailMap({ lat, lng, addressText, affectedPeople
           <div className="rd-map-meta-item"><span>Địa chỉ</span><strong>{safe(addressText)}</strong></div>
           <div className="rd-map-meta-item"><span>Tọa độ</span><strong>—</strong></div>
           <div className="rd-map-meta-item"><span>Số người ảnh hưởng</span><strong>{safe(affectedPeople)}</strong></div>
-          <div className="rd-map-meta-item"><span>Loại tình huống</span><strong>{safe(incidentType)}</strong></div>
+          <div className="rd-map-meta-item"><span>Loại tình huống</span><strong>{safeIncident(incidentType)}</strong></div>
         </div>
         <div className="rd-notice">Yêu cầu hiện chưa có tọa độ để hiển thị bản đồ.</div>
       </section>
@@ -63,7 +70,7 @@ export default function RequestDetailMap({ lat, lng, addressText, affectedPeople
         <div className="rd-map-meta-item"><span>Địa chỉ</span><strong>{safe(addressText)}</strong></div>
         <div className="rd-map-meta-item"><span>Tọa độ</span><strong>{latNum}, {lngNum}</strong></div>
         <div className="rd-map-meta-item"><span>Số người ảnh hưởng</span><strong>{safe(affectedPeople)}</strong></div>
-        <div className="rd-map-meta-item"><span>Loại tình huống</span><strong>{safe(incidentType)}</strong></div>
+        <div className="rd-map-meta-item"><span>Loại tình huống</span><strong>{safeIncident(incidentType)}</strong></div>
       </div>
       <div className="rd-map-frame-wrap">
         <iframe title="Bản đồ vị trí yêu cầu" loading="lazy" referrerPolicy="no-referrer-when-downgrade" src={src} />

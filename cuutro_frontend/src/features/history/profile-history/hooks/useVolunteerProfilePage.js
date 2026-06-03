@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { changeMyPassword, uploadMyAvatar } from '../../../user-profile/api/userProfileApi'
 import { getAuthSession, setAuthSession } from '../../../auth/api/authStorage'
@@ -20,10 +20,48 @@ export function useVolunteerProfilePage() {
     queryFn: fetchVolunteerProfileView,
   })
 
+  useEffect(() => {
+    const profile = profileQuery.data
+    if (!profile) return
+    const session = getAuthSession()
+    if (!session?.user) return
+
+    const nextUser = {
+      ...session.user,
+      id: profile.id ?? session.user.id,
+      fullName: profile.fullName ?? session.user.fullName,
+      email: profile.email ?? session.user.email,
+      phone: profile.phone ?? session.user.phone,
+      role: profile.role ?? session.user.role,
+      avatarUrl: profile.avatarUrl ?? session.user.avatarUrl,
+    }
+
+    const changed = JSON.stringify(nextUser) !== JSON.stringify(session.user)
+    if (!changed) return
+
+    setAuthSession({
+      ...session,
+      user: nextUser,
+    })
+  }, [profileQuery.data])
+
   const saveMutation = useMutation({
     mutationFn: updateVolunteerProfileView,
     onSuccess: (next) => {
       queryClient.setQueryData(['volunteer-profile-view'], next)
+      const session = getAuthSession()
+      if (session?.user) {
+        setAuthSession({
+          ...session,
+          user: {
+            ...session.user,
+            fullName: next?.fullName ?? session.user.fullName,
+            email: next?.email ?? session.user.email,
+            phone: next?.phone ?? session.user.phone,
+            avatarUrl: next?.avatarUrl ?? session.user.avatarUrl,
+          },
+        })
+      }
       setForm(createProfileForm(next))
       setErrors({})
       setModalOpen(false)

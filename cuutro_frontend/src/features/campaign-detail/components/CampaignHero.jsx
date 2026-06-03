@@ -1,5 +1,7 @@
-import { memo } from 'react'
+import { memo, useState } from 'react'
 import { Link } from 'react-router-dom'
+
+const HERO_LEAD_COLLAPSE_CHARS = 180
 
 function CampaignHero({
   campaignId,
@@ -29,6 +31,9 @@ function CampaignHero({
   )
   const canShowNeedsDetail = !canViewPublicReport
   const donationDisabled = canViewPublicReport
+  const leadText = campaign?.subtitle || 'Thông tin chiến dịch đang được cập nhật từ cơ sở dữ liệu.'
+  const canCollapseLead = leadText.length > HERO_LEAD_COLLAPSE_CHARS
+  const [leadExpanded, setLeadExpanded] = useState(false)
 
   return (
     <section className="cd-hero" id="home">
@@ -53,16 +58,26 @@ function CampaignHero({
           </div>
 
           <h1>{campaign?.title || 'Chiến dịch'}</h1>
-          <p>{campaign?.subtitle || 'Thông tin chiến dịch đang được cập nhật từ cơ sở dữ liệu.'}</p>
+          <p className={`cd-hero-lead ${leadExpanded ? 'is-expanded' : ''}`.trim()}>{leadText}</p>
+          {canCollapseLead ? (
+            <button
+              type="button"
+              className="cd-see-more cd-hero-lead-toggle"
+              onClick={() => setLeadExpanded((value) => !value)}
+              aria-expanded={leadExpanded}
+            >
+              {leadExpanded ? 'Thu gọn' : 'Xem thêm'}
+            </button>
+          ) : null}
 
           <div className="cd-hero-actions">
             <a
               className="cd-btn cd-btn--primary"
               href={donationDisabled ? undefined : '#help'}
               aria-disabled={donationDisabled}
-              onClick={(e) => {
+              onClick={(event) => {
                 if (!donationDisabled) return
-                e.preventDefault()
+                event.preventDefault()
               }}
               style={donationDisabled ? { opacity: 0.55, cursor: 'not-allowed', pointerEvents: 'auto' } : undefined}
               title={donationDisabled ? 'Chiến dịch đã kết thúc' : undefined}

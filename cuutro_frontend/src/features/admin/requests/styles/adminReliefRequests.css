@@ -157,6 +157,11 @@
 
 .btn-action:hover { background: #e2e8f0; color: #1e293b; }
 
+.arr-actions { display: inline-flex; gap: 6px; align-items: center; }
+
+.btn-action--danger { color: #b91c1c; }
+.btn-action--danger:hover { background: #fee2e2; color: #991b1b; }
+
 .badge {
   display: inline-flex;
   padding: 4px 8px;
@@ -173,6 +178,7 @@
 .badge.status-submitted { background: #fff7ed; color: #ea580c; }
 .badge.status-triage_pending { background: #eef2ff; color: #4f46e5; }
 .badge.status-field_verifying { background: #dbeafe; color: #1d4ed8; }
+.badge.status-field_verified_submitted { background: #fef3c7; color: #b45309; }
 .badge.status-verified { background: #f0fdf4; color: #16a34a; }
 .badge.status-need_more_info { background: #fff4e8; color: #d97706; }
 .badge.status-rejected { background: #f1f5f9; color: #64748b; }

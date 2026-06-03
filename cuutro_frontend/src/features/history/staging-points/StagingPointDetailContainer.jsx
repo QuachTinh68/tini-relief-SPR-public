@@ -6,7 +6,8 @@ import ToastMessage from '../../../components/shared/ToastMessage'
 import StagingPointDetailView from '../../../components/history/ui/staging-points/StagingPointDetailView'
 import StagingPointFormModal from '../../../components/history/ui/staging-points/StagingPointFormModal'
 import { queryKeys } from '../../common/queryKeys'
-import { fetchAdminStagingCampaignOptions, fetchAdminStagingPointDetail, fetchAdminStagingPoints, updateAdminStagingPoint } from './api/stagingPointsApi'
+import { fetchAdminStagingCampaignOptions, fetchAdminStagingPointDetail, updateAdminStagingPoint } from './api/stagingPointsApi'
+import { fetchAdminVolunteers } from '../../admin/requests/api/adminVolunteersApi'
 import { validateStagingPointForm } from './stagingPointFormValidation'
 
 export default function StagingPointDetailContainer() {
@@ -38,9 +39,9 @@ export default function StagingPointDetailContainer() {
     queryFn: fetchAdminStagingCampaignOptions,
     staleTime: 60000,
   })
-  const contactLookupQuery = useQuery({
-    queryKey: queryKeys.admin.stagingPointsList({ q: '', campaignId: '', page: 0, size: 200 }),
-    queryFn: () => fetchAdminStagingPoints({ q: '', campaignId: '', page: 0, size: 200 }),
+  const volunteersQuery = useQuery({
+    queryKey: queryKeys.admin.volunteers(),
+    queryFn: fetchAdminVolunteers,
     staleTime: 30000,
   })
 
@@ -64,19 +65,27 @@ export default function StagingPointDetailContainer() {
 
   const campaignOptions = useMemo(() => campaignOptionsQuery.data || [], [campaignOptionsQuery.data])
   const contactOptions = useMemo(() => {
-    const rows = contactLookupQuery.data?.items || []
+    const rows = Array.isArray(volunteersQuery.data) ? volunteersQuery.data : []
     const map = new Map()
     rows.forEach((row) => {
-      const name = String(row.volunteerName || '').trim()
+      const name = String(row?.fullName || '').trim()
       if (!name) return
-      if (!map.has(name)) map.set(name, row.volunteerPhone || '')
+      if (!map.has(name)) {
+        map.set(name, {
+          value: name,
+          label: name,
+          phone: String(row?.phone || '').trim(),
+          skillsCodes: Array.isArray(row?.skillsCodes)
+            ? row.skillsCodes.map((s) => String(s).toUpperCase())
+            : [],
+          skillsNote: String(row?.skillsNote || '').trim(),
+          areaCodes: Array.isArray(row?.areaCodes) ? row.areaCodes.map((a) => String(a).trim()).filter(Boolean) : [],
+          areaNote: String(row?.areaNote || '').trim(),
+        })
+      }
     })
-    return [...map.entries()].map(([value, phone]) => ({
-      value,
-      label: value,
-      phone: String(phone || '').trim(),
-    }))
-  }, [contactLookupQuery.data?.items])
+    return [...map.values()]
+  }, [volunteersQuery.data])
 
   if (detailQuery.isPending || !draft) return <div className="sp-empty">Đang tải chi tiết điểm tập kết...</div>
   if (detailQuery.isError) return <div className="sp-empty">Không tải được dữ liệu. Vui lòng thử lại.</div>

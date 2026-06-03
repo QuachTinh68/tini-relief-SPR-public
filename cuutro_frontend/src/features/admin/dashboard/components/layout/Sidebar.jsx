@@ -2,11 +2,11 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 const NAV = [
   { to: '/admin', tab: '', label: 'Tổng quan', icon: 'fa-solid fa-gauge-high fa-fw', mode: 'path' },
+  { to: '/admin/users', tab: 'users', label: 'Người dùng', icon: 'fa-solid fa-user-group fa-fw', mode: 'path' },
   { to: '/admin/requests', tab: 'requests', label: 'Yêu cầu cứu trợ', icon: 'fa-solid fa-hand-holding-heart fa-fw', mode: 'path' },
   { to: '/admin/campaigns', tab: 'campaigns', label: 'Chiến dịch', icon: 'fa-solid fa-rocket fa-fw', mode: 'path' },
   { to: '/admin/staging-points', tab: 'coordination', label: 'Điều phối & kho', icon: 'fa-solid fa-warehouse fa-fw', mode: 'path' },
   { to: '/admin/donations', tab: 'donations', label: 'Đóng góp', icon: 'fa-solid fa-circle-dollar-to-slot fa-fw', mode: 'path' },
-  { to: '/admin/users', tab: 'users', label: 'Người dùng', icon: 'fa-solid fa-user-group fa-fw', mode: 'path' },
   { to: '/admin/campaign-reports', tab: 'campaign-reports', label: 'Báo cáo', icon: 'fa-solid fa-chart-line fa-fw', mode: 'path' },
 ]
 

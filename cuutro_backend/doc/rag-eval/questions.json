@@ -1,0 +1,22 @@
+[
+  {
+    "question": "Yêu cầu cứu trợ FIELD_VERIFYING nghĩa là gì?",
+    "expectedScopes": ["PUBLIC"],
+    "keywords": ["FIELD_VERIFYING", "xác minh"]
+  },
+  {
+    "question": "Admin chuyển yêu cầu thành chiến dịch khi nào?",
+    "expectedScopes": ["ADMIN"],
+    "keywords": ["VERIFIED", "chiến dịch"]
+  },
+  {
+    "question": "Tôi chuyển khoản sai nội dung thì phải làm sao?",
+    "expectedScopes": ["PUBLIC", "USER"],
+    "keywords": ["chuyển khoản", "mã tham chiếu"]
+  },
+  {
+    "question": "Volunteer tiếp nhận hiện vật như thế nào?",
+    "expectedScopes": ["VOLUNTEER"],
+    "keywords": ["tiếp nhận", "hiện vật"]
+  }
+]

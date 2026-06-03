@@ -233,10 +233,18 @@ export default function DonationsListPage() {
         </header>
 
         <section className="stats-grid">
-          <StatCard className="stat-card accent-money" iconClassName="fa-solid fa-sack-dollar" label="Tổng tiền hôm nay" value={formatMoney(stats.totalTodayAmount)} />
+          <StatCard
+            className="stat-card accent-money"
+            iconClassName="fa-solid fa-sack-dollar"
+            label="Tổng tiền hôm nay"
+            value={formatMoney(stats.totalTodayAmount)}
+            autoFitValue
+            valueFontMax={38}
+            valueFontMin={16}
+          />
           <StatCard className="stat-card accent-yellow" iconClassName="fa-solid fa-hourglass-half" label="Chờ xác nhận" value={pendingCount} />
           <StatCard className="stat-card accent-blue" iconClassName="fa-solid fa-truck-fast" label="Đang vận chuyển" value={shippingCount} />
-          <StatCard className="stat-card accent-green" iconClassName="fa-solid fa-circle-check" label="Đã nhận / Hoàn thành" value={doneCount} />
+          <StatCard className="stat-card accent-green" iconClassName="fa-solid fa-circle-check" label="Đã nhận" value={doneCount} />
           <StatCard className="stat-card accent-red" iconClassName="fa-solid fa-circle-xmark" label="Từ chối / Đã hủy" value={rejectedCount} />
         </section>
 
@@ -248,7 +256,7 @@ export default function DonationsListPage() {
                   <button type="button" className={`tab ${tab === 'all' ? 'active' : ''}`} onClick={() => { setTab('all'); setProcessPage(0) }}>Tất cả ({allProcessCount})</button>
                   <button type="button" className={`tab ${tab === 'pending' ? 'active' : ''}`} onClick={() => { setTab('pending'); setProcessPage(0) }}>Chờ xác nhận ({pendingCount})</button>
                   <button type="button" className={`tab ${tab === 'shipping' ? 'active' : ''}`} onClick={() => { setTab('shipping'); setProcessPage(0) }}>Đang vận chuyển ({shippingCount})</button>
-                  <button type="button" className={`tab ${tab === 'done' ? 'active' : ''}`} onClick={() => { setTab('done'); setProcessPage(0) }}>Đã nhận / Hoàn thành ({doneCount})</button>
+                  <button type="button" className={`tab ${tab === 'done' ? 'active' : ''}`} onClick={() => { setTab('done'); setProcessPage(0) }}>Đã nhận ({doneCount})</button>
                   <button type="button" className={`tab ${tab === 'rejected' ? 'active' : ''}`} onClick={() => { setTab('rejected'); setProcessPage(0) }}>Từ chối / Đã hủy ({rejectedCount})</button>
                 </div>
                 <div className="filters">
@@ -417,7 +425,6 @@ export default function DonationsListPage() {
                     <div className="cash-row" key={`${row.donationId}-${row.paidAt}`}>
                       <div className="cash-main">
                         <strong>{row.donorName} · {row.donationCode}</strong>
-                        <div className="muted">Trạng thái: {statusLabel(row.paymentStatusCode)}</div>
                       </div>
                       <div className="cash-main">
                         <strong>{row.campaignName}</strong>

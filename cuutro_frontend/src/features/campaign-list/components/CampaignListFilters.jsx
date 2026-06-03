@@ -15,22 +15,41 @@ function CampaignListFilters({
   onCategoryFilterChange,
   onSubmit,
 }) {
+  const handleSubmit = (event) => {
+    event.preventDefault()
+    onSubmit()
+  }
+
   return (
     <div className="cl-container cl-hero">
-      <div className="cl-search-panel">
-        <div className="cl-search-grid">
-          <div className="cl-field">
-            <input
-              value={searchText}
-              onChange={(event) => onSearchTextChange(event.target.value)}
-              placeholder="Cứu trợ lũ, Huế, Quảng Nam..."
-            />
-          </div>
+      <form className="cl-search-panel" onSubmit={handleSubmit}>
+        <div className="cl-search-form">
+          <label className="cl-field cl-field--search">
+            <span className="cl-field-label cl-field-label--mobile">Tìm kiếm</span>
+            <div className="cl-search-inline">
+              <input
+                value={searchText}
+                onChange={(event) => onSearchTextChange(event.target.value)}
+                placeholder="Tên chiến dịch, địa bàn..."
+                aria-label="Tìm kiếm chiến dịch"
+              />
+              <button
+                className="cl-search-submit"
+                type="submit"
+                disabled={loading}
+                aria-label={loading ? 'Đang tải' : 'Tìm kiếm'}
+              >
+                <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
+              </button>
+            </div>
+          </label>
 
-          <div className="cl-field">
+          <label className="cl-field cl-field--filter">
+            <span className="cl-field-label">Trạng thái</span>
             <select
               value={statusFilter}
               onChange={(event) => onStatusFilterChange(event.target.value)}
+              aria-label="Lọc theo trạng thái"
             >
               {STATUS_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -38,12 +57,14 @@ function CampaignListFilters({
                 </option>
               ))}
             </select>
-          </div>
+          </label>
 
-          <div className="cl-field">
+          <label className="cl-field cl-field--filter">
+            <span className="cl-field-label">Loại</span>
             <select
               value={categoryFilter}
               onChange={(event) => onCategoryFilterChange(event.target.value)}
+              aria-label="Lọc theo loại chiến dịch"
             >
               {CATEGORY_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -51,13 +72,13 @@ function CampaignListFilters({
                 </option>
               ))}
             </select>
-          </div>
+          </label>
 
-          <button className="cl-primary-btn" type="button" onClick={onSubmit} disabled={loading}>
+          <button className="cl-primary-btn cl-primary-btn--desktop" type="submit" disabled={loading}>
             {loading ? 'Đang tải...' : 'Tìm chiến dịch'}
           </button>
         </div>
-      </div>
+      </form>
     </div>
   )
 }

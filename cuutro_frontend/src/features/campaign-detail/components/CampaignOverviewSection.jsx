@@ -6,7 +6,8 @@ function CampaignOverviewSection({ campaign }) {
   const metrics = Array.isArray(campaign?.metrics) ? campaign.metrics : []
   const budgetItems = Array.isArray(campaign?.budgetItems) ? campaign.budgetItems : []
   const progressPercent = Number(campaign?.progress?.percent || 0)
-  const progressValue = campaign?.progress?.value || '0đ / 0đ'
+  const progressDisplay = String(progressPercent).replace('.', ',')
+  const barWidth = Math.min(100, Math.max(0, progressPercent))
 
   return (
     <section className="cd-card" id="transparency">
@@ -28,14 +29,18 @@ function CampaignOverviewSection({ campaign }) {
 
       <div className="cd-progress" id="campaign-map">
         <div className="cd-progress-top">
-          <div>
-            <div className="cd-progress-amount">{String(progressPercent).replace('.', ',')}%</div>
-            <div className="cd-section-desc">Tỷ lệ hoàn thành theo tổng nhu cầu quy đổi</div>
-          </div>
-          <strong>{progressValue}</strong>
+          <span className="cd-progress-heading">Tiến độ hoàn thành</span>
         </div>
-        <div className="cd-bar">
-          <span style={{ width: `${progressPercent}%` }} />
+        <div className="cd-bar" aria-label={`Tiến độ ${progressDisplay} trên 100 phần trăm`}>
+          <span style={{ width: `${barWidth}%` }} />
+        </div>
+        <div className="cd-progress-scale">
+          <span className="cd-progress-scale-current" title="Đã đạt">
+            {progressDisplay}%
+          </span>
+          <span className="cd-progress-scale-max" title="Mục tiêu">
+            100%
+          </span>
         </div>
       </div>
 

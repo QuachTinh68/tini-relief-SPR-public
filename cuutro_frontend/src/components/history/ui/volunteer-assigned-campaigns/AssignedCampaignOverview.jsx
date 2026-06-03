@@ -2,17 +2,29 @@ import PropTypes from 'prop-types'
 
 const ENDED_STATUSES = new Set(['CLOSED', 'COMPLETED', 'ARCHIVED', 'FUNDRAISING_CLOSED'])
 
+function formatNumber(value) {
+  const n = Number(value)
+  if (!Number.isFinite(n)) return value ?? 0
+  return n.toLocaleString('vi-VN')
+}
+
 function NeedRow({ need }) {
-  const pct = Math.min(100, Math.round(((need.received || 0) / (need.target || 1)) * 100))
-  const missing = Math.max(0, (need.target || 0) - (need.received || 0))
+  const target = Number(need.target) || 0
+  const received = Number(need.received) || 0
+  const pct = Math.min(100, Math.round((received / (target || 1)) * 100))
+  const missing = Math.max(0, target - received)
   return (
     <div className="need-card">
       <div className="need-top">
         <strong>{need.name}</strong>
-        <span className={`need-missing ${missing > 0 ? 'need-warning' : ''}`}>Thiếu {missing} {need.unit}</span>
+        <span className={`need-missing ${missing > 0 ? 'need-warning' : ''}`}>Thiếu {formatNumber(missing)} {need.unit}</span>
       </div>
       <div className="need-progress"><i style={{ width: `${pct}%` }} /></div>
-      <div className="need-extra">Mục tiêu: <strong>{need.target}</strong> | Đã nhận: <strong>{need.received}</strong> ({pct}%)</div>
+      <div className="need-extra">
+        Mục tiêu: <strong>{formatNumber(target)}</strong> {need.unit ? <span className="need-unit">{need.unit}</span> : null}
+        {' | '}Đã nhận: <strong>{formatNumber(received)}</strong> {need.unit ? <span className="need-unit">{need.unit}</span> : null}
+        {' '}({pct}%)
+      </div>
     </div>
   )
 }

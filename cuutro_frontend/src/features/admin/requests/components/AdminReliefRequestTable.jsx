@@ -39,7 +39,7 @@ EmptyTableBody.propTypes = {
   onClearFilters: PropTypes.func.isRequired,
 }
 
-export default function AdminReliefRequestTable({ rows, onOpenDetail, appliedSearchQuery = '', onClearFilters }) {
+export default function AdminReliefRequestTable({ rows, onOpenDetail, onDelete, appliedSearchQuery = '', onClearFilters }) {
   const isEmpty = !rows || rows.length === 0
 
   return (
@@ -78,15 +78,31 @@ export default function AdminReliefRequestTable({ rows, onOpenDetail, appliedSea
                   <td><span className={`badge status-${statusMeta.badgeClass}`}>{statusMeta.label}</span></td>
                   <td className="td-meta">{formatDateTime(item.createdAt)}</td>
                   <td>
-                    <Link
-                      to={`/admin/requests/${item.id}`}
-                      className="btn-action"
-                      aria-label={`Xem chi tiết ${item.code || item.id}`}
-                      title="Xem chi tiết"
-                      onClick={(event) => event.stopPropagation()}
-                    >
-                      <i className="fa-solid fa-eye" aria-hidden />
-                    </Link>
+                    <div className="arr-actions">
+                      <Link
+                        to={`/admin/requests/${item.id}`}
+                        className="btn-action"
+                        aria-label={`Xem chi tiết ${item.code || item.id}`}
+                        title="Xem chi tiết"
+                        onClick={(event) => event.stopPropagation()}
+                      >
+                        <i className="fa-solid fa-eye" aria-hidden />
+                      </Link>
+                      {onDelete ? (
+                        <button
+                          type="button"
+                          className="btn-action btn-action--danger"
+                          aria-label={`Xóa yêu cầu ${item.code || item.id}`}
+                          title="Xóa yêu cầu"
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            onDelete(item)
+                          }}
+                        >
+                          <i className="fa-solid fa-trash" aria-hidden />
+                        </button>
+                      ) : null}
+                    </div>
                   </td>
                 </tr>
               )
@@ -111,6 +127,7 @@ AdminReliefRequestTable.propTypes = {
     createdAt: PropTypes.string,
   })).isRequired,
   onOpenDetail: PropTypes.func.isRequired,
+  onDelete: PropTypes.func,
   appliedSearchQuery: PropTypes.string,
   onClearFilters: PropTypes.func.isRequired,
 }

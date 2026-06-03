@@ -5,7 +5,6 @@ import java.util.Collection;
 import java.util.Collections;
 
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -55,11 +54,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
             SecurityContextHolder.getContext().setAuthentication(authentication);
         } catch (Exception ex) {
+            // Token sai/hết hạn: coi như anonymous, để permitAll (vd. /api/ai/chat) vẫn vào được.
+            // Endpoint bắt buộc đăng nhập sẽ do Spring Security trả 401/403 sau đó.
             SecurityContextHolder.clearContext();
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-            response.getWriter().write("{\"message\":\"Token không hợp lệ hoặc đã hết hạn\"}");
-            return;
         }
         filterChain.doFilter(request, response);
     }

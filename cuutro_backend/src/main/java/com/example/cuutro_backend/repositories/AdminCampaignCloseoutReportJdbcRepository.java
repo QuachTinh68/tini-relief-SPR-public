@@ -25,7 +25,13 @@ public class AdminCampaignCloseoutReportJdbcRepository {
                   coalesce(nullif(c.public_slug, ''), left(c.id::text, 8)) as code,
                   c.name,
                   '' as area_label,
-                  coalesce(y.address_text, '') as district_label
+                  coalesce(y.address_text, '') as district_label,
+                  coalesce(nullif(trim(c.description), ''), nullif(trim(y.description), ''), '') as description,
+                  coalesce((
+                    select sum(coalesce(n.required_amount, n.required_qty * n.estimated_unit_value, 0))
+                    from nhu_cau n
+                    where n.chien_dich_id = c.id
+                  ), 0) as target_amount
                 from chien_dich c
                 left join yeu_cau y on y.id = c.yeu_cau_id
                 where c.id = ?
@@ -34,7 +40,9 @@ public class AdminCampaignCloseoutReportJdbcRepository {
                 rs.getString("code"),
                 rs.getString("name"),
                 rs.getString("area_label"),
-                rs.getString("district_label")
+                rs.getString("district_label"),
+                rs.getString("description"),
+                rs.getBigDecimal("target_amount")
         ), campaignId);
         return rows.isEmpty() ? Optional.empty() : Optional.of(rows.get(0));
     }

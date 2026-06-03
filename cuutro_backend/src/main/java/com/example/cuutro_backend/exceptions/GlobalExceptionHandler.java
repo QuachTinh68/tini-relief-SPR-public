@@ -33,6 +33,30 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(payload);
     }
 
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Map<String, Object>> handleIllegalArgument(IllegalArgumentException ex) {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("message", ex.getMessage());
+        payload.put("status", HttpStatus.BAD_REQUEST.value());
+        return ResponseEntity.badRequest().body(payload);
+    }
+
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<Map<String, Object>> handleIllegalState(IllegalStateException ex) {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("message", ex.getMessage());
+        payload.put("status", HttpStatus.SERVICE_UNAVAILABLE.value());
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(payload);
+    }
+
+    @ExceptionHandler(GeminiApiException.class)
+    public ResponseEntity<Map<String, Object>> handleGeminiApi(GeminiApiException ex) {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("message", ex.getMessage());
+        payload.put("status", ex.getStatus().value());
+        return ResponseEntity.status(ex.getStatus()).body(payload);
+    }
+
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<Map<String, Object>> handleResponseStatus(ResponseStatusException ex) {
         HttpStatus status = HttpStatus.valueOf(ex.getStatusCode().value());

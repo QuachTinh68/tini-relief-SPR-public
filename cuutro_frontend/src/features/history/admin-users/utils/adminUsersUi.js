@@ -36,7 +36,7 @@ export const VERIFY_EDIT_OPTIONS = [
   { value: 'REJECTED', label: 'Từ chối' },
 ]
 
-const SKILL_LABELS = {
+export const SKILL_LABELS = {
   FIELD_VERIFY: 'Xác minh hiện trường',
   WAREHOUSE: 'Tiếp nhận/kiểm đếm',
   DRIVER: 'Lái xe/vận chuyển',
@@ -45,6 +45,8 @@ const SKILL_LABELS = {
   COORDINATION: 'Điều phối đội',
   OTHER: 'Khác',
 }
+
+export const SKILL_OPTIONS = Object.entries(SKILL_LABELS).map(([value, label]) => ({ value, label }))
 
 function labelFromOptions(options, value, fallback = 'Không áp dụng') {
   const code = String(value || '').trim()

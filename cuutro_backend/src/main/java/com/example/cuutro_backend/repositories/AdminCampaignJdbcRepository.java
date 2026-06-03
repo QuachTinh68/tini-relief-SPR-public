@@ -72,6 +72,7 @@ public class AdminCampaignJdbcRepository {
                   join attachment a on a.id = ea.attachment_id
                   where ea.entity_type = 'chien_dich'
                     and ea.entity_id = c.id
+                    and coalesce(a.mime_type, '') ilike 'image/%'
                   order by ea.created_at desc
                   limit 1
                 ) cover_cd on true
@@ -81,6 +82,7 @@ public class AdminCampaignJdbcRepository {
                   join attachment a on a.id = ea.attachment_id
                   where ea.entity_type = 'yeu_cau'
                     and ea.entity_id = c.yeu_cau_id
+                    and coalesce(a.mime_type, '') ilike 'image/%'
                   order by ea.created_at desc
                   limit 1
                 ) cover_yc on true
@@ -330,6 +332,34 @@ public class AdminCampaignJdbcRepository {
                 """, needId, yeuCauId);
     }
 
+    public long countCampaignNeeds(UUID campaignId) {
+        Long c = jdbcTemplate.queryForObject(
+                "select count(*) from nhu_cau where chien_dich_id = ?",
+                Long.class,
+                campaignId
+        );
+        return c == null ? 0 : c;
+    }
+
+    /**
+     * Đồng bộ nhu_cau từ yeu_cau_nhu_cau khi chiến dịch chưa có hạng mục công khai
+     * (tránh ghi đè ID đã có đóng góp gắn vào nhu_cau).
+     */
+    public boolean syncCampaignNeedsFromRequestIfEmpty(UUID campaignId) {
+        Optional<UUID> yeuCauId = findYeuCauId(campaignId);
+        if (yeuCauId.isEmpty()) {
+            return false;
+        }
+        if (countCampaignNeeds(campaignId) > 0) {
+            return false;
+        }
+        if (countRequestNeeds(yeuCauId.get()) <= 0) {
+            return false;
+        }
+        replaceCampaignNeedsFromRequest(campaignId, yeuCauId.get());
+        return true;
+    }
+
     public void replaceCampaignNeedsFromRequest(UUID campaignId, UUID yeuCauId) {
         jdbcTemplate.update("delete from nhu_cau where chien_dich_id = ?", campaignId);
         jdbcTemplate.update("""
@@ -346,16 +376,55 @@ public class AdminCampaignJdbcRepository {
                   n.vat_pham_id,
                   n.ten_tu_do,
                   case when n.kind = 'CASH'::need_kind then 'đ' else n.unit end as unit,
-                  n.qty,
-                  n.amount,
-                  null,
+                  case when n.kind = 'CASH'::need_kind then null else n.qty end as required_qty,
+                  case
+                    when n.kind = 'CASH'::need_kind then n.amount
+                    when n.amount is not null and (n.qty is null or n.qty <= 0) then n.amount
+                    else null
+                  end as required_amount,
+                  case
+                    when n.kind = 'CASH'::need_kind then null
+                    when n.qty is not null and n.qty > 0 and n.amount is not null
+                      then round(n.amount / n.qty, 2)
+                    else vp.default_estimated_value
+                  end as estimated_unit_value,
                   true, false, false, false,
                   3,
                   'OPEN'::need_status,
                   now()
                 from yeu_cau_nhu_cau n
+                left join vat_pham vp on vp.id = n.vat_pham_id
                 where n.yeu_cau_id = ?
                 """, campaignId, yeuCauId);
+        backfillNeedUnitValues(campaignId);
+    }
+
+    /**
+     * Gán đơn giá quy đổi cho hiện vật (từ tổng/qty hoặc danh mục vật phẩm) để tổng mục tiêu gồm cả tiền lẫn hiện vật.
+     */
+    public void backfillNeedUnitValues(UUID campaignId) {
+        jdbcTemplate.update("""
+                update nhu_cau n
+                set estimated_unit_value = round(n.required_amount / nullif(n.required_qty, 0), 2)
+                where n.chien_dich_id = ?
+                  and n.kind <> 'CASH'::need_kind
+                  and coalesce(n.estimated_unit_value, 0) = 0
+                  and n.required_qty is not null
+                  and n.required_qty > 0
+                  and n.required_amount is not null
+                  and n.required_amount > 0
+                """, campaignId);
+        jdbcTemplate.update("""
+                update nhu_cau n
+                set estimated_unit_value = vp.default_estimated_value
+                from vat_pham vp
+                where n.chien_dich_id = ?
+                  and n.kind <> 'CASH'::need_kind
+                  and coalesce(n.estimated_unit_value, 0) = 0
+                  and n.vat_pham_id = vp.id
+                  and vp.default_estimated_value is not null
+                  and vp.default_estimated_value > 0
+                """, campaignId);
     }
 
     public Optional<UUID> findYeuCauId(UUID campaignId) {
@@ -761,6 +830,7 @@ public class AdminCampaignJdbcRepository {
             UUID triggeredBy,
             String status,
             String subject,
+            String bodyHtml,
             String bodyText,
             String customMessage,
             int recipientCount,
@@ -790,7 +860,7 @@ public class AdminCampaignJdbcRepository {
                           created_at, updated_at
                         ) values (
                           ?, ?, ?, now(), 'CAMPAIGN_OPENED', cast(? as campaign_open_notify_status),
-                          ?, null, ?, ?,
+                          ?, ?, ?, ?,
                           ?, ?, ?,
                           ?, ?, cast(? as signature_mode),
                           ?, ?, ?, ?, ?,
@@ -803,6 +873,7 @@ public class AdminCampaignJdbcRepository {
                 triggeredBy,
                 status,
                 subject,
+                bodyHtml,
                 bodyText,
                 customMessage,
                 recipientCount,

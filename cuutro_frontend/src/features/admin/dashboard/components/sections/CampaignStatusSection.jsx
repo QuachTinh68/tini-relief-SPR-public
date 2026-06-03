@@ -6,21 +6,24 @@ import EmptyState from '../widgets/EmptyState'
 const COLORS = {
   ready: '#eab308',
   open: '#22c55e',
-  closed_funding: '#3b82f6',
   ended: '#9ca3af',
 }
 
-export default function CampaignStatusSection({ items = [] }) {
-  if (!items.length) {
+const HIDDEN_STATUS_KEYS = new Set(['closed_funding'])
+
+export default function CampaignStatusSection({ items = [], className = 'ad-col-4' }) {
+  const visibleItems = items.filter((item) => !HIDDEN_STATUS_KEYS.has(item.key))
+
+  if (!visibleItems.length) {
     return (
-      <AidCard title="Trạng thái chiến dịch" subtitle="Giai đoạn hệ thống" className="ad-col-4">
+      <AidCard title="Trạng thái chiến dịch" subtitle="Giai đoạn hệ thống" className={className}>
         <EmptyState message="Không có dữ liệu trạng thái chiến dịch." />
       </AidCard>
     )
   }
 
-  const total = items.reduce((sum, item) => sum + Number(item.value || 0), 0) || 1
-  const chartItems = items.map((item) => ({ ...item, color: COLORS[item.key] || '#6b7280' }))
+  const total = visibleItems.reduce((sum, item) => sum + Number(item.value || 0), 0) || 1
+  const chartItems = visibleItems.map((item) => ({ ...item, color: COLORS[item.key] || '#6b7280' }))
   const legendItems = chartItems.map((item) => ({
     key: item.key,
     color: COLORS[item.key] || '#6b7280',
@@ -29,7 +32,7 @@ export default function CampaignStatusSection({ items = [] }) {
   }))
 
   return (
-    <AidCard title="Trạng thái chiến dịch" subtitle="Giai đoạn hệ thống" className="ad-col-4">
+    <AidCard title="Trạng thái chiến dịch" subtitle="Giai đoạn hệ thống" className={className}>
       <div className="ad-donut-wrap">
         <DonutChart items={chartItems} pie />
         <Legend items={legendItems} />

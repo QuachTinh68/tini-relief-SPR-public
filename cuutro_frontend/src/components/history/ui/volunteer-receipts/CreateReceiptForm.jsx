@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
 
 import FormField from '../../../common/form/FormField'
+import { validateOnsiteDonationForm } from '../../../../features/history/volunteer-receipts/utils/onsiteDonationForm'
 
 function normalizeVietnamPhone(raw) {
   const s = String(raw ?? '').trim()
@@ -91,7 +92,12 @@ export default function CreateReceiptForm({
     return ''
   }, [form?.donorPhone])
 
-  const canSubmit = !submitting && (!phoneTouched || !phoneErr)
+  const formValidationErr = useMemo(
+    () => validateOnsiteDonationForm(form, needOptions),
+    [form, needOptions],
+  )
+
+  const canSubmit = !submitting && !formValidationErr && (!phoneTouched || !phoneErr)
 
   return (
     <section className="panel">
@@ -325,11 +331,11 @@ export default function CreateReceiptForm({
           type="button"
           onClick={() => {
             setPhoneTouched(true)
-            if (phoneErr) return
+            if (phoneErr || formValidationErr) return
             onSubmit()
           }}
           disabled={!canSubmit}
-          title={phoneTouched && phoneErr ? phoneErr : undefined}
+          title={phoneTouched && phoneErr ? phoneErr : formValidationErr || undefined}
         >
           <i className="fa-solid fa-check" aria-hidden /> Xác nhận
         </button>

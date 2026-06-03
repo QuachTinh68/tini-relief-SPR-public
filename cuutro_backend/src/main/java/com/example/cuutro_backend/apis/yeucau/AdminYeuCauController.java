@@ -3,6 +3,7 @@ package com.example.cuutro_backend.apis.yeucau;
 import java.util.Map;
 import java.util.UUID;
 
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -59,6 +60,12 @@ public class AdminYeuCauController {
     ) {
         int updated = adminYeuCauService.updateStatus(requestId, request.statusCode(), request.reason());
         return Map.of("updated", updated);
+    }
+
+    @DeleteMapping("/{requestId}")
+    public Map<String, Object> delete(@PathVariable UUID requestId) {
+        adminYeuCauService.deleteByAdmin(requestId);
+        return Map.of("deleted", true);
     }
 
     @PatchMapping("/{requestId}/verification")

@@ -1,5 +1,8 @@
 package com.example.cuutro_backend.services.auth;
 
+import java.util.List;
+
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.mail.MailAuthenticationException;
@@ -122,6 +125,16 @@ public class MailService {
     }
 
     public void sendHtml(String recipientEmail, String subject, String htmlBody, String textBody) {
+        sendHtml(recipientEmail, subject, htmlBody, textBody, List.of());
+    }
+
+    public void sendHtml(
+            String recipientEmail,
+            String subject,
+            String htmlBody,
+            String textBody,
+            List<InlineMailResource> inlineResources
+    ) {
         ensureMailConfigured();
 
         try {
@@ -133,6 +146,13 @@ public class MailService {
             helper.setTo(recipientEmail);
             helper.setSubject(subject);
             helper.setText(textBody, htmlBody);
+            for (InlineMailResource resource : inlineResources == null ? List.<InlineMailResource>of() : inlineResources) {
+                if (resource == null || resource.contentId() == null || resource.contentId().isBlank() || resource.data() == null || resource.data().length == 0) {
+                    continue;
+                }
+                String mimeType = resource.mimeType() == null || resource.mimeType().isBlank() ? "application/octet-stream" : resource.mimeType();
+                helper.addInline(resource.contentId(), new ByteArrayResource(resource.data()), mimeType);
+            }
             mailSender.send(message);
         } catch (MailAuthenticationException ex) {
             throw new ResponseStatusException(
@@ -171,5 +191,8 @@ public class MailService {
         if (a != null && !a.isBlank()) return a;
         if (b != null && !b.isBlank()) return b;
         return null;
+    }
+
+    public record InlineMailResource(String contentId, byte[] data, String mimeType) {
     }
 }

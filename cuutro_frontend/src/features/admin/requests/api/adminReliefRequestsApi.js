@@ -204,6 +204,12 @@ export async function updateAdminReliefRequestStatus(requestId, statusCode, reas
   })
 }
 
+export async function deleteAdminReliefRequest(requestId) {
+  return authFetchJson(`/api/admin/requests/${requestId}`, {
+    method: 'DELETE',
+  })
+}
+
 export async function patchAdminReliefRequestVerification(requestId, payload) {
   return authFetchJson(`/api/admin/requests/${requestId}/verification`, {
     method: 'PATCH',

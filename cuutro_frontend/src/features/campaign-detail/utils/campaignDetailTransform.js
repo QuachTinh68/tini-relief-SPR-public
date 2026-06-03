@@ -69,6 +69,42 @@ function buildNeedAction(need) {
   ]
 }
 
+function needTargetVnd(need) {
+  const kind = String(need?.kind || '').toUpperCase()
+  const requiredAmount = Number(need?.requiredAmount || 0)
+  const requiredQty = Number(need?.requiredQty || 0)
+  const unitValue = Number(need?.estimatedUnitValue || 0)
+
+  if (kind === 'CASH') {
+    return requiredAmount
+  }
+  if (requiredAmount > 0) {
+    return requiredAmount
+  }
+  if (requiredQty > 0 && unitValue > 0) {
+    return requiredQty * unitValue
+  }
+  return 0
+}
+
+function needReceivedVnd(need) {
+  const kind = String(need?.kind || '').toUpperCase()
+  if (kind === 'CASH') {
+    return Number(need?.receivedAmount || 0)
+  }
+  const receivedQty = Number(need?.receivedQty || 0)
+  const unitValue = Number(need?.estimatedUnitValue || 0)
+  if (receivedQty > 0 && unitValue > 0) {
+    return receivedQty * unitValue
+  }
+  return Number(need?.receivedAmount || 0)
+}
+
+function sumNeedsVnd(needs, pick) {
+  if (!Array.isArray(needs) || needs.length === 0) return 0
+  return needs.reduce((sum, need) => sum + pick(need), 0)
+}
+
 function buildNeedRow(need) {
   const targetAmount = Number(need.requiredAmount || 0)
   const targetQty = Number(need.requiredQty || 0)
@@ -177,10 +213,12 @@ export function buildFallbackCampaignDetail() {
 }
 
 export function mapCampaignDetailResponse(payload) {
-  const requested = Number(payload.requested || 0)
-  const received = Number(payload.received || 0)
-  const donorCount = Number(payload.donors || 0)
   const needs = Array.isArray(payload.needs) ? payload.needs : []
+  const requestedFromNeeds = sumNeedsVnd(needs, needTargetVnd)
+  const receivedFromNeeds = sumNeedsVnd(needs, needReceivedVnd)
+  const requested = requestedFromNeeds > 0 ? requestedFromNeeds : Number(payload.requested || 0)
+  const received = requestedFromNeeds > 0 ? receivedFromNeeds : Number(payload.received || 0)
+  const donorCount = Number(payload.donors || 0)
 
   const remainingDaysLabel = getRemainingDaysLabel(payload.fundraisingEndAt)
   const badgeList = []

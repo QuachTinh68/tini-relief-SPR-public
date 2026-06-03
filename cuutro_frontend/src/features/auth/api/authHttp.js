@@ -101,7 +101,9 @@ export async function authFetch(input, init = {}, options = {}) {
     headers: mergedHeaders,
   })
 
-  if (response.status !== 401 || skipAuth || !retryOn401 || !getRefreshToken(session)) {
+  // Some protected endpoints return 403 after the backend drops an invalid/expired bearer token.
+  // Retry once with a refreshed token for both 401 and 403 so admin screens can recover seamlessly.
+  if (![401, 403].includes(response.status) || skipAuth || !retryOn401 || !getRefreshToken(session)) {
     return response
   }
 

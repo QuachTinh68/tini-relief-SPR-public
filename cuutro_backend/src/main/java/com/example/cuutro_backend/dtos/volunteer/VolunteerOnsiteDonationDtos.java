@@ -10,17 +10,17 @@ import jakarta.validation.constraints.NotNull;
 
 public class VolunteerOnsiteDonationDtos {
     public record CreateOnsiteDonationRequest(
-            @NotNull UUID campaignId,
+            @NotNull(message = "Vui lòng chọn chiến dịch.") UUID campaignId,
             boolean anonymous,
             String donorName,
-            @NotNull @NotEmpty String donorPhone,
+            @NotNull(message = "Vui lòng nhập số điện thoại.") @NotEmpty(message = "Vui lòng nhập số điện thoại.") String donorPhone,
             String message,
-            @NotEmpty @Valid List<ItemLine> items
+            @NotEmpty(message = "Vui lòng thêm ít nhất một hạng mục.") @Valid List<ItemLine> items
     ) {
         public record ItemLine(
-                @NotNull UUID needId,
-                @NotNull @NotEmpty String kind,
-                @NotNull BigDecimal qty,
+                @NotNull(message = "Vui lòng chọn hạng mục của chiến dịch.") UUID needId,
+                @NotNull(message = "Thiếu loại hạng mục.") @NotEmpty(message = "Thiếu loại hạng mục.") String kind,
+                @NotNull(message = "Vui lòng nhập số lượng hoặc số tiền lớn hơn 0.") BigDecimal qty,
                 String unit,
                 String note
         ) {

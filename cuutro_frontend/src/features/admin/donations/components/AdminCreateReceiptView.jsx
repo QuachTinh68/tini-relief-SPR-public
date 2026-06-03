@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 
 import CreateReceiptForm from '../../../../components/history/ui/volunteer-receipts/CreateReceiptForm'
 import { resolveClientErrorMessage } from '../../../common/utils/apiError'
+import { buildOnsiteDonationPayload, validateOnsiteDonationForm } from '../../../history/volunteer-receipts/utils/onsiteDonationForm'
 import { authFetchJson } from '../../../auth/api/authHttp'
 import { fetchCampaignsPage } from '../../../admin/campaigns/api/adminCampaignsApi'
 import { fetchAdminStagingPoints } from '../../../history/staging-points/api/stagingPointsApi'
@@ -53,6 +54,8 @@ function fetchAdminCampaignNeedsForReceipt(campaignId) {
 export default function AdminCreateReceiptView({ onBack, defaultCampaignId }) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+
+  const [submitError, setSubmitError] = useState('')
 
   const [form, setForm] = useState(() => ({
     campaignId: defaultCampaignId || '',
@@ -118,14 +121,19 @@ export default function AdminCreateReceiptView({ onBack, defaultCampaignId }) {
 
   const submitting = createMutation.isPending
 
-  const onChange = (patch) => setForm((prev) => ({ ...prev, ...patch }))
+  const onChange = (patch) => {
+    setSubmitError('')
+    setForm((prev) => ({ ...prev, ...patch }))
+  }
   const onAddItem = () => setForm((prev) => ({ ...prev, items: [...prev.items, newItem()] }))
   const onRemoveItem = (idx) => setForm((prev) => ({ ...prev, items: prev.items.filter((_, i) => i !== idx) }))
-  const onChangeItem = (idx, patch) =>
+  const onChangeItem = (idx, patch) => {
+    setSubmitError('')
     setForm((prev) => ({
       ...prev,
       items: prev.items.map((it, i) => (i === idx ? { ...it, ...patch } : it)),
     }))
+  }
 
   useEffect(() => {
     // Khi đổi chiến dịch, reset các dòng để đồng bộ danh sách hạng mục theo chiến dịch.
@@ -174,20 +182,13 @@ export default function AdminCreateReceiptView({ onBack, defaultCampaignId }) {
     })
 
   const onSubmit = () => {
-    const payload = {
-      campaignId: form.campaignId || null,
-      anonymous: false,
-      donorName: form.donorName || '',
-      donorPhone: form.donorPhone || '',
-      message: form.note || '',
-      items: form.items.map((it) => ({
-        needId: it.needId || null,
-        kind: it.kind,
-        unit: it.unit,
-        qty: Number(it.receivedQty || 0),
-        note: it.conditionNote || '',
-      })),
+    const validationError = validateOnsiteDonationForm(form, needOptions)
+    if (validationError) {
+      setSubmitError(validationError)
+      return
     }
+    setSubmitError('')
+    const payload = buildOnsiteDonationPayload(form, needOptions)
     createMutation.mutate(payload, {
       onSuccess: (res) => {
         const donationId = res?.donationId ? String(res.donationId) : ''
@@ -212,6 +213,7 @@ export default function AdminCreateReceiptView({ onBack, defaultCampaignId }) {
 
   return (
     <div className="ad-create-receipt">
+      {submitError ? <div className="empty">{submitError}</div> : null}
       {createMutation.isError ? (
         <div className="empty">{resolveClientErrorMessage(createMutation.error, 'Không thể ghi nhận ủng hộ trực tiếp.')}</div>
       ) : null}

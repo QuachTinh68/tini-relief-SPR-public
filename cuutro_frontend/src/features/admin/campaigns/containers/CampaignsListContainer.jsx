@@ -11,6 +11,7 @@ import CampaignsManagerToolbar from '../components/CampaignsManagerToolbar'
 import CampaignsViewToggle from '../components/CampaignsViewToggle'
 import { queryKeys } from '../../../common/queryKeys'
 import { resolveApiMediaUrl } from '../../../common/utils/resolveApiMediaUrl'
+import { formatLocationTitleCase } from '../../../campaign-list/utils/campaignListUtils'
 import {
   savePinnedCampaignIds,
   sortCampaignRowsWithPins,
@@ -59,7 +60,7 @@ function mapCampaignRow(raw) {
     story: raw?.story || '',
     rawStatus,
     status: deriveCampaignStatusByDates(rawStatus, fundraisingStartAt, fundraisingEndAt),
-    location: raw?.location || '—',
+    location: formatLocationTitleCase(raw?.location) || '—',
     categoryName: raw?.categoryName || '—',
     imageUrl: resolveApiMediaUrl(raw?.imageUrl),
     requested: Number(raw?.requested ?? 0),

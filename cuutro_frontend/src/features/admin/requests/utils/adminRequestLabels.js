@@ -10,9 +10,16 @@ const DISPLAY_LEVEL = {
 
 const INCIDENT = {
   thien_tai: 'Thiên tai',
-  lu_lut: 'Lũ lụt',
-  khac: 'Khác',
+  lu_lut: 'Lũ lụt / ngập',
+  sat_lo: 'Sạt lở',
+  hoa_hoan: 'Hỏa hoạn',
+  y_te: 'Y tế khẩn cấp',
+  thieu_nuoc_sach: 'Thiếu nước sạch',
   'thieu nuoc sach': 'Thiếu nước sạch',
+  mua_ret_keo_dai: 'Mưa rét kéo dài',
+  dich_benh: 'Dịch bệnh',
+  tai_nan: 'Tai nạn',
+  khac: 'Khác',
 }
 
 export function labelDisplayLevel(code) {

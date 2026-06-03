@@ -20,6 +20,7 @@ public record CampaignListItemResponse(
         Long donors,
         Instant fundraisingStartAt,
         Instant fundraisingEndAt,
-        Instant createdAt
+        Instant createdAt,
+        boolean cashOnly
 ) {
 }

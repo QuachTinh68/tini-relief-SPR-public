@@ -1,6 +1,7 @@
 export const queryKeys = {
   admin: {
     dashboardOverview: (granularity) => ['admin', 'dashboard', 'overview', granularity],
+    dashboardMapItems: () => ['admin', 'dashboard', 'map-items'],
     requestsList: (filters) => ['admin', 'requests', 'list', filters],
     requestDetail: (requestId) => ['admin', 'requests', 'detail', requestId],
     stagingPointsList: (filters) => ['admin', 'staging-points', 'list', filters],
@@ -38,5 +39,6 @@ export const queryKeys = {
   adminCampaignPins: () => ['admin', 'campaigns', 'pins'],
   campaignMap: (filters) => ['campaign-map', filters],
   cashPaymentStatus: (donationId) => ['cash-payment-status', donationId],
+  aboutOverview: () => ['about', 'overview'],
 }
 

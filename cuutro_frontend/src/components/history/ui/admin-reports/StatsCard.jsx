@@ -1,13 +1,13 @@
-export default function StatsCard({ tone = '', iconClass, label, value, hint }) {
+export default function StatsCard({ className = '', iconClass, label, value }) {
   return (
-    <div className={`acr-stat ${tone}`.trim()}>
-      <div className="label">
-        <i className={`fa-solid ${iconClass}`} />
+    <article className={`acr-stat-card ${className}`.trim()}>
+      <div className="acr-stat-label">
+        <span className="acr-stat-icon">
+          <i className={`fa-solid ${iconClass}`} aria-hidden />
+        </span>
         {label}
       </div>
-      <b>{value ?? 0}</b>
-      <span>{hint}</span>
-    </div>
+      <div className="acr-stat-value">{value ?? 0}</div>
+    </article>
   )
 }
-

@@ -17,6 +17,7 @@ import com.example.cuutro_backend.repositories.projections.CampaignActivityProje
 import com.example.cuutro_backend.repositories.projections.CampaignDetailProjection;
 import com.example.cuutro_backend.repositories.projections.CampaignDonorFeedProjection;
 import com.example.cuutro_backend.repositories.projections.CampaignNeedProjection;
+import com.example.cuutro_backend.utils.CampaignNeedValuation;
 
 @Component
 public class CampaignDetailMapper {
@@ -30,6 +31,17 @@ public class CampaignDetailMapper {
             List<CampaignActivityProjection> activities,
             List<CampaignDonorFeedProjection> donorRows
     ) {
+        BigDecimal requested = defaultMoney(campaign.getRequestedAmount());
+        BigDecimal received = defaultMoney(campaign.getReceivedAmount());
+        if (needs != null && !needs.isEmpty()) {
+            BigDecimal fromNeedsRequested = CampaignNeedValuation.sumTargetVnd(needs);
+            BigDecimal fromNeedsReceived = CampaignNeedValuation.sumReceivedVnd(needs);
+            if (fromNeedsRequested.compareTo(BigDecimal.ZERO) > 0) {
+                requested = fromNeedsRequested;
+                received = fromNeedsReceived;
+            }
+        }
+
         return new CampaignDetailResponse(
                 campaign.getId(),
                 campaign.getName(),
@@ -40,8 +52,8 @@ public class CampaignDetailMapper {
                 campaign.getStagingPointName(),
                 campaign.getStagingVolunteerName(),
                 campaign.getStagingVolunteerPhone(),
-                defaultMoney(campaign.getRequestedAmount()),
-                defaultMoney(campaign.getReceivedAmount()),
+                requested,
+                received,
                 campaign.getDonorCount() == null ? 0L : campaign.getDonorCount(),
                 campaign.getFundraisingEndAt(),
                 campaign.getCreatedAt(),

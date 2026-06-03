@@ -123,8 +123,17 @@ public class VolunteerVerificationJdbcRepository {
 
     public List<VolunteerVerificationDtos.NeedItemResponse> findNeeds(UUID requestId) {
         return jdbcTemplate.query("""
-                select id, cast(kind as text) as kind, coalesce(ten_tu_do, '') as name, coalesce(unit, '') as unit, qty, amount, coalesce(note, '') as note
-                from yeu_cau_nhu_cau where yeu_cau_id = ? order by kind, ten_tu_do nulls last
+                select n.id,
+                       cast(n.kind as text) as kind,
+                       coalesce(v.name, nullif(n.ten_tu_do, ''), 'Nhu cầu') as name,
+                       coalesce(nullif(n.unit, ''), v.unit_default, '') as unit,
+                       n.qty,
+                       n.amount,
+                       coalesce(n.note, '') as note
+                from yeu_cau_nhu_cau n
+                left join vat_pham v on v.id = n.vat_pham_id
+                where n.yeu_cau_id = ?
+                order by n.kind, name
                 """, (rs, __) -> new VolunteerVerificationDtos.NeedItemResponse(
                 rs.getObject("id", UUID.class), rs.getString("kind"), rs.getString("name"), rs.getString("unit"),
                 rs.getBigDecimal("qty") == null ? "" : rs.getBigDecimal("qty").stripTrailingZeros().toPlainString(),

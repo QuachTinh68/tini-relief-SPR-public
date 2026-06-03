@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import PropTypes from 'prop-types'
 
-import { formatNeedValueLine, needKindCode } from '../../../../features/volunteer-verification/utils/needDisplay'
+import { formatNeedValueLine } from '../../../../features/volunteer-verification/utils/needDisplay'
 import { resolveApiMediaUrl } from '../../../../features/common/utils/resolveApiMediaUrl'
 
 const CHECKS = {
@@ -510,7 +510,7 @@ export default function VerificationDetailPanel({
                     return (
                       <li key={need.id || `need-${idx}`}>
                         <Link to={href} className="vvr-need-link">
-                          <span className="vvr-need-link-title">{needKindCode(need.kind)} · {titleName}</span>
+                          <span className="vvr-need-link-title">{titleName}</span>
                           <span className="vvr-need-link-meta">
                             {valueLine || 'Xem chi tiết'}
                             <i className="fa-solid fa-chevron-right" aria-hidden />

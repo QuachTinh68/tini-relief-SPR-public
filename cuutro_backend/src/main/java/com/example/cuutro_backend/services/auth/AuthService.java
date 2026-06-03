@@ -102,7 +102,8 @@ public class AuthService {
                 row.fullName(),
                 row.email(),
                 row.phone(),
-                row.role() == null || row.role().isBlank() ? Roles.USER : row.role()
+                row.role() == null || row.role().isBlank() ? Roles.USER : row.role(),
+                row.avatarUrl()
         );
     }
 

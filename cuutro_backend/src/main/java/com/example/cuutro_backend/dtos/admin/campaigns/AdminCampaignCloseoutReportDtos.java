@@ -11,7 +11,9 @@ public class AdminCampaignCloseoutReportDtos {
             String code,
             String name,
             String areaLabel,
-            String districtLabel
+            String districtLabel,
+            String description,
+            BigDecimal targetAmount
     ) {
     }
 

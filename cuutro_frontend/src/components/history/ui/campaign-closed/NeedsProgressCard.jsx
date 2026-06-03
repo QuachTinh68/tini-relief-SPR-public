@@ -1,23 +1,7 @@
-function totalPct(rows) {
-  const list = Array.isArray(rows) ? rows : []
-  let req = 0
-  let rec = 0
-  list.forEach((row) => {
-    const kind = String(row?.kind || '').toUpperCase()
-    if (kind === 'CASH') {
-      req += Number(row?.requiredAmount || 0)
-      rec += Number(row?.receivedAmount || 0)
-      return
-    }
-    req += Number(row?.requiredQty || 0)
-    rec += Number(row?.receivedQty || 0)
-  })
-  if (req <= 0) return 0
-  return Math.max(0, Math.min(100, Math.round((rec / req) * 100)))
-}
+import { calculateCloseoutOverallPct } from './closeoutProgress'
 
 export default function NeedsProgressCard({ rows = [] }) {
-  const pct = totalPct(rows)
+  const pct = calculateCloseoutOverallPct(rows)
   const remain = Math.max(0, 100 - pct)
   return (
     <div className="chart-card">

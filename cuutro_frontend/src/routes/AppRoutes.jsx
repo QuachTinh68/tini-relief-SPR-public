@@ -35,6 +35,8 @@ import VolunteerVerificationNeedDetailPage from '../pages/VolunteerVerificationN
 import VolunteerVerificationReliefEditPage from '../pages/VolunteerVerificationReliefEditPage'
 import VolunteerVerificationRequestDetailPage from '../pages/VolunteerVerificationRequestDetailPage'
 import UserProfilePage from '../pages/UserProfilePage'
+import AboutPage from '../pages/AboutPage'
+import AiFaqPage from '../pages/AiFaqPage'
 import ProtectedRoute from '../components/common/ProtectedRoute'
 
 export default function AppRoutes() {
@@ -88,6 +90,8 @@ export default function AppRoutes() {
       <Route path="/profile" element={<UserProfilePage />} />
       <Route path="/campaigns" element={<CampaignListPage />} />
       <Route path="/campaign-map" element={<CampaignMapPage />} />
+      <Route path="/about-us" element={<AboutPage />} />
+      <Route path="/hoi-dap-ai" element={<AiFaqPage />} />
       <Route path="/relief-request/create" element={<ReliefRequestPage />} />
       <Route path="/relief-request/history" element={<ReliefRequestHistoryPage />} />
       <Route path="/relief-request/history/:requestId" element={<ReliefRequestDetailPage />} />

@@ -5,6 +5,7 @@ import heartGif from '../../../assets/icons/ui/heart.gif'
 import {
   formatCurrency,
   formatLocationTitleCase,
+  formatProgressPercent,
   getProgress,
   getRemainingDaysLabel,
 } from '../utils/campaignListUtils'
@@ -17,6 +18,8 @@ function statusChipClass(statusCode) {
 
 function CampaignCard({ campaign }) {
   const progress = getProgress(campaign.received, campaign.requested)
+  const progressLabel = formatProgressPercent(campaign.received, campaign.requested)
+  const showMoneyTotals = campaign.cashOnly !== false
   const hasImage = Boolean(campaign.image)
 
   const detailPath = `/campaigns/${campaign.id}`
@@ -59,9 +62,18 @@ function CampaignCard({ campaign }) {
         <div className="cl-card-footer">
           <div className="cl-support-glass">
             <div className="cl-support-main">
-              <div className="cl-support-top">
-                <strong>{formatCurrency(campaign.received)}</strong>
-                <span>{progress}%</span>
+              <div className={`cl-support-top ${showMoneyTotals ? '' : 'cl-support-top--percent-only'}`.trim()}>
+                {showMoneyTotals ? (
+                  <>
+                    <strong>{formatCurrency(campaign.received)}</strong>
+                    <span>{progressLabel}%</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="cl-support-top-label">Tiến độ</span>
+                    <span className="cl-support-top-percent">{progressLabel}%</span>
+                  </>
+                )}
               </div>
               <div className="cl-support-bar">
                 <div className="cl-support-fill" style={{ width: `${progress}%` }} />

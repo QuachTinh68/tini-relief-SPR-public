@@ -20,7 +20,7 @@ public class UserRepository {
 
     public Optional<AuthUserRow> findByEmail(String email) {
         String sql = """
-                select u.id, u.full_name, u.email, u.phone, u.password_hash, r.role
+                select u.id, u.full_name, u.email, u.phone, u.avatar_url, u.password_hash, r.role
                 from users u
                 left join user_account_role r on r.user_id = u.id
                 where lower(u.email::text) = ?
@@ -33,7 +33,7 @@ public class UserRepository {
 
     public Optional<AuthUserRow> findByPhone(String phone) {
         String sql = """
-                select u.id, u.full_name, u.email, u.phone, u.password_hash, r.role
+                select u.id, u.full_name, u.email, u.phone, u.avatar_url, u.password_hash, r.role
                 from users u
                 left join user_account_role r on r.user_id = u.id
                 where u.phone = ?
@@ -45,7 +45,7 @@ public class UserRepository {
 
     public Optional<AuthUserRow> findById(UUID userId) {
         String sql = """
-                select u.id, u.full_name, u.email, u.phone, u.password_hash, r.role
+                select u.id, u.full_name, u.email, u.phone, u.avatar_url, u.password_hash, r.role
                 from users u
                 left join user_account_role r on r.user_id = u.id
                 where u.id = ?
@@ -127,6 +127,7 @@ public class UserRepository {
                 rs.getString("full_name"),
                 rs.getString("email"),
                 rs.getString("phone"),
+                rs.getString("avatar_url"),
                 rs.getString("password_hash"),
                 rs.getString("role")
         );
@@ -137,6 +138,7 @@ public class UserRepository {
             String fullName,
             String email,
             String phone,
+            String avatarUrl,
             String passwordHash,
             String role
     ) {

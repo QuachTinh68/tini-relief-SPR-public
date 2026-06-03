@@ -3,6 +3,7 @@ package com.example.cuutro_backend.services.auth;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Date;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -64,6 +65,18 @@ public class JwtService {
 
     public TokenPrincipal validateAccessToken(String accessToken) {
         return validateTokenByType(accessToken, TOKEN_TYPE_ACCESS);
+    }
+
+    /** Dùng cho API tùy chọn đăng nhập (ví dụ AI chat FAQ công khai). */
+    public Optional<TokenPrincipal> tryValidateAccessToken(String accessToken) {
+        if (accessToken == null || accessToken.isBlank()) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.of(validateAccessToken(accessToken));
+        } catch (IllegalArgumentException ex) {
+            return Optional.empty();
+        }
     }
 
     public TokenPrincipal validateRefreshToken(String refreshToken) {

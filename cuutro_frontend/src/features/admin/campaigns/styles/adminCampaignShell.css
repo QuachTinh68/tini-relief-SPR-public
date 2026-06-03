@@ -430,6 +430,38 @@
   padding: 12px;
 }
 
+.admin-campaign-shell .cover-needs-row {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.admin-campaign-shell .cover-panel {
+  align-self: start;
+}
+.admin-campaign-shell .cover-upload-box--compact {
+  margin-top: 0;
+}
+.admin-campaign-shell .cover-upload-box--compact .cover-dropzone {
+  min-height: 130px;
+}
+.admin-campaign-shell .cover-upload-box--compact .cover-dropzone-image {
+  height: 150px;
+}
+.admin-campaign-shell .cover-upload-box--compact .cover-dropzone-empty {
+  padding: 12px 10px;
+}
+.admin-campaign-shell .cover-upload-box--compact .cover-dropzone-icon {
+  width: 36px;
+  height: 36px;
+  font-size: 16px;
+}
+@media (max-width: 1100px) {
+  .admin-campaign-shell .cover-needs-row {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Cover drag & drop (admin campaign detail) */
 .admin-campaign-shell .cover-dropzone {
   margin-top: 8px;

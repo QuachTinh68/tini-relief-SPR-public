@@ -142,6 +142,7 @@ public class VolunteerCampaignCloseoutJdbcRepository {
                           join attachment a on a.id = ea.attachment_id
                           where ea.entity_type = 'chien_dich'
                             and ea.entity_id = cd.id
+                            and coalesce(a.mime_type, '') ilike 'image/%'
                           order by ea.created_at desc
                           limit 1
                         ) cover_cd on true
@@ -151,6 +152,7 @@ public class VolunteerCampaignCloseoutJdbcRepository {
                           join attachment a on a.id = ea.attachment_id
                           where ea.entity_type = 'yeu_cau'
                             and ea.entity_id = cd.yeu_cau_id
+                            and coalesce(a.mime_type, '') ilike 'image/%'
                           order by ea.created_at desc
                           limit 1
                         ) cover_yc on true

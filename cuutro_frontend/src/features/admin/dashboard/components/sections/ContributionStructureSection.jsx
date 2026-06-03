@@ -11,10 +11,10 @@ const COLORS = {
   human: '#ef4444',
 }
 
-export default function ContributionStructureSection({ items = [] }) {
+export default function ContributionStructureSection({ items = [], className = 'ad-col-6' }) {
   if (!items.length) {
     return (
-      <AidCard title="Cơ cấu đóng góp" className="ad-col-6">
+      <AidCard title="Cơ cấu đóng góp" className={className}>
         <EmptyState message="Không có dữ liệu đóng góp để vẽ cơ cấu." />
       </AidCard>
     )
@@ -30,7 +30,7 @@ export default function ContributionStructureSection({ items = [] }) {
   }))
 
   return (
-    <AidCard title="Cơ cấu đóng góp" className="ad-col-6">
+    <AidCard title="Cơ cấu đóng góp" className={className}>
       <div className="ad-donut-wrap">
         <DonutChart items={chartItems} pie />
         <Legend items={legendItems} />

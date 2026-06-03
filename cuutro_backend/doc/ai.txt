@@ -1,0 +1,872 @@
+1. DDL pgvector cho RAG
+
+Nên tạo migration:
+
+src/main/resources/db/migration/V4__add_ai_rag_pgvector.sql
+
+Google Gemini embedding hiện cho phép kiểm soát kích thước vector bằng output_dimensionality; mặc định là 3072 chiều, nhưng Google khuyến nghị có thể dùng 768, 1536 hoặc 3072 để cân bằng chất lượng và lưu trữ. Với đồ án của bạn, em chọn 768 chiều cho nhẹ database và đủ tốt cho RAG tài liệu nghiệp vụ.
+
+-- V4__add_ai_rag_pgvector.sql
+-- Add RAG document/chunk tables for AI assistant
+
+BEGIN;
+
+-- Cần cài extension pgvector ở PostgreSQL trước.
+-- Nếu server đã hỗ trợ pgvector, câu này sẽ chạy được.
+CREATE EXTENSION IF NOT EXISTS vector;
+
+CREATE TABLE IF NOT EXISTS public.ai_document (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+
+    title text NOT NULL,
+    source_type text NOT NULL,
+    module text,
+
+    -- PUBLIC: ai được xem
+    -- USER: user đã đăng nhập
+    -- VOLUNTEER: volunteer
+    -- ADMIN: admin
+    role_scope text DEFAULT 'PUBLIC' NOT NULL,
+
+    version_no integer DEFAULT 1 NOT NULL,
+    is_active boolean DEFAULT true NOT NULL,
+
+    original_file_name text,
+    original_mime_type text,
+    source_url text,
+
+    created_by uuid REFERENCES public.users(id),
+    created_at timestamptz DEFAULT now() NOT NULL,
+    updated_at timestamptz DEFAULT now() NOT NULL,
+
+    CONSTRAINT chk_ai_document_role_scope
+    CHECK (
+        role_scope IN ('PUBLIC', 'USER', 'VOLUNTEER', 'ADMIN')
+    ),
+
+    CONSTRAINT chk_ai_document_source_type
+    CHECK (
+        source_type IN (
+            'USECASE',
+            'USER_GUIDE',
+            'ADMIN_GUIDE',
+            'VOLUNTEER_GUIDE',
+            'DATABASE_DOC',
+            'POLICY',
+            'FAQ',
+            'OTHER'
+        )
+    )
+);
+
+CREATE TABLE IF NOT EXISTS public.ai_document_chunk (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+
+    document_id uuid NOT NULL
+        REFERENCES public.ai_document(id)
+        ON DELETE CASCADE,
+
+    chunk_index integer NOT NULL,
+    heading text,
+    content text NOT NULL,
+
+    -- Dùng để tránh index trùng nội dung
+    content_hash text,
+
+    -- Lưu metadata mở rộng: page, section, tags...
+    metadata_json jsonb,
+
+    -- Chọn 768 vì Gemini cho phép output_dimensionality=768.
+    embedding vector(768),
+
+    token_count integer,
+    is_active boolean DEFAULT true NOT NULL,
+
+    created_at timestamptz DEFAULT now() NOT NULL,
+    updated_at timestamptz DEFAULT now() NOT NULL,
+
+    CONSTRAINT uq_ai_chunk_document_index
+    UNIQUE (document_id, chunk_index)
+);
+
+CREATE TABLE IF NOT EXISTS public.ai_chat_log (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+
+    user_id uuid REFERENCES public.users(id),
+
+    question text NOT NULL,
+    answer text,
+
+    model_name text,
+    embedding_model text,
+
+    -- Lưu danh sách chunk được dùng để sinh câu trả lời
+    retrieved_chunks jsonb,
+
+    latency_ms integer,
+    error_message text,
+
+    created_at timestamptz DEFAULT now() NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_ai_document_active_role
+ON public.ai_document(is_active, role_scope);
+
+CREATE INDEX IF NOT EXISTS idx_ai_document_module
+ON public.ai_document(module);
+
+CREATE INDEX IF NOT EXISTS idx_ai_chunk_document_id
+ON public.ai_document_chunk(document_id);
+
+CREATE INDEX IF NOT EXISTS idx_ai_chunk_active
+ON public.ai_document_chunk(is_active);
+
+-- HNSW index cho cosine similarity.
+-- pgvector hỗ trợ lưu vector và tìm kiếm tương đồng ngay trong PostgreSQL;
+-- HNSW thường phù hợp truy vấn ANN nhanh cho RAG.
+CREATE INDEX IF NOT EXISTS idx_ai_chunk_embedding_hnsw
+ON public.ai_document_chunk
+USING hnsw (embedding vector_cosine_ops)
+WITH (m = 16, ef_construction = 64);
+
+COMMIT;
+
+pgvector là extension cho phép PostgreSQL lưu embedding và truy vấn similarity search, gồm cả index HNSW/IVFFlat; cú pháp HNSW với vector_cosine_ops là hướng phù hợp cho semantic search/RAG.
+
+2. Query tìm chunk gần nhất
+
+Trong pgvector, cosine distance dùng toán tử:
+
+embedding <=> query_embedding
+
+Query mẫu:
+
+SELECT
+    c.id,
+    c.document_id,
+    d.title,
+    d.source_type,
+    d.module,
+    d.role_scope,
+    c.chunk_index,
+    c.heading,
+    c.content,
+    c.metadata_json,
+    1 - (c.embedding <=> CAST(:queryEmbedding AS vector)) AS similarity
+FROM public.ai_document_chunk c
+JOIN public.ai_document d ON d.id = c.document_id
+WHERE
+    c.is_active = true
+    AND d.is_active = true
+    AND c.embedding IS NOT NULL
+    AND d.role_scope IN (:allowedScopes)
+ORDER BY c.embedding <=> CAST(:queryEmbedding AS vector)
+LIMIT :topK;
+3. Package nên thêm vào cuutro_backend
+
+Theo cấu trúc hiện tại của backend, em đề xuất thêm:
+
+src/main/java/com/example/cuutro_backend/apis/ai/
+    AiChatController.java
+
+src/main/java/com/example/cuutro_backend/dtos/ai/
+    AiChatRequest.java
+    AiChatResponse.java
+    AiSourceDto.java
+    AiRetrievedChunk.java
+
+src/main/java/com/example/cuutro_backend/services/ai/
+    AiRagService.java
+    GeminiClient.java
+    AiPromptBuilder.java
+    AiAccessScopeService.java
+
+src/main/java/com/example/cuutro_backend/repositories/ai/
+    AiDocumentChunkJdbcRepository.java
+    AiChatLogJdbcRepository.java
+
+Vì dự án hiện tại đang dùng nhiều JdbcTemplate cho query nghiệp vụ phức tạp, module AI cũng nên dùng JDBC thay vì tạo JPA entity mới cho vector. Backend hiện đã có nhiều repository JDBC/native query, nên cách này đồng bộ với code hiện tại .
+
+4. Cấu hình application-local.yaml
+
+Không để API key trong code.
+
+gemini:
+  api-key: ${GEMINI_API_KEY}
+  chat-model: ${GEMINI_CHAT_MODEL:gemini-2.5-flash}
+  embedding-model: ${GEMINI_EMBEDDING_MODEL:gemini-embedding-001}
+  embedding-dimension: ${GEMINI_EMBEDDING_DIMENSION:768}
+  api-base-url: ${GEMINI_API_BASE_URL:https://generativelanguage.googleapis.com/v1beta}
+
+Google AI Studio/Gemini API dùng API key để gọi Gemini; key nên đặt ở biến môi trường, không đưa xuống frontend và không commit lên Git.
+
+5. DTO
+AiChatRequest.java
+package com.example.cuutro_backend.dtos.ai;
+
+public record AiChatRequest(
+        String question,
+        Integer topK,
+        String module
+) {}
+AiSourceDto.java
+package com.example.cuutro_backend.dtos.ai;
+
+import java.util.UUID;
+
+public record AiSourceDto(
+        UUID documentId,
+        UUID chunkId,
+        String title,
+        String sourceType,
+        String module,
+        Integer chunkIndex,
+        String heading,
+        Double similarity
+) {}
+AiChatResponse.java
+package com.example.cuutro_backend.dtos.ai;
+
+import java.util.List;
+
+public record AiChatResponse(
+        String answer,
+        List<AiSourceDto> sources,
+        String model,
+        Long latencyMs
+) {}
+AiRetrievedChunk.java
+package com.example.cuutro_backend.dtos.ai;
+
+import java.util.Map;
+import java.util.UUID;
+
+public record AiRetrievedChunk(
+        UUID chunkId,
+        UUID documentId,
+        String title,
+        String sourceType,
+        String module,
+        String roleScope,
+        Integer chunkIndex,
+        String heading,
+        String content,
+        Map<String, Object> metadata,
+        Double similarity
+) {}
+6. Repository tìm chunk
+AiDocumentChunkJdbcRepository.java
+package com.example.cuutro_backend.repositories.ai;
+
+import com.example.cuutro_backend.dtos.ai.AiRetrievedChunk;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.postgresql.util.PGobject;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+import java.sql.ResultSet;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+@Repository
+public class AiDocumentChunkJdbcRepository {
+
+    private final JdbcTemplate jdbcTemplate;
+    private final ObjectMapper objectMapper;
+
+    public AiDocumentChunkJdbcRepository(
+            JdbcTemplate jdbcTemplate,
+            ObjectMapper objectMapper
+    ) {
+        this.jdbcTemplate = jdbcTemplate;
+        this.objectMapper = objectMapper;
+    }
+
+    public List<AiRetrievedChunk> searchSimilar(
+            String queryEmbeddingLiteral,
+            List<String> allowedScopes,
+            String module,
+            int topK
+    ) {
+        String sql = """
+            SELECT
+                c.id AS chunk_id,
+                c.document_id,
+                d.title,
+                d.source_type,
+                d.module,
+                d.role_scope,
+                c.chunk_index,
+                c.heading,
+                c.content,
+                c.metadata_json,
+                1 - (c.embedding <=> ?::vector) AS similarity
+            FROM public.ai_document_chunk c
+            JOIN public.ai_document d ON d.id = c.document_id
+            WHERE
+                c.is_active = true
+                AND d.is_active = true
+                AND c.embedding IS NOT NULL
+                AND d.role_scope = ANY (?)
+                AND (? IS NULL OR d.module = ?)
+            ORDER BY c.embedding <=> ?::vector
+            LIMIT ?
+            """;
+
+        return jdbcTemplate.query(
+                sql,
+                ps -> {
+                    ps.setString(1, queryEmbeddingLiteral);
+                    ps.setArray(2, ps.getConnection().createArrayOf("text", allowedScopes.toArray()));
+                    ps.setString(3, module);
+                    ps.setString(4, module);
+                    ps.setString(5, queryEmbeddingLiteral);
+                    ps.setInt(6, topK);
+                },
+                (rs, rowNum) -> mapChunk(rs)
+        );
+    }
+
+    private AiRetrievedChunk mapChunk(ResultSet rs) throws java.sql.SQLException {
+        Map<String, Object> metadata = Map.of();
+
+        Object metaObj = rs.getObject("metadata_json");
+        if (metaObj instanceof PGobject pg && pg.getValue() != null) {
+            try {
+                metadata = objectMapper.readValue(
+                        pg.getValue(),
+                        new TypeReference<Map<String, Object>>() {}
+                );
+            } catch (Exception ignored) {
+                metadata = Map.of();
+            }
+        }
+
+        return new AiRetrievedChunk(
+                rs.getObject("chunk_id", UUID.class),
+                rs.getObject("document_id", UUID.class),
+                rs.getString("title"),
+                rs.getString("source_type"),
+                rs.getString("module"),
+                rs.getString("role_scope"),
+                rs.getInt("chunk_index"),
+                rs.getString("heading"),
+                rs.getString("content"),
+                metadata,
+                rs.getDouble("similarity")
+        );
+    }
+}
+7. Chat log repository
+AiChatLogJdbcRepository.java
+package com.example.cuutro_backend.repositories.ai;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+import java.util.UUID;
+
+@Repository
+public class AiChatLogJdbcRepository {
+
+    private final JdbcTemplate jdbcTemplate;
+    private final ObjectMapper objectMapper;
+
+    public AiChatLogJdbcRepository(
+            JdbcTemplate jdbcTemplate,
+            ObjectMapper objectMapper
+    ) {
+        this.jdbcTemplate = jdbcTemplate;
+        this.objectMapper = objectMapper;
+    }
+
+    public void save(
+            UUID userId,
+            String question,
+            String answer,
+            String modelName,
+            String embeddingModel,
+            Object retrievedChunks,
+            long latencyMs,
+            String errorMessage
+    ) {
+        try {
+            String chunksJson = objectMapper.writeValueAsString(retrievedChunks);
+
+            jdbcTemplate.update("""
+                INSERT INTO public.ai_chat_log (
+                    user_id,
+                    question,
+                    answer,
+                    model_name,
+                    embedding_model,
+                    retrieved_chunks,
+                    latency_ms,
+                    error_message
+                )
+                VALUES (?, ?, ?, ?, ?, ?::jsonb, ?, ?)
+                """,
+                    userId,
+                    question,
+                    answer,
+                    modelName,
+                    embeddingModel,
+                    chunksJson,
+                    (int) latencyMs,
+                    errorMessage
+            );
+        } catch (Exception ignored) {
+            // Không để lỗi log làm fail câu trả lời AI
+        }
+    }
+}
+8. Gemini client
+GeminiClient.java
+package com.example.cuutro_backend.services.ai;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+@Component
+public class GeminiClient {
+
+    private final RestClient restClient;
+    private final ObjectMapper objectMapper;
+
+    private final String apiKey;
+    private final String chatModel;
+    private final String embeddingModel;
+    private final int embeddingDimension;
+
+    public GeminiClient(
+            ObjectMapper objectMapper,
+            @Value("${gemini.api-base-url}") String apiBaseUrl,
+            @Value("${gemini.api-key}") String apiKey,
+            @Value("${gemini.chat-model}") String chatModel,
+            @Value("${gemini.embedding-model}") String embeddingModel,
+            @Value("${gemini.embedding-dimension:768}") int embeddingDimension
+    ) {
+        this.objectMapper = objectMapper;
+        this.apiKey = apiKey;
+        this.chatModel = chatModel;
+        this.embeddingModel = embeddingModel;
+        this.embeddingDimension = embeddingDimension;
+
+        this.restClient = RestClient.builder()
+                .baseUrl(apiBaseUrl)
+                .defaultHeader("x-goog-api-key", apiKey)
+                .build();
+    }
+
+    public List<Double> embedText(String text) {
+        Map<String, Object> body = Map.of(
+                "content", Map.of(
+                        "parts", List.of(Map.of("text", text))
+                ),
+                "output_dimensionality", embeddingDimension
+        );
+
+        JsonNode response = restClient.post()
+                .uri("/models/{model}:embedContent", embeddingModel)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body)
+                .retrieve()
+                .body(JsonNode.class);
+
+        JsonNode valuesNode = response.path("embedding").path("values");
+
+        List<Double> values = new ArrayList<>();
+        valuesNode.forEach(node -> values.add(node.asDouble()));
+
+        return values;
+    }
+
+    public String generateAnswer(String prompt) {
+        Map<String, Object> body = Map.of(
+                "contents", List.of(
+                        Map.of(
+                                "role", "user",
+                                "parts", List.of(Map.of("text", prompt))
+                        )
+                )
+        );
+
+        JsonNode response = restClient.post()
+                .uri("/models/{model}:generateContent", chatModel)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body)
+                .retrieve()
+                .body(JsonNode.class);
+
+        return response
+                .path("candidates")
+                .path(0)
+                .path("content")
+                .path("parts")
+                .path(0)
+                .path("text")
+                .asText("Xin lỗi, hệ thống AI chưa tạo được câu trả lời.");
+    }
+
+    public String toPgVectorLiteral(List<Double> embedding) {
+        StringBuilder sb = new StringBuilder("[");
+        for (int i = 0; i < embedding.size(); i++) {
+            if (i > 0) sb.append(",");
+            sb.append(embedding.get(i));
+        }
+        sb.append("]");
+        return sb.toString();
+    }
+}
+9. Prompt builder
+AiPromptBuilder.java
+package com.example.cuutro_backend.services.ai;
+
+import com.example.cuutro_backend.dtos.ai.AiRetrievedChunk;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+
+@Component
+public class AiPromptBuilder {
+
+    public String buildRagPrompt(String question, List<AiRetrievedChunk> chunks) {
+        StringBuilder context = new StringBuilder();
+
+        for (int i = 0; i < chunks.size(); i++) {
+            AiRetrievedChunk c = chunks.get(i);
+
+            context.append("\n[NGUỒN ")
+                    .append(i + 1)
+                    .append("]\n")
+                    .append("Tài liệu: ").append(c.title()).append("\n")
+                    .append("Module: ").append(c.module()).append("\n")
+                    .append("Nội dung:\n")
+                    .append(c.content())
+                    .append("\n");
+        }
+
+        return """
+            Bạn là trợ lý AI của hệ thống quản lý chiến dịch cứu trợ và thiện nguyện Tini Relief.
+
+            Nhiệm vụ:
+            - Trả lời bằng tiếng Việt.
+            - Trả lời rõ ràng, ngắn gọn, dễ hiểu.
+            - Chỉ sử dụng thông tin trong phần NGỮ CẢNH.
+            - Nếu ngữ cảnh không đủ dữ liệu, hãy nói: "Em chưa tìm thấy thông tin này trong dữ liệu hệ thống."
+            - Không bịa quy trình, không bịa số liệu, không tự suy đoán ngoài dữ liệu được cung cấp.
+            - Nếu câu hỏi liên quan đến thao tác hệ thống, hãy trả lời theo từng bước.
+
+            NGỮ CẢNH:
+            %s
+
+            CÂU HỎI:
+            %s
+
+            CÂU TRẢ LỜI:
+            """.formatted(context, question);
+    }
+}
+10. Scope service theo role
+AiAccessScopeService.java
+package com.example.cuutro_backend.services.ai;
+
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
+@Service
+public class AiAccessScopeService {
+
+    public List<String> allowedScopes(Set<String> roles) {
+        List<String> scopes = new ArrayList<>();
+        scopes.add("PUBLIC");
+
+        if (roles == null || roles.isEmpty()) {
+            return scopes;
+        }
+
+        if (roles.contains("USER")) {
+            scopes.add("USER");
+        }
+
+        if (roles.contains("VOLUNTEER")) {
+            scopes.add("USER");
+            scopes.add("VOLUNTEER");
+        }
+
+        if (roles.contains("ADMIN")) {
+            scopes.add("USER");
+            scopes.add("VOLUNTEER");
+            scopes.add("ADMIN");
+        }
+
+        return scopes.stream().distinct().toList();
+    }
+}
+11. Service chính
+AiRagService.java
+package com.example.cuutro_backend.services.ai;
+
+import com.example.cuutro_backend.dtos.ai.AiChatRequest;
+import com.example.cuutro_backend.dtos.ai.AiChatResponse;
+import com.example.cuutro_backend.dtos.ai.AiRetrievedChunk;
+import com.example.cuutro_backend.dtos.ai.AiSourceDto;
+import com.example.cuutro_backend.repositories.ai.AiChatLogJdbcRepository;
+import com.example.cuutro_backend.repositories.ai.AiDocumentChunkJdbcRepository;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+@Service
+public class AiRagService {
+
+    private final GeminiClient geminiClient;
+    private final AiPromptBuilder promptBuilder;
+    private final AiAccessScopeService accessScopeService;
+    private final AiDocumentChunkJdbcRepository chunkRepository;
+    private final AiChatLogJdbcRepository chatLogRepository;
+
+    private final String chatModel;
+    private final String embeddingModel;
+
+    public AiRagService(
+            GeminiClient geminiClient,
+            AiPromptBuilder promptBuilder,
+            AiAccessScopeService accessScopeService,
+            AiDocumentChunkJdbcRepository chunkRepository,
+            AiChatLogJdbcRepository chatLogRepository,
+            @Value("${gemini.chat-model}") String chatModel,
+            @Value("${gemini.embedding-model}") String embeddingModel
+    ) {
+        this.geminiClient = geminiClient;
+        this.promptBuilder = promptBuilder;
+        this.accessScopeService = accessScopeService;
+        this.chunkRepository = chunkRepository;
+        this.chatLogRepository = chatLogRepository;
+        this.chatModel = chatModel;
+        this.embeddingModel = embeddingModel;
+    }
+
+    public AiChatResponse chat(
+            UUID userId,
+            Set<String> roles,
+            AiChatRequest request
+    ) {
+        long started = System.currentTimeMillis();
+
+        String question = normalizeQuestion(request.question());
+        int topK = request.topK() == null ? 5 : Math.min(Math.max(request.topK(), 1), 10);
+
+        try {
+            List<String> allowedScopes = accessScopeService.allowedScopes(roles);
+
+            List<Double> queryEmbedding = geminiClient.embedText(question);
+            String queryVector = geminiClient.toPgVectorLiteral(queryEmbedding);
+
+            List<AiRetrievedChunk> chunks = chunkRepository.searchSimilar(
+                    queryVector,
+                    allowedScopes,
+                    request.module(),
+                    topK
+            );
+
+            String answer;
+
+            if (chunks.isEmpty()) {
+                answer = "Mình chưa tìm thấy thông tin này trong dữ liệu hệ thống.";
+            } else {
+                String prompt = promptBuilder.buildRagPrompt(question, chunks);
+                answer = geminiClient.generateAnswer(prompt);
+            }
+
+            long latency = System.currentTimeMillis() - started;
+
+            chatLogRepository.save(
+                    userId,
+                    question,
+                    answer,
+                    chatModel,
+                    embeddingModel,
+                    chunks,
+                    latency,
+                    null
+            );
+
+            List<AiSourceDto> sources = chunks.stream()
+                    .map(c -> new AiSourceDto(
+                            c.documentId(),
+                            c.chunkId(),
+                            c.title(),
+                            c.sourceType(),
+                            c.module(),
+                            c.chunkIndex(),
+                            c.heading(),
+                            c.similarity()
+                    ))
+                    .toList();
+
+            return new AiChatResponse(answer, sources, chatModel, latency);
+        } catch (Exception ex) {
+            long latency = System.currentTimeMillis() - started;
+
+            chatLogRepository.save(
+                    userId,
+                    question,
+                    null,
+                    chatModel,
+                    embeddingModel,
+                    List.of(),
+                    latency,
+                    ex.getMessage()
+            );
+
+            throw ex;
+        }
+    }
+
+    private String normalizeQuestion(String question) {
+        if (question == null || question.isBlank()) {
+            throw new IllegalArgumentException("Câu hỏi không được để trống.");
+        }
+
+        String normalized = question.trim();
+
+        if (normalized.length() > 2000) {
+            throw new IllegalArgumentException("Câu hỏi quá dài.");
+        }
+
+        return normalized;
+    }
+}
+12. Controller POST /api/ai/chat
+
+Tùy bản security hiện tại của bạn, có thể lấy user từ JWT giống các service khác. Ở đây em để skeleton đơn giản: truyền userId/roles giả lập bằng helper, bạn thay bằng JwtService hiện có.
+
+AiChatController.java
+package com.example.cuutro_backend.apis.ai;
+
+import com.example.cuutro_backend.dtos.ai.AiChatRequest;
+import com.example.cuutro_backend.dtos.ai.AiChatResponse;
+import com.example.cuutro_backend.services.ai.AiRagService;
+import com.example.cuutro_backend.services.auth.JwtService;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Set;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/ai")
+public class AiChatController {
+
+    private final AiRagService aiRagService;
+    private final JwtService jwtService;
+
+    public AiChatController(
+            AiRagService aiRagService,
+            JwtService jwtService
+    ) {
+        this.aiRagService = aiRagService;
+        this.jwtService = jwtService;
+    }
+
+    @PostMapping("/chat")
+    public ResponseEntity<AiChatResponse> chat(
+            @RequestBody AiChatRequest request,
+            HttpServletRequest httpRequest
+    ) {
+        String token = extractBearer(httpRequest);
+
+        UUID userId = null;
+        Set<String> roles = Set.of();
+
+        if (token != null && !token.isBlank()) {
+            // Bạn thay 2 dòng này theo JwtService hiện tại của cuutro_backend.
+            userId = jwtService.extractUserId(token);
+            roles = jwtService.extractRoles(token);
+        }
+
+        AiChatResponse response = aiRagService.chat(userId, roles, request);
+        return ResponseEntity.ok(response);
+    }
+
+    private String extractBearer(HttpServletRequest request) {
+        String header = request.getHeader("Authorization");
+
+        if (header == null || !header.startsWith("Bearer ")) {
+            return null;
+        }
+
+        return header.substring(7);
+    }
+}
+
+Nếu JwtService hiện tại của bạn chưa có extractUserId() và extractRoles(), thì thêm method tương ứng hoặc viết CurrentUserResolver. Dự án hiện tại đang dùng JWT service ở services/auth/JwtService.java, nên nên tái sử dụng nó thay vì tạo thêm JWT service khác để tránh trùng package như lần audit trước .
+
+13. API request/response mẫu
+Request
+{
+  "question": "Tôi muốn tạo yêu cầu cứu trợ cho người khác thì làm sao?",
+  "topK": 5,
+  "module": "RELIEF_REQUEST"
+}
+Response
+{
+  "answer": "Bạn có thể tạo yêu cầu cứu trợ với tư cách người đại diện...",
+  "sources": [
+    {
+      "documentId": "11111111-1111-1111-1111-111111111111",
+      "chunkId": "22222222-2222-2222-2222-222222222222",
+      "title": "Hướng dẫn tạo yêu cầu cứu trợ",
+      "sourceType": "USER_GUIDE",
+      "module": "RELIEF_REQUEST",
+      "chunkIndex": 3,
+      "heading": "Đại diện tạo yêu cầu",
+      "similarity": 0.86
+    }
+  ],
+  "model": "gemini-2.5-flash",
+  "latencyMs": 1820
+}
+14. Luồng chạy thực tế
+Frontend gọi POST /api/ai/chat
+→ AiChatController lấy token
+→ AiRagService nhận question + role
+→ GeminiClient tạo embedding cho câu hỏi
+→ AiDocumentChunkJdbcRepository tìm topK chunk bằng pgvector
+→ AiPromptBuilder ghép prompt
+→ GeminiClient gọi generateContent
+→ AiChatLogJdbcRepository lưu log
+→ trả answer + sources về frontend
+
+Gemini API có endpoint embedding và generate content; RAG là use case phổ biến của Gemini embedding, trong đó hệ thống tạo embedding để truy xuất tài liệu trước khi gọi model sinh câu trả lời.
+
+15. Bước tiếp theo nên làm
+Chạy migration V4__add_ai_rag_pgvector.sql.
+Viết script import tài liệu .md vào ai_document.
+Chunk tài liệu khoảng 500–900 từ/chunk.
+Gọi Gemini embedding với output_dimensionality = 768.
+Insert vào ai_document_chunk.
+Test /api/ai/chat.
+
+Với đồ án, module này nên được mô tả là:
+
+Trợ lý AI sử dụng kiến trúc RAG, lưu tri thức nghiệp vụ trong PostgreSQL + pgvector, truy xuất các đoạn tài liệu liên quan theo ngữ nghĩa, sau đó dùng Gemini API để sinh câu trả lời có căn cứ theo dữ liệu hệ thống.

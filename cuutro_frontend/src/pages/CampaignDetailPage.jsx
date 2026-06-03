@@ -40,6 +40,10 @@ export default function CampaignDetailPage() {
 
   useEffect(() => onAuthSessionChange(setAuthSession), [])
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+  }, [campaignId])
+
   const isAdmin = useMemo(() => {
     const role = String(
       authSession?.user?.role

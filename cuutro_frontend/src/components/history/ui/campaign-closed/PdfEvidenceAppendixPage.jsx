@@ -17,7 +17,7 @@ export default function PdfEvidenceAppendixPage({ header, evidenceInPdf = [] }) 
           <h2 style={{ margin: '0 0 6px' }}>Phụ lục ảnh / video minh chứng</h2>
           <p className="lead">Tổng {items.length} tệp được chọn để đi kèm báo cáo PDF của chiến dịch {header?.code || '—'}.</p>
         </div>
-        <span className="badge violet">Evidence appendix</span>
+        <span className="badge violet">Phụ lục minh chứng</span>
       </div>
 
       <div className="gallery-board">
@@ -29,7 +29,7 @@ export default function PdfEvidenceAppendixPage({ header, evidenceInPdf = [] }) 
             <article key={ev.id} className="gallery-tile">
               <div className="thumb">
                 {src && !isBroken
-                  ? (isVideo ? <video src={src} muted controls onError={() => markBroken(ev.id)} /> : <img src={src} alt={ev.originalName || 'evidence'} onError={() => markBroken(ev.id)} />)
+                  ? (isVideo ? <video src={src} muted controls onError={() => markBroken(ev.id)} /> : <img src={src} alt={ev.originalName || 'minh chung'} onError={() => markBroken(ev.id)} />)
                   : <div className="placeholder-emoji">{isVideo ? '🎬' : '📷'}</div>}
               </div>
               <div className="meta">

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchMyProfile, updateMyProfile, uploadMyAvatar, changeMyPassword } from '../api/userProfileApi'
 import { getAuthSession, setAuthSession } from '../../auth/api/authStorage'
@@ -33,10 +33,47 @@ export function useUserProfilePage() {
   const profile = profileQuery.data
   const [form, setForm] = useState(toForm(profile))
 
+  useEffect(() => {
+    if (!profile) return
+    const session = getAuthSession()
+    if (!session?.user) return
+
+    const nextUser = {
+      ...session.user,
+      id: profile.id ?? session.user.id,
+      fullName: profile.fullName ?? session.user.fullName,
+      email: profile.email ?? session.user.email,
+      phone: profile.phone ?? session.user.phone,
+      role: profile.role ?? session.user.role,
+      avatarUrl: profile.avatarUrl ?? session.user.avatarUrl,
+    }
+
+    const changed = JSON.stringify(nextUser) !== JSON.stringify(session.user)
+    if (!changed) return
+
+    setAuthSession({
+      ...session,
+      user: nextUser,
+    })
+  }, [profile])
+
   const mutation = useMutation({
     mutationFn: updateMyProfile,
     onSuccess: (next) => {
       queryClient.setQueryData(['my-profile'], next)
+      const session = getAuthSession()
+      if (session?.user) {
+        setAuthSession({
+          ...session,
+          user: {
+            ...session.user,
+            fullName: next?.fullName ?? session.user.fullName,
+            email: next?.email ?? session.user.email,
+            phone: next?.phone ?? session.user.phone,
+            avatarUrl: next?.avatarUrl ?? session.user.avatarUrl,
+          },
+        })
+      }
       setShowEditor(false)
     },
   })

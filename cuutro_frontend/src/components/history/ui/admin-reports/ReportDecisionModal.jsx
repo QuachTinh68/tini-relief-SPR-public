@@ -8,11 +8,11 @@ export default function ReportDecisionModal({ open, mode, initial, busy, onClose
 
   const meta = useMemo(() => {
     const m = {
-      APPROVE: { title: 'Duyệt báo cáo', desc: 'Báo cáo chuyển sang APPROVED, chưa public cho User.', cta: 'Duyệt', tone: 'primary' },
-      MORE: { title: 'Yêu cầu bổ sung', desc: 'Báo cáo chuyển sang NEED_MORE_INFO.', cta: 'Gửi yêu cầu', tone: 'amber' },
-      REJECT: { title: 'Từ chối báo cáo', desc: 'Báo cáo chuyển sang REJECTED.', cta: 'Từ chối', tone: 'red' },
-      PUBLISH: { title: 'Public báo cáo', desc: 'Báo cáo hiển thị cho User/Guest.', cta: 'Public', tone: 'blue' },
-      UNPUBLISH: { title: 'Gỡ public', desc: 'Báo cáo ẩn khỏi trang User nhưng vẫn lưu nội bộ.', cta: 'Gỡ public', tone: 'amber' },
+      APPROVE: { title: 'Duyệt báo cáo', desc: 'Báo cáo chuyển sang "Đã duyệt" (chưa hiển thị công khai cho người dùng).', cta: 'Duyệt', tone: 'primary' },
+      MORE: { title: 'Yêu cầu bổ sung', desc: 'Báo cáo chuyển sang "Cần bổ sung". Người tạo báo cáo sẽ nhận thông báo và nội dung ghi chú để chỉnh sửa và nộp lại.', cta: 'Gửi yêu cầu', tone: 'amber' },
+      REJECT: { title: 'Từ chối báo cáo', desc: 'Báo cáo chuyển sang "Bị từ chối".', cta: 'Từ chối', tone: 'red' },
+      PUBLISH: { title: 'Công khai báo cáo', desc: 'Báo cáo sẽ hiển thị công khai cho người dùng và khách.', cta: 'Công khai', tone: 'blue' },
+      UNPUBLISH: { title: 'Gỡ công khai', desc: 'Báo cáo ẩn khỏi trang người dùng nhưng vẫn lưu nội bộ.', cta: 'Gỡ công khai', tone: 'amber' },
     }
     return m[mode] ?? null
   }, [mode])

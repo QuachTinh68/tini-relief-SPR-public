@@ -1,0 +1,171 @@
+2.3. Phần cài đặt
+2.3.1. Đánh giá mức độ hoàn thiện
+    Về độ hoàn thiện của sản phẩm, hệ thống TiNi Relief — nền tảng quản
+lý chiến dịch cứu trợ và thiện nguyện — đã hoàn thiện được các nhóm chức
+năng chính của hệ thống là tiếp nhận yêu cầu cứu trợ, duyệt và phân loại
+yêu cầu, chuyển yêu cầu thành chiến dịch gây quỹ, tiếp nhận đóng góp tiền
+và hiện vật, đối soát sao kê ngân hàng, điều phối tình nguyện viên xác
+minh hiện trường và tiếp nhận hiện vật, lập và công khai báo cáo chiến
+dịch, cùng trợ lý AI hỗ trợ người dùng theo từng vai trò.
+    Về người dùng (USER) sử dụng hệ thống, người dùng có thể dễ dàng tạo
+yêu cầu cứu trợ cho chính bản thân hoặc đại diện cho người khác sau khi
+đã đăng ký tài khoản và cung cấp thông tin cá nhân. Hệ thống cung cấp
+giao diện tạo yêu cầu rõ ràng, hỗ trợ chọn vị trí qua bản đồ, đính kèm
+ảnh minh chứng và mô tả nhu cầu hỗ trợ. Người dùng có thể theo dõi
+trạng thái yêu cầu (SUBMITTED, TRIAGE_PENDING, NEED_MORE_INFO,
+FIELD_VERIFYING, VERIFIED, REJECTED, CONVERTED_TO_CAMPAIGN, CLOSED) và
+bổ sung thông tin khi admin yêu cầu. Bên cạnh đó, người dùng cũng có
+thể đóng góp tiền hoặc hiện vật cho chiến dịch đang mở gây quỹ
+(FUNDRAISING_OPEN), xem lịch sử đóng góp tại mục "Đóng góp của tôi",
+nhận thông báo trạng thái xác nhận, và sử dụng trợ lý AI để tra cứu
+hướng dẫn nghiệp vụ phù hợp với vai trò của mình.
+    Về tình nguyện viên (VOLUNTEER) sử dụng hệ thống, hệ thống đảm bảo
+sự tiện lợi và đầy đủ nghiệp vụ cho quá trình tác nghiệp ngoài hiện
+trường. Sau khi đăng ký hồ sơ và được admin xác minh, tình nguyện viên
+truy cập vào dashboard riêng để xem danh sách nhiệm vụ được phân công,
+lịch (schedule), bản đồ nhiệm vụ (mission map) và các chiến dịch đang
+phụ trách. Khi nhận nhiệm vụ xác minh hiện trường, hệ thống cung cấp
+thông tin chi tiết của người được hỗ trợ, vị trí trên bản đồ, các
+thông tin liên hệ, cho phép tình nguyện viên cập nhật ghi chú, chụp
+ảnh minh chứng và ghi nhận kết quả xác minh. Đối với nghiệp vụ tiếp
+nhận hiện vật tại điểm tập kết, hệ thống cho phép tình nguyện viên đối
+chiếu hàng giao thực tế với cam kết, ghi nhận số lượng thực nhận, tình
+trạng hiện vật (`condition_note`) và xác nhận tiếp nhận. Tình nguyện
+viên cũng có thể nộp báo cáo chiến dịch (campaign report) kèm file đính
+kèm sau khi hoàn thành nhiệm vụ.
+    Về quản trị viên (ADMIN) sử dụng hệ thống, trong quá trình duyệt
+yêu cầu và điều phối hoạt động cứu trợ, hệ thống xuất bản đồ tổng thể
+hiển thị các điểm yêu cầu cứu trợ và chiến dịch đang vận hành, giúp
+admin có cái nhìn trực quan để phân loại mức độ ưu tiên và phân công
+tình nguyện viên xác minh. Admin có thể duyệt, từ chối, yêu cầu bổ sung
+thông tin hoặc chuyển yêu cầu đã VERIFIED thành chiến dịch gây quỹ. Hệ
+thống cung cấp đầy đủ module quản lý dữ liệu: quản lý chiến dịch (tạo,
+mở/đóng gây quỹ, gim nổi bật, tải ảnh bìa, gửi email mở chiến dịch
+hàng loạt), quản lý đóng góp (tiền + hiện vật, đối soát sao kê ngân
+hàng tự động đồng bộ từ Google Apps Script), quản lý điểm tập kết và
+tồn kho, quản lý tài khoản người dùng và tình nguyện viên (xác minh,
+khóa, đổi trạng thái), quản lý báo cáo chiến dịch theo workflow
+DRAFT → SUBMITTED → APPROVED → PUBLISHED → UNPUBLISHED → REJECTED.
+Admin có thể nhanh chóng tùy chỉnh, tạo mới và công khai dữ liệu thông
+qua các nút thao tác trực tiếp trên giao diện. Hệ thống cũng cho phép
+admin nạp tài liệu FAQ vào trợ lý AI (RAG) thông qua API
+`POST /api/admin/ai/ingest/default` để mở rộng tri thức của chatbox.
+
+2.3.2. Hướng dẫn cài đặt sản phẩm
+2.3.2.1. Cài đặt môi trường Backend
+    Sản phẩm được cài đặt với nền tảng server bằng ngôn ngữ Java
+(Java 17), framework Spring Boot 3.5.x, sử dụng cơ sở dữ liệu
+PostgreSQL 18 để lưu dữ liệu với các extension `pgvector` (lưu
+embedding RAG), `postgis` (lưu tọa độ địa lý của yêu cầu/chiến dịch),
+`pgcrypto` (sinh UUID, mã hóa) và `citext` (so sánh email không phân
+biệt hoa thường). Việc quản lý migration được thực hiện bởi Flyway
+(V1–V4 trong thư mục `src/main/resources/db/migration/`). Cần cài đặt
+JDK 17 trở lên, Apache Maven 3.9+ và PostgreSQL 18 đã kích hoạt
+pgvector, postgis trước khi build dự án bằng lệnh `mvn clean package`
+hoặc chạy trực tiếp bằng `mvn spring-boot:run`.
+    Để cấu hình kết nối, chỉnh sửa file
+`src/main/resources/application-local.yaml`: thông số `spring.datasource.url`,
+`username`, `password` trỏ tới PostgreSQL local; biến môi trường
+`GEMINI_API_KEY` cho API Google Gemini (embedding + completion phục
+vụ trợ lý AI RAG); cấu hình SMTP (`spring.mail.*`) cho việc gửi email
+mở chiến dịch và đặt lại mật khẩu; biến `APP_BANK_LEDGER_APPS_SCRIPT_URL`
+trỏ tới Google Apps Script web app dùng để đồng bộ sao kê ngân hàng.
+Cổng mặc định khi chạy backend là `8080`.
+
+2.3.2.2. Cài đặt môi trường Website
+    Về phía Website dành cho Admin (người quản trị), Tình nguyện viên,
+Người dùng và Khách truy cập đều sử dụng chung một ứng dụng web React
+chạy trên trình duyệt. Thực hiện cài đặt Node.js 20 LTS trở lên kèm npm
+10+ và một IDE bất kỳ (khuyến nghị Visual Studio Code hoặc WebStorm
+2024.x). Sau khi clone mã nguồn, di chuyển vào thư mục
+`cuutro_frontend`, cài đặt dependencies bằng lệnh `npm install`, sau đó
+chạy dev server bằng lệnh `npm run dev` (Vite 7 mặc định lắng nghe ở
+cổng 5173 hoặc tự động chuyển sang cổng kế tiếp nếu cổng 5173 đã được
+sử dụng). Để build sản phẩm cho môi trường production, dùng lệnh
+`npm run build` để Vite sinh ra thư mục `dist/` chứa các file tĩnh
+(HTML, JS, CSS) có thể deploy lên Nginx/Apache hoặc bất kỳ web server
+tĩnh nào.
+
+2.3.3. Các mã nguồn mở
+2.3.3.1. Backend (Java + Spring Boot)
+    • Spring Boot Starter Web: cung cấp nền tảng REST API, Tomcat
+embedded và Jackson cho serialize JSON.
+    • Spring Boot Starter Data JPA: trừu tượng truy cập cơ sở dữ liệu,
+sử dụng Hibernate làm ORM cho các entity nghiệp vụ.
+    • Spring Boot Starter Security: cung cấp cơ chế filter chain, xác
+thực và phân quyền theo vai trò ADMIN / USER / VOLUNTEER.
+    • Spring Boot Starter Validation: kiểm tra dữ liệu đầu vào của các
+DTO bằng các annotation `@NotNull`, `@Email`, `@Size`,...
+    • Spring Boot Starter Mail: gửi email SMTP cho luồng mở chiến dịch,
+xác nhận đóng góp và quên mật khẩu.
+    • Spring Boot Starter WebSocket: hỗ trợ kênh thông báo thời gian
+thực cho luồng đóng góp (`/api/campaigns/{id}/donations/stream`).
+    • Spring Boot Starter Actuator: cung cấp các endpoint giám sát
+sức khỏe ứng dụng (`/actuator/health`, `/actuator/info`).
+    • Flyway Core + Flyway Database PostgreSQL: quản lý migration của
+cơ sở dữ liệu, đảm bảo schema đồng nhất giữa các môi trường.
+    • PostgreSQL JDBC Driver: kết nối ứng dụng Java tới PostgreSQL 18.
+    • pgvector (PostgreSQL extension): lưu vector embedding 768 chiều
+cho trợ lý AI RAG, hỗ trợ tìm kiếm tương đồng bằng cosine và index HNSW.
+    • PostGIS (PostgreSQL extension): lưu trữ và truy vấn dữ liệu địa
+không gian (toạ độ yêu cầu cứu trợ, vị trí chiến dịch, bản đồ điểm
+tập kết).
+    • JJWT (jjwt-api, jjwt-impl, jjwt-jackson): thư viện sinh và xác
+thực JSON Web Token cho luồng đăng nhập, refresh token.
+    • Lombok: giảm boilerplate cho các entity và DTO Java (getter,
+setter, builder).
+    • H2 Database: cơ sở dữ liệu in-memory dùng cho unit test.
+    • Spring Security Test: hỗ trợ viết test cho các endpoint bảo mật.
+
+2.3.3.2. Frontend (React + Vite)
+    • React 19: thư viện UI khai báo, sử dụng functional component và
+hooks cho toàn bộ giao diện.
+    • React Router DOM 7: quản lý điều hướng client-side cho các route
+public, USER, VOLUNTEER và ADMIN.
+    • Vite 7: build tool và dev server hiệu năng cao, hỗ trợ HMR
+(Hot Module Replacement) và chunk-splitting.
+    • @reduxjs/toolkit + react-redux: quản lý state toàn cục (phiên
+đăng nhập, dữ liệu admin).
+    • @tanstack/react-query 5: quản lý server state, caching, retry
+tự động cho các lời gọi REST API.
+    • axios: thư viện HTTP client gọi REST API backend, đính kèm
+JWT access token và refresh token.
+    • Leaflet 1.9: thư viện bản đồ tương tác hiển thị vị trí yêu cầu
+cứu trợ, chiến dịch và điểm tập kết trên `/campaign-map` và bản đồ
+nhiệm vụ tình nguyện viên.
+    • jspdf + html2canvas: xuất báo cáo chiến dịch ra file PDF công
+khai, chụp hình DOM thành ảnh trong PDF.
+    • Tailwind CSS 3 + PostCSS + Autoprefixer: framework CSS utility-
+first dùng song song với CSS modules cho các trang nội bộ.
+    • AOS (Animate On Scroll): tạo hiệu ứng cuộn cho trang Landing
+(`/`), tăng trải nghiệm thị giác cho khách truy cập.
+    • @fortawesome/fontawesome-free: bộ icon dùng xuyên suốt giao diện
+admin, sidebar, thẻ thông tin.
+    • prop-types: kiểm tra kiểu props của component React (đặc biệt
+trong AiChatWidget và các component dùng chung).
+    • ESLint + eslint-plugin-react-hooks + eslint-plugin-react-refresh:
+kiểm tra chất lượng mã nguồn JavaScript theo chuẩn React.
+
+2.3.3.3. Trí tuệ nhân tạo (AI)
+    • Google Gemini API: dịch vụ sinh embedding (`gemini-embedding-001`,
+768 chiều) và sinh câu trả lời (`gemini-3-flash-preview`) cho trợ lý
+AI RAG của hệ thống. Truy cập qua REST endpoint
+`https://generativelanguage.googleapis.com/v1beta`.
+    • Custom AI RAG Pipeline (mã nguồn nội bộ): hybrid retrieval kết
+hợp tìm kiếm vector và keyword, reranker cho top-K, ngưỡng similarity
+động và idempotent ingest theo `content_hash` để tránh ingest trùng.
+
+2.3.3.4. Tích hợp bên ngoài
+    • Google Apps Script Web App: đồng bộ sao kê ngân hàng (Vietcombank
+hoặc tương đương) về bảng `lich_su_bien_dong_tk`, hỗ trợ luồng đối soát
+giao dịch chuyển khoản tự động cho admin.
+    • Gmail SMTP: kênh gửi email mở chiến dịch, đặt lại mật khẩu, xác
+nhận đóng góp.
+
+2.3.4. Yêu cầu phần cứng tối thiểu
+    Máy chủ backend khuyến nghị tối thiểu 2 vCPU, 4GB RAM, 20GB SSD
+(do PostgreSQL với extension pgvector và lưu file đính kèm cần dung
+lượng đáng kể). Máy chủ web tĩnh chỉ cần 1 vCPU, 1GB RAM. Máy người
+dùng cuối cần trình duyệt hỗ trợ ES2020+ (Chrome 100+, Edge 100+,
+Firefox 100+, Safari 16+). Tốc độ mạng tối thiểu khuyến nghị 5 Mbps
+để tải bản đồ Leaflet và hình ảnh minh chứng.

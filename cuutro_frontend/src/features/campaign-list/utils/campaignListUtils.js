@@ -51,7 +51,13 @@ export function formatCurrency(value) {
 
 export function getProgress(received, requested) {
   if (!requested || requested <= 0) return 0
-  return Math.min(100, Math.round((received / requested) * 100))
+  const pct = Math.min(100, (Number(received) / Number(requested)) * 100)
+  return Math.round(pct * 10) / 10
+}
+
+export function formatProgressPercent(received, requested) {
+  const value = getProgress(received, requested)
+  return String(value).replace('.', ',')
 }
 
 /** Nhãn tháng cho meta thẻ chiến dịch, ví dụ "02/2026". */
@@ -135,6 +141,7 @@ export function mapCampaigns(rows) {
       statusCode: rawStatus,
       requested: Number(item.requested ?? 0),
       received: Number(item.received ?? 0),
+      cashOnly: item.cashOnly === undefined ? true : Boolean(item.cashOnly),
       donors: Number(item.donors ?? 0),
       verifiedAt: formatDate(item.verifiedAt || item.createdAt, '—'),
       fundraisingStartAt: item.fundraisingStartAt ?? null,

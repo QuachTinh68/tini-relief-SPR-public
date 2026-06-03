@@ -121,17 +121,21 @@ function resolveVolunteerAreaNote(raw) {
   return ''
 }
 
-function resolveVolunteerSkillsNote(raw) {
-  const direct = String(raw?.skillsNote || '').trim()
-  if (direct) return direct
-  const codes = firstNonEmptyList(
+function resolveVolunteerSkillsCodes(raw) {
+  return firstNonEmptyList(
     normalizeStringList(raw?.skillsCodes),
     normalizeStringList(raw?.skills_codes),
     normalizeStringList(raw?.volunteerProfile?.skillsCodes),
     normalizeStringList(raw?.volunteerProfile?.skills_codes),
     normalizeStringList(raw?.volunteer_profile?.skillsCodes),
     normalizeStringList(raw?.volunteer_profile?.skills_codes),
-  )
+  ).map((code) => String(code).toUpperCase())
+}
+
+function resolveVolunteerSkillsNote(raw) {
+  const direct = String(raw?.skillsNote || '').trim()
+  if (direct) return direct
+  const codes = resolveVolunteerSkillsCodes(raw)
   if (codes.length) return codes.map((c) => skillCodeText(c)).join(', ')
   return ''
 }
@@ -190,6 +194,7 @@ export default function AdminReliefRequestDetailPage() {
         availableStatus: String(v?.availableStatus || v?.status || '').toUpperCase(),
         areaNote: resolveVolunteerAreaNote(v),
         skillsNote: resolveVolunteerSkillsNote(v),
+        skillsCodes: resolveVolunteerSkillsCodes(v),
         distanceKm: v?.distanceKm == null ? null : Number(v.distanceKm),
         openTaskCount: Number(v?.openTaskCount || 0),
         overdueTaskCount: Number(v?.overdueTaskCount || 0),

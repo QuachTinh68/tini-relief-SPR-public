@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import AidCard from '../shared/AidCard'
 import ReliefMap from './ReliefMap'
 
-export default function ReliefMapCard({ items = [], loading = false, error = '' }) {
+export default function ReliefMapCard({ items = [], loading = false, error = '', className = 'ad-col-7' }) {
   const hasMissingCoordinates = useMemo(
     () => items.some((item) => !Number.isFinite(item?.lat) || !Number.isFinite(item?.lng)),
     [items],
@@ -13,7 +13,7 @@ export default function ReliefMapCard({ items = [], loading = false, error = '' 
   }, [items])
 
   return (
-    <AidCard title="Bản đồ điều phối" subtitle="Não điều phối realtime" className="ad-col-7">
+    <AidCard title="Bản đồ điều phối" subtitle="Não điều phối realtime" className={className}>
       {loading ? <div className="ad-empty-state">Đang tải bản đồ...</div> : null}
       {!loading && items.length ? <ReliefMap items={items} /> : null}
       {!loading && !items.length && !error ? (

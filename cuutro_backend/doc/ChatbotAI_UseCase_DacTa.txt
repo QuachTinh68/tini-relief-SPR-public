@@ -1,0 +1,410 @@
+================================================================================
+  HỆ THỐNG TINI RELIEF — CHATBOT AI
+  Biểu đồ Use Case & Đặc tả chức năng
+================================================================================
+  Phiên bản: 1.0
+  Căn cứ mã nguồn: cuutro_frontend, cuutro_backend
+  Kiến trúc: RAG (Retrieval-Augmented Generation) + Google Gemini API
+================================================================================
+
+
+--------------------------------------------------------------------------------
+1. TỔNG QUAN CHỨC NĂNG
+--------------------------------------------------------------------------------
+
+Chatbot AI là trợ lý hỏi–đáp gắn toàn cục trên ứng dụng web TiNi Relief.
+
+Luồng nghiệp vụ chính:
+  - Người dùng nhập câu hỏi hoặc chọn gợi ý trên widget chat.
+  - Frontend gọi POST /api/ai/chat (JWT tùy chọn).
+  - Backend: embed câu hỏi → tìm chunk FAQ theo phạm vi vai trò → Gemini sinh câu trả lời.
+  - Kết quả hiển thị trong bubble assistant; mỗi lượt được ghi log.
+
+Đặc điểm:
+  - Không bắt buộc đăng nhập (endpoint permitAll).
+  - Đăng nhập mở rộng tài liệu theo role (PUBLIC → USER → VOLUNTEER → ADMIN).
+  - AI chỉ hướng dẫn; không tự duyệt yêu cầu, xác nhận tiền, đổi trạng thái hệ thống.
+
+File liên quan chính:
+  Frontend:
+    - src/App.jsx
+    - src/components/ai-chat/AiChatWidget.jsx
+    - src/components/ai-chat/aiChatSuggestions.js
+    - src/features/ai-chat/api/aiChatApi.js
+    - src/features/ai-chat/utils/resolveAiChatRole.js
+    - src/features/ai-chat/utils/resolveAiChatErrorMessage.js
+  Backend:
+    - apis/ai/AiChatController.java
+    - apis/ai/AdminAiIngestController.java
+    - services/ai/AiRagService.java
+    - services/ai/GeminiClient.java
+    - services/ai/AiAccessScopeService.java
+    - services/ai/AiPromptBuilder.java
+    - services/ai/AiIngestService.java
+    - db/migration/V4__add_ai_rag_pgvector.sql
+    - doc/faq/{public,user,volunteer,admin}/*.md
+
+
+--------------------------------------------------------------------------------
+2. TÁC NHÂN (ACTORS)
+--------------------------------------------------------------------------------
+
+  Mã   | Tác nhân              | Mô tả
+  -----|----------------------|------------------------------------------
+  A1   | Khách (Guest)        | Chưa đăng nhập hoặc token không hợp lệ;
+       |                      | chỉ truy cập tài liệu role_scope = PUBLIC
+  A2   | Người dùng (USER)    | Đã đăng nhập role USER;
+       |                      | PUBLIC + USER
+  A3   | Tình nguyện viên     | Role VOLUNTEER;
+       | (VOLUNTEER)          | PUBLIC + USER + VOLUNTEER
+  A4   | Quản trị viên        | Role ADMIN;
+       | (ADMIN)              | đủ 4 phạm vi; nạp tài liệu FAQ
+  A5   | Hệ thống Gemini      | Dịch vụ ngoài: embedding + sinh câu trả lời
+  A6   | Hệ thống TiNi Relief | RAG, log, chunk DB, gợi ý theo route
+
+
+--------------------------------------------------------------------------------
+3. DANH SÁCH USE CASE
+--------------------------------------------------------------------------------
+
+  UC-01  Mở/đóng widget chat
+  UC-02  Gửi câu hỏi
+  UC-03  Nhận câu trả lời RAG                    [include từ UC-02]
+  UC-04  Xem/chọn gợi ý câu hỏi                 [extend UC-02]
+  UC-05  Truy vấn kiến thức theo phạm vi vai trò [include từ UC-03]
+  UC-06  Xử lý lỗi và thử lại                   [extend UC-03]
+  UC-07  Ghi log hội thoại                       [include từ UC-03]
+  UC-08  Kiểm tra sức khỏe RAG (Admin/Ops)
+  UC-09  Nạp tài liệu FAQ (Admin)
+
+
+--------------------------------------------------------------------------------
+4. BIỂU ĐỒ USE CASE (MÔ TẢ TEXT)
+--------------------------------------------------------------------------------
+
+                    +------------------+
+                    |  Khách (Guest)   |
+                    +--------+---------+
+                             |
+         +-------------------+-------------------+
+         |                   |                   |
+         v                   v                   v
+    +---------+        +-----------+       +-----------+
+    | UC-01   |        | UC-02     |       | UC-04     |
+    | Mở chat |        | Gửi câu   |       | Gợi ý     |
+    +---------+        | hỏi       |       +-----------+
+                       +-----+-----+
+                             | <<include>>
+                             v
+                       +-----------+       +-------------+
+                       | UC-03     |------>| Gemini API  |
+                       | Trả lời   |       +-------------+
+                       | RAG       |
+                       +--+--+--+--+
+                          |  |  |
+              <<include>> |  |  | <<extend>>
+                          |  |  +-----> UC-06 (Lỗi / thử lại)
+                          |  +--------> UC-07 (Ghi log)
+                          +-----------> UC-05 (Phạm vi role)
+
+    +------------------+                    +-----------+
+    | Quản trị viên    |------------------->| UC-08     |
+    | (ADMIN)          |                    | Health    |
+    +------------------+                    +-----------+
+                             |
+                             v
+                       +-----------+
+                       | UC-09     |
+                       | Nạp FAQ   |
+                       +-----------+
+
+Quan hệ:
+  - UC-02 include UC-03, UC-05, UC-07
+  - UC-04 extend UC-02 (khi dùng gợi ý)
+  - UC-06 extend UC-03 (khi lỗi API/Gemini)
+
+
+--------------------------------------------------------------------------------
+5. LUỒNG TUẦN TỰ CHÍNH (GỬI CÂU HỎI → NHẬN TRẢ LỜI)
+--------------------------------------------------------------------------------
+
+  [Người dùng] -> [AiChatWidget] -> [POST /api/ai/chat] -> [AiRagService]
+       |
+       | 1. Parse JWT (tùy chọn) -> userId, roles
+       | 2. AiAccessScopeService.allowedScopes(roles)
+       | 3. GeminiClient.embedText(question)
+       | 4. Tìm chunk: searchSimilar + searchByKeyword (lọc role_scope)
+       | 5. Merge, rerank, ngưỡng similarity
+       | 6a. Có chunk: AiPromptBuilder -> GeminiClient.generateAnswer
+       | 6b. Không chunk: câu trả lời mặc định (gợi ý đăng nhập nếu guest)
+       | 7. AiChatLogJdbcRepository.save -> bảng ai_chat_log
+       | 8. Trả AiChatResponse { answer, sources, model, latencyMs }
+       v
+  [AiChatWidget] hiển thị bubble assistant
+
+
+--------------------------------------------------------------------------------
+6. ĐẶC TẢ USE CASE CHI TIẾT
+--------------------------------------------------------------------------------
+
+---- UC-01: Mở/đóng widget chat -----------------------------------------------
+
+  ID:              UC-01
+  Tên:             Mở/đóng widget chat
+  Tác nhân:        Khách, USER, VOLUNTEER, ADMIN
+  Mô tả:           Bấm FAB mở panel chat; đóng bằng nút X hoặc phím Escape
+  Tiền điều kiện:  Ứng dụng web đã tải (App.jsx mount AiChatWidget)
+  Luồng chính:
+    1. Người dùng bấm FAB góc màn hình.
+    2. Panel chat hiển thị; header cho biết GUEST hoặc phạm vi role.
+    3. Hiển thị tin nhắn chào theo role (welcomeMessageForRole).
+    4. Đóng panel bằng nút đóng hoặc Escape.
+  Hậu điều kiện:  Trạng thái mở/đóng lưu trong session UI
+  File:            AiChatWidget.jsx, resolveAiChatRole.js
+
+
+---- UC-02: Gửi câu hỏi -------------------------------------------------------
+
+  ID:              UC-02
+  Tên:             Gửi câu hỏi
+  Tác nhân:        Khách, USER, VOLUNTEER, ADMIN
+  Mô tả:           Gửi câu hỏi tự nhập hoặc từ gợi ý tới backend
+  Tiền điều kiện:  Câu hỏi không rỗng; không đang loading
+  Luồng chính:
+    1. Nhập câu hỏi (tối đa 500 ký tự trên FE).
+    2. Gọi sendAiChatMessage({ question, topK: 5 }).
+    3. Hiển thị bubble tin nhắn người dùng.
+    4. Include UC-03 (nhận câu trả lời).
+  Luồng thay thế:
+    4a. Chọn câu gợi ý -> gửi luôn nội dung gợi ý (extend UC-04).
+  Ngoại lệ:
+    E1. Câu hỏi rỗng -> "Vui lòng nhập câu hỏi."
+    E2. Đang loading -> bỏ qua gửi trùng.
+  API:             POST /api/ai/chat (permitAll, Bearer tùy chọn)
+  Input:           { question: string, topK?: number (1-10), module?: string }
+  File:            aiChatApi.js, AiChatController.chat()
+
+
+---- UC-03: Nhận câu trả lời RAG ---------------------------------------------
+
+  ID:              UC-03
+  Tên:             Nhận câu trả lời RAG
+  Tác nhân:        Hệ thống (kích hoạt bởi UC-02), Gemini API
+  Mô tả:           Truy xuất chunk FAQ và sinh câu trả lời bằng Gemini
+  Tiền điều kiện:  UC-02 đã gửi request hợp lệ
+  Luồng chính:
+    1. Parse JWT -> userId, roles.
+    2. Xác định allowedScopes theo role.
+    3. embedText(question) qua Gemini.
+    4. Tìm chunk: vector similarity + keyword (hybrid).
+    5. Merge, rerank, lọc ngưỡng.
+    6. Có chunk: buildRagPrompt -> generateAnswer.
+    7. Trả { answer, sources[], model, latencyMs }.
+    8. FE hiển thị bubble assistant.
+  Luồng thay thế:
+    6a. Không có chunk phù hợp -> câu trả lời mặc định;
+        guest được gợi ý đăng nhập để mở rộng phạm vi.
+  Ràng buộc:       Không tự duyệt yêu cầu, xác nhận tiền, đổi trạng thái.
+  File:            AiRagService, GeminiClient, AiPromptBuilder
+
+
+---- UC-04: Xem/chọn gợi ý câu hỏi --------------------------------------------
+
+  ID:              UC-04
+  Tên:             Xem/chọn gợi ý câu hỏi
+  Tác nhân:        Khách, USER, VOLUNTEER, ADMIN
+  Mô tả:           Hiển thị câu hỏi mẫu theo role và theo trang hiện tại
+  Tiền điều kiện:  Panel chat đang mở
+  Luồng chính:
+    1. getSuggestionsForPath(pathname, authSession).
+    2. Ưu tiên override theo URL (/relief-request, /campaigns, /volunteer, /admin...).
+    3. Fallback: 5 câu mặc định theo role.
+    4. Bấm gợi ý -> extend UC-02.
+  Kích hoạt:       Chỉ còn tin welcome; hoặc bấm nút đèn (hint panel).
+  File:            aiChatSuggestions.js
+
+
+---- UC-05: Truy vấn theo phạm vi vai trò -------------------------------------
+
+  ID:              UC-05
+  Tên:             Truy vấn kiến thức theo phạm vi vai trò
+  Tác nhân:        Hệ thống
+  Mô tả:           Lọc chunk FAQ theo cột role_scope trong DB
+
+  Ma trận phạm vi:
+    Role đăng nhập     | Phạm vi được đọc
+    -------------------|------------------------------------------
+    Guest              | PUBLIC
+    USER               | PUBLIC, USER
+    VOLUNTEER          | PUBLIC, USER, VOLUNTEER
+    ADMIN              | PUBLIC, USER, VOLUNTEER, ADMIN
+
+  File:            AiAccessScopeService.allowedScopes()
+
+
+---- UC-06: Xử lý lỗi và thử lại ----------------------------------------------
+
+  ID:              UC-06
+  Tên:             Xử lý lỗi và thử lại
+  Tác nhân:        Khách, USER, VOLUNTEER, ADMIN
+  Mô tả:           Hiển thị lỗi thân thiện; cho phép gửi lại câu hỏi trước
+  Luồng chính:
+    1. API/Gemini/network lỗi.
+    2. resolveAiChatErrorMessage (401, 429, 5xx, network...).
+    3. Bubble lỗi + nút "Thử lại".
+    4. Gửi lại lastFailedQuestion.
+  File:            resolveAiChatErrorMessage.js, ErrorBubble
+
+
+---- UC-07: Ghi log hội thoại -------------------------------------------------
+
+  ID:              UC-07
+  Tên:             Ghi log hội thoại
+  Tác nhân:        Hệ thống
+  Mô tả:           Lưu mỗi lượt hỏi–đáp vào bảng ai_chat_log
+  Dữ liệu:         user_id, question, answer, model_name, embedding_model,
+                   retrieved_chunks (JSONB), latency_ms, error_message
+  Bảng:            ai_chat_log (kèm ai_document, ai_document_chunk)
+
+
+---- UC-08: Kiểm tra sức khỏe RAG ---------------------------------------------
+
+  ID:              UC-08
+  Tên:             Kiểm tra sức khỏe RAG
+  Tác nhân:        ADMIN (vận hành)
+  Mô tả:           Xem số document/chunk, trạng thái ready
+  API:             GET /api/ai/health
+  Kết quả:         activeDocuments, activeChunks, chunksByScope, ready
+
+
+---- UC-09: Nạp tài liệu FAQ --------------------------------------------------
+
+  ID:              UC-09
+  Tên:             Nạp tài liệu FAQ vào RAG
+  Tác nhân:        ADMIN
+  Mô tả:           Đọc file .md trong doc/faq/, chunk, embed, ghi DB
+  API:             POST /api/admin/ai/ingest/default
+                   POST /api/admin/ai/ingest/folder
+  Bảo mật:         hasRole(ADMIN)
+  File:            AdminAiIngestController, AiIngestService
+
+
+--------------------------------------------------------------------------------
+7. MA TRẬN ACTOR – USE CASE
+--------------------------------------------------------------------------------
+
+  Use Case                    | Guest | USER | Volunteer | Admin
+  ----------------------------|-------|------|-----------|------
+  UC-01 Mở/đóng chat          |   X   |  X   |     X     |   X
+  UC-02 Gửi câu hỏi           |   X   |  X   |     X     |   X
+  UC-03 Nhận trả lời RAG      |   X   |  X   |     X     |   X
+  UC-04 Gợi ý câu hỏi          |   X   |  X   |     X     |   X
+  UC-05 Phạm vi vai trò        | (P)   | P+U  |   P+U+V   |  All
+  UC-06 Lỗi / thử lại         |   X   |  X   |     X     |   X
+  UC-07 Ghi log                 |   X   |  X   |     X     |   X
+  UC-08 Health RAG              |       |      |           |   X
+  UC-09 Nạp FAQ                 |       |      |           |   X
+
+  (P = PUBLIC, U = USER, V = VOLUNTEER)
+
+
+--------------------------------------------------------------------------------
+8. API & DỮ LIỆU
+--------------------------------------------------------------------------------
+
+  Endpoint công khai:
+    GET  /api/ai/health          - Kiểm tra RAG
+    POST /api/ai/chat          - Hỏi đáp (JWT tùy chọn)
+
+  Endpoint Admin:
+    POST /api/admin/ai/ingest/default
+    POST /api/admin/ai/ingest/folder
+
+  Request chat:
+    { "question": "...", "topK": 5, "module": null }
+
+  Response chat:
+    { "answer": "...", "sources": [...], "model": "...", "latencyMs": n }
+
+  Bảng CSDL (migration V4):
+    ai_document         - metadata tài liệu, role_scope
+    ai_document_chunk   - nội dung chunk, embedding vector/json
+    ai_chat_log         - log hội thoại
+
+  Nguồn tri thức:
+    doc/faq/public/*.md
+    doc/faq/user/*.md
+    doc/faq/volunteer/*.md
+    doc/faq/admin/*.md
+
+
+--------------------------------------------------------------------------------
+9. YÊU CẦU PHI CHỨC NĂNG
+--------------------------------------------------------------------------------
+
+  - Ngôn ngữ giao diện và prompt: Tiếng Việt
+  - Độ dài câu hỏi: FE <= 500 ký tự; BE <= 2000 ký tự
+  - topK mặc định: 5 (cho phép 1–10)
+  - Model chat: gemini-3-flash-preview (cấu hình gemini.*)
+  - Model embedding: gemini-embedding-001, 768 chiều
+  - API key Gemini: chỉ lưu phía server (GEMINI_API_KEY)
+  - Chat endpoint: permitAll; phân quyền nội dung qua role_scope SQL
+  - AI không thực thi thao tác nghiệp vụ nhạy cảm trên hệ thống
+
+
+--------------------------------------------------------------------------------
+10. PLANTUML GỢI Ý (COPY VÀO CÔNG CỤ VẼ UC)
+--------------------------------------------------------------------------------
+
+@startuml ChatbotAI_UseCase
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Khách" as Guest
+actor "Người dùng" as User
+actor "Tình nguyện viên" as Vol
+actor "Quản trị viên" as Admin
+actor "Gemini API" as Gemini
+
+rectangle "Hệ thống TiNi Relief" {
+  usecase "UC-01\nMở/đóng chat" as UC01
+  usecase "UC-02\nGửi câu hỏi" as UC02
+  usecase "UC-03\nTrả lời RAG" as UC03
+  usecase "UC-04\nGợi ý câu hỏi" as UC04
+  usecase "UC-05\nPhạm vi vai trò" as UC05
+  usecase "UC-06\nLỗi / thử lại" as UC06
+  usecase "UC-07\nGhi log" as UC07
+  usecase "UC-08\nHealth RAG" as UC08
+  usecase "UC-09\nNạp FAQ" as UC09
+}
+
+Guest --> UC01
+User --> UC01
+Vol --> UC01
+Admin --> UC01
+
+Guest --> UC02
+User --> UC02
+Vol --> UC02
+Admin --> UC02
+
+Guest --> UC04
+User --> UC04
+Vol --> UC04
+Admin --> UC04
+
+Admin --> UC08
+Admin --> UC09
+
+UC02 ..> UC03 : <<include>>
+UC03 ..> UC05 : <<include>>
+UC03 ..> UC07 : <<include>>
+UC02 <.. UC04 : <<extend>>
+UC03 <.. UC06 : <<extend>>
+UC03 --> Gemini
+
+@enduml
+
+================================================================================
+  Hết tài liệu
+================================================================================

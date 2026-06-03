@@ -1,6 +1,7 @@
 export const CONFIG = {
-  bankId: 'mbbank',
-  accountNo: '5909123688888',
+  bankId: 'ICB',
+  bankName: 'VietinBank',
+  accountNo: '107877010968',
   accountName: 'TRAN DUONG QUACH TINH',
   template: 'compact2',
 }

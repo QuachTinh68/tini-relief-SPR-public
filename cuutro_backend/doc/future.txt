@@ -1,0 +1,501 @@
+================================================================================
+TiNi RELIEF — ĐÁNH GIÁ HỆ THỐNG & HƯỚNG PHÁT TRIỂN
+Phiên bản tài liệu: v1.0
+Ngày cập nhật:      2026-05-20
+Phạm vi:            Toàn bộ hệ thống (Backend Spring Boot + Frontend React + AI RAG)
+================================================================================
+
+Tài liệu này tổng hợp đánh giá hiện trạng dự án TiNi Relief — nền tảng quản lý
+yêu cầu cứu trợ, chiến dịch quyên góp, đóng góp tiền/hiện vật, điều phối tình
+nguyện viên và báo cáo minh bạch.
+
+Phân tích dựa trên:
+
+1. Mã nguồn thực tế ở `cuutro_backend/` (~21 controller, ~47 service, ~47
+   repository, schema PostgreSQL 18 + pgvector + PostGIS) và `cuutro_frontend/`
+   (~146 module React/Vite, AI chat widget, admin layout).
+2. Tài liệu đặc tả nội bộ: `doc/ai.txt`, `doc/updateAI.txt`, `doc/ai_v1.txt`,
+   bộ FAQ RAG `doc/faq/` (37 file Markdown), dump DB `doc/v24.sql`.
+3. Tham chiếu nền tảng thực tế:
+   - Trái Tim MoMo, Ví Nhân Ái, Quỹ Nhóm MoMo (Việt Nam).
+   - GoFundMe (toàn cầu) — campaign workflow.
+   - GivingFuel, Chance2Win, Givingtech, Aplos, DonationTransparency — payment
+     processing & bank reconciliation cho NPO.
+   - DisasterResponse, KapwaNow, Dasig Bantay, PubSafe, FieldTM (HOT OSM) —
+     điều phối cứu trợ thiên tai, field verification, offline-first.
+4. Khung pháp lý Việt Nam:
+   - Nghị định 93/2021/NĐ-CP về vận động, tiếp nhận, phân phối đóng góp tự
+     nguyện hỗ trợ thiên tai, dịch bệnh, sự cố.
+   - Nghị định 93/2019/NĐ-CP và Nghị định 136/2024/NĐ-CP (sửa đổi) về quỹ xã
+     hội, quỹ từ thiện.
+
+--------------------------------------------------------------------------------
+1. KẾT LUẬN
+--------------------------------------------------------------------------------
+
+1.1. Tổng quan kết quả đạt được
+-------------------------------
+
+Hệ thống TiNi Relief đã hoàn thành mục tiêu của một đồ án tốt nghiệp mức “nền
+tảng vận hành thực tế”, không chỉ dừng ở demo. Cụ thể:
+
+- Bao phủ đủ chu trình nghiệp vụ chính của một nền tảng cứu trợ:
+  Yêu cầu cứu trợ → Phân loại/Xác minh → Chuyển thành chiến dịch → Gây quỹ
+  (tiền + hiện vật) → Tiếp nhận → Đối soát sao kê → Báo cáo công khai.
+
+- Phân quyền 4 lớp rõ ràng (Khách / USER / VOLUNTEER / ADMIN), thừa kế theo
+  thứ bậc, áp dụng nhất quán cả ở route React, JWT backend, và phạm vi tài
+  liệu AI (`role_scope`).
+
+- Kiến trúc backend tách lớp chuẩn (Controller → Service → JdbcRepository),
+  dùng PostgreSQL 18 + extension `pgvector`, `postgis`, `citext`, `pgcrypto`,
+  Flyway V1–V4 quản lý migration, có audit_log và public_share riêng cho
+  minh bạch.
+
+- Frontend React/Vite có hệ thống route hoàn chỉnh: trang khách (landing,
+  campaigns, campaign map, bank ledger), trang USER (relief-request, my-
+  donations, profile), trang VOLUNTEER (dashboard, schedule, mission map,
+  verification, onsite receiving), trang ADMIN (requests, campaigns,
+  donations, staging-points, users, campaign reports).
+
+- Đặc biệt nổi bật là trợ lý AI RAG:
+  - Embedding bằng Gemini 768 chiều, lưu vào `ai_document_chunk.embedding`
+    (vector(768)) với index HNSW (`vector_cosine_ops`).
+  - Hybrid retrieval (vector + keyword) → merge → rerank → ngưỡng
+    similarity động → top-K cuối.
+  - Idempotent ingest theo `content_hash`, ghi đè metadata từ YAML front
+    matter, hỗ trợ inactive version cũ thay vì xóa.
+  - Phạm vi tài liệu theo vai trò: khách chỉ thấy PUBLIC, USER thấy thêm
+    USER, VOLUNTEER thêm VOLUNTEER, ADMIN thấy tất cả → không leak nội
+    dung nội bộ.
+  - Heuristic câu hỏi đặc biệt (vd. hỏi liệt kê vai trò) tăng `topK` và
+    `fetchK` để tránh bỏ sót.
+
+- Kho FAQ đã được làm dày: 37 file Markdown, chia theo `public/`, `user/`,
+  `volunteer/`, `admin/`, đầy đủ front matter chuẩn — đủ tri thức cho AI trả
+  lời các tình huống user/donor/volunteer/admin hỏi trong vận hành.
+
+1.2. So sánh với các nền tảng tương tự
+--------------------------------------
+
+| Hạng mục                    | TiNi Relief        | Trái Tim MoMo | GoFundMe   | KapwaNow / Dasig |
+|-----------------------------|--------------------|---------------|------------|------------------|
+| Tạo chiến dịch              | Đầy đủ + verify    | Có            | Có         | N/A              |
+| Đóng góp tiền               | Chuyển khoản+match | Cổng ví       | Stripe/ACH | N/A              |
+| Đóng góp hiện vật           | Có (RECEIVING)     | Không         | Không      | Có một phần      |
+| Điều phối volunteer         | Có (assign+task)   | Không         | Không      | Mạnh             |
+| Xác minh hiện trường        | Có (FIELD_VERIFY)  | Không         | Không      | Mạnh, offline    |
+| Báo cáo minh bạch + ký số   | Có workflow        | Có dashboard  | Có updates | Không            |
+| Trợ lý AI theo vai trò      | Có (RAG riêng)     | Không         | Không      | Không            |
+| Bản đồ chiến dịch (GIS)     | Có (PostGIS)       | Không         | Không      | Có               |
+
+→ TiNi Relief có lợi thế tích hợp “3 trong 1”: gây quỹ + điều phối volunteer
++ minh bạch sao kê — khác biệt rõ so với các nền tảng quyên góp đơn thuần
+(GoFundMe, Trái Tim MoMo) và app cứu trợ thiên tai thuần (KapwaNow, Dasig).
+Đồng thời tuân thủ tinh thần Nghị định 93/2021/NĐ-CP và 136/2024/NĐ-CP về
+công khai sao kê và phân phối đóng góp.
+
+1.3. Mức độ trưởng thành kỹ thuật
+---------------------------------
+
+- Cấu trúc code: 8/10 — Tách package rõ theo nghiệp vụ (chiendich, donggop,
+  yeucau, volunteer, ai, reports, baocao, stagingpoints, bankledger…), dễ
+  bảo trì, ít chồng chéo.
+- Cơ sở dữ liệu: 8.5/10 — Có ENUM chặt cho mọi status nghiệp vụ (`yeu_cau_status`,
+  `dong_gop_status`, `chien_dich_status`, `payment_status`, `email_delivery_status`,
+  `signature_mode`…); có audit_log, public_share, ai_chat_log.
+- AI/RAG: 9/10 — Hiếm có đồ án cấp Việt Nam đạt mức hybrid + rerank +
+  idempotent ingest + role-scoped retrieval và có sẵn 4 bộ test integration
+  (`AiRagIngestTest`, `AiAccessScopeServiceTest`, `AiQuestionHeuristicsTest`,
+  `AiRagDataCheckTest`).
+- UX frontend: 7/10 — Có gợi ý chat theo trang/role, badge nguồn, layout
+  admin chuẩn; chưa có code-split (bundle ~1.3 MB), chưa có skeleton loader
+  đồng bộ.
+- Vận hành/bảo mật: 6/10 — Có JWT, refresh, ProtectedRoute; chưa có rate-
+  limit, 2FA, content moderation, payment gateway thật.
+
+Tóm lại: hệ thống đã sẵn sàng cho “pilot ở quy mô nhỏ” (1 tổ chức, vài chiến
+dịch song song), và là một sản phẩm có tiềm năng phát triển thành SaaS đa tổ
+chức nếu giải quyết được các hạn chế ở phần 2.
+
+--------------------------------------------------------------------------------
+2. HẠN CHẾ
+--------------------------------------------------------------------------------
+
+2.1. Hạn chế nghiệp vụ
+----------------------
+
+H1. **Không có cổng thanh toán thật**
+    - Hiện luồng đóng góp tiền dựa hoàn toàn vào: người dùng tự chuyển khoản
+      → hệ thống đồng bộ sao kê (`lich_su_bien_dong_tk`) → match thủ công/tự
+      động dựa trên nội dung chuyển khoản (`bank_ref`).
+    - Người dùng dễ ghi sai nội dung chuyển khoản → trạng thái mắc kẹt ở
+      `PAID_PENDING_CONFIRM`, admin tốn nhiều công xử lý thủ công.
+    - Chưa hỗ trợ thẻ nội địa, ví điện tử (MoMo/ZaloPay/VNPay), QR động,
+      ApplePay/GooglePay — không cạnh tranh được trải nghiệm với các nền
+      tảng thực tế.
+
+H2. **Chưa có đóng góp định kỳ (recurring donation)**
+    - Mọi đóng góp là one-off. Người ủng hộ muốn ủng hộ hàng tháng phải tạo
+      thủ công lại — bỏ lỡ một dòng doanh thu quan trọng của NPO toàn cầu.
+
+H3. **Chưa có biên nhận / chứng nhận đóng góp (tax receipt)**
+    - Người đóng góp doanh nghiệp/cá nhân cần biên nhận có chữ ký (PDF có
+      thể đính kèm vào hồ sơ thuế). Hiện chỉ có `signature_mode = VISUAL`,
+      chưa có CA chính thức hoặc chữ ký số theo luật giao dịch điện tử.
+
+H4. **Đối soát sao kê đa ngân hàng còn yếu**
+    - Sao kê hiện được sync từ một nguồn (Google Apps Script kết nối một tài
+      khoản). Nếu tổ chức có nhiều tài khoản (Vietcombank + Techcombank +
+      MB), chưa có cơ chế đa ngân hàng và phân loại theo `bank_account_id`.
+
+H5. **Báo cáo minh bạch chưa đáp ứng đầy đủ NĐ 93/2021/NĐ-CP**
+    - Workflow báo cáo đã có DRAFT → SUBMITTED → APPROVED → PUBLISHED, nhưng
+      chưa có mẫu báo cáo định kỳ chuẩn (theo tuần/tháng/quyết toán cuối
+      chiến dịch) bắt buộc theo nghị định.
+    - Chưa có cơ chế công khai chi tiết khoản chi (mới chỉ công khai thu).
+
+H6. **Không có recipient (người nhận hỗ trợ) eKYC**
+    - Tạo yêu cầu đại diện chỉ điền text — không xác thực ID người nhận;
+      thiếu kiểm soát phân biệt người thật/ảo. Dễ bị lạm dụng tạo yêu cầu
+      trùng/sai sự thật.
+
+H7. **Chưa có cảnh báo trùng yêu cầu / gian lận tự động**
+    - Khi nhiều yêu cầu trùng địa điểm/người, hệ thống không tự gom hoặc
+      cảnh báo, mà phụ thuộc hoàn toàn vào việc admin đọc thủ công.
+
+H8. **Đóng góp hiện vật: thiếu định giá**
+    - Hệ thống ghi nhận theo `quantity + unit`, không có giá quy đổi → khó
+      tổng kết tiến độ chiến dịch theo VND (yếu tố quan trọng trong báo cáo
+      tài chính).
+
+H9. **Volunteer chưa có đánh giá năng lực / hệ số tin cậy**
+    - Không có điểm `reputation`, lịch sử xác minh đúng/sai, số nhiệm vụ
+      hoàn thành. Khó phân công volunteer mới cho khu vực quan trọng.
+
+H10. **Chưa có chat 1-1 giữa các vai trò**
+    - User cần hỏi admin về yêu cầu, volunteer cần phối hợp với điều phối —
+      hiện chỉ trao đổi qua email/note, không có inbox trong hệ thống.
+
+2.2. Hạn chế kỹ thuật
+---------------------
+
+T1. **Không có thông báo real-time (push)**
+    - Mới có một SSE endpoint donations stream (`/api/campaigns/{id}/donations/
+      stream`). Chưa có WebSocket cho dashboard admin, chưa có push
+      notification (FCM/OneSignal/web-push) cho volunteer khi có nhiệm vụ
+      mới hoặc đóng góp cần xác nhận.
+
+T2. **Chưa rate-limit AI chat (`POST /api/ai/chat` public)**
+    - Bất kỳ khách nào cũng có thể spam → tốn token Gemini, có thể bị DOS
+      vào ví trí cost cao nhất hệ thống.
+
+T3. **Phụ thuộc Gemini hoàn toàn cho embedding + completion**
+    - Nếu Gemini quota cạn / chi phí tăng / dịch vụ bị chặn theo địa lý, hệ
+      thống AI sẽ ngừng hoạt động. Chưa có fallback (BGE-M3 / e5-multilingual
+      self-host, hoặc OpenAI / Claude).
+
+T4. **Không có offline support cho volunteer**
+    - Volunteer xác minh hiện trường ở vùng lũ thường không có sóng. App
+      hiện thuần online → mất kết nối là không submit được. Các đối thủ
+      thực tế (KapwaNow, FieldTM) dùng IndexedDB + queue đồng bộ về sau.
+
+T5. **Chưa có PWA / mobile native**
+    - Không có manifest.json + service worker để cài Add-to-Home. Volunteer
+      vẫn phải mở browser tab.
+
+T6. **Bundle frontend lớn (~1.3 MB index.js, ~525 KB CSS)**
+    - Không có code-splitting theo route (`React.lazy`), không có dynamic
+      import cho jspdf/html2canvas (chiếm phần lớn bundle). LCP/FID kém ở
+      máy yếu/mạng 3G.
+
+T7. **Thiếu observability**
+    - Không có log structured (JSON), không thấy Prometheus metric, không có
+      Sentry / OpenTelemetry. Không thể đo p99 latency của `/api/ai/chat`,
+      tỷ lệ lỗi của ingest, tỷ lệ match sao kê.
+
+T8. **Bảo mật còn ở mức cơ bản**
+    - Đăng nhập email + password, không có 2FA (TOTP/SMS) cho ADMIN.
+    - Không có lockout sau N lần sai (brute-force).
+    - Chưa có content moderation (CSAM/violence) cho ảnh user upload.
+    - Chưa có anti-CSRF token (dù JWT giảm risk, nhưng cookie-based fallback
+      vẫn cần).
+
+T9. **Không có versioning của API**
+    - Mọi endpoint là `/api/...` không có `/api/v1/`. Khó deprecate khi đổi
+      contract — gây vỡ frontend cũ.
+
+T10. **Schema có vài “mồ côi” và inconsistency**
+    - Bảng `flyway_schema_history` từng ghi V5 RBAC nhưng V5 đã bị xóa
+      (đã dọn ở v24.sql, nhưng cần ghi vào quy trình release).
+    - Nhiều ENUM ngày càng phình to (vd. `dong_gop_status`, `yeu_cau_status`)
+      → bất tiện khi cần thêm trạng thái mới (PostgreSQL không drop value
+      khỏi enum dễ dàng).
+    - `condition_note`, `metadata_json` lưu free-text → khó query.
+
+T11. **AI chỉ trả lời, chưa làm tác vụ (agentic)**
+    - Hiện AI Q&A, không thể tự tạo bản nháp báo cáo, đề xuất chiến dịch từ
+      yêu cầu chưa xử lý, tóm tắt sao kê khả nghi. Tri thức có sẵn nhưng
+      chưa được khai thác cho tác vụ thật.
+
+T12. **Chưa có CI/CD và test coverage chính thức**
+    - Có một số test JUnit cho AI nhưng không thấy GitHub Actions /
+      Jenkins / Sonarqube. Code merge vào main không có hàng rào kỹ thuật.
+    - Frontend chưa có Vitest/Playwright E2E.
+
+T13. **Quản lý dữ liệu cá nhân chưa có chiến lược dài hạn**
+    - Chưa có endpoint export-my-data, delete-my-account (GDPR-like — Việt
+      Nam đang áp dụng Nghị định 13/2023/NĐ-CP bảo vệ dữ liệu cá nhân).
+    - Chưa có data masking khi public_share (PDF có thể vô tình lộ SĐT).
+
+T14. **Single-tenant**
+    - Hệ thống dùng cho một tổ chức cứu trợ. Nếu mở rộng cho nhiều NPO sẽ
+      vướng schema chưa có `org_id` ở các bảng.
+
+T15. **Không có disaster recovery doc**
+    - Chưa có quy trình backup PostgreSQL (pg_dump + WAL archive), không có
+      RPO/RTO mục tiêu. Nếu DB cháy, không có quy trình restore chuẩn.
+
+2.3. Hạn chế UX/giao diện
+-------------------------
+
+U1. Trang Landing đẹp nhưng chưa có data thật (Featured, Top open dùng
+    component sẵn, nội dung phụ thuộc admin tạo chiến dịch trước).
+U2. Chưa có dark mode dù đã chuẩn bị biến CSS.
+U3. Chưa có đa ngôn ngữ (vi/en). Người dùng quốc tế ủng hộ không hiểu UI.
+U4. Một số form admin còn rườm rà (nhiều bước), thiếu shortcut bàn phím.
+U5. Trợ lý AI mới render plain text; chưa parse markdown (heading, list,
+    code block) trong câu trả lời → dài đoạn khó đọc.
+U6. Bản đồ chiến dịch chưa có heatmap mức độ nghiêm trọng (chỉ pin điểm).
+
+--------------------------------------------------------------------------------
+3. HƯỚNG PHÁT TRIỂN
+--------------------------------------------------------------------------------
+
+Chia thành 3 giai đoạn theo mức độ chín và độ ưu tiên.
+
+3.1. GIAI ĐOẠN 1 — Hoàn thiện sản phẩm (0–3 tháng)
+--------------------------------------------------
+
+Mục tiêu: vá các hạn chế gây cản trở vận hành thực tế ngay khi mở pilot
+với một NPO/quận huyện.
+
+P1.1. **Tích hợp cổng thanh toán** (ưu tiên cao nhất)
+      - Phase 1: VNPAY + MoMo (cổng phổ biến VN), webhook xác nhận tự
+        động → bỏ trạng thái `PAID_PENDING_CONFIRM` cho luồng cổng.
+      - Phase 2: Stripe/PayPal cho donor quốc tế.
+      - Bổ sung bảng `payment_provider`, `payment_session`, lưu
+        `provider_txn_ref` ngoài `bank_ref` thủ công.
+
+P1.2. **Rate-limit + bảo vệ AI chat**
+      - Áp dụng Bucket4j (in-memory) hoặc Redis token-bucket:
+        Anonymous 10 câu / 10 phút / IP, USER 30 / 10 phút, ADMIN 200.
+      - Trả HTTP 429 + `Retry-After`.
+      - Giới hạn `question.length ≤ 1000`.
+
+P1.3. **Notification real-time + email/SMS**
+      - WebSocket (STOMP/SockJS) cho dashboard admin (live KPI).
+      - SSE cho trang chi tiết chiến dịch (đã có cho donations, mở rộng
+        thêm needs progress, report status).
+      - Tích hợp web-push (PWA) cho volunteer khi có nhiệm vụ mới.
+      - Bổ sung enum `notification_channel` (EMAIL, PUSH, SMS, IN_APP).
+
+P1.4. **2FA và bảo mật tài khoản ADMIN**
+      - TOTP (Google Authenticator) qua `users.mfa_secret`.
+      - Bắt buộc 2FA cho ADMIN, tùy chọn cho USER/VOLUNTEER.
+      - Account lockout 5 lần sai trong 15 phút.
+
+P1.5. **Code-split + Performance Frontend**
+      - `React.lazy` cho các route admin (giảm ~600 KB bundle ban đầu).
+      - Dynamic import `jspdf`, `html2canvas`, `purify` (chỉ load khi
+        người dùng vào trang báo cáo).
+      - Vite `manualChunks` tách vendor (react, router, mui, charts).
+
+P1.6. **Observability tối thiểu**
+      - Spring Boot Actuator + Micrometer → Prometheus.
+      - Cấu hình logback JSON, ship qua Loki.
+      - Sentry frontend + backend cho exception tracking.
+
+P1.7. **PWA + Offline volunteer**
+      - Vite PWA plugin → manifest + service worker.
+      - IndexedDB queue cho `POST /api/volunteer/verification-requests/
+        {id}/submit` và `evidence-uploads` khi offline.
+      - Sync khi có mạng (background sync API).
+
+P1.8. **Báo cáo định kỳ theo NĐ 93/2021/NĐ-CP**
+      - Bảng `campaign_periodic_report` (tuần / tháng / cuối kỳ).
+      - Mẫu PDF chuẩn: tổng thu — tổng chi — danh sách hộ nhận — chứng từ.
+      - Auto-publish lịch trình theo cấu hình chiến dịch.
+
+P1.9. **Phân biệt thu/chi minh bạch**
+      - Bổ sung `dong_gop_chi` (khoản chi từ quỹ chiến dịch): mua hàng,
+        vận chuyển, hỗ trợ trực tiếp.
+      - Trang `/campaigns/{id}/transparency` công khai 2 cột THU/CHI realtime.
+
+3.2. GIAI ĐOẠN 2 — Mở rộng tính năng (3–9 tháng)
+------------------------------------------------
+
+Mục tiêu: nâng nền tảng lên mức sản phẩm SaaS / có thể dùng cho nhiều tổ
+chức và nhiều loại sự cố.
+
+P2.1. **AI agentic — vượt khỏi Q&A**
+      - Action: AI tự sinh bản nháp `campaign` từ `relief_request` đã
+        VERIFIED (gợi ý tiêu đề, mô tả, nhu cầu, mục tiêu quỹ).
+      - Action: AI tự đối soát sao kê — đề xuất ghép giao dịch ngân hàng
+        với `dong_gop` dựa trên amount + thời gian + tên người chuyển.
+      - Action: AI tóm tắt báo cáo volunteer (PDF/text) thành chuẩn duyệt.
+      - Action: AI phát hiện yêu cầu trùng (same address + time window) → cảnh báo admin.
+      - Bộ test eval: `doc/rag-eval/questions.json` (theo updateAI.txt
+        mục 12) — chấm điểm hồi quy mỗi lần release.
+
+P2.2. **Cổng thanh toán thẻ + đóng góp định kỳ**
+      - Tích hợp Stripe Subscription / VNPAY recurring.
+      - Bảng `donation_subscription` (frequency: MONTHLY/QUARTERLY).
+      - Trang “My monthly giving” cho USER.
+
+P2.3. **Tax receipt / chứng nhận đóng góp**
+      - PDF chữ ký số (Vietnam CA: VNPT-CA, FPT-CA, Viettel-CA).
+      - QR verify trên PDF link về `/api/public/donations/verify/{token}`.
+
+P2.4. **Multi-tenant (mỗi NPO một workspace)**
+      - Thêm `org_id` vào users, chien_dich, dong_gop, kho, audit_log…
+      - Subdomain hoặc path prefix: `npo-xyz.tinirelief.vn` hoặc
+        `/o/npo-xyz/...`.
+      - Owner / Admin / Member cho từng workspace.
+
+P2.5. **eKYC cho người được hỗ trợ và NPO**
+      - Tích hợp VNPT SmartCA, FPT eKYC hoặc VNeID.
+      - Lưu hash CCCD (không lưu plain), thẻ hộ nghèo, xác minh chính
+        quyền địa phương.
+
+P2.6. **Đa ngân hàng + Open Banking**
+      - Tích hợp Casso, Sepay, BIDV Open API → multi-bank reconcile.
+      - Bảng `bank_account` (org_id, bank_code, account_number) + foreign
+        key vào `lich_su_bien_dong_tk`.
+
+P2.7. **Donor segmentation + analytics**
+      - Dashboard “Donor insights”: retention, average gift size, LTV,
+        recency-frequency-monetary.
+      - A/B testing cho landing chiến dịch (theo Aplos /
+        DonationTransparency).
+
+P2.8. **Mobile native (React Native / Expo)**
+      - Tận dụng business logic frontend hiện tại.
+      - Camera native cho volunteer chụp evidence (geotag tự động).
+      - Push notification native.
+
+P2.9. **Đa ngôn ngữ (i18n)**
+      - i18next + JSON resource (vi / en).
+      - Hỗ trợ donor quốc tế ủng hộ thiên tai Việt Nam.
+
+P2.10. **Chat in-app giữa các vai trò**
+      - User ↔ Admin: hỏi tình trạng yêu cầu.
+      - Admin ↔ Volunteer: phối hợp tác nghiệp.
+      - Tận dụng WebSocket đã có ở P1.3.
+
+P2.11. **Bản đồ nâng cao (PostGIS + heatmap)**
+      - Cluster theo mức độ nghiêm trọng (`severity_level`).
+      - Heatmap số yêu cầu theo khu vực.
+      - Tích hợp dữ liệu thời tiết (api Open-Meteo) — dự báo vùng cần
+        chuẩn bị.
+
+3.3. GIAI ĐOẠN 3 — Sản phẩm dài hạn (9–24 tháng)
+------------------------------------------------
+
+Mục tiêu: trở thành nền tảng tham chiếu cho cứu trợ thiên tai khu vực Đông
+Nam Á, có khả năng tự chủ AI và mở API cho đối tác.
+
+P3.1. **Tự host AI embedding / LLM**
+      - Embedding self-host: BGE-M3, multilingual-e5-large (768/1024 dim).
+      - LLM self-host: Llama-3.1-8B-Instruct / Qwen-2-7B / VinaLlama →
+        chạy on-prem hoặc trên GPU thuê.
+      - Fallback policy: Gemini → self-host khi quota cạn.
+
+P3.2. **Mở API public + Developer portal**
+      - Public REST + GraphQL cho NPO đối tác lấy số liệu thống kê chiến
+        dịch, sao kê công khai.
+      - API key, OAuth2 scope, swagger UI tự tạo.
+      - Versioning: `/api/v1`, `/api/v2`.
+
+P3.3. **Tích hợp hệ sinh thái chính phủ**
+      - Cổng dịch vụ công, MTTQ Việt Nam, Hội Chữ thập đỏ.
+      - Đồng bộ danh sách hộ nghèo từ Bộ LĐTBXH (nếu hợp pháp).
+      - Báo cáo định kỳ tự động đẩy về cơ quan chức năng theo NĐ 93/2021.
+
+P3.4. **AI giám sát gian lận chuyên sâu**
+      - Mô hình ML phát hiện: tài khoản tạo nhiều yêu cầu, IP/device
+        fingerprint, anomaly trong số tiền đóng góp.
+      - Tích hợp với bảng `audit_log` đã có.
+
+P3.5. **Blockchain ledger (tùy chọn)**
+      - Public ledger hash mỗi `giao_dich_tien` đã CONFIRMED lên Cardano /
+        Solana cho khả năng audit độc lập.
+      - Mỗi báo cáo PUBLISHED có hash on-chain → minh bạch tuyệt đối.
+
+P3.6. **Gamification cho volunteer**
+      - Badge, level (Đồng / Bạc / Vàng / Bạch kim) dựa trên số nhiệm vụ
+        đã xác minh đúng + tổng giờ hoạt động.
+      - Bảng `volunteer_achievement`, `volunteer_level_history`.
+
+P3.7. **AI dự đoán nhu cầu chiến dịch**
+      - Time-series + dữ liệu thiên tai lịch sử → khuyến nghị mức quỹ /
+        loại nhu cầu / số volunteer cần cho từng tỉnh.
+
+P3.8. **Mở rộng vùng phục vụ (regionalization)**
+      - Hỗ trợ múi giờ, đơn vị tiền tệ, định dạng số khác.
+      - CDN edge (Cloudflare) cho frontend tĩnh.
+      - Read-replica PostgreSQL ở Singapore/Frankfurt.
+
+3.4. Lộ trình tóm tắt
+---------------------
+
+| Giai đoạn | Thời gian   | Ưu tiên                                            |
+|-----------|-------------|----------------------------------------------------|
+| 1         | 0–3 tháng   | Payment, rate-limit, 2FA, observability, PWA, code-split |
+| 2         | 3–9 tháng   | AI agentic, recurring donation, e-signature, multi-tenant, mobile, i18n |
+| 3         | 9–24 tháng  | Self-host AI, public API, eKYC chính phủ, blockchain ledger, AI dự đoán |
+
+3.5. Chỉ số đo lường thành công (KPI sau triển khai mỗi giai đoạn)
+------------------------------------------------------------------
+
+- Thời gian từ lúc người dùng chuyển khoản → trạng thái CONFIRMED:
+  hiện tại có thể vài giờ–vài ngày → mục tiêu < 1 phút (sau P1.1).
+- Tỷ lệ chiến dịch có báo cáo PUBLISHED đúng hạn theo NĐ 93/2021:
+  hiện chưa đo → mục tiêu ≥ 95% (sau P1.8).
+- Tỷ lệ AI trả lời “không biết” cho câu hỏi cơ bản trong tài liệu RAG:
+  mục tiêu < 5% (sau eval P2.1).
+- Số volunteer cài PWA / dùng offline submit thành công khi mất sóng:
+  mục tiêu ≥ 80% (sau P1.7).
+- p99 latency `/api/ai/chat`: mục tiêu < 4 giây (sau Sentry + caching).
+
+--------------------------------------------------------------------------------
+4. KẾT LUẬN CUỐI
+--------------------------------------------------------------------------------
+
+TiNi Relief đã vượt qua giai đoạn “đồ án minh hoạ”. Nó đã có cấu trúc tương
+đương một sản phẩm thật ở mức MVP+ và đặc biệt mạnh ở khía cạnh:
+
+- AI RAG có vai trò (role-scoped), hybrid retrieval, idempotent ingest —
+  thường chỉ thấy ở các sản phẩm SaaS thương mại.
+- Kho tài liệu nghiệp vụ FAQ phong phú (37 file Markdown chuẩn YAML front
+  matter), gắn liền với pháp lý Việt Nam.
+- Tách bạch rõ 4 vai trò + audit log + minh bạch sao kê — đúng tinh thần
+  Nghị định 93/2021/NĐ-CP và 136/2024/NĐ-CP.
+
+Để bước tiếp lên sản phẩm vận hành thực tế cho NPO Việt Nam, ba việc cấp
+bách nhất là:
+
+1) Tích hợp cổng thanh toán + đóng góp định kỳ (giải quyết H1, H2).
+2) Rate-limit + 2FA + observability (giải quyết T2, T7, T8).
+3) PWA offline cho volunteer + báo cáo định kỳ chuẩn NĐ 93 (giải quyết
+   T4, T5, H5).
+
+Sau đó, hướng đi xa hơn là biến TiNi Relief từ một nền tảng đơn tổ chức
+thành cơ sở hạ tầng cứu trợ thiên tai dùng chung cho nhiều NPO, có khả
+năng tích hợp với cơ quan chức năng và sử dụng AI một cách chủ động (agentic)
+chứ không chỉ tra cứu.
+
+================================================================================
+HẾT TÀI LIỆU
+Liên hệ phản hồi: cập nhật trực tiếp tại doc/future.txt phiên bản kế tiếp.
+================================================================================

@@ -1,0 +1,1737 @@
+Vấn đề chính cần sửa
+1. Nhiều file chưa có front matter
+
+Các file chưa có front matter sẽ làm ingest phải đoán metadata theo folder. Vẫn chạy được, nhưng AI source sẽ kém rõ hơn.
+
+Ví dụ các file chưa có:
+
+admin/01-dashboard-tong-quan.md
+admin/02-quan-ly-yeu-cau-cuu-tro.md
+admin/03-quan-ly-chien-dich.md
+admin/04-quan-ly-dong-gop.md
+admin/05-diem-tap-ket.md
+admin/06-quan-ly-nguoi-dung-tnv.md
+admin/07-bao-cao-va-ai-ingest.md
+public/01-vai-tro-tong-quan.md
+public/02-chien-dich-cong-khai.md
+public/03-tro-ly-ai-pham-vi.md
+user/01-tai-khoan-dang-nhap.md
+user/02-yeu-cau-cuu-tro.md
+user/03-dong-gop-chien-dich.md
+user/04-ho-so-va-bao-mat.md
+volunteer/01-dang-ky-xac-minh.md
+volunteer/02-dashboard-nhiem-vu.md
+volunteer/03-xac-minh-yeu-cau.md
+volunteer/04-tiep-nhan-hien-vat.md
+volunteer/05-bao-cao-chien-dich.md
+
+=> Cần bổ sung front matter cho toàn bộ.
+
+2. Có file tổng quan và file chi tiết bị trùng ý
+
+Ví dụ:
+
+admin/02-quan-ly-yeu-cau-cuu-tro.md
+admin/08-xu-ly-yeu-cau-cuu-tro-chi-tiet.md
+
+Hai file này không sai, nhưng cần phân vai:
+
+02 giữ làm tổng quan module/admin menu.
+08 giữ làm workflow chi tiết.
+
+Tương tự:
+
+admin/03-quan-ly-chien-dich.md
+admin/09-chuyen-yeu-cau-thanh-chien-dich.md
+03 là quản lý chiến dịch tổng quan.
+09 là workflow chuyển yêu cầu thành chiến dịch.
+
+Tương tự:
+
+volunteer/04-tiep-nhan-hien-vat.md
+volunteer/06-tiep-nhan-hien-vat-chi-tiet.md
+04 là hướng dẫn nhanh.
+06 là hướng dẫn chi tiết.
+Nhưng file 06 cần xóa đoạn ingest/test bị dính ở cuối.
+3. Một số module còn thiếu tài liệu riêng
+
+Hiện bạn đã có tài liệu cho:
+
+vai trò,
+yêu cầu cứu trợ,
+beneficiary,
+đóng góp tiền,
+chiến dịch công khai,
+trạng thái yêu cầu,
+trạng thái chiến dịch,
+volunteer tiếp nhận hiện vật,
+admin xử lý yêu cầu,
+admin chuyển yêu cầu thành chiến dịch,
+admin đối soát sao kê.
+
+Nhưng vẫn thiếu/đang mỏng:
+
+trạng thái đóng góp
+đóng góp hiện vật cho user/donor
+minh bạch đóng góp
+bổ sung thông tin yêu cầu
+lịch sử đóng góp
+volunteer báo cáo chiến dịch chi tiết
+quy tắc an toàn tình nguyện viên
+admin báo cáo và minh bạch chi tiết
+admin dashboard chi tiết
+admin quản lý điểm tập kết chi tiết
+2. Chuẩn metadata dùng chung
+
+Từ bây giờ, tất cả file nên có front matter như sau:
+
+---
+title: "Tên tài liệu"
+source_type: "FAQ"
+module: "GENERAL"
+role_scope: "PUBLIC"
+version: 1
+tags: ["tag-1", "tag-2"]
+---
+source_type nên dùng
+FAQ
+USER_GUIDE
+ADMIN_GUIDE
+VOLUNTEER_GUIDE
+WORKFLOW
+POLICY
+ERROR_GUIDE
+DATABASE_DOC
+TECHNICAL_GUIDE
+module nên dùng
+AUTH
+RELIEF_REQUEST
+BENEFICIARY
+CAMPAIGN
+DONATION
+BANK_LEDGER
+VOLUNTEER
+RECEIVING
+REPORT
+DASHBOARD
+USER_MANAGEMENT
+AI_ASSISTANT
+GENERAL
+role_scope
+PUBLIC
+USER
+VOLUNTEER
+ADMIN
+3. Cây thư mục nên giữ trong giai đoạn 1
+
+Bạn có thể giữ doc/faq/ như hiện tại để ít sửa code:
+
+doc/faq/
+  public/
+  user/
+  volunteer/
+  admin/
+  README.md
+
+Không bắt buộc đổi sang doc/rag/ ngay. Sau này nếu muốn đẹp hơn thì đổi. Giai đoạn này ưu tiên:
+
+chuẩn hóa metadata
+làm dày nội dung
+xóa nội dung nhiễu
+thêm file thiếu
+ingest lại
+test RAG
+4. Nâng cấp từng file hiện có
+A. README.md
+Trạng thái hiện tại
+
+Tốt. README đã mô tả:
+
+cấu trúc role scope,
+cách ingest default,
+cách ingest folder riêng,
+quy ước front matter,
+idempotent ingest,
+hybrid search.
+Nâng cấp đề xuất
+
+Giữ file này, nhưng bổ sung thêm 3 mục:
+
+## Quy ước không đưa vào tài liệu RAG
+
+Không đưa các nội dung sau vào file FAQ:
+- API key, mật khẩu, token.
+- Dữ liệu cá nhân thật.
+- Số điện thoại thật của người dân.
+- Thông tin nội bộ chưa được phép công khai.
+- Ghi chú kỹ thuật không liên quan đến người dùng cuối trong file hướng dẫn nghiệp vụ.
+
+## Quy tắc đặt tên module
+
+- AUTH: đăng nhập, đăng ký, tài khoản.
+- RELIEF_REQUEST: yêu cầu cứu trợ.
+- BENEFICIARY: người được hỗ trợ, đại diện.
+- CAMPAIGN: chiến dịch.
+- DONATION: đóng góp.
+- BANK_LEDGER: sao kê, đối soát.
+- VOLUNTEER: tình nguyện viên.
+- RECEIVING: tiếp nhận hiện vật.
+- REPORT: báo cáo.
+- DASHBOARD: thống kê.
+- AI_ASSISTANT: trợ lý AI.
+
+## Quy trình kiểm tra sau ingest
+
+Sau khi ingest, cần kiểm tra:
+1. `GET /api/ai/health`
+2. Số `activeChunks` tăng đúng.
+3. Hỏi thử 5 câu PUBLIC.
+4. Hỏi thử 5 câu USER.
+5. Hỏi thử 5 câu VOLUNTEER.
+6. Hỏi thử 5 câu ADMIN.
+7. Kiểm tra anonymous không lấy được tài liệu ADMIN.
+5. Nhóm public/
+5.1. public/01-vai-tro-tong-quan.md
+Trạng thái hiện tại
+
+Nội dung khá tốt nhưng thiếu front matter.
+
+Hành động
+
+Giữ file, thêm front matter và bổ sung phần “AI trả lời theo quyền”.
+
+Front matter nên dùng
+---
+title: "Vai trò tổng quan trong hệ thống TiNi Relief"
+source_type: "FAQ"
+module: "AUTH"
+role_scope: "PUBLIC"
+version: 1
+tags: ["vai-tro", "phan-quyen", "guest", "user", "volunteer", "admin"]
+---
+Nội dung nên bổ sung
+## Trợ lý AI trả lời theo vai trò
+
+Trợ lý AI sử dụng phạm vi tài liệu theo quyền truy cập:
+
+- Khách chưa đăng nhập chỉ xem tài liệu `PUBLIC`.
+- USER xem được tài liệu `PUBLIC` và `USER`.
+- VOLUNTEER xem được tài liệu `PUBLIC`, `USER` và `VOLUNTEER`.
+- ADMIN xem được toàn bộ tài liệu `PUBLIC`, `USER`, `VOLUNTEER`, `ADMIN`.
+
+Nếu người dùng hỏi về chức năng vượt quyền, trợ lý AI chỉ giải thích ở mức tổng quan và không cung cấp hướng dẫn nội bộ.
+Câu hỏi test
+Hệ thống có những vai trò nào?
+Volunteer khác user ở điểm nào?
+Khách chưa đăng nhập dùng được chức năng gì?
+Admin có quyền gì?
+5.2. public/02-chien-dich-cong-khai.md
+Trạng thái hiện tại
+
+Tốt ở mức public, nhưng nên thêm front matter và liên kết trạng thái campaign.
+
+Front matter
+---
+title: "Xem chiến dịch công khai và ủng hộ"
+source_type: "USER_GUIDE"
+module: "CAMPAIGN"
+role_scope: "PUBLIC"
+version: 1
+tags: ["chien-dich", "cong-khai", "ung-ho", "featured", "top-open"]
+---
+Nội dung nên bổ sung
+## Điều kiện chiến dịch hiển thị công khai
+
+Một chiến dịch thường hiển thị công khai khi:
+
+- Chiến dịch đã được admin kiểm tra.
+- Nội dung mô tả phù hợp để công khai.
+- Chiến dịch đang ở trạng thái cho phép hiển thị.
+- Nếu nhận đóng góp, chiến dịch thường cần ở trạng thái `FUNDRAISING_OPEN`.
+
+## Chiến dịch nổi bật
+
+Chiến dịch nổi bật là chiến dịch được admin gim để ưu tiên hiển thị trên trang chủ.
+
+Thông tin thường hiển thị:
+
+- Tên chiến dịch.
+- Ảnh bìa.
+- Mô tả ngắn.
+- Tiến độ đóng góp.
+- Nút xem chi tiết hoặc ủng hộ.
+
+## Top chiến dịch đang mở
+
+Top chiến dịch đang mở là các chiến dịch ở trạng thái `FUNDRAISING_OPEN` và có nhiều lượt đóng góp hoặc mức độ quan tâm cao.
+Câu hỏi test
+Chiến dịch nổi bật là gì?
+Top chiến dịch đang mở được hiểu thế nào?
+Chiến dịch nào được nhận đóng góp?
+5.3. public/03-tro-ly-ai-pham-vi.md
+Trạng thái hiện tại
+
+Tốt, nhưng nên thêm front matter và phần “AI không làm gì”.
+
+Front matter
+---
+title: "Trợ lý AI: phạm vi và cách dùng"
+source_type: "FAQ"
+module: "AI_ASSISTANT"
+role_scope: "PUBLIC"
+version: 1
+tags: ["ai", "rag", "chatbox", "pham-vi", "gemini"]
+---
+Nội dung nên bổ sung
+## Trợ lý AI có thể làm gì?
+
+Trợ lý AI có thể:
+
+- Giải thích cách sử dụng hệ thống.
+- Hướng dẫn tạo yêu cầu cứu trợ.
+- Hướng dẫn đóng góp chiến dịch.
+- Giải thích trạng thái yêu cầu, chiến dịch, đóng góp.
+- Hướng dẫn xử lý lỗi thường gặp.
+- Trả lời dựa trên tài liệu đã được admin nạp vào hệ thống.
+
+## Trợ lý AI không tự làm gì?
+
+Trợ lý AI không tự động:
+
+- Tạo yêu cầu cứu trợ thật.
+- Duyệt hoặc từ chối yêu cầu.
+- Xác nhận giao dịch tiền.
+- Thay đổi trạng thái chiến dịch.
+- Công khai báo cáo.
+- Truy cập tài liệu vượt quyền người dùng.
+
+Các thao tác quan trọng phải do người dùng hoặc admin xác nhận trên giao diện hệ thống.
+5.4. public/04-trang-thai-yeu-cau-cuu-tro.md
+Trạng thái hiện tại
+
+Rất tốt. Có front matter và nội dung sâu.
+
+Hành động
+
+Giữ. Chỉ nên bổ sung thêm phần mapping “người dùng cần làm gì theo trạng thái”.
+
+Nội dung nên thêm
+## Người dùng cần làm gì theo từng trạng thái?
+
+- `SUBMITTED`: chờ admin tiếp nhận, kiểm tra lại thông tin liên hệ và minh chứng.
+- `TRIAGE_PENDING`: chờ admin phân loại, chưa cần tạo yêu cầu mới.
+- `NEED_MORE_INFO`: đọc ghi chú admin và bổ sung thông tin.
+- `FIELD_VERIFYING`: chờ tình nguyện viên xác minh, chỉ bổ sung thông tin nếu được yêu cầu.
+- `VERIFIED`: chờ admin điều phối hoặc chuyển thành chiến dịch.
+- `REJECTED`: đọc lý do từ chối, chỉ tạo lại nếu có thông tin mới chính xác hơn.
+- `CONVERTED_TO_CAMPAIGN`: theo dõi chiến dịch liên quan.
+- `CLOSED`: yêu cầu đã kết thúc xử lý.
+5.5. public/05-beneficiary-nguoi-duoc-ho-tro.md
+Trạng thái hiện tại
+
+Rất tốt. Đây là file quan trọng vì hệ thống của bạn có nghiệp vụ đại diện.
+
+Hành động
+
+Giữ và bổ sung thêm phần mapping với form.
+
+Nội dung nên thêm
+## Thông tin beneficiary trên form yêu cầu
+
+Khi tạo yêu cầu đại diện, hệ thống có thể yêu cầu:
+
+- Loại người được hỗ trợ: cá nhân, hộ gia đình, nhóm người hoặc tổ chức.
+- Tên người/hộ/nhóm được hỗ trợ.
+- Số điện thoại nếu có.
+- Địa chỉ nếu khác địa điểm sự cố.
+- Số người bị ảnh hưởng.
+- Mối quan hệ giữa người gửi và người được hỗ trợ.
+- Ghi chú xác minh.
+
+Nếu tạo yêu cầu cho chính mình, hệ thống có thể tự dùng thông tin người liên hệ làm thông tin người được hỗ trợ.
+5.6. public/06-quy-trinh-dong-gop-tien.md
+Trạng thái hiện tại
+
+Tốt. Có front matter. Nên chỉnh module từ DONATION là đúng.
+
+Nên bổ sung
+## Khi nào đóng góp được tính vào tiến độ?
+
+Đóng góp tiền chỉ nên được tính vào tiến độ chiến dịch khi giao dịch đã được xác nhận.
+
+Các khoản ở trạng thái `PLEDGED` hoặc `PAID_PENDING_CONFIRM` là khoản đã cam kết hoặc đang chờ đối soát, chưa nên tính là tiền thực nhận.
+
+## Người dùng nên làm gì sau khi chuyển khoản?
+
+Sau khi chuyển khoản, người dùng nên:
+
+1. Kiểm tra đã nhập đúng nội dung chuyển khoản.
+2. Lưu lại biên lai.
+3. Chờ hệ thống đồng bộ sao kê.
+4. Nếu lâu chưa cập nhật, liên hệ admin và cung cấp biên lai.
+5.7. public/07-loi-thuong-gap.md
+Trạng thái hiện tại
+
+Có front matter nhưng còn mỏng.
+
+Hành động
+
+Mở rộng mạnh file này vì đây là file AI sẽ dùng nhiều.
+
+Nội dung nên thêm
+## Không đăng nhập được
+
+Nguyên nhân có thể:
+
+- Nhập sai email hoặc mật khẩu.
+- Tài khoản chưa đăng ký.
+- Tài khoản bị khóa hoặc tạm ngưng.
+- Kết nối mạng không ổn định.
+
+Cách xử lý:
+
+1. Kiểm tra lại email và mật khẩu.
+2. Dùng chức năng quên mật khẩu nếu cần.
+3. Liên hệ admin nếu tài khoản bị khóa.
+
+## Không gửi được yêu cầu cứu trợ
+
+Nguyên nhân có thể:
+
+- Thiếu tiêu đề.
+- Thiếu mô tả.
+- Thiếu địa chỉ hoặc vị trí.
+- Thiếu thông tin liên hệ.
+- File minh chứng quá lớn.
+- Phiên đăng nhập hết hạn.
+
+Cách xử lý:
+
+1. Kiểm tra các trường bắt buộc.
+2. Đăng nhập lại nếu cần.
+3. Thử upload ảnh nhỏ hơn.
+4. Gửi lại yêu cầu.
+
+## Không upload được ảnh minh chứng
+
+Nguyên nhân có thể:
+
+- File quá lớn.
+- Định dạng không được hỗ trợ.
+- Mạng yếu.
+- Phiên đăng nhập hết hạn.
+
+Cách xử lý:
+
+1. Dùng ảnh định dạng JPG, PNG hoặc định dạng hệ thống hỗ trợ.
+2. Nén ảnh nếu file quá lớn.
+3. Đăng nhập lại.
+4. Thử tải lại trang.
+
+## Chuyển khoản rồi nhưng chưa thấy cập nhật
+
+Nguyên nhân có thể:
+
+- Sao kê chưa đồng bộ.
+- Nội dung chuyển khoản thiếu mã tham chiếu.
+- Số tiền không khớp.
+- Giao dịch cần admin kiểm tra thủ công.
+
+Cách xử lý:
+
+1. Chờ hệ thống đồng bộ sao kê.
+2. Lưu lại biên lai.
+3. Liên hệ admin nếu quá lâu chưa cập nhật.
+4. Không tạo nhiều khoản đóng góp trùng cho cùng một giao dịch.
+
+## Trợ lý AI nói chưa tìm thấy thông tin
+
+Điều này xảy ra khi:
+
+- Câu hỏi nằm ngoài phạm vi tài liệu đã ingest.
+- Tài liệu liên quan chưa được admin nạp vào hệ thống.
+- Người dùng không có quyền xem tài liệu tương ứng.
+- Câu hỏi quá mơ hồ.
+
+Cách xử lý:
+
+1. Hỏi cụ thể hơn.
+2. Đăng nhập nếu câu hỏi liên quan tài khoản cá nhân.
+3. Liên hệ admin để bổ sung tài liệu FAQ nếu cần.
+5.8. public/08-trang-thai-chien-dich.md
+Trạng thái hiện tại
+
+Có front matter nhưng nội dung còn ngắn.
+
+Hành động
+
+Mở rộng.
+
+Nội dung nên thêm
+## Các trạng thái chiến dịch
+
+### DRAFT
+
+Chiến dịch đang được admin soạn. Thông tin có thể chưa đầy đủ và thường chưa hiển thị công khai.
+
+### READY
+
+Chiến dịch đã đủ thông tin cơ bản nhưng chưa mở gây quỹ. Admin có thể kiểm tra lần cuối trước khi công khai.
+
+### FUNDRAISING_OPEN
+
+Chiến dịch đang mở gây quỹ. Người dùng có thể đóng góp tiền hoặc hiện vật nếu chiến dịch cho phép.
+
+### FUNDRAISING_CLOSED
+
+Chiến dịch đã đóng nhận đóng góp mới. Các khoản đã phát sinh trước đó vẫn có thể tiếp tục được đối soát hoặc xử lý.
+
+### OPERATING
+
+Chiến dịch đang trong giai đoạn vận hành, như mua hàng, tiếp nhận hiện vật, vận chuyển hoặc trao hỗ trợ.
+
+### CLOSED
+
+Chiến dịch đã kết thúc. Admin có thể tổng kết và công khai báo cáo.
+
+### ARCHIVED
+
+Chiến dịch được lưu trữ, thường không còn xuất hiện ở danh sách chính.
+
+## Câu hỏi thường gặp
+
+### Khi nào tôi có thể đóng góp cho chiến dịch?
+
+Bạn có thể đóng góp khi chiến dịch đang ở trạng thái `FUNDRAISING_OPEN`.
+
+### Chiến dịch đã đóng có nhận đóng góp nữa không?
+
+Thông thường không. Chiến dịch đã đóng gây quỹ sẽ không nhận đóng góp mới.
+
+### Vì sao chiến dịch chưa hiển thị công khai?
+
+Có thể chiến dịch còn ở trạng thái `DRAFT` hoặc `READY`, chưa được admin mở công khai.
+6. Nhóm user/
+6.1. user/01-tai-khoan-dang-nhap.md
+Trạng thái hiện tại
+
+Nội dung ổn nhưng thiếu front matter.
+
+Front matter
+---
+title: "Tài khoản và đăng nhập người dùng"
+source_type: "USER_GUIDE"
+module: "AUTH"
+role_scope: "USER"
+version: 1
+tags: ["tai-khoan", "dang-nhap", "user", "bao-mat"]
+---
+Nội dung nên bổ sung
+## Khi nào cần đăng nhập?
+
+Người dùng cần đăng nhập để:
+
+- Tạo yêu cầu cứu trợ.
+- Theo dõi yêu cầu đã gửi.
+- Đóng góp với thông tin tài khoản.
+- Xem lịch sử đóng góp.
+- Cập nhật hồ sơ cá nhân.
+
+## Khi nào khách chưa đăng nhập vẫn dùng được?
+
+Khách có thể:
+
+- Xem trang chủ.
+- Xem chiến dịch công khai.
+- Dùng trợ lý AI với tài liệu PUBLIC.
+- Có thể đóng góp công khai nếu hệ thống cho phép.
+
+## Lưu ý bảo mật
+
+- Không chia sẻ mật khẩu.
+- Không gửi mã OTP cho người khác.
+- Đăng xuất khi dùng máy công cộng.
+- Liên hệ admin nếu nghi ngờ tài khoản bị truy cập trái phép.
+6.2. user/02-yeu-cau-cuu-tro.md
+Trạng thái hiện tại
+
+Có nội dung tạo và theo dõi yêu cầu, nhưng nên tách rõ 2 phần:
+
+tạo yêu cầu,
+theo dõi/cập nhật yêu cầu.
+Front matter
+---
+title: "Tạo và theo dõi yêu cầu cứu trợ"
+source_type: "USER_GUIDE"
+module: "RELIEF_REQUEST"
+role_scope: "USER"
+version: 1
+tags: ["yeu-cau-cuu-tro", "theo-doi", "bo-sung-thong-tin"]
+---
+Nội dung nên bổ sung
+## Theo dõi yêu cầu đã gửi
+
+Người dùng có thể theo dõi yêu cầu trong mục “Yêu cầu của tôi”.
+
+Thông tin thường hiển thị:
+
+- Tiêu đề yêu cầu.
+- Trạng thái xử lý.
+- Thời gian gửi.
+- Mức độ khẩn cấp.
+- Ghi chú của admin nếu có.
+- Chiến dịch liên quan nếu yêu cầu đã được chuyển thành chiến dịch.
+
+## Bổ sung thông tin khi admin yêu cầu
+
+Nếu yêu cầu có trạng thái `NEED_MORE_INFO`, người dùng nên:
+
+1. Mở chi tiết yêu cầu.
+2. Đọc ghi chú của admin.
+3. Bổ sung thông tin còn thiếu.
+4. Tải thêm ảnh hoặc tài liệu minh chứng nếu cần.
+5. Gửi cập nhật.
+
+## Không nên tạo yêu cầu trùng
+
+Nếu yêu cầu đã được gửi, người dùng nên theo dõi trạng thái thay vì tạo nhiều yêu cầu giống nhau. Tạo yêu cầu trùng có thể làm chậm quá trình xử lý.
+6.3. user/03-dong-gop-chien-dich.md
+Trạng thái hiện tại
+
+Ổn nhưng còn tổng quan.
+
+Front matter
+---
+title: "Đóng góp chiến dịch cho người dùng"
+source_type: "USER_GUIDE"
+module: "DONATION"
+role_scope: "USER"
+version: 1
+tags: ["dong-gop", "lich-su-dong-gop", "tien", "hien-vat"]
+---
+Nội dung nên bổ sung
+## Xem lịch sử đóng góp
+
+Người dùng đã đăng nhập có thể xem lịch sử các khoản đóng góp đã tạo.
+
+Mỗi khoản đóng góp thường có:
+
+- Chiến dịch liên quan.
+- Loại đóng góp: tiền hoặc hiện vật.
+- Số tiền hoặc số lượng hiện vật.
+- Trạng thái xác nhận.
+- Thời gian tạo.
+- Ghi chú nếu cần xử lý thêm.
+
+## Ý nghĩa trạng thái đóng góp
+
+- `PLEDGED`: đã cam kết nhưng chưa xác nhận nhận tiền/hàng.
+- `PAID_PENDING_CONFIRM`: đang chờ xác nhận chuyển khoản.
+- `RECEIVED_PENDING_CONFIRM`: hiện vật đã được volunteer tiếp nhận nhưng chờ admin xác nhận.
+- `CONFIRMED`: đóng góp đã được xác nhận.
+- `NEED_MORE_INFO`: cần bổ sung thông tin.
+- `REJECTED`: đóng góp bị từ chối.
+- `CANCELLED`: đóng góp bị hủy.
+6.4. user/04-ho-so-va-bao-mat.md
+Trạng thái hiện tại
+
+Tốt nhưng còn ngắn.
+
+Front matter
+---
+title: "Hồ sơ và bảo mật tài khoản"
+source_type: "USER_GUIDE"
+module: "AUTH"
+role_scope: "USER"
+version: 1
+tags: ["ho-so", "bao-mat", "profile", "privacy"]
+---
+Nội dung nên bổ sung
+## Thông tin hồ sơ
+
+Người dùng nên cập nhật thông tin hồ sơ chính xác để hệ thống có thể hỗ trợ khi cần.
+
+Thông tin có thể gồm:
+
+- Họ tên.
+- Email.
+- Số điện thoại.
+- Địa chỉ liên hệ.
+- Ảnh đại diện nếu có.
+
+## Bảo vệ thông tin cá nhân
+
+Người dùng không nên công khai:
+
+- CCCD đầy đủ.
+- Mật khẩu.
+- Mã OTP.
+- Thông tin tài khoản ngân hàng cá nhân.
+- Địa chỉ chi tiết nếu không cần thiết.
+
+## Khi nghi ngờ tài khoản bị lộ
+
+Người dùng nên:
+
+1. Đổi mật khẩu.
+2. Đăng xuất khỏi các thiết bị khác nếu hệ thống hỗ trợ.
+3. Liên hệ admin.
+4. Không tiếp tục sử dụng mật khẩu cũ.
+7. Nhóm volunteer/
+7.1. volunteer/01-dang-ky-xac-minh.md
+Front matter
+---
+title: "Đăng ký và xác minh tình nguyện viên"
+source_type: "VOLUNTEER_GUIDE"
+module: "VOLUNTEER"
+role_scope: "VOLUNTEER"
+version: 1
+tags: ["dang-ky-volunteer", "xac-minh", "ho-so-tnv"]
+---
+Nội dung nên bổ sung
+## Điều kiện trở thành tình nguyện viên
+
+Người dùng cần:
+
+- Có tài khoản đăng nhập.
+- Gửi hồ sơ đăng ký tình nguyện viên.
+- Cung cấp thông tin liên hệ chính xác.
+- Cung cấp kỹ năng, khu vực hoạt động và giấy tờ xác minh nếu hệ thống yêu cầu.
+- Chờ admin duyệt hồ sơ.
+
+## Vì sao cần xác minh?
+
+Việc xác minh giúp hệ thống:
+
+- Đảm bảo người tham gia có thông tin đáng tin cậy.
+- Bảo vệ người được hỗ trợ.
+- Phân công nhiệm vụ phù hợp.
+- Giảm rủi ro giả mạo hoặc lợi dụng hoạt động cứu trợ.
+7.2. volunteer/02-dashboard-nhiem-vu.md
+Front matter
+---
+title: "Dashboard và nhiệm vụ tình nguyện viên"
+source_type: "VOLUNTEER_GUIDE"
+module: "VOLUNTEER"
+role_scope: "VOLUNTEER"
+version: 1
+tags: ["dashboard", "nhiem-vu", "volunteer"]
+---
+Nội dung nên bổ sung
+## Các loại nhiệm vụ thường gặp
+
+Tình nguyện viên có thể được giao:
+
+- Xác minh yêu cầu cứu trợ.
+- Tiếp nhận hiện vật tại điểm tập kết.
+- Hỗ trợ phân phối hàng.
+- Gửi báo cáo hiện trường.
+- Theo dõi tiến độ chiến dịch.
+
+## Tình nguyện viên nên làm gì khi nhận nhiệm vụ?
+
+1. Đọc kỹ thông tin nhiệm vụ.
+2. Kiểm tra địa điểm, thời gian và người liên hệ.
+3. Xác nhận khả năng tham gia nếu hệ thống yêu cầu.
+4. Thực hiện nhiệm vụ đúng quy trình.
+5. Cập nhật kết quả lên hệ thống.
+7.3. volunteer/03-xac-minh-yeu-cau.md
+Trạng thái hiện tại
+
+Tốt nhưng cần front matter và thêm checklist.
+
+Front matter
+---
+title: "Volunteer xác minh yêu cầu cứu trợ hiện trường"
+source_type: "VOLUNTEER_GUIDE"
+module: "VOLUNTEER"
+role_scope: "VOLUNTEER"
+version: 1
+tags: ["xac-minh", "hien-truong", "yeu-cau-cuu-tro"]
+---
+Nội dung nên bổ sung
+## Checklist xác minh hiện trường
+
+Khi xác minh, tình nguyện viên cần kiểm tra:
+
+- Địa chỉ có đúng với yêu cầu không.
+- Người liên hệ có đúng không.
+- Người được hỗ trợ có thật không.
+- Số người bị ảnh hưởng.
+- Mức độ thiệt hại.
+- Nhu cầu thực tế.
+- Nhóm dễ tổn thương nếu có.
+- Có nguy cơ khẩn cấp cần báo admin ngay không.
+
+## Kết quả xác minh nên ghi gì?
+
+Kết quả xác minh nên gồm:
+
+- Tóm tắt tình hình thực tế.
+- Mức độ khẩn cấp.
+- Số hộ/người bị ảnh hưởng.
+- Nhu cầu ưu tiên.
+- Ảnh minh chứng nếu phù hợp.
+- Đề xuất xử lý tiếp theo.
+7.4. volunteer/04-tiep-nhan-hien-vat.md
+Trạng thái hiện tại
+
+Có nội dung tổng quan. Nên giữ làm “hướng dẫn nhanh”.
+
+Front matter
+---
+title: "Tiếp nhận hiện vật tại điểm tập kết"
+source_type: "VOLUNTEER_GUIDE"
+module: "RECEIVING"
+role_scope: "VOLUNTEER"
+version: 1
+tags: ["tiep-nhan", "hien-vat", "diem-tap-ket"]
+---
+Ghi chú
+
+Không cần mở rộng quá nhiều vì volunteer/06 đã là bản chi tiết. Chỉ cần thêm câu:
+
+## Tài liệu liên quan
+
+Nếu cần hướng dẫn chi tiết về đối chiếu số lượng, ghi tình trạng hàng và xử lý hàng không phù hợp, xem tài liệu “Volunteer tiếp nhận hiện vật chi tiết”.
+7.5. volunteer/05-bao-cao-chien-dich.md
+Trạng thái hiện tại
+
+Quá ngắn. Nên mở rộng.
+
+Front matter
+---
+title: "Volunteer báo cáo chiến dịch"
+source_type: "VOLUNTEER_GUIDE"
+module: "REPORT"
+role_scope: "VOLUNTEER"
+version: 1
+tags: ["bao-cao", "chien-dich", "volunteer", "hien-truong"]
+---
+Nội dung nên thêm
+## Khi nào cần gửi báo cáo?
+
+Tình nguyện viên nên gửi báo cáo khi:
+
+- Hoàn thành xác minh hiện trường.
+- Hoàn thành tiếp nhận hiện vật.
+- Hoàn thành trao hỗ trợ.
+- Phát hiện rủi ro hoặc tình huống bất thường.
+- Kết thúc nhiệm vụ được phân công.
+
+## Báo cáo nên gồm những gì?
+
+Một báo cáo tốt nên có:
+
+- Tên chiến dịch hoặc yêu cầu liên quan.
+- Thời gian thực hiện.
+- Địa điểm thực hiện.
+- Tình hình thực tế.
+- Số người/hộ đã hỗ trợ.
+- Hiện vật hoặc tiền đã sử dụng nếu có.
+- Ảnh minh chứng phù hợp.
+- Khó khăn gặp phải.
+- Đề xuất bước tiếp theo.
+
+## Lưu ý khi viết báo cáo
+
+- Số liệu phải trung thực.
+- Không công khai thông tin nhạy cảm.
+- Không dùng ảnh gây tổn thương người được hỗ trợ.
+- Nếu chưa chắc thông tin, ghi rõ là ước tính.
+7.6. volunteer/06-tiep-nhan-hien-vat-chi-tiet.md
+Trạng thái hiện tại
+
+Nội dung nghiệp vụ rất tốt, nhưng cuối file bị dính đoạn không thuộc tài liệu.
+
+Hành động bắt buộc
+
+Xóa toàn bộ đoạn cuối bắt đầu từ:
+
+7. Gợi ý cách ingest sau khi thêm file
+
+đến hết file.
+
+Vì đây là hướng dẫn kỹ thuật ingest/test, không phải tài liệu volunteer. Nếu giữ, AI có thể trả lời volunteer bằng nội dung “POST /api/admin/ai/ingest/default”, rất nhiễu.
+
+Front matter hiện tại
+
+Đang dùng:
+
+module: "VOLUNTEER_DONATION_RECEIVING"
+
+Nên đổi thành module chuẩn:
+
+module: "RECEIVING"
+Front matter nên dùng
+---
+title: "Volunteer tiếp nhận hiện vật chi tiết"
+source_type: "VOLUNTEER_GUIDE"
+module: "RECEIVING"
+role_scope: "VOLUNTEER"
+version: 1
+tags: ["volunteer", "tiep-nhan", "hien-vat", "diem-tap-ket", "dong-gop"]
+---
+8. Nhóm admin/
+8.1. admin/01-dashboard-tong-quan.md
+Trạng thái hiện tại
+
+Tốt nhưng mỏng.
+
+Front matter
+---
+title: "Dashboard quản trị tổng quan"
+source_type: "ADMIN_GUIDE"
+module: "DASHBOARD"
+role_scope: "ADMIN"
+version: 1
+tags: ["dashboard", "admin", "kpi", "thong-ke"]
+---
+Nội dung nên bổ sung
+## Các nhóm chỉ số admin cần theo dõi
+
+Admin nên theo dõi:
+
+- Yêu cầu cứu trợ mới.
+- Yêu cầu đang cần xác minh.
+- Yêu cầu cần bổ sung thông tin.
+- Chiến dịch đang mở gây quỹ.
+- Chiến dịch sắp kết thúc.
+- Đóng góp tiền chờ đối soát.
+- Hiện vật chờ xác nhận.
+- Báo cáo chiến dịch chờ duyệt.
+- Hồ sơ tình nguyện viên chờ xác minh.
+
+## Cách ưu tiên xử lý
+
+Admin nên ưu tiên:
+
+1. Yêu cầu có mức độ `CRITICAL` hoặc `HIGH`.
+2. Giao dịch tiền chưa khớp nhưng có biên lai.
+3. Hiện vật đã được volunteer tiếp nhận nhưng chưa xác nhận.
+4. Báo cáo chiến dịch chờ công khai.
+5. Hồ sơ tình nguyện viên tại khu vực đang thiếu nhân lực.
+8.2. admin/02-quan-ly-yeu-cau-cuu-tro.md
+Trạng thái hiện tại
+
+Đây là file tổng quan. Giữ nhưng không nên trùng quá sâu với admin/08.
+
+Front matter
+---
+title: "Quản lý yêu cầu cứu trợ"
+source_type: "ADMIN_GUIDE"
+module: "RELIEF_REQUEST"
+role_scope: "ADMIN"
+version: 1
+tags: ["admin", "yeu-cau-cuu-tro", "quan-ly"]
+---
+Nên bổ sung
+## Tài liệu liên quan
+
+- Xem tài liệu “Admin xử lý yêu cầu cứu trợ chi tiết” để biết quy trình duyệt, xác minh, từ chối và chuyển thành chiến dịch.
+- Xem tài liệu “Admin chuyển yêu cầu thành chiến dịch” để biết điều kiện tạo chiến dịch từ yêu cầu đã xác minh.
+8.3. admin/03-quan-ly-chien-dich.md
+Front matter
+---
+title: "Quản lý chiến dịch và gim nổi bật"
+source_type: "ADMIN_GUIDE"
+module: "CAMPAIGN"
+role_scope: "ADMIN"
+version: 1
+tags: ["admin", "chien-dich", "pin", "featured", "top-open"]
+---
+Nội dung nên thêm
+## Các thao tác chính với chiến dịch
+
+Admin có thể:
+
+- Tạo chiến dịch mới.
+- Sửa tên, mô tả, ảnh bìa.
+- Gán danh mục.
+- Gán điểm tập kết.
+- Cấu hình nhu cầu.
+- Mở gây quỹ.
+- Đóng gây quỹ.
+- Gim hoặc bỏ gim chiến dịch.
+- Theo dõi tiến độ đóng góp.
+- Tổng kết và công khai báo cáo.
+
+## Khi nào nên gim chiến dịch?
+
+Admin nên gim chiến dịch khi:
+
+- Chiến dịch đang cần ưu tiên truyền thông.
+- Chiến dịch đang ở trạng thái nhận đóng góp.
+- Nội dung đã được kiểm tra kỹ.
+- Chiến dịch có nhu cầu rõ ràng và minh bạch.
+8.4. admin/04-quan-ly-dong-gop.md
+Front matter
+---
+title: "Quản lý đóng góp"
+source_type: "ADMIN_GUIDE"
+module: "DONATION"
+role_scope: "ADMIN"
+version: 1
+tags: ["admin", "dong-gop", "xac-nhan", "doi-soat"]
+---
+Nên bổ sung
+## Các nhóm đóng góp admin cần xử lý
+
+Admin thường xử lý:
+
+- Đóng góp tiền chờ đối soát.
+- Đóng góp hiện vật chờ volunteer tiếp nhận.
+- Hiện vật đã tiếp nhận nhưng chờ admin xác nhận.
+- Đóng góp cần bổ sung thông tin.
+- Đóng góp bị nghi ngờ sai nội dung hoặc trùng giao dịch.
+
+## Nguyên tắc xác nhận đóng góp
+
+Admin chỉ nên xác nhận khi:
+
+- Có đủ căn cứ giao dịch hoặc biên nhận.
+- Số tiền/số lượng khớp với dữ liệu thực tế.
+- Giao dịch chưa được dùng để xác nhận khoản khác.
+- Hiện vật phù hợp với nhu cầu chiến dịch.
+8.5. admin/05-diem-tap-ket.md
+Front matter
+---
+title: "Quản lý điểm tập kết"
+source_type: "ADMIN_GUIDE"
+module: "RECEIVING"
+role_scope: "ADMIN"
+version: 1
+tags: ["diem-tap-ket", "diem-cuu-tro", "kho", "admin"]
+---
+Nội dung nên bổ sung
+## Điểm tập kết khác điểm cứu trợ như thế nào?
+
+Điểm tập kết là nơi tiếp nhận, phân loại và lưu tạm hiện vật trước khi chuyển đến nơi cần hỗ trợ.
+
+Điểm cứu trợ là nơi diễn ra hoạt động trao hỗ trợ hoặc phân phối đến người dân.
+
+## Khi nào cần tạo điểm tập kết?
+
+Admin nên tạo điểm tập kết khi:
+
+- Chiến dịch nhận hiện vật.
+- Có nhiều người ủng hộ mang hàng đến.
+- Cần tình nguyện viên phụ trách tiếp nhận.
+- Cần công khai địa chỉ nhận hàng.
+- Cần quản lý tồn kho hoặc điều phối vận chuyển.
+
+## Thông tin điểm tập kết nên có
+
+- Tên điểm.
+- Địa chỉ.
+- Tọa độ GPS.
+- Người phụ trách.
+- Số điện thoại liên hệ.
+- Giờ hoạt động.
+- Ghi chú về loại hàng nhận.
+8.6. admin/06-quan-ly-nguoi-dung-tnv.md
+Front matter
+---
+title: "Quản lý người dùng và tình nguyện viên"
+source_type: "ADMIN_GUIDE"
+module: "USER_MANAGEMENT"
+role_scope: "ADMIN"
+version: 1
+tags: ["admin", "nguoi-dung", "volunteer", "phan-quyen"]
+---
+Nội dung nên bổ sung
+## Duyệt hồ sơ tình nguyện viên
+
+Admin cần kiểm tra:
+
+- Thông tin cá nhân.
+- Thông tin liên hệ.
+- Khu vực hoạt động.
+- Kỹ năng.
+- Giấy tờ xác minh nếu có.
+- Lịch sử hoạt động nếu hệ thống có.
+
+## Khi nào từ chối hồ sơ?
+
+Admin có thể từ chối khi:
+
+- Thông tin không rõ ràng.
+- Giấy tờ không hợp lệ.
+- Không liên hệ được.
+- Có dấu hiệu giả mạo.
+- Người dùng vi phạm quy định hệ thống.
+
+## Khi nào yêu cầu bổ sung?
+
+Admin nên yêu cầu bổ sung khi hồ sơ có khả năng hợp lệ nhưng thiếu thông tin như giấy tờ, kỹ năng, khu vực hoạt động hoặc liên hệ khẩn cấp.
+8.7. admin/07-bao-cao-va-ai-ingest.md
+Trạng thái hiện tại
+
+Đang trộn 2 chủ đề:
+
+báo cáo chiến dịch,
+ingest tài liệu AI.
+
+Không sai, nhưng nên tách trong tương lai.
+
+Giai đoạn 1 nên làm
+
+Giữ file này, nhưng thêm front matter:
+
+---
+title: "Báo cáo chiến dịch và nạp tài liệu AI"
+source_type: "ADMIN_GUIDE"
+module: "REPORT"
+role_scope: "ADMIN"
+version: 1
+tags: ["bao-cao", "ai-ingest", "admin", "rag"]
+---
+Nên bổ sung
+## Lưu ý khi nạp tài liệu AI
+
+Admin chỉ nên ingest các file đã được kiểm tra nội dung.
+
+Không ingest:
+
+- File chứa API key.
+- File chứa mật khẩu.
+- File chứa dữ liệu cá nhân thật.
+- File chứa thông tin chưa được phép công khai.
+- File nháp chưa hoàn thiện.
+
+Sau khi ingest, admin cần kiểm tra `GET /api/ai/health` và hỏi thử một số câu để xác nhận AI tìm đúng nguồn.
+8.8. admin/08-xu-ly-yeu-cau-cuu-tro-chi-tiet.md
+Trạng thái hiện tại
+
+Rất tốt. Có front matter và nội dung đầy đủ.
+
+Cần chỉnh
+
+Module hiện tại:
+
+module: "ADMIN_RELIEF_REQUEST"
+
+Nên đổi về module chuẩn:
+
+module: "RELIEF_REQUEST"
+Front matter nên dùng
+---
+title: "Admin xử lý yêu cầu cứu trợ chi tiết"
+source_type: "ADMIN_GUIDE"
+module: "RELIEF_REQUEST"
+role_scope: "ADMIN"
+version: 1
+tags: ["admin", "yeu-cau-cuu-tro", "duyet-yeu-cau", "xac-minh", "workflow"]
+---
+Nên bổ sung
+## Kết quả xử lý nên ghi audit
+
+Với các thao tác quan trọng, admin nên ghi rõ lý do:
+
+- Yêu cầu bổ sung thông tin.
+- Từ chối yêu cầu.
+- Duyệt yêu cầu.
+- Chuyển yêu cầu thành chiến dịch.
+- Đóng yêu cầu.
+- Đánh dấu yêu cầu trùng.
+
+Audit giúp hệ thống minh bạch và hỗ trợ kiểm tra lại quyết định sau này.
+8.9. admin/09-chuyen-yeu-cau-thanh-chien-dich.md
+Trạng thái hiện tại
+
+Rất tốt.
+
+Cần chỉnh
+
+Module đang đúng CAMPAIGN.
+
+Nên bổ sung
+## Kiểm tra trước khi mở gây quỹ
+
+Trước khi chuyển chiến dịch sang `FUNDRAISING_OPEN`, admin cần kiểm tra:
+
+- Mô tả công khai không lộ dữ liệu nhạy cảm.
+- Mục tiêu tiền hoặc nhu cầu hiện vật rõ ràng.
+- Điểm tập kết đã sẵn sàng nếu nhận hiện vật.
+- Thông tin ngân hàng hoặc hướng dẫn đóng góp đã chính xác.
+- Ảnh bìa phù hợp.
+- Chiến dịch không bị trùng với chiến dịch khác.
+8.10. admin/10-doi-soat-sao-ke-ngan-hang.md
+Trạng thái hiện tại
+
+Tốt nhưng nên đổi module từ DONATION sang BANK_LEDGER để retrieval tốt hơn.
+
+Front matter nên dùng
+---
+title: "Đối soát sao kê ngân hàng"
+source_type: "ADMIN_GUIDE"
+module: "BANK_LEDGER"
+role_scope: "ADMIN"
+version: 1
+tags: ["admin", "sao-ke", "dong-gop", "chuyen-khoan", "bank-ledger", "doi-soat"]
+---
+Nội dung nên bổ sung
+## Trường hợp cần xử lý thủ công
+
+Admin cần xử lý thủ công khi:
+
+- Người chuyển khoản thiếu mã tham chiếu.
+- Nội dung chuyển khoản sai mã.
+- Số tiền chuyển không khớp cam kết.
+- Một giao dịch có thể liên quan nhiều đóng góp.
+- Một người tạo nhiều cam kết nhưng chỉ chuyển một lần.
+- Giao dịch xuất hiện trong sao kê nhưng không tìm thấy khoản đóng góp tương ứng.
+
+## Nguyên tắc chống xác nhận trùng
+
+Một giao dịch ngân hàng chỉ được dùng để xác nhận một khoản đóng góp phù hợp.
+
+Nếu cần tách một giao dịch cho nhiều mục đích, admin phải ghi chú rõ và tuân theo quy trình tài chính của tổ chức.
+9. File nên thêm mới trong Giai đoạn 1
+
+Hiện kho của bạn đã khá nhiều, nhưng để đủ mạnh cho RAG, em khuyên thêm 8 file nữa.
+
+9.1. public/09-trang-thai-dong-gop.md
+---
+title: "Trạng thái đóng góp"
+source_type: "WORKFLOW"
+module: "DONATION"
+role_scope: "PUBLIC"
+version: 1
+tags: ["dong-gop", "trang-thai", "pledged", "confirmed"]
+---
+
+# Trạng thái đóng góp
+
+## Mục đích
+
+Tài liệu này giải thích các trạng thái của một khoản đóng góp tiền hoặc hiện vật trong hệ thống.
+
+## Các trạng thái chính
+
+### PLEDGED
+
+Người dùng đã cam kết đóng góp nhưng hệ thống chưa xác nhận đã nhận tiền hoặc hiện vật.
+
+### PAID_PENDING_CONFIRM
+
+Người dùng đã chuyển khoản hoặc hệ thống đang chờ đối soát sao kê ngân hàng.
+
+### RECEIVED_PENDING_CONFIRM
+
+Hiện vật đã được tình nguyện viên tiếp nhận nhưng đang chờ admin xác nhận cuối cùng.
+
+### CONFIRMED
+
+Khoản đóng góp đã được xác nhận hợp lệ. Với tiền, số tiền được tính vào tiến độ chiến dịch. Với hiện vật, số lượng có thể được tính vào nhu cầu hoặc kho.
+
+### NEED_MORE_INFO
+
+Khoản đóng góp cần bổ sung thông tin, ví dụ thiếu mã chuyển khoản, sai số tiền, thiếu biên lai hoặc hiện vật giao không khớp.
+
+### REJECTED
+
+Khoản đóng góp bị từ chối do không đủ căn cứ xác nhận hoặc không phù hợp với chiến dịch.
+
+### CANCELLED
+
+Khoản đóng góp bị hủy bởi người dùng hoặc admin theo quy trình.
+
+## Câu hỏi thường gặp
+
+### Vì sao đóng góp của tôi chưa được xác nhận?
+
+Có thể giao dịch chưa khớp sao kê, hiện vật chưa được tiếp nhận hoặc admin chưa xác nhận.
+
+### Khi nào đóng góp được tính vào chiến dịch?
+
+Khi trạng thái là `CONFIRMED`.
+
+### Tôi chuyển khoản rồi nhưng vẫn là PLEDGED thì sao?
+
+Bạn nên chờ hệ thống đồng bộ sao kê. Nếu lâu chưa cập nhật, hãy lưu biên lai và liên hệ admin.
+9.2. user/05-bo-sung-thong-tin-yeu-cau.md
+---
+title: "Bổ sung thông tin yêu cầu cứu trợ"
+source_type: "USER_GUIDE"
+module: "RELIEF_REQUEST"
+role_scope: "USER"
+version: 1
+tags: ["bo-sung-thong-tin", "need-more-info", "yeu-cau-cuu-tro"]
+---
+
+# Bổ sung thông tin yêu cầu cứu trợ
+
+## Khi nào cần bổ sung?
+
+Người dùng cần bổ sung thông tin khi yêu cầu chuyển sang trạng thái `NEED_MORE_INFO` hoặc admin để lại ghi chú yêu cầu cập nhật.
+
+## Các thông tin thường cần bổ sung
+
+- Địa chỉ chi tiết hơn.
+- Số điện thoại người liên hệ.
+- Ảnh hiện trường.
+- Tài liệu minh chứng.
+- Số người bị ảnh hưởng.
+- Nhu cầu cụ thể.
+- Thông tin người được hỗ trợ.
+- Mối quan hệ nếu là yêu cầu đại diện.
+
+## Cách xử lý
+
+1. Đăng nhập tài khoản.
+2. Vào mục “Yêu cầu của tôi”.
+3. Mở yêu cầu cần bổ sung.
+4. Đọc ghi chú của admin.
+5. Cập nhật thông tin còn thiếu.
+6. Gửi lại để admin xem xét.
+
+## Lưu ý
+
+Không nên tạo yêu cầu mới nếu yêu cầu cũ chỉ cần bổ sung thông tin. Việc tạo trùng có thể làm chậm quá trình xử lý.
+9.3. user/06-tao-yeu-cau-dai-dien.md
+
+Nếu bạn đã giữ public/05-beneficiary..., file này chỉ cần hướng dẫn thao tác cụ thể cho USER.
+
+---
+title: "Tạo yêu cầu đại diện cho người khác"
+source_type: "USER_GUIDE"
+module: "BENEFICIARY"
+role_scope: "USER"
+version: 1
+tags: ["dai-dien", "beneficiary", "nguoi-duoc-ho-tro", "yeu-cau-cuu-tro"]
+---
+
+# Tạo yêu cầu đại diện cho người khác
+
+## Khi nào dùng?
+
+Dùng khi người tạo yêu cầu không phải là người trực tiếp cần hỗ trợ.
+
+Ví dụ:
+
+- Con cháu tạo yêu cầu cho cha mẹ.
+- Hàng xóm tạo yêu cầu cho hộ dân gặp nạn.
+- Tình nguyện viên nhập hộ người dân.
+- Đại diện địa phương tạo yêu cầu cho nhiều hộ dân.
+
+## Thông tin cần nhập
+
+- Tên người hoặc hộ được hỗ trợ.
+- Số điện thoại nếu có.
+- Địa chỉ hoặc khu vực.
+- Số người bị ảnh hưởng.
+- Mối quan hệ với người được hỗ trợ.
+- Ghi chú xác minh.
+- Nhu cầu hỗ trợ cụ thể.
+
+## Lưu ý
+
+Người tạo yêu cầu nên có sự đồng ý của người được hỗ trợ nếu có thể, đặc biệt khi cung cấp hình ảnh hoặc thông tin cá nhân.
+9.4. public/10-quy-trinh-dong-gop-hien-vat.md
+---
+title: "Quy trình đóng góp hiện vật"
+source_type: "WORKFLOW"
+module: "DONATION"
+role_scope: "PUBLIC"
+version: 1
+tags: ["dong-gop", "hien-vat", "diem-tap-ket", "volunteer"]
+---
+
+# Quy trình đóng góp hiện vật
+
+## Mục đích
+
+Tài liệu này hướng dẫn người dùng đóng góp hàng hóa, vật phẩm hoặc tài sản cho chiến dịch.
+
+## Điều kiện
+
+Chiến dịch nên đang mở nhận đóng góp và có nhu cầu hiện vật rõ ràng.
+
+## Quy trình
+
+1. Mở trang chi tiết chiến dịch.
+2. Chọn hình thức đóng góp hiện vật.
+3. Chọn loại hàng hoặc nhập tên hàng.
+4. Nhập số lượng và đơn vị.
+5. Chọn hoặc xem điểm tập kết.
+6. Mang hàng đến điểm tiếp nhận.
+7. Tình nguyện viên đối chiếu và xác nhận tiếp nhận.
+8. Admin xác nhận nếu quy trình yêu cầu.
+9. Hiện vật được tính vào tiến độ hoặc kho.
+
+## Lưu ý
+
+Không nên đóng góp hàng đã hư hỏng, hết hạn, không an toàn hoặc không phù hợp với nhu cầu chiến dịch.
+
+## Câu hỏi thường gặp
+
+### Tôi giao ít hơn số lượng đã đăng ký thì sao?
+
+Tình nguyện viên ghi nhận số lượng thực nhận.
+
+### Ai xác nhận hiện vật?
+
+Tình nguyện viên thường là người tiếp nhận ban đầu. Admin có thể xác nhận cuối cùng tùy quy trình.
+
+### Tôi có thể đóng góp tài sản cho mượn không?
+
+Có thể nếu chiến dịch hỗ trợ loại đóng góp này. Tài sản cho mượn cần ghi rõ tình trạng, phụ kiện và thời gian hoàn trả.
+9.5. public/11-minh-bach-dong-gop.md
+---
+title: "Minh bạch đóng góp"
+source_type: "POLICY"
+module: "DONATION"
+role_scope: "PUBLIC"
+version: 1
+tags: ["minh-bach", "dong-gop", "bao-cao", "sao-ke"]
+---
+
+# Minh bạch đóng góp
+
+## Nguyên tắc
+
+Mỗi khoản đóng góp nên được ghi nhận rõ ràng, gắn với chiến dịch cụ thể và có trạng thái xử lý minh bạch.
+
+## Đóng góp tiền
+
+Đóng góp tiền cần được đối soát qua sao kê hoặc xác nhận hợp lệ trước khi tính vào tiến độ chiến dịch.
+
+## Đóng góp hiện vật
+
+Đóng góp hiện vật cần được tình nguyện viên tiếp nhận và ghi nhận số lượng thực tế.
+
+## Báo cáo
+
+Sau chiến dịch, admin có thể công khai báo cáo gồm:
+
+- Tổng tiền đã nhận.
+- Tổng hiện vật đã nhận.
+- Nhu cầu đã đáp ứng.
+- Hoạt động đã thực hiện.
+- Hình ảnh hoặc minh chứng phù hợp.
+- Các khoản chi hoặc phân bổ nếu có.
+
+## Bảo vệ thông tin cá nhân
+
+Khi công khai, hệ thống nên hạn chế hiển thị thông tin nhạy cảm như số điện thoại, địa chỉ chi tiết, giấy tờ cá nhân hoặc thông tin trẻ em.
+9.6. volunteer/07-quy-tac-an-toan-tinh-nguyen-vien.md
+
+---
+title: "Quy tắc an toàn cho tình nguyện viên"
+source_type: "POLICY"
+module: "VOLUNTEER"
+role_scope: "VOLUNTEER"
+version: 1
+tags: ["volunteer", "an-toan", "bao-mat", "tac-nghiep"]
+---
+
+# Quy tắc an toàn cho tình nguyện viên
+
+## Nguyên tắc chung
+
+Tình nguyện viên cần bảo đảm an toàn cho bản thân, người được hỗ trợ và dữ liệu của hệ thống.
+
+## Không tự ý đi vào khu vực nguy hiểm
+
+Tình nguyện viên không nên tự ý đi vào khu vực lũ, cháy, sạt lở, vùng bị phong tỏa hoặc nơi có nguy cơ cao nếu chưa được phân công và chưa có phương án an toàn.
+
+## Không tự ý hứa hỗ trợ
+
+Tình nguyện viên không nên cam kết tiền, hàng hoặc chính sách hỗ trợ nếu chưa được admin xác nhận.
+
+## Không thu tiền cá nhân
+
+Tình nguyện viên không nên thu tiền mặt cá nhân nếu hệ thống không có quy trình rõ ràng. Đóng góp tiền nên đi qua tài khoản hoặc kênh chính thức của hệ thống.
+
+## Bảo mật thông tin
+
+Không công khai:
+
+- Số điện thoại người được hỗ trợ.
+- Địa chỉ chi tiết.
+- Hình ảnh nhạy cảm.
+- Giấy tờ cá nhân.
+- Thông tin trẻ em hoặc người yếu thế.
+
+## Khi gặp rủi ro
+
+Nếu gặp tình huống nguy hiểm, tình nguyện viên nên dừng nhiệm vụ, rời khỏi khu vực an toàn và báo admin.
+9.7. admin/11-bao-cao-va-minh-bach-chi-tiet.md
+---
+title: "Admin báo cáo và minh bạch chi tiết"
+source_type: "ADMIN_GUIDE"
+module: "REPORT"
+role_scope: "ADMIN"
+version: 1
+tags: ["admin", "bao-cao", "minh-bach", "publish", "campaign-report"]
+---
+
+# Admin báo cáo và minh bạch chi tiết
+
+## Mục đích
+
+Tài liệu này hướng dẫn admin quản lý, duyệt và công khai báo cáo chiến dịch.
+
+## Các loại báo cáo
+
+- Báo cáo hiện trường.
+- Báo cáo tiếp nhận hiện vật.
+- Báo cáo phân phối.
+- Báo cáo tài chính.
+- Báo cáo tổng kết chiến dịch.
+
+## Trạng thái báo cáo
+
+### DRAFT
+
+Báo cáo đang soạn.
+
+### SUBMITTED
+
+Báo cáo đã gửi để admin kiểm tra.
+
+### NEED_MORE_INFO
+
+Báo cáo cần bổ sung thông tin.
+
+### APPROVED
+
+Báo cáo đã được duyệt nội bộ.
+
+### PUBLISHED
+
+Báo cáo đã được công khai.
+
+### UNPUBLISHED
+
+Báo cáo đã được gỡ khỏi công khai.
+
+### REJECTED
+
+Báo cáo bị từ chối.
+
+### ARCHIVED
+
+Báo cáo được lưu trữ.
+
+## Quy trình duyệt
+
+1. Admin mở danh sách báo cáo.
+2. Xem nội dung, số liệu và file đính kèm.
+3. Kiểm tra dữ liệu có phù hợp với chiến dịch không.
+4. Yêu cầu bổ sung nếu thiếu.
+5. Duyệt nếu hợp lệ.
+6. Công khai nếu nội dung phù hợp cho cộng đồng.
+
+## Lưu ý công khai
+
+Không công khai thông tin nhạy cảm như số điện thoại đầy đủ, địa chỉ riêng tư, CCCD, tài khoản ngân hàng cá nhân hoặc hình ảnh gây tổn thương người được hỗ trợ.
+9.8. admin/12-dashboard-va-thong-ke-chi-tiet.md
+---
+title: "Admin dashboard và thống kê chi tiết"
+source_type: "ADMIN_GUIDE"
+module: "DASHBOARD"
+role_scope: "ADMIN"
+version: 1
+tags: ["admin", "dashboard", "kpi", "thong-ke", "canh-bao"]
+---
+
+# Admin dashboard và thống kê chi tiết
+
+## Mục đích
+
+Dashboard giúp admin nắm nhanh tình hình vận hành hệ thống cứu trợ.
+
+## Chỉ số yêu cầu cứu trợ
+
+Admin cần theo dõi:
+
+- Số yêu cầu mới.
+- Số yêu cầu đang chờ phân loại.
+- Số yêu cầu cần bổ sung thông tin.
+- Số yêu cầu đang xác minh hiện trường.
+- Số yêu cầu đã xác minh.
+- Số yêu cầu bị từ chối.
+- Số yêu cầu đã chuyển thành chiến dịch.
+
+## Chỉ số chiến dịch
+
+Admin cần theo dõi:
+
+- Số chiến dịch đang mở gây quỹ.
+- Số chiến dịch sắp kết thúc.
+- Số chiến dịch đã đóng.
+- Tổng tiền đã xác nhận.
+- Tiến độ mục tiêu quỹ.
+- Nhu cầu hiện vật còn thiếu.
+
+## Chỉ số đóng góp
+
+Admin cần theo dõi:
+
+- Đóng góp tiền chờ đối soát.
+- Giao dịch ngân hàng chưa khớp.
+- Hiện vật chờ tiếp nhận.
+- Hiện vật đã tiếp nhận nhưng chờ xác nhận.
+- Đóng góp bị từ chối hoặc cần bổ sung.
+
+## Chỉ số volunteer
+
+Admin cần theo dõi:
+
+- Hồ sơ tình nguyện viên chờ duyệt.
+- Tình nguyện viên đang hoạt động.
+- Nhiệm vụ đang chờ xử lý.
+- Báo cáo hiện trường chờ duyệt.
+
+## Ưu tiên xử lý
+
+Admin nên ưu tiên:
+
+1. Yêu cầu `CRITICAL` hoặc `HIGH`.
+2. Giao dịch tiền có biên lai nhưng chưa khớp.
+3. Hiện vật đã tiếp nhận nhưng chưa xác nhận.
+4. Báo cáo chiến dịch chờ công khai.
+5. Hồ sơ volunteer tại khu vực đang thiếu nhân lực.
+10. File nên không ingest hoặc cần làm sạch
+Bắt buộc sửa
+volunteer/06-tiep-nhan-hien-vat-chi-tiet.md
+
+Xóa đoạn:
+
+7. Gợi ý cách ingest sau khi thêm file
+...
+8. Câu hỏi test sau khi ingest
+...
+
+Đây là nội dung kỹ thuật dành cho bạn, không phải tri thức tình nguyện viên.
+
+Không nên đưa vào tài liệu role thấp
+
+Các nội dung sau chỉ nên nằm trong admin/ hoặc README:
+
+POST /api/admin/ai/ingest/default
+GET /api/ai/health
+GEMINI_API_KEY
+app.bank-ledger.apps-script-url
+tên bảng database nội bộ
+
+Vì nếu để ở PUBLIC hoặc VOLUNTEER, AI có thể trả lời người dùng thường bằng thông tin kỹ thuật không cần thiết.
+
+11. Trạng thái cuối mong muốn sau nâng cấp
+
+Sau khi áp dụng, kho FAQ nên có khoảng:
+
+public: 11 file
+user: 6 file
+volunteer: 7 file
+admin: 12 file
+README: 1 file
+
+Tổng:
+
+36 file tài liệu + README
+
+Số chunk kỳ vọng:
+
+120–250 chunks
+
+Nếu chunker của bạn chia khoảng 800–1200 ký tự/chunk, lượng tài liệu này là hợp lý cho RAG giai đoạn 1.
+
+12. Thứ tự triển khai thực tế
+Bước 1 — Làm sạch
+
+Làm ngay:
+
+1. Xóa đoạn ingest/test bị dính trong volunteer/06.
+2. Thêm front matter cho các file chưa có.
+3. Chuẩn hóa module:
+   - ADMIN_RELIEF_REQUEST → RELIEF_REQUEST
+   - VOLUNTEER_DONATION_RECEIVING → RECEIVING
+   - admin đối soát sao kê: DONATION → BANK_LEDGER
+Bước 2 — Mở rộng file mỏng
+
+Ưu tiên sửa:
+
+public/07-loi-thuong-gap.md
+public/08-trang-thai-chien-dich.md
+volunteer/05-bao-cao-chien-dich.md
+admin/01-dashboard-tong-quan.md
+admin/05-diem-tap-ket.md
+admin/06-quan-ly-nguoi-dung-tnv.md
+Bước 3 — Thêm file còn thiếu
+
+Thêm theo thứ tự:
+
+public/09-trang-thai-dong-gop.md
+user/05-bo-sung-thong-tin-yeu-cau.md
+user/06-tao-yeu-cau-dai-dien.md
+public/10-quy-trinh-dong-gop-hien-vat.md
+public/11-minh-bach-dong-gop.md
+volunteer/07-quy-tac-an-toan-tinh-nguyen-vien.md
+admin/11-bao-cao-va-minh-bach-chi-tiet.md
+admin/12-dashboard-va-thong-ke-chi-tiet.md
+Bước 4 — Ingest lại
+
+Gọi:
+
+POST /api/admin/ai/ingest/default
+Authorization: Bearer <ADMIN_ACCESS_TOKEN>
+
+Sau đó kiểm tra:
+
+GET /api/ai/health
+
+Bạn cần kiểm tra:
+
+activeDocuments
+activeChunks
+modules
+roleScopes
+ready
+Bước 5 — Bộ câu hỏi test
+
+Test theo từng role.
+
+PUBLIC
+Hệ thống có những vai trò nào?
+Chiến dịch FUNDRAISING_OPEN nghĩa là gì?
+Tôi chuyển khoản rồi nhưng chưa thấy cập nhật thì sao?
+Tôi có thể tạo yêu cầu cho người khác không?
+AI không tìm thấy thông tin thì phải làm sao?
+USER
+Tôi xem yêu cầu đã gửi ở đâu?
+Tôi cần bổ sung thông tin yêu cầu như thế nào?
+Tôi xem lịch sử đóng góp ở đâu?
+Đóng góp của tôi đang PLEDGED nghĩa là gì?
+Tôi muốn tạo yêu cầu đại diện thì cần nhập gì?
+VOLUNTEER
+Tôi cần xác minh hiện trường những gì?
+Tôi nhận ít hơn số lượng hiện vật cam kết thì nhập sao?
+Tôi có được từ chối hàng hư hỏng không?
+Tôi viết báo cáo chiến dịch như thế nào?
+Tôi cần lưu ý gì về an toàn?
+ADMIN
+Admin xử lý yêu cầu cứu trợ theo các bước nào?
+Khi nào chuyển yêu cầu thành chiến dịch?
+Admin xử lý giao dịch chưa khớp thế nào?
+Admin publish báo cáo chiến dịch như thế nào?
+Dashboard admin cần chú ý chỉ số nào?
+13. Kết luận
+
+Kho FAQ hiện tại của bạn đã vượt mức “FAQ demo”. Nó đã có nền để làm RAG theo vai trò. Giai đoạn 1 nên tập trung vào 4 việc:
+
+1. Chuẩn hóa front matter cho toàn bộ file.
+2. Làm sạch nội dung nhiễu.
+3. Mở rộng các file còn mỏng.
+4. Thêm các file thiếu về trạng thái đóng góp, bổ sung yêu cầu, hiện vật, minh bạch, an toàn volunteer, dashboard/report admin.
+
+Sau khi nâng cấp xong, AI của bạn sẽ trả lời tốt hơn ở các nhóm:
+
+user tạo và theo dõi yêu cầu,
+donor đóng góp tiền/hiện vật,
+volunteer xác minh và tiếp nhận,
+admin duyệt yêu cầu/chiến dịch/đối soát/báo cáo,
+giải thích trạng thái,
+xử lý lỗi thường gặp.

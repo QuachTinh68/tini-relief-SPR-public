@@ -10,10 +10,8 @@ import KpiOverviewSection from '../../features/admin/dashboard/components/sectio
 import QuarterCampaignSection from '../../features/admin/dashboard/components/sections/QuarterCampaignSection'
 import ReliefMapSection from '../../features/admin/dashboard/components/sections/ReliefMapSection'
 import SupportTimelineSection from '../../features/admin/dashboard/components/sections/SupportTimelineSection'
-import TodayTasksSection from '../../features/admin/dashboard/components/sections/TodayTasksSection'
 import TopDonorsSection from '../../features/admin/dashboard/components/sections/TopDonorsSection'
-import TopNeedsSection from '../../features/admin/dashboard/components/sections/TopNeedsSection'
-import { fetchAdminDashboardOverview } from '../../features/admin/api/adminDashboardApi'
+import { fetchAdminDashboardOverview, fetchAdminMapItems } from '../../features/admin/api/adminDashboardApi'
 import { queryKeys } from '../../features/common/queryKeys'
 import CampaignsListPage from './campaigns/CampaignsListPage'
 import DonationsListPage from './donations/DonationsListPage'
@@ -43,6 +41,17 @@ export default function DashboardPage() {
     enabled: currentTab === '',
     refetchInterval: 10000,
   })
+  const {
+    data: mapItems,
+    isPending: mapLoading,
+    isError: mapIsError,
+    error: mapError,
+  } = useQuery({
+    queryKey: queryKeys.admin.dashboardMapItems(),
+    queryFn: fetchAdminMapItems,
+    enabled: currentTab === '',
+    refetchInterval: 10000,
+  })
 
   if (currentTab === 'donations') {
     return <DonationsListPage />
@@ -64,7 +73,6 @@ export default function DashboardPage() {
       { id: 'impact', label: 'Tổng giá trị đã hỗ trợ', value: formatVndExact(k.totalSupportValue), icon: 'fa-solid fa-sack-dollar', tone: 'hot', to: getAdminKpiLink('impact') },
       { id: 'pending-requests', label: 'Yêu cầu chờ xử lý', value: String(k.pendingRequests || 0), icon: 'fa-solid fa-triangle-exclamation', tone: 'warm', to: getAdminKpiLink('pending-requests') },
       { id: 'recorded-cash', label: 'Đóng góp tiền đã ghi nhận', value: String(k.recordedCashDonations || 0), icon: 'fa-solid fa-building-columns', tone: 'yellow', to: getAdminKpiLink('recorded-cash') },
-      { id: 'shipping', label: 'Hàng đang vận chuyển', value: String(k.shippingLots || 0), icon: 'fa-solid fa-truck-fast', tone: 'green', to: getAdminKpiLink('shipping') },
       { id: 'active-campaign', label: 'Chiến dịch đang hoạt động', value: String(k.activeCampaigns || 0), icon: 'fa-solid fa-bullhorn', tone: 'cold', to: getAdminKpiLink('active-campaign') },
     ]
   }, [overview])
@@ -84,23 +92,31 @@ export default function DashboardPage() {
 
       <KpiOverviewSection items={kpiItems} onKpiNavigate={(to) => navigate(to)} />
 
-      <section className="ad-row ad-row-8-4">
+      <section className="ad-row ad-row-12">
         <SupportTimelineSection
           timeline={overview?.timeline || []}
           granularity={timelineGranularity}
           onChangeGranularity={setTimelineGranularity}
+          className="ad-col-12"
         />
-        <CampaignStatusSection items={overview?.campaignStatus || []} />
       </section>
 
       <section className="ad-row ad-row-7-5">
-        <ReliefMapSection items={overview?.mapItems || []} loading={false} error="" />
-        <QuarterCampaignSection items={overview?.quarterCampaigns || []} />
+        <CampaignStatusSection items={overview?.campaignStatus || []} className="ad-col-7" />
+        <QuarterCampaignSection items={overview?.quarterCampaigns || []} className="ad-col-5" />
       </section>
 
-      <section className="ad-row ad-row-6-6">
-        <ContributionStructureSection items={overview?.contributionStructure || []} />
-        <TodayTasksSection items={overview?.todayTasks || []} />
+      <section className="ad-row ad-row-12">
+        <ReliefMapSection
+          items={mapItems || []}
+          loading={mapLoading}
+          error={mapIsError ? String(mapError?.message || 'Không thể tải dữ liệu bản đồ từ database.') : ''}
+          className="ad-col-12"
+        />
+      </section>
+
+      <section className="ad-row ad-row-12">
+        <ContributionStructureSection items={overview?.contributionStructure || []} className="ad-col-12" />
       </section>
 
       <section className="ad-row ad-row-6-6">

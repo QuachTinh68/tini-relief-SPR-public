@@ -119,7 +119,6 @@ export default function VolunteerScheduleView() {
                 {vm.view === 'year' ? (
                   <VolunteerScheduleYearGrid
                     cursor={vm.cursor}
-                    filtered={vm.filtered}
                     eventsOnDay={vm.eventsOnDay}
                     onPickMonth={onPickMonth}
                   />

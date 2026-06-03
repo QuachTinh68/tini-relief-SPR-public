@@ -40,12 +40,89 @@
     padding-top: 72px;
   }
 
+  .cd-container {
+    width: min(var(--container-width), calc(100% - 20px));
+  }
+
+  .cd-card,
+  .cd-tabs-card {
+    border-radius: 20px;
+  }
+
   .cd-card {
     padding: 18px;
   }
 
+  .cd-card:hover,
+  .cd-tabs-card:hover,
+  .cd-metric:hover,
+  .cd-need-row:hover,
+  .cd-list-item:hover,
+  .cd-budget-card:hover {
+    transform: none;
+  }
+
+  .cd-section-title {
+    font-size: 1.28rem;
+  }
+
+  .cd-hero {
+    padding: 14px 12px 12px;
+  }
+
+  .cd-hero-card {
+    border-radius: 22px;
+    gap: 0;
+  }
+
   .cd-hero-copy {
-    padding: 18px 18px 0;
+    padding: 18px 16px 4px;
+  }
+
+  .cd-hero-copy h1 {
+    margin: 8px 0;
+    font-size: clamp(1.45rem, 6.2vw, 1.9rem);
+    line-height: 1.18;
+  }
+
+  .cd-hero-copy p,
+  .cd-hero-lead {
+    font-size: 0.92rem;
+    line-height: 1.62;
+  }
+
+  .cd-hero-lead:not(.is-expanded) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    overflow: hidden;
+  }
+
+  .cd-hero-lead-toggle {
+    display: inline-block;
+  }
+
+  .cd-badges {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .cd-badge {
+    padding: 7px 10px;
+    font-size: 0.78rem;
+  }
+
+  .cd-hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .cd-hero-actions .cd-btn {
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 16px;
   }
 
   .cd-hero-cover {
@@ -53,8 +130,38 @@
     aspect-ratio: 16 / 10;
   }
 
+  .cd-hero-mini {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    padding: 12px;
+    border-radius: 16px;
+    gap: 8px;
+  }
+
+  .cd-hero-mini strong {
+    display: block;
+    font-size: 0.92rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .cd-tabs-header {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
   .cd-tabs-body {
     padding: 18px;
+  }
+
+  .cd-story-text,
+  .cd-story-text p,
+  .cd-section-desc,
+  .cd-tabs-body {
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
 
   .cd-hero-mini,
@@ -62,6 +169,73 @@
   .cd-amount-grid,
   .cd-resource-controls {
     grid-template-columns: 1fr;
+  }
+
+  .cd-overview-grid {
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .cd-metric {
+    padding: 14px 12px;
+    border-radius: 16px;
+  }
+
+  .cd-metric-top {
+    min-height: 72px;
+    margin-bottom: 8px;
+  }
+
+  .cd-metric small {
+    font-size: 0.88rem;
+  }
+
+  .cd-metric strong {
+    font-size: clamp(0.92rem, 4.2vw, 1.05rem);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .cd-progress {
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 16px;
+  }
+
+  .cd-progress-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .cd-progress-top > strong {
+    width: 100%;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .cd-progress-amount {
+    font-size: clamp(1.45rem, 7vw, 1.75rem);
+  }
+
+  .cd-need-stats {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+
+  .cd-need-stats .cd-pill {
+    flex: 1 1 calc(50% - 5px);
+    min-width: min(100%, 148px);
+    white-space: normal;
+    text-align: center;
+    overflow: visible;
+    text-overflow: unset;
+  }
+
+  .cd-need-stats .cd-pill--total {
+    flex-basis: 100%;
   }
 
   .cd-mode-tabs {
@@ -77,7 +251,8 @@
   }
 
   .cd-tabs-header .cd-tab-btn {
-    padding: 16px;
+    padding: 14px 16px;
+    font-size: 0.94rem;
   }
 
   .cd-need-row {
@@ -87,14 +262,109 @@
 
   .cd-need-head {
     gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .cd-need-title {
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  .cd-organizer {
+    align-items: flex-start;
+  }
+
+  .cd-organizer > div {
+    min-width: 0;
+  }
+
+  .cd-organizer strong,
+  .cd-organizer p,
+  .cd-donation-note p {
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
 
   .cd-sticky-mobile {
     display: grid;
     grid-template-columns: 1fr 1fr;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+    max-width: calc(100vw - 24px);
+    box-sizing: border-box;
+    padding: 8px;
+    gap: 8px;
+  }
+
+  .cd-sticky-mobile .cd-btn {
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 12px;
+    font-size: 0.9rem;
   }
 
   body {
     padding-bottom: 90px;
+  }
+}
+
+@media (max-width: 520px) {
+  .cd-hero {
+    padding: 10px 10px 8px;
+  }
+
+  .cd-hero-card {
+    border-radius: 18px;
+  }
+
+  .cd-hero-copy {
+    padding: 14px 14px 2px;
+  }
+
+  .cd-hero-copy h1 {
+    font-size: 1.42rem;
+  }
+
+  .cd-hero-cover {
+    min-height: 200px;
+    aspect-ratio: 4 / 3;
+  }
+
+  .cd-card {
+    padding: 14px;
+    border-radius: 18px;
+  }
+
+  .cd-overview-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cd-need-stats .cd-pill {
+    flex-basis: 100%;
+  }
+
+  .cd-tab-btn {
+    padding: 12px 14px;
+    font-size: 0.9rem;
+  }
+
+  .cd-tabs-body {
+    padding: 14px;
+  }
+
+  .cd-donation-card h3 {
+    font-size: 1.16rem;
+  }
+
+  .cd-amount-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .cd-amount-btn {
+    padding: 10px 8px;
+    font-size: 0.88rem;
   }
 }

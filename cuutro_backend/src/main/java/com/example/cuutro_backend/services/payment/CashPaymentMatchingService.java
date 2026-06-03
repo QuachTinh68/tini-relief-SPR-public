@@ -127,6 +127,12 @@ public class CashPaymentMatchingService {
                         where id = ?
                         """;
                 jdbcTemplate.update(updDg, "CONFIRMED", p.dongGopId);
+                jdbcTemplate.update("""
+                        update dong_gop_item
+                        set admin_line_status = 'CONFIRMED'
+                        where dong_gop_id = ?
+                          and kind = 'CASH'::need_kind
+                        """, p.dongGopId);
                 matched++;
             }
         }

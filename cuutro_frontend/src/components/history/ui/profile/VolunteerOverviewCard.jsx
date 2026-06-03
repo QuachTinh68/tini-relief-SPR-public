@@ -38,7 +38,6 @@ export default function VolunteerOverviewCard({ profile }) {
         <div className="aid-card-header">
           <div>
             <div className="aid-title">Thông tin cá nhân & hồ sơ xác minh</div>
-            <div className="aid-sub">Dữ liệu chính từ users + volunteer_profile.</div>
           </div>
           <span className="badge green">
             <i className="fa-solid fa-circle-check" /> {volunteerVerifiedDisplay(v.verifiedStatus)}
@@ -47,7 +46,6 @@ export default function VolunteerOverviewCard({ profile }) {
         <div className="overview-grid">
           <div className="overview-section">
             <div className="overview-heading">Thông tin tài khoản</div>
-            <OverviewItem label="User ID" value={profile?.userId} icon="fa-solid fa-fingerprint" />
             <OverviewItem label="Họ tên" value={profile?.fullName} icon="fa-solid fa-user" />
             <OverviewItem label="Ngày sinh" value={ageFromDob(profile?.dob)} icon="fa-solid fa-cake-candles" />
             <OverviewItem label="Email" value={profile?.email} icon="fa-solid fa-envelope" />

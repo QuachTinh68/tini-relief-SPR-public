@@ -119,6 +119,9 @@
 .sp-form-alert{margin-bottom:12px;padding:10px 12px;border-radius:12px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:13px;font-weight:600;line-height:1.4}
 .sp-field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .sp-full{grid-column:1/-1}.sp-field-grid textarea{resize:vertical}
+.sp-volunteer-filters{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sp-volunteer-filters>label{margin:0}
+@media (max-width:540px){.sp-volunteer-filters{grid-template-columns:1fr}}
 .sp-location-picker{display:grid;gap:8px}.sp-location-picker .sp-sub{margin:0}
 .sp-location-actions{
   display:flex;
