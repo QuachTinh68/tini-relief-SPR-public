@@ -54,10 +54,3 @@ cd cuutro_frontend && npm install && npm run dev
 POST /api/admin/ai/ingest/default
 ```
 
-## File không commit
-
-- `application-local.yaml`, `.env`
-- `cuutro_backend/uploads/`
-- `cuutro_backend/doc/v*.sql`
-
-Xem `.gitignore` để biết đầy đủ.
