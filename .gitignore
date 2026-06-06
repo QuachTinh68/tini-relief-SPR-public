@@ -1,0 +1,28 @@
+# Archives
+*.zip
+
+# Dependencies & build output
+**/node_modules/
+cuutro_frontend/dist/
+cuutro_backend/target/
+
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+**/application-local.yaml
+
+# Local user uploads (avatars, evidence, CCCD, reports…)
+cuutro_backend/uploads/**
+!cuutro_backend/uploads/.gitkeep
+
+# Full DB dumps (may contain real user data & embeddings)
+cuutro_backend/doc/v*.sql
+
+# IDE / local tooling
+.vscode/
+.idea/
+
+# Folders not part of the product
+everything-claude-code/
+vibe/

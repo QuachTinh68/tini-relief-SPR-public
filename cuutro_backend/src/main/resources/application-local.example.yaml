@@ -1,32 +1,30 @@
+# Sao chép thành application-local.yaml (cùng thư mục). KHÔNG commit file đó lên Git.
+
 spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/cuutro
     username: cuutro_user
-    password: 123456
+    password: YOUR_DB_PASSWORD
     driver-class-name: org.postgresql.Driver
-
   jpa:
     hibernate:
-      ddl-auto: none   
+      ddl-auto: none
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
     open-in-view: false
-
- 
   flyway:
-    enabled: true    
+    enabled: true
     locations: classpath:db/migration
     baseline-on-migrate: true
     baseline-version: 0
-    mixed: true      
-
+    mixed: true
   mail:
     host: ${MAIL_HOST:smtp.gmail.com}
     port: ${MAIL_PORT:587}
-    username: quachtinhit04@gmail.com
-    password: enyb qdru xnxe vcoy
+    username: ${MAIL_USERNAME:your-email@gmail.com}
+    password: ${MAIL_PASSWORD:your-app-password}
     properties:
       mail:
         smtp:
@@ -37,41 +35,26 @@ spring:
     multipart:
       max-file-size: 30MB
       max-request-size: 120MB
-
 server:
   port: 8080
-
-logging:
-  level:
-    org.hibernate.SQL: debug
-
 security:
   jwt:
-    secret: ${JWT_SECRET:change-this-to-a-very-long-random-secret-key-1234567890}
+    secret: ${JWT_SECRET:change-this-to-a-very-long-random-secret-key}
     access-token-expiration-seconds: 900
     refresh-token-expiration-seconds: 31536000
-
 gemini:
   api-key: ${GEMINI_API_KEY:}
   chat-model: ${GEMINI_CHAT_MODEL:gemini-3-flash-preview}
   embedding-model: ${GEMINI_EMBEDDING_MODEL:gemini-embedding-001}
   embedding-dimension: ${GEMINI_EMBEDDING_DIMENSION:768}
   api-base-url: ${GEMINI_API_BASE_URL:https://generativelanguage.googleapis.com/v1beta}
-
 app:
   ai:
     faq-directory: ${APP_AI_FAQ_DIR:doc/faq}
     chunk-max-chars: ${APP_AI_CHUNK_MAX_CHARS:1200}
-    embed-retry-attempts: ${APP_AI_EMBED_RETRY:3}
-    embed-retry-delay-ms: ${APP_AI_EMBED_RETRY_DELAY_MS:2000}
   public-base-url: ${APP_PUBLIC_BASE_URL:http://localhost:5173}
-  mail:
-    from: ${APP_MAIL_FROM:${MAIL_USERNAME:}}
   media:
-    # Đường dẫn lưu file ảnh/media dùng cho API /media/**
-    # Có thể để tương đối (so với thư mục chạy backend) hoặc tuyệt đối.
     upload-root: ${APP_MEDIA_UPLOAD_ROOT:uploads}
   bank-ledger:
-    # URL web app deploy của Google Apps Script (GET JSON). Có thể ghi đè bằng biến môi trường APP_BANK_LEDGER_APPS_SCRIPT_URL.
-    apps-script-url: "${APP_BANK_LEDGER_APPS_SCRIPT_URL:https://script.google.com/macros/s/AKfycbxlICk-yrAuJPYXEkOy53gEhONhkzcJ-nsfYI0Shw0q5LDRJCblZzWVMqme4CWgTcjD/exec}"
-    receive-account-number: ${APP_BANK_RECEIVE_ACCOUNT:107877010968}
+    apps-script-url: "${APP_BANK_LEDGER_APPS_SCRIPT_URL:}"
+    receive-account-number: ${APP_BANK_RECEIVE_ACCOUNT:}
